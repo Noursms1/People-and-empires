@@ -20,6 +20,20 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "docs", "life-plan-design.md")
 
+# Exclusion scope, declared before any counting: these are not design numbers.
+#   section headings (## lines), test-table row markers (| 3 |), dates and clock times,
+#   COFOG codes (704, 7043, 7045, 7046, 706, 707, 709), file paths and the SHA-256 name.
+# Everything else is counted, so the denominator is fixed before the result is seen.
+EXCLUDED_SCOPE = [
+    "عناوين الأقسام",
+    "أرقام صفوف جدول الاختبارات",
+    "التواريخ وأوقات الساعة",
+    "أكواد COFOG: 704، 7043، 7045، 7046، 706، 707، 709",
+    "مسارات الملفات",
+    "اسم SHA-256",
+]
+COFOG = {"704", "7043", "7045", "7046", "706", "707", "709"}
+
 SKIP_LINE = re.compile(r"^\s*\|?\s*[-:| ]+\s*\|?\s*$")
 NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
 LIST_MARK = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+")
@@ -148,6 +162,8 @@ def occurrences(text):
                 continue
             if "SHA" in line and tok == "256":
                 continue
+            if tok in COFOG and ("COFOG" in line or "بند" in line or "لابلات" in line or "الخريطة" in line or "الشؤون" in line):
+                continue
             cls, meaning = KINDS.get(tok, (None, None))
             band_edge = re.search(r"(?<![0-9])" + re.escape(tok) + r"-\d{1,3}(?![0-9])", line) or \
                         re.search(r"(?<![0-9])\d{1,3}-" + re.escape(tok) + r"(?![0-9])", line)
@@ -187,6 +203,7 @@ def main():
             by_token[o["token"]]["meanings"].add(o["meaning"])
     report = {
         "document": "docs/life-plan-design.md",
+        "excluded_scope": EXCLUDED_SCOPE,
         "occurrences": len(occ),
         "distinct_numbers": len(by_token),
         "by_class": by_class,

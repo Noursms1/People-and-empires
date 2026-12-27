@@ -59,7 +59,13 @@ def main():
     out += ["| %s | %d |" % (k, v) for k, v in sorted(types.items(), key=lambda kv: -kv[1])]
     out += ["", "## الحجب لما يبقى غير مقرر", "", "| المرحلة | العدد |", "|---|---|"]
     out += ["| %s | %d |" % (k, v) for k, v in sorted(blocks.items())]
-    out += ["", "## الجدول", "",
+    out += ["", "## التصنيفات اللي اتسوت", "",
+            "| البند | التصنيف المستقر |", "|---|---|",
+            "| أوزان الحرية المركبة | **حد سياسة** بصاحب اللعبة، مش معامل كوني — لأن المعامل الكوني مايتغيرش بقرار |",
+            "| أرقام الأداء (250 مللي، 4 أنوية، 90 ثانية) | **بره بصمة هوية العالم**، و**باقية في الحمولة** للتتبع — التوقيع بيغطي قيمتها مش هوية العالم |",
+            "| الأقاليم | **8 عدد بنيوي** للدولة النموذجية؛ و20 سيناريو بيتسجل مع العالم، مش ثابت تصميم |",
+            "| مراحل قراءة أبعاد الخلية | المفتاح كامل من المرحلة ١ (الأعداد البنيوية)، وحدود التصنيف (سن العمل، الساعات، التقاعد) من المرحلة ٢ |", "",
+            "## الجدول", "",
             "| الثابت | الوحدة والمعنى | القيمة أو الحالة | النوع | المالك | أول مرحلة بتقراه | بيمنع إيه وهو غير مقرر |",
             "|---|---|---|---|---|---|---|"] + rows
     open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
@@ -69,7 +75,10 @@ def main():
                                     capture_output=True, text=True).stdout)
     out = ["# 03 — فحص أرقام المستند، على مستوى الظهور", "",
            "مولّد من `tools/number_check.py`. الفحص على مستوى **كل ظهور** لرقم، مش على مستوى القيمة المتمايزة، لأن الرقم الواحد بيحمل معاني مختلفة: 12 هي المهن والمستشارين والتكات، و4 هي مستويات الصحة وأعضاء الأسرة والأنوية.", "",
-           "## الحكم", "", "| البند | النتيجة |", "|---|---|",
+           "## نطاق الاستثناء، معلن قبل العد", "",
+           "الأرقام دي مش أرقام تصميم، وبتتستثنى **قبل** ما العد يبدأ، عشان المقام يتحدد قبل النتيجة:", ""]
+    out += ["- %s" % x for x in rep.get("excluded_scope", [])]
+    out += ["", "## الحكم", "", "| البند | النتيجة |", "|---|---|",
            "| ظهور رقم في المستند | %d |" % rep["occurrences"],
            "| أرقام متمايزة | %d |" % rep["distinct_numbers"],
            "| **ظهور بلا نوع** | **%d** |" % len(rep["untyped"]),
@@ -90,54 +99,65 @@ def main():
         out += ["", "## ظهور بلا نوع", ""] + ["- %s — %s" % (u["token"], u["snippet"]) for u in rep["untyped"]]
     open(os.path.join(OUT, "03-number-check.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-    # 05 — inventory against the v0.6 draft payload
+    # 05 — inventory against the cumulative v0.6 draft payload
     draft = json.load(open(DRAFT, encoding="utf-8"))
     entries = []
-    for block, items in draft["blocks"].items():
-        for key, e in items.items():
-            entries.append({"block": block, "key": key, "value": e["value"], "doc_name": e["doc_name"]})
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            if "doc_name" in node and "value" in node:
+                entries.append({"path": path, "value": node["value"], "doc_name": node["doc_name"],
+                                "world_identity": node.get("world_identity", True)})
+                return
+            for k, v in node.items():
+                walk(v, path + "." + k if path else k)
+
+    walk(draft, "")
     by_name = {}
     for e in entries:
         by_name.setdefault(e["doc_name"], []).append(e)
     decided_names = [cells(r)[0] for r in decided]
     undecided_names = [cells(r)[0] for r in undecided]
     missing = [n for n in decided_names if n not in by_name]
-    extra = [n for n in by_name if n not in decided_names]
     leaked = [n for n in by_name if n in undecided_names]
+    foreign = [n for n in by_name if n not in decided_names]
+    # absence by value and by state: no entry may carry an empty, null or undecided value
+    null_values = [e for e in entries if e["value"] in (None, "", "غير مقرر", "undecided")]
     value_mismatch = []
     for r in decided:
         c = cells(r)
         for e in by_name.get(c[0], []):
             if str(e["value"]) not in c[2].replace(",", ""):
                 value_mismatch.append({"doc_name": c[0], "payload": e["value"], "inventory": c[2]})
-    out = ["# 05 — الجرد مقابل مسودة حمولة v0.6", "",
-           "المسودة `config/values/v0.6.draft.json` مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الغرض منها إثبات واحد لواحد: **الـ18 المقررة في الجرد هي اللي في الحمولة، والـ27 غير المقررة برّاها.**", "",
+    out = ["# 05 — الجرد مقابل مسودة حمولة v0.6 التراكمية", "",
+           "المسودة `config/values/v0.6.draft.json` مش موقعة، ومش CURRENT، ومفيش كود بيقراها. **والحمولة تراكمية:** بترث `v0.4` وكل اللي قبله، والـ18 المقررة هي **الجزء الخاص بطبقة الحياة** من حمولة v0.6، مش الحمولة كلها. والـ27 غير المقررة مش موجودة في الحمولة أصلاً: لا بمفتاح، ولا بقيمة، ولا بحالة «غير مقرر».", "",
            "| البند | النتيجة |", "|---|---|",
            "| صفوف الجرد المقررة | %d |" % len(decided_names),
-           "| مدخلات الحمولة | %d |" % len(entries),
-           "| صفوف مقررة بلا مدخل في الحمولة | %d |" % len(missing),
-           "| مدخلات في الحمولة بلا صف مقرر | %d |" % len(extra),
+           "| مدخلات طبقة الحياة في الحمولة | %d |" % len(entries),
+           "| صفوف مقررة مش لاقية مدخل | %d |" % len(missing),
            "| صفوف غير مقررة دخلت الحمولة | %d |" % len(leaked),
+           "| مدخلات مش تابعة لصف مقرر | %d |" % len(foreign),
+           "| مدخلات بقيمة فاضية أو «غير مقرر» | %d |" % len(null_values),
            "| مدخلات قيمتها مابتطابقش الجرد | %d |" % len(value_mismatch), "",
-           "**18 صف مقرر ← 21 مدخل في الحمولة**، لأن تلات صفوف بتحمل زوج كاملة/خفيفة (عينة الأسر، وعينة المؤسسات، وسقف الطبقة المسمّاة) فكل صف بيتحول لمدخلين.", "",
-           "## المقرر اللي في الحمولة", "", "| صف الجرد | البلوك | المفتاح | القيمة |", "|---|---|---|---|"]
+           "**18 صف مقرر ← 21 مدخل**، لأن تلات صفوف بتحمل زوج كاملة/خفيفة (عينة الأسر، وعينة المؤسسات، وسقف الطبقة المسمّاة) فكل صف بيتحول لمدخلين.", "",
+           "## المقرر اللي في الحمولة", "", "| صف الجرد | المسار في الحمولة | القيمة | بره بصمة الهوية؟ |", "|---|---|---|---|"]
     for n in decided_names:
         for e in by_name.get(n, []):
-            out.append("| %s | %s | %s | %s |" % (n, e["block"], e["key"], e["value"]))
-    out += ["", "## غير المقرر، ومكانه بره الحمولة", "", "| صف الجرد | بيمنع إيه |", "|---|---|"]
+            out.append("| %s | %s | %s | %s |" % (n, e["path"], e["value"], "لا" if e["world_identity"] else "أيوه"))
+    out += ["", "## غير المقرر: غايب عن الحمولة بالكامل", "", "| صف الجرد | بيمنع إيه |", "|---|---|"]
     for r in undecided:
         c = cells(r)
         out.append("| %s | %s |" % (c[0], c[6]))
-    if missing or extra or leaked or value_mismatch:
+    if missing or leaked or foreign or null_values or value_mismatch:
         out += ["", "## اختلافات", "", "```", json.dumps(
-            {"missing": missing, "extra": extra, "leaked": leaked, "value_mismatch": value_mismatch},
-            ensure_ascii=False, indent=2), "```"]
+            {"missing": missing, "leaked": leaked, "foreign": foreign,
+             "null_values": null_values, "value_mismatch": value_mismatch}, ensure_ascii=False, indent=2), "```"]
     open(os.path.join(OUT, "05-payload-draft.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-    print("02 rows=%d decided=%d undecided=%d | 03 occurrences=%d untyped=%d | 05 entries=%d missing=%d extra=%d leaked=%d" % (
+    print("02 rows=%d decided=%d undecided=%d | 03 occurrences=%d untyped=%d | 05 life_entries=%d missing=%d leaked=%d foreign=%d null=%d" % (
         len(rows), len(decided), len(undecided), rep["occurrences"], len(rep["untyped"]),
-        len(entries), len(missing), len(extra), len(leaked)))
-    return 1 if (missing or extra or leaked or value_mismatch or rep["untyped"]) else 0
+        len(entries), len(missing), len(leaked), len(foreign), len(null_values)))
+    return 1 if (missing or leaked or foreign or null_values or value_mismatch or rep["untyped"]) else 0
 
 
 if __name__ == "__main__":

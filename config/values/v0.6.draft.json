@@ -1,11 +1,524 @@
 {
-  "version": "v0.6-draft",
-  "signed": false,
-  "status": "مسودة للمقارنة بس: مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الحمولة فيها الـ18 المقررة من الجرد، والـ27 غير المقررة براها.",
-  "supersedes": null,
-  "note": "الملف ده بيتولد من الجرد (docs/life-plan-design.md القسم ١٥) بـtools/make_v06_draft.py، والفحص بيتأكد إن الـ18 اللي فيه هي الـ18 المقررة بالظبط، والـ27 غير المقررة مش موجودة.",
-  "blocks": {
-    "formulas": {
+  "rule": "The single read source for the engine. config/values/CURRENT names the version; nothing else may be read. 2026-12-27.1 and v0.1 stay frozen and readable.",
+  "provenance": {
+    "influence.weights": "signed 27 Dec 2026, voting term replaced by voting impact",
+    "terms": "signed 27 Dec 2026, founding term 5 years",
+    "human_advantage": "signed 27 Dec 2026, capped and decaying",
+    "promotion": "signed 27 Dec 2026, hosting removed from reasons",
+    "founding_score": "signed 27 Dec 2026, percentile normalisation",
+    "war_gate": "design values for the first experimental world, not facts",
+    "assembly": "approved 27 Dec 2026 with three constraints: agenda and pressure only, 60 absolute yes, delay penalty and anti-farming",
+    "formulas": "moved out of engine/derive.py and engine/tick.py, 27 Dec 2026; no value changed, proved by the digest comparison in tests/test_formulas_move.py"
+  },
+  "world": {
+    "catalogue": 195,
+    "full_seats": 100,
+    "human_seats": 12,
+    "ai_seats": 88,
+    "light_seats": 95,
+    "council_seats": 12,
+    "light_seats_status": "observer, no vote"
+  },
+  "influence": {
+    "weights": {
+      "trade": 0.22,
+      "alliances": 0.18,
+      "voting_impact": 0.14,
+      "institutions": 0.12,
+      "aid": 0.1,
+      "reputation": 0.09,
+      "technology": 0.08,
+      "diaspora": 0.07
+    },
+    "missing_term": "excluded, remaining weights renormalised, printed as no_reading (never zero)",
+    "voting_impact": {
+      "proposal_share": 0.6,
+      "decisive_share": 0.4,
+      "proposal_divisor": 5,
+      "decisive_divisor": 6,
+      "close_margin_ratio": 0.2,
+      "close_margin_floor_votes": 1,
+      "decisive_margin_council_votes": 1,
+      "decisive_rule": "a decisive vote is never widened: only a flip that changes the result or crosses 60 counts as decisive",
+      "votes_share": 0.4,
+      "proposals": {
+        "cap_points_per_12_ticks": 5,
+        "score_cap": 1.0,
+        "weight_within_term": 0.6
+      },
+      "decisive": {
+        "definition": "winning side and flipping one vote changes the result, or drops yes below the 60 threshold",
+        "points_per_vote": 1.0,
+        "cap_points_per_12_ticks": 6,
+        "score_cap": 1.0
+      },
+      "proximity": {
+        "definition": "winning side in a close vote that was not decisive",
+        "points_per_vote": "1 / (margin + 1)",
+        "cap_points_per_12_ticks": null,
+        "score_cap": 0.5,
+        "note": "no point cap: the 0.5 result cap does the work, a 3-point cap next to a 0.5 result was decoration"
+      },
+      "votes_half_formula": "min(1, decisive_score + proximity_score)",
+      "term_formula": "0.6 * min(1, proposals_points / 5) + 0.4 * min(1, min(1, decisive_points / 6) + min(0.5, proximity_points / 6))",
+      "votes_half": {
+        "decisive": "min(1, decisive_points / 6)",
+        "proximity": "min(0.5, proximity_points / 6)",
+        "sum": "min(1, decisive + proximity)",
+        "note": "written out so the normalisation is not inferred from the caps"
+      }
+    }
+  },
+  "bodies": {
+    "assembly_seats": 100,
+    "council_seats": 12,
+    "assembly_powers": [
+      "condemnation",
+      "fact_finding_mission",
+      "agenda_setting"
+    ],
+    "assembly_not_powers": {
+      "treaty_registration": "administrative procedure, not a vote",
+      "institution_budgets": "recommendation to the council, not final approval"
+    },
+    "assembly_threshold_yes": 60,
+    "assembly_threshold_basis": "absolute yes out of 100 seats, not a share of votes cast",
+    "assembly_forces_council_vote": true,
+    "assembly_force_window_ticks": 3,
+    "council_delay_penalty": "recorded publicly and deducted from every council member voting impact",
+    "council_tie": "motion fails",
+    "proposal_needs_supporters": 5,
+    "proposal_same_topic_cooldown_ticks": 12,
+    "voting_impact_annual_cap": 1.0,
+    "light_seats_status": "observer: no vote and no proposal; the whole voting-impact term reads no_reading, not half of it",
+    "light_proposals_per_years": null,
+    "proposal_needs_supporters_applies_to": "full seats only"
+  },
+  "terms": {
+    "ticks_per_year": 12,
+    "founding_years": 5,
+    "regular_years": 25,
+    "evaluation": "average influence across the term",
+    "average_window_start": "first tick at which every term has a reading",
+    "tie_break": [
+      "reputation",
+      "population",
+      "tenure"
+    ]
+  },
+  "human_advantage": {
+    "relative_increase": 0.15,
+    "cap_influence_points": 5,
+    "decay": "linear across the founding term, zero at its end",
+    "free_council_motions_per_term": 1
+  },
+  "promotion": {
+    "shadow_influence_threshold": 40,
+    "threshold_consecutive_ticks": 6,
+    "demotion_threshold": 30,
+    "demotion_consecutive_ticks": 12,
+    "events": [
+      "war_on_soil",
+      "treaty_with_full_seat"
+    ],
+    "removed_reasons": [
+      "hosting_world_institution"
+    ],
+    "decided_by": "simulation, announced in the world report",
+    "reversible": true,
+    "shadow_influence_visible": false
+  },
+  "founding_score": {
+    "items": {
+      "population": 0.3,
+      "gdp_nominal": 0.3,
+      "trade_openness": 0.2,
+      "military_spend": 0.1,
+      "net_migration": 0.1
+    },
+    "normalisation": "percentile rank 0-1 across the 195",
+    "cap_per_item": 1,
+    "missing": "excluded for that country, weights renormalised, never zero",
+    "used": "once, at tick 0, then retired",
+    "reference_year": {
+      "value": "set at world creation",
+      "rule": "each field takes the nearest reading at or before the reference year and no more than two years before it",
+      "outside_window": "no_reading: item excluded for that country, weights renormalised, never zero",
+      "archive": "the actual measurement year of every reading is archived per country per item",
+      "all_items_outside": "founding score undefined for that country: it starts in the light pool and the exclusion is logged",
+      "world_refuses": "if more than 10% of the 195 have an undefined founding score, world creation refuses and asks for a different reference year"
+    },
+    "creation_report": {
+      "prints": "the number of countries missing each item separately",
+      "why": "one item missing for many countries must not hide behind the five-item refusal threshold",
+      "refusal_threshold": "more than 10% of the 195 with an undefined founding score"
+    }
+  },
+  "war_gate": {
+    "diplomatic_steps": 5,
+    "legitimacy_cost_after_path": 3,
+    "legitimacy_cost_before_path": 12,
+    "reputation_cost_before_path": 20
+  },
+  "importer_validation": {
+    "catalogue_rows_must_equal": 195,
+    "reject_duplicate_codes": true,
+    "reject_field_without": [
+      "source",
+      "measured_year",
+      "unit",
+      "missing_rule"
+    ],
+    "note": "the importer refuses the file rather than importing a partial catalogue"
+  },
+  "sources": {
+    "engine_reads": "config/values/<version>.json named by config/values/CURRENT",
+    "display_copies": "never a source; the importer refuses any path containing design_values",
+    "locked": "every version keeps its sha256 in config/values/locks.json"
+  },
+  "values_resolution": {
+    "resolved_at": "world creation, once",
+    "archived_with_the_world": [
+      "version",
+      "sha256",
+      "commit_sha_or_tag",
+      "resolved_at_tick"
+    ],
+    "running_world_rereads_current": false,
+    "why": "moving the pointer must not change a world already in play",
+    "locks_json_scope": "guards edits inside the repo only; proving the version outside it needs the commit sha or tag archived with the world",
+    "on_supersede": "the superseded version stays in locks.json, so every version a world was ever created on remains pinned"
+  },
+  "formulas": {
+    "satisfaction": {
+      "weight_food": {
+        "value": 0.2,
+        "unit": "share of the score out of 1.00",
+        "meaning": "weight of the food score in satisfaction"
+      },
+      "weight_jobs": {
+        "value": 0.18,
+        "unit": "share",
+        "meaning": "weight of the jobs score"
+      },
+      "weight_security": {
+        "value": 0.15,
+        "unit": "share",
+        "meaning": "weight of the security score"
+      },
+      "weight_services": {
+        "value": 0.15,
+        "unit": "share",
+        "meaning": "weight of the services score"
+      },
+      "weight_corruption": {
+        "value": 0.12,
+        "unit": "share",
+        "meaning": "weight of the corruption score"
+      },
+      "weight_tax": {
+        "value": 0.1,
+        "unit": "share",
+        "meaning": "weight of the tax score"
+      },
+      "weight_freedoms": {
+        "value": 0.1,
+        "unit": "share",
+        "meaning": "weight of the freedoms score"
+      },
+      "kcal_need": {
+        "value": 2200.0,
+        "unit": "kcal per person per day",
+        "meaning": "daily calorie need at which the food score is its base"
+      },
+      "food_base": {
+        "value": 50.0,
+        "unit": "score points",
+        "meaning": "food score when supply equals the need"
+      },
+      "food_slope": {
+        "value": 250.0,
+        "unit": "score points per 1.0 of the supply ratio",
+        "meaning": "how fast the food score rises with supply"
+      },
+      "food_ratio_cap": {
+        "value": 1.25,
+        "unit": "ratio of supply to need",
+        "meaning": "supply above this earns nothing more"
+      },
+      "jobs_base": {
+        "value": 100.0,
+        "unit": "score points",
+        "meaning": "jobs score at zero unemployment"
+      },
+      "jobs_slope": {
+        "value": 3.6,
+        "unit": "score points per percentage point of unemployment",
+        "meaning": "how fast the jobs score falls with unemployment"
+      },
+      "need_base": {
+        "value": 600.0,
+        "unit": "USD per person per year",
+        "meaning": "service need that does not depend on income"
+      },
+      "need_slope": {
+        "value": 0.08,
+        "unit": "USD of need per USD of income",
+        "meaning": "how much service need rises with income per head"
+      },
+      "service_share": {
+        "value": 0.14,
+        "unit": "share of output",
+        "meaning": "services spend as a share of output when the country has no spending reading"
+      },
+      "security_base": {
+        "value": 50.0,
+        "unit": "score points",
+        "meaning": "security score at the institutions midpoint and no war"
+      },
+      "security_midpoint": {
+        "value": 50.0,
+        "unit": "index points",
+        "meaning": "institutions value that earns the base security score"
+      },
+      "security_slope": {
+        "value": 0.5,
+        "unit": "score points per institutions point",
+        "meaning": "how fast security rises with institutions"
+      },
+      "security_war_penalty": {
+        "value": 45.0,
+        "unit": "score points at full war",
+        "meaning": "how much a full war costs the security score"
+      },
+      "tax_base": {
+        "value": 105.0,
+        "unit": "score points",
+        "meaning": "tax score at zero tax burden"
+      },
+      "tax_slope": {
+        "value": 1.9,
+        "unit": "score points per percentage point of tax burden",
+        "meaning": "how fast the tax score falls with the tax take"
+      },
+      "inflation_free": {
+        "value": 4.0,
+        "unit": "percent per year",
+        "meaning": "inflation up to this level costs no satisfaction"
+      },
+      "inflation_penalty": {
+        "value": 0.15,
+        "unit": "score points per point of inflation",
+        "meaning": "satisfaction lost per point of inflation above the free level"
+      },
+      "crisis_level": {
+        "value": 40.0,
+        "unit": "score",
+        "meaning": "satisfaction below this counts as a crisis in the report"
+      }
+    },
+    "population": {
+      "growth_max_pct": {
+        "value": 2.6,
+        "unit": "percent per year",
+        "meaning": "natural growth at the income floor"
+      },
+      "growth_min_pct": {
+        "value": 0.05,
+        "unit": "percent per year",
+        "meaning": "lowest natural growth the curve allows"
+      },
+      "growth_ceiling_pct": {
+        "value": 3.2,
+        "unit": "percent per year",
+        "meaning": "highest natural growth the curve allows"
+      },
+      "income_floor_usd": {
+        "value": 200.0,
+        "unit": "USD per person per year",
+        "meaning": "income floor under the growth curve"
+      },
+      "income_saturation_usd": {
+        "value": 40000.0,
+        "unit": "USD per person per year",
+        "meaning": "income at which natural growth reaches its lowest"
+      },
+      "migration_rate": {
+        "value": 0.0012,
+        "unit": "share of population per month",
+        "meaning": "scale of net migration at a one-unit pull"
+      },
+      "migration_weight_satisfaction": {
+        "value": 0.8,
+        "unit": "share",
+        "meaning": "how much satisfaction pulls migrants"
+      },
+      "migration_weight_income": {
+        "value": 0.2,
+        "unit": "share",
+        "meaning": "how much income per head pulls migrants"
+      },
+      "migration_neutral_satisfaction": {
+        "value": 55.0,
+        "unit": "score",
+        "meaning": "satisfaction at which the pull is neutral"
+      },
+      "world_gdppc_usd": {
+        "value": 12500.0,
+        "unit": "USD per person per year",
+        "meaning": "world mean income per head used as the migration reference"
+      }
+    },
+    "economy": {
+      "tfp_max": {
+        "value": 0.0015,
+        "unit": "output growth per month",
+        "meaning": "productivity growth at the income floor"
+      },
+      "tfp_min": {
+        "value": 0.0003,
+        "unit": "output growth per month",
+        "meaning": "lowest productivity growth the curve allows"
+      },
+      "tfp_ceiling": {
+        "value": 0.0016,
+        "unit": "output growth per month",
+        "meaning": "highest productivity growth the curve allows"
+      },
+      "tfp_saturation_gdppc": {
+        "value": 80000.0,
+        "unit": "USD per person per year",
+        "meaning": "income at which productivity growth reaches its lowest"
+      },
+      "inflation_smoothing": {
+        "value": 0.85,
+        "unit": "share of the old value",
+        "meaning": "weight kept on last month's inflation"
+      },
+      "inflation_new_weight": {
+        "value": 0.15,
+        "unit": "share of the target",
+        "meaning": "weight put on the computed inflation target"
+      },
+      "inflation_base_pct": {
+        "value": 2.0,
+        "unit": "percent per year",
+        "meaning": "inflation target with food fully supplied"
+      },
+      "inflation_food_span": {
+        "value": 8.0,
+        "unit": "percentage points",
+        "meaning": "extra target inflation when food supply is at its worst"
+      },
+      "inflation_food_ratio_cap": {
+        "value": 1.2,
+        "unit": "ratio of supply to need",
+        "meaning": "food ratio above which inflation takes no extra"
+      }
+    },
+    "debt": {
+      "revenue_tax_add": {
+        "value": 4.0,
+        "unit": "percentage points of output",
+        "meaning": "revenue raised beyond the tax take"
+      },
+      "crisis_gdp_pct": {
+        "value": 150.0,
+        "unit": "debt as percent of output",
+        "meaning": "debt above this counts as a crisis in the report"
+      }
+    },
+    "legitimacy": {
+      "smoothing": {
+        "value": 0.85,
+        "unit": "share of the old value",
+        "meaning": "weight kept on last month's legitimacy"
+      },
+      "new_weight": {
+        "value": 0.15,
+        "unit": "share of the target",
+        "meaning": "weight put on the legitimacy target"
+      },
+      "satisfaction_weight": {
+        "value": 0.65,
+        "unit": "share of the target",
+        "meaning": "how much satisfaction shapes legitimacy"
+      },
+      "freedoms_weight": {
+        "value": 0.35,
+        "unit": "share of the target",
+        "meaning": "how much the freedoms index shapes legitimacy"
+      }
+    },
+    "stability": {
+      "legitimacy_weight": {
+        "value": 0.55,
+        "unit": "share",
+        "meaning": "weight of legitimacy in stability"
+      },
+      "institutions_weight": {
+        "value": 0.25,
+        "unit": "share",
+        "meaning": "weight of institutions in stability"
+      },
+      "opposition_weight": {
+        "value": 0.2,
+        "unit": "share",
+        "meaning": "weight of the absence of opposition in stability"
+      },
+      "opposition_smoothing": {
+        "value": 0.85,
+        "unit": "share of the old value",
+        "meaning": "weight kept on last month's opposition"
+      },
+      "opposition_new_weight": {
+        "value": 0.15,
+        "unit": "share of the target",
+        "meaning": "weight put on the opposition target"
+      },
+      "opposition_base": {
+        "value": 50.0,
+        "unit": "score",
+        "meaning": "opposition with satisfaction at its midpoint and nothing else moving it"
+      },
+      "opposition_satisfaction_slope": {
+        "value": 0.9,
+        "unit": "score points per point of satisfaction above the midpoint",
+        "meaning": "how fast opposition falls as satisfaction rises"
+      },
+      "opposition_freedoms_slope": {
+        "value": 0.35,
+        "unit": "score points per freedoms point above the midpoint",
+        "meaning": "how fast opposition rises with freedoms"
+      },
+      "opposition_legitimacy_slope": {
+        "value": 0.4,
+        "unit": "score points per legitimacy point above the midpoint",
+        "meaning": "how fast opposition falls as legitimacy rises"
+      },
+      "opposition_floor": {
+        "value": 3.0,
+        "unit": "score",
+        "meaning": "lowest opposition the curve allows"
+      },
+      "opposition_ceiling": {
+        "value": 95.0,
+        "unit": "score",
+        "meaning": "highest opposition the curve allows"
+      },
+      "opposition_midpoint": {
+        "value": 50.0,
+        "unit": "score points",
+        "meaning": "the satisfaction, freedoms and legitimacy midpoint the opposition curve turns around"
+      }
+    },
+    "military": {
+      "_note": "no coefficients in code yet: the military layer is not built"
+    },
+    "research": {
+      "_note": "no coefficients in code yet: the research layer is not built"
+    },
+    "life": {
       "creation_demand_ratio": {
         "value": 1.1,
         "unit": "ratio of demand to capacity",
@@ -24,8 +537,17 @@
         "meaning": "عدد التكات المتصلة تحت حد الإغلاق قبل قرار الإغلاق",
         "doc_name": "تكات الاستغلال المنخفض قبل الإغلاق"
       }
-    },
-    "samples": {
+    }
+  },
+  "version": "v0.6-draft",
+  "signed": false,
+  "inherits": [
+    "v0.4"
+  ],
+  "status": "مسودة للمقارنة بس: مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الحمولة تراكمية: بترث v0.4، وبتضيف الـ18 المقررة من طبقة الحياة.",
+  "life_note": "الـ18 دي هي الجزء الخاص بطبقة الحياة من حمولة v0.6، مش الحمولة كلها. والـ27 غير المقررة مش موجودة في الحمولة أصلاً: لا بمفتاح، ولا بقيمة، ولا بحالة «غير مقرر».",
+  "samples": {
+    "life": {
       "stratum_min_households": {
         "value": 4,
         "unit": "households",
@@ -74,8 +596,10 @@
         "meaning": "عدد المستشارين لكل دولة",
         "doc_name": "عدد المستشارين"
       }
-    },
-    "schema": {
+    }
+  },
+  "schema": {
+    "life": {
       "age_bands": {
         "value": 18,
         "unit": "bands",
@@ -115,29 +639,32 @@
       "regions_typical": {
         "value": 8,
         "unit": "regions",
-        "meaning": "عدد أقاليم الدولة النموذجية؛ 20 سيناريو بيتسجل مع العالم مش ثابت",
+        "meaning": "أقاليم الدولة النموذجية؛ 20 سيناريو بيتسجل مع العالم مش ثابت",
         "doc_name": "الأقاليم"
       }
+    }
+  },
+  "performance": {
+    "tick_ms_per_country": {
+      "value": 250,
+      "unit": "milliseconds",
+      "meaning": "زمن التكة للدولة الواحدة، بره بصمة هوية العالم وباقي في الحمولة",
+      "doc_name": "زمن التكة للدولة",
+      "world_identity": false
     },
-    "performance": {
-      "tick_ms_per_country": {
-        "value": 250,
-        "unit": "milliseconds",
-        "meaning": "زمن التكة للدولة الواحدة، بره بصمة هوية العالم",
-        "doc_name": "زمن التكة للدولة"
-      },
-      "parallel_cores": {
-        "value": 4,
-        "unit": "cores",
-        "meaning": "عدد أنوية التوازي المفترضة، بره بصمة هوية العالم",
-        "doc_name": "أنوية التوازي"
-      },
-      "tick_budget_seconds": {
-        "value": 90,
-        "unit": "seconds",
-        "meaning": "ميزانية التكة، بره بصمة هوية العالم",
-        "doc_name": "ميزانية التكة"
-      }
+    "parallel_cores": {
+      "value": 4,
+      "unit": "cores",
+      "meaning": "أنوية التوازي المفترضة، بره بصمة هوية العالم وباقية في الحمولة",
+      "doc_name": "أنوية التوازي",
+      "world_identity": false
+    },
+    "tick_budget_seconds": {
+      "value": 90,
+      "unit": "seconds",
+      "meaning": "ميزانية التكة، بره بصمة هوية العالم وباقية في الحمولة",
+      "doc_name": "ميزانية التكة",
+      "world_identity": false
     }
   }
 }

@@ -30,7 +30,14 @@ sha=2c79115b10695c7140f78b31bc71fdd1f400eae8 doc=1477f46a78782015c758a6b54b574d6
 `git diff --stat 2c79115..HEAD` لازم يطلع ملفات `docs/acceptance/` بس، وblob المستند واحد:
 
 ```
-git rev-parse 1477f46:docs/life-plan-design.md 2c79115:docs/life-plan-design.md
+$ git merge-base --is-ancestor 1477f46 2c79115 && echo "ancestor: yes"
+ancestor: yes
+
+$ git rev-parse 1477f46:docs/life-plan-design.md 2c79115:docs/life-plan-design.md
+fc32f1f3a27c4540dec57cb309ab9065942080f8
+fc32f1f3a27c4540dec57cb309ab9065942080f8
 ```
+
+يعني التزام المستند (`1477f46`) **سلف** لالتزام البناء (`2c79115`)، والـblob بتاع المستند واحد فيهما: `fc32f1f3a27c4540dec57cb309ab9065942080f8`. فالمحتوى اللي على الصفحة هو المحتوى اللي في التزام المستند بالظبط، مش نسخة تانية.
 
 **حد الأداة:** الحقن والرفض وقت البناء على الملف اللي الصفحة بتقراه، والصفحة مالهاش مصدر تاني للرقم. أما قراءة الصفحة نفسها فبتتم من الرابط العام من غير تسجيل دخول، لأن الـHTML بيرجع فاضي لأي أداة قراءة (الصفحة بتترسم في المتصفح).

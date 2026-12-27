@@ -1,45 +1,46 @@
-# 05 — الجرد مقابل مسودة حمولة v0.6
+# 05 — الجرد مقابل مسودة حمولة v0.6 التراكمية
 
-المسودة `config/values/v0.6.draft.json` مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الغرض منها إثبات واحد لواحد: **الـ18 المقررة في الجرد هي اللي في الحمولة، والـ27 غير المقررة برّاها.**
+المسودة `config/values/v0.6.draft.json` مش موقعة، ومش CURRENT، ومفيش كود بيقراها. **والحمولة تراكمية:** بترث `v0.4` وكل اللي قبله، والـ18 المقررة هي **الجزء الخاص بطبقة الحياة** من حمولة v0.6، مش الحمولة كلها. والـ27 غير المقررة مش موجودة في الحمولة أصلاً: لا بمفتاح، ولا بقيمة، ولا بحالة «غير مقرر».
 
 | البند | النتيجة |
 |---|---|
 | صفوف الجرد المقررة | 18 |
-| مدخلات الحمولة | 21 |
-| صفوف مقررة بلا مدخل في الحمولة | 0 |
-| مدخلات في الحمولة بلا صف مقرر | 0 |
+| مدخلات طبقة الحياة في الحمولة | 21 |
+| صفوف مقررة مش لاقية مدخل | 0 |
 | صفوف غير مقررة دخلت الحمولة | 0 |
+| مدخلات مش تابعة لصف مقرر | 0 |
+| مدخلات بقيمة فاضية أو «غير مقرر» | 0 |
 | مدخلات قيمتها مابتطابقش الجرد | 0 |
 
-**18 صف مقرر ← 21 مدخل في الحمولة**، لأن تلات صفوف بتحمل زوج كاملة/خفيفة (عينة الأسر، وعينة المؤسسات، وسقف الطبقة المسمّاة) فكل صف بيتحول لمدخلين.
+**18 صف مقرر ← 21 مدخل**، لأن تلات صفوف بتحمل زوج كاملة/خفيفة (عينة الأسر، وعينة المؤسسات، وسقف الطبقة المسمّاة) فكل صف بيتحول لمدخلين.
 
 ## المقرر اللي في الحمولة
 
-| صف الجرد | البلوك | المفتاح | القيمة |
+| صف الجرد | المسار في الحمولة | القيمة | بره بصمة الهوية؟ |
 |---|---|---|---|
-| نسبة الطلب على الطاقة للإنشاء | formulas | creation_demand_ratio | 1.1 |
-| حد الاستغلال للإغلاق | formulas | closure_utilisation_floor | 0.5 |
-| تكات الاستغلال المنخفض قبل الإغلاق | formulas | closure_low_ticks | 12 |
-| الحد الأدنى لأسر الطبقة | samples | stratum_min_households | 4 |
-| حجم عينة الأسر | samples | household_sample_full | 5000 |
-| حجم عينة الأسر | samples | household_sample_light | 500 |
-| عينة المؤسسات | samples | institution_sample_full | 200 |
-| عينة المؤسسات | samples | institution_sample_light | 40 |
-| سقف الطبقة المسمّاة | samples | named_cap_full | 1205 |
-| سقف الطبقة المسمّاة | samples | named_cap_light | 157 |
-| عدد المستشارين | samples | advisers_per_country | 12 |
-| شرائح العمر | schema | age_bands | 18 |
-| حالات العمل | schema | employment_states | 7 |
-| المهن | schema | professions | 12 |
-| مستويات التعليم | schema | education_levels | 5 |
-| مستويات الصحة | schema | health_levels | 4 |
-| عشرات الدخل | schema | income_deciles | 10 |
-| الأقاليم | schema | regions_typical | 8 |
-| زمن التكة للدولة | performance | tick_ms_per_country | 250 |
-| أنوية التوازي | performance | parallel_cores | 4 |
-| ميزانية التكة | performance | tick_budget_seconds | 90 |
+| نسبة الطلب على الطاقة للإنشاء | formulas.life.creation_demand_ratio | 1.1 | لا |
+| حد الاستغلال للإغلاق | formulas.life.closure_utilisation_floor | 0.5 | لا |
+| تكات الاستغلال المنخفض قبل الإغلاق | formulas.life.closure_low_ticks | 12 | لا |
+| الحد الأدنى لأسر الطبقة | samples.life.stratum_min_households | 4 | لا |
+| حجم عينة الأسر | samples.life.household_sample_full | 5000 | لا |
+| حجم عينة الأسر | samples.life.household_sample_light | 500 | لا |
+| عينة المؤسسات | samples.life.institution_sample_full | 200 | لا |
+| عينة المؤسسات | samples.life.institution_sample_light | 40 | لا |
+| سقف الطبقة المسمّاة | samples.life.named_cap_full | 1205 | لا |
+| سقف الطبقة المسمّاة | samples.life.named_cap_light | 157 | لا |
+| عدد المستشارين | samples.life.advisers_per_country | 12 | لا |
+| شرائح العمر | schema.life.age_bands | 18 | لا |
+| حالات العمل | schema.life.employment_states | 7 | لا |
+| المهن | schema.life.professions | 12 | لا |
+| مستويات التعليم | schema.life.education_levels | 5 | لا |
+| مستويات الصحة | schema.life.health_levels | 4 | لا |
+| عشرات الدخل | schema.life.income_deciles | 10 | لا |
+| الأقاليم | schema.life.regions_typical | 8 | لا |
+| زمن التكة للدولة | performance.tick_ms_per_country | 250 | أيوه |
+| أنوية التوازي | performance.parallel_cores | 4 | أيوه |
+| ميزانية التكة | performance.tick_budget_seconds | 90 | أيوه |
 
-## غير المقرر، ومكانه بره الحمولة
+## غير المقرر: غايب عن الحمولة بالكامل
 
 | صف الجرد | بيمنع إيه |
 |---|---|
