@@ -50,12 +50,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, json.dumps({"error": "not found"}))
 
     def do_POST(self):
-        if self.path != "/tick":
+        if self.path == "/tick":
+            with self.lock:
+                before, after = slice_mod.advance(self.world, self.coefficients, self.record)
+            self._send(200, json.dumps({"before": before, "after": after}, ensure_ascii=False))
+        elif self.path == "/path":
+            # a fresh world every time, so the path is always month 0 to month 12, and nothing is stored
+            with self.lock:
+                body = slice_mod.path(self.record, self.coefficients)
+            self._send(200, json.dumps(body, ensure_ascii=False))
+        else:
             self._send(404, json.dumps({"error": "not found"}))
-            return
-        with self.lock:
-            before, after = slice_mod.advance(self.world, self.coefficients, self.record)
-        self._send(200, json.dumps({"before": before, "after": after}, ensure_ascii=False))
 
     def log_message(self, fmt, *args):
         pass

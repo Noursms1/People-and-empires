@@ -97,6 +97,41 @@ class TheScreenIsTheEngine(unittest.TestCase):
                          "the page carries a digit of its own, so a value could be typed rather than read")
 
 
+class ThePathIsTheEnginesMonths(unittest.TestCase):
+    """Thirteen points: month 0 as the baseline, then one per tick, each the summary of that month."""
+
+    def setUp(self):
+        self.record = slice_mod.load_record()
+
+    def test_the_months_run_from_zero_to_twelve_in_order(self):
+        path = slice_mod.path(self.record, F)
+        self.assertEqual([point["month"] for point in path["points"]], list(range(13)))
+        self.assertEqual(path["first_month"], 0)
+        self.assertEqual(path["last_month"], 12)
+        self.assertTrue(path["session_only"])
+        self.assertEqual([column["key"] for column in path["columns"]], list(slice_mod.INDICATORS))
+
+    def test_every_point_is_what_summary_returns_at_that_month(self):
+        path = slice_mod.path(self.record, F)
+        world = fresh(self.record)                      # stepped here, by the test, month by month
+        for point in path["points"]:
+            self.assertEqual(world["world"]["tick"], point["month"])
+            summary = tick.summary(world, F)
+            self.assertEqual([cell["key"] for cell in point["cells"]], list(slice_mod.INDICATORS))
+            for cell in point["cells"]:
+                self.assertEqual(cell["value"], summary[cell["key"]], (point["month"], cell["key"]))
+                self.assertEqual(cell["text"], slice_mod.text_of(summary[cell["key"]]),
+                                 (point["month"], cell["key"]))
+            if point["month"] != 12:
+                tick.step(world, world["world"]["tick"] + 1)
+
+    def test_a_second_call_starts_from_month_zero_again(self):
+        first = slice_mod.path(self.record, F)
+        second = slice_mod.path(self.record, F)
+        self.assertEqual(first["points"], second["points"])
+        self.assertEqual(second["points"][0]["month"], 0)
+
+
 class TheEndpointsRunTheEngine(unittest.TestCase):
     def setUp(self):
         self.httpd = slice_server.make_server(0, slice_mod.load_record())
@@ -127,8 +162,20 @@ class TheEndpointsRunTheEngine(unittest.TestCase):
 
     def test_the_page_is_served_and_the_button_is_there(self):
         html = self.get("/")
-        self.assertIn("تكة واحدة = شهر واحد", html)
-        self.assertIn("/tick", html)
+        self.assertIn("شغّل الاتناشر شهر", html)
+        self.assertIn("/path", html)
+        self.assertIn("في الذاكرة بس", html)
+        self.assertIn("بيرجع لصفر", html)
+
+    def test_the_path_endpoint_returns_the_same_thirteen_points_every_time(self):
+        request = urllib.request.Request("http://127.0.0.1:%d/path" % self.port, method="POST")
+        with urllib.request.urlopen(request) as response:
+            first = json.loads(response.read().decode("utf-8"))
+        with urllib.request.urlopen(request) as response:
+            second = json.loads(response.read().decode("utf-8"))
+        self.assertEqual([p["month"] for p in first["points"]], list(range(13)))
+        self.assertEqual(first["points"], second["points"])
+        self.assertTrue(first["session_only"])
 
 
 if __name__ == "__main__":

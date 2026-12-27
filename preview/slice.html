@@ -3,111 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>شريحة قابلة للعب: عالم واحد</title>
+<title>شريحة قابلة للعب: مسار الاتناشر شهر</title>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; background: #f7f7f5; color: #16181d;
          font-family: "Melange", "Segoe UI", system-ui, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 28px 18px 56px; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 18px 56px; }
   h1 { font-size: 26px; margin: 0 0 6px; }
   .badge { display: inline-block; background: #fff3cd; border: 1px solid #e2c56a;
            color: #6b4e00; border-radius: 999px; padding: 4px 12px; font-size: 13px; }
-  .note { color: #5a6068; font-size: 14px; line-height: 1.7; margin: 12px 0 20px; }
-  .meta { color: #5a6068; font-size: 13px; margin: 0 0 18px; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px;
-          overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06); table-layout: fixed; }
-  th:first-child, td:first-child { width: 34%; }
-  th, td { padding: 10px 12px; border-bottom: 1px solid #eceef1; text-align: right; font-size: 15px; }
-  th { background: #f1f3f5; font-weight: 600; font-size: 14px; }
-  td.num { font-variant-numeric: tabular-nums; word-break: break-word; }
-  td.digest { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; color: #4a5058; }
-  tr:last-child td { border-bottom: 0; }
+  .note { color: #5a6068; font-size: 14px; line-height: 1.75; margin: 12px 0 0; }
+  .session { color: #7a4a00; background: #fff8e6; border: 1px solid #f0dcae;
+             border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  .meta { color: #5a6068; font-size: 13px; margin: 16px 0 14px; }
+  .wrap { overflow-x: auto; background: #fff; border-radius: 12px;
+          box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #eceef1; text-align: right;
+           font-size: 14px; white-space: nowrap; }
+  th { background: #f1f3f5; font-weight: 600; font-size: 13px; position: sticky; top: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td.month { font-weight: 600; color: #1f6feb; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:first-child td { background: #f7fbff; }
   .actions { margin: 20px 0 8px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   button { font: inherit; font-weight: 600; background: #1f6feb; color: #fff; border: 0;
            border-radius: 10px; padding: 12px 20px; cursor: pointer; }
   button:disabled { background: #9db7d8; cursor: default; }
   #status { color: #5a6068; font-size: 14px; }
-  .after { background: #f2fbf4; }
+  @media (max-width: 620px) {
+    h1 { font-size: 21px; }
+    .wrap { background: transparent; box-shadow: none; overflow: visible; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr { background: #fff; border: 1px solid #e7eaee; border-radius: 12px;
+               margin: 10px 0; padding: 8px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    tbody tr:first-child { background: #f7fbff; border-color: #cfe1f8; }
+    td { display: flex; justify-content: space-between; gap: 12px;
+         border: 0; padding: 5px 0; font-size: 14px; white-space: normal; }
+    td::before { content: attr(data-label); color: #5a6068; font-size: 13px; }
+    td.month { font-size: 16px; border-bottom: 1px solid #eef1f4; padding-bottom: 7px; margin-bottom: 4px; }
+    td.month::before { content: 'الشهر'; color: #1f6feb; font-weight: 600; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>شريحة قابلة للعب: عالم واحد، تكة واحدة</h1>
+  <h1>شريحة قابلة للعب: مسار الاتناشر شهر</h1>
   <p class="badge" id="dummy"></p>
-  <p class="note">معاينة استكشافية: مش المرحلة الأولى، ومش قرار تصميم. مفيش طبقات ولا عوالم سبعة ولا ناس ولا خرائط،
-     ومفيش ميكانيكا ولا رقم تصميم جديد. كل رقم تحت راجع من المحرك نفسه.</p>
+  <p class="note">معاينة استكشافية: مش المرحلة الأولى، ومش قرار تصميم. مفيش طبقات ولا عوالم سبعة ولا ناس
+     ولا خرائط، ومفيش ميكانيكا ولا رقم تصميم جديد. كل رقم في الجدول راجع من المحرك نفسه.</p>
+  <p class="note session">المسار ده في الذاكرة بس: مفيش حاجة بتتحفظ على القرص، ولو السيرفر قام تاني
+     الشهر بيرجع لصفر والمسار بيختفي.</p>
   <p class="meta" id="meta"></p>
 
-  <table>
-    <thead><tr><th>البند</th><th>قبل</th><th>بعد</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
+  <div class="wrap">
+    <table>
+      <thead id="head"></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
 
   <div class="actions">
-    <button id="tick">تكة واحدة = شهر واحد</button>
-    <span id="status"></span>
+    <button id="run">شغّل الاتناشر شهر</button>
+    <span id="status">لسه مفيش مسار: اضغط الزرار.</span>
   </div>
 </main>
 <script>
+const headEl = document.getElementById('head');
 const rowsEl = document.getElementById('rows');
 const statusEl = document.getElementById('status');
-const button = document.getElementById('tick');
+const button = document.getElementById('run');
 const dummyEl = document.getElementById('dummy');
 const metaEl = document.getElementById('meta');
 
-function paint(before, after) {
+function paint(path) {
+  headEl.replaceChildren();
+  const headRow = document.createElement('tr');
+  const monthHead = document.createElement('th');
+  monthHead.textContent = 'الشهر';
+  headRow.append(monthHead);
+  path.columns.forEach(function (column) {
+    const th = document.createElement('th');
+    th.textContent = column.label;
+    headRow.append(th);
+  });
+  headEl.append(headRow);
+
   rowsEl.replaceChildren();
-  before.lines.forEach(function (line, index) {
-    const tr = document.createElement('tr');
-    const name = document.createElement('td');
-    name.textContent = line.label;
-    const was = document.createElement('td');
-    was.className = 'num';
-    was.textContent = line.text;
-    const now = document.createElement('td');
-    now.className = 'num';
-    if (line.key === 'digest') {
-      was.classList.add('digest');
-      now.classList.add('digest');
-    }
-    if (after) {
-      now.textContent = after.lines[index].text;
-      if (after.lines[index].text !== line.text) {
-        now.classList.add('after');
-      }
-    }
-    tr.append(name, was, now);
-    rowsEl.append(tr);
+  path.points.forEach(function (point) {
+    const row = document.createElement('tr');
+    const month = document.createElement('td');
+    month.className = 'month';
+    month.textContent = point.month;
+    row.append(month);
+    point.cells.forEach(function (cell, index) {
+      const value = document.createElement('td');
+      value.className = 'num';
+      value.dataset.label = path.columns[index].label;
+      value.textContent = cell.text;
+      row.append(value);
+    });
+    rowsEl.append(row);
   });
 }
 
-function describe(payload) {
-  dummyEl.textContent = payload.label;
-  metaEl.textContent = 'قيم ' + payload.values_version + ' · ' + payload.states + ' دولة';
+function describe(path) {
+  dummyEl.textContent = path.label;
+  metaEl.textContent = 'قيم ' + path.values_version + ' · ' + path.points.length + ' نقطة على المسار';
 }
-
-function load() {
-  return fetch('/state').then(function (response) { return response.json(); });
-}
-
-load().then(function (state) {
-  describe(state);
-  paint(state, null);
-  statusEl.textContent = 'الشهر ' + state.month;
-});
 
 button.addEventListener('click', function () {
   button.disabled = true;
-  statusEl.textContent = 'بنعمل تكة…';
-  fetch('/tick', { method: 'POST' }).then(function (response) {
+  statusEl.textContent = 'بنشغّل الاتناشر شهر…';
+  fetch('/path', { method: 'POST' }).then(function (response) {
     return response.json();
-  }).then(function (result) {
-    describe(result.after);
-    paint(result.before, result.after);
-    statusEl.textContent = 'اتعملت تكة: من الشهر ' + result.before.month + ' للشهر ' + result.after.month;
+  }).then(function (path) {
+    describe(path);
+    paint(path);
+    statusEl.textContent = 'المسار جاهز: من الشهر ' + path.first_month + ' للشهر ' + path.last_month
+      + ' — في الذاكرة بس، مفيش حاجة اتحفظت.';
     button.disabled = false;
   }).catch(function (error) {
-    statusEl.textContent = 'التكة ماحصلتش: ' + error;
+    statusEl.textContent = 'المسار ماحصلش: ' + error;
     button.disabled = false;
   });
 });

@@ -44,6 +44,10 @@ LABELS = {
 }
 RATIO_DECIMALS = 3
 
+# The five world indicators the slice shows, and the path shows per month.
+INDICATORS = ("pop_bn", "gdp_tn", "sat_mean", "crisis", "unknown_sat")
+PATH_TICKS = 12
+
 
 def coefficients():
     """The coefficients the engine resolves for itself, from config/values."""
@@ -97,6 +101,36 @@ def payload(world, f, record):
         "states": len(world["countries"]),
         "digest": tick.state_hash(world),
         "lines": lines,
+    }
+
+
+def point(world, f):
+    """One point on the path: the month, and the same five indicators, from summary()."""
+    s = tick.summary(world, f)
+    return {"month": world["world"]["tick"],
+            "cells": [_line(key, s[key]) for key in INDICATORS]}
+
+
+def path(record, f, ticks=PATH_TICKS):
+    """Thirteen points: month 0 as the baseline, then one per tick, held in memory only.
+
+    Nothing is written and nothing is read back: a fresh world is built from the record
+    on every call, so the path always starts at month 0.
+    """
+    world = build(record, f)
+    points = [point(world, f)]
+    for _ in range(ticks):
+        tick.step(world, world["world"]["tick"] + 1)
+        points.append(point(world, f))
+    return {
+        "dummy": record["world"]["dummy"],
+        "label": record["world"].get("label"),
+        "values_version": (record["world"].get("values") or {}).get("version"),
+        "session_only": True,
+        "columns": [{"key": key, "label": LABELS[key]} for key in INDICATORS],
+        "points": points,
+        "first_month": points[0]["month"],
+        "last_month": points[-1]["month"],
     }
 
 
