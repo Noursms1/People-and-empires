@@ -34,5 +34,14 @@ def build(codes, field_names, seed=7, unknown_rate=0.07, reference_year=2025):
             value = rnd.uniform(lo, hi)
             year = reference_year if rnd.random() < 0.75 else reference_year - rnd.choice([1, 1, 2, 3])
             per[name] = (round(value, 2), year)
+        # keep the dummy readings internally consistent: GDP from income per head,
+        # and trade from a plausible openness ratio. Random-but-consistent, still dummy.
+        pop = per.get("pop_total", (None, None))[0]
+        gdppc = per.get("gdp_per_capita", (None, None))[0]
+        if pop and gdppc:
+            gdp = pop * gdppc
+            per["gdp_nominal"] = (round(gdp, 2), per["gdp_per_capita"][1])
+            per["trade_flows"] = (round(gdp * rnd.uniform(0.2, 1.4), 2), per["gdp_nominal"][1])
+            per["service_spend_pc"] = (round(gdppc * rnd.uniform(0.05, 0.22), 2), per["gdp_per_capita"][1])
         readings[code] = per
     return readings
