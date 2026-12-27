@@ -282,6 +282,10 @@ def occurrences(text):
         if raw.startswith("---") or SKIP_LINE.match(raw) or raw.startswith("| # |"):
             continue
         in_table = raw.startswith("| ")
+        row_label = ""
+        if in_table:
+            cells = [c.strip() for c in raw.strip().strip("|").split("|")]
+            row_label = cells[0] if cells else ""
         line = LIST_MARK.sub("", raw.translate(MARKS))
         line = re.sub(r"^\| \d+ \|", "| |", line)
         line = re.sub(r"\d{1,2}:\d{2}", "", line)
@@ -334,7 +338,7 @@ def occurrences(text):
                     break
             out.append({"token": tok, "section": section, "meaning": meaning, "class": cls,
                         "snippet": line.strip()[:80], "full": line.strip(), "in_table": in_table,
-                        "source": source})
+                        "row_label": row_label, "source": source})
     return out
 
 
@@ -378,15 +382,19 @@ def main():
                 value_owner.setdefault(tok, []).append(name)
     occ = occurrences(text)
     for o in occ:
-        if o["class"] != "inventory":
-            o["inventory_row"] = "—"
-        elif o["in_table"]:
-            o["inventory_row"] = "صف الجدول نفسه"
-        else:
+        # the row the number sits in wins; then the row whose value carries it, preferring the one its
+        # meaning names. The ownership gap is counted, not hidden.
+        owner = None
+        if o.get("row_label") and o["row_label"] in inv:
+            owner = o["row_label"]
+        if not owner:
             owners = value_owner.get(o["token"], [])
-            # one owner only: prefer the row whose meaning the occurrence's sense names
-            pick = [n for n in owners if o["meaning"] and o["meaning"] in n] or owners[:1]
-            o["inventory_row"] = pick[0] if pick else "—"
+            named = [n for n in owners if o["meaning"] and o["meaning"] in n]
+            if named:
+                owner = named[0]
+            elif len(owners) == 1:
+                owner = owners[0]
+        o["inventory_row"] = owner or "—"
     untyped = [o for o in occ if not o["class"]]
     by_class, by_token = {}, {}
     for o in occ:
@@ -426,6 +434,7 @@ def main():
                           for t, v in sorted(by_token.items()) if len(v["meanings"]) > 1],
         "untyped": untyped,
         "inventory_rows": len(inv),
+        "owner_missing": sum(1 for o in occ if o["inventory_row"] == "—"),
         "rows": occ,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
