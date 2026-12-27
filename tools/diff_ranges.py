@@ -10,7 +10,7 @@ RANGES = [
     ("النطاق ٠: اللي قراه قبل أي تعديل", "b21ba2b", None),
     ("النطاق ١: الثمانية والتشديدين", "b21ba2b", "2730c72"),
     ("النطاق ٢: السبعة عوالم لما اتقررت", "2730c72", "1477f46"),
-    ("النطاق ٣: من 1477f46 للالتزام الحالي (الـ58 صف، حجب المرحلة ١، الأقاليم، توزيع الفئات، معامل الأسرة)", "1477f46", "HEAD"),
+    ("النطاق ٣: من 1477f46 للالتزام الحالي (الـ%d صف، حجب المرحلة ١، الأقاليم، توزيع الفئات، معامل الأسرة)", "1477f46", "HEAD"),
 ]
 PATHS = ["docs/life-plan-design.md"]
 
@@ -19,10 +19,24 @@ def git(*args):
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True).stdout
 
 
+def inventory_rows(path):
+    """The row count is read from the document, never written by hand in a label."""
+    n = 0
+    for line in open(path, encoding="utf-8"):
+        if line.startswith("| ") and line.count("|") >= 7:
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c) == 7 and not c[0].startswith("الثابت"):
+                n += 1
+    return n
+
+
 def main():
     head = git("rev-parse", "HEAD").strip()
+    rows = inventory_rows(os.path.join(ROOT, "docs", "life-plan-design.md"))
     out = []
     for label, a, b in RANGES:
+        if "%d" in label:
+            label = label % rows
         a_full = git("rev-parse", a).strip()
         b_full = head if b in (None, "HEAD") else git("rev-parse", b).strip()
         if b is None:

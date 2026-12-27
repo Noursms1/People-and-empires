@@ -33,14 +33,24 @@ def cells(line):
     return [c.strip() for c in line.strip("|").split("|")]
 
 
+
+def is_undecided(cell):
+    """A status counts as undecided when it contains غير مقرر, note or no note.
+
+    غير مقرر contains مقرر, so this test comes first and decided is its negation. One function for the
+    question, used by the totals and by the reconciliation, so the two cannot drift apart again.
+    """
+    return "غير مقرر" in cell
+
+
 def main():
     # the suite runs before anything is written, so the tree it records is the clean one at HEAD
     tc = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
                                    capture_output=True, text=True).stdout)
     text = open(DOC, encoding="utf-8").read()
     rows = inventory(text)
-    decided = [r for r in rows if "غير مقرر" not in cells(r)[2]]
-    undecided = [r for r in rows if "غير مقرر" in cells(r)[2]]
+    decided = [r for r in rows if not is_undecided(cells(r)[2])]
+    undecided = [r for r in rows if is_undecided(cells(r)[2])]
 
     # 02 — inventory
     types, blocks = {}, {}
@@ -110,9 +120,9 @@ def main():
         "معدلات تكوين الأسر": "حكم «الانتقائيات مصفوفات معاملات»: تكوين الأسر كان وصف، مش معامل.",
         "مصفوفة حراك الدخل": "حكم «الانتقائيات مصفوفات معاملات»: الحراك كان مذكور كسلوك، مش كمصفوفة ليه صف.",
     }
-    decided_added = [r for r in added_rows if r[2] != "غير مقرر"]
-    undecided_added = [r for r in added_rows if r[2] == "غير مقرر"]
-    old_decided = [r for r in old_rows if r[2] != "غير مقرر"]
+    decided_added = [r for r in added_rows if not is_undecided(r[2])]
+    undecided_added = [r for r in added_rows if is_undecided(r[2])]
+    old_decided = [r for r in old_rows if not is_undecided(r[2])]
     out += ["", "## من 45 لـ57: الاتناشر صف اللي اتضافوا بالاسم", "",
             "الجدول ده مولّد من الفرق بين جدول المستند عند `b21ba2b` وجدوله عند الـHEAD، مش مكتوب بإيد. وده حساب الاتناشر صف اللي وصلوا الجرد لـ57، مش حساب الصف 58 اللي اتضاف بعديهم كفجوة مفتوحة، فالاتناشر لسه اثناشر والـ57 لسه 57 في السطر ده. الصفوف الـ45 كانت 18 مقررة و27 غير مقررة، والـ12 اللي اتضافوا واحد منهم مقرر و11 غير مقررين، فالحساب بيقفل: 45 + 12 = 57، و18 + 1 = 19، و27 + 11 = 38.", "",
             "| البند | الحساب |", "|---|---|",
