@@ -126,8 +126,9 @@ def main():
     value_mismatch = []
     for r in decided:
         c = cells(r)
+        row_text = (c[1] + " " + c[2]).replace(",", "")
         for e in by_name.get(c[0], []):
-            if str(e["value"]) not in c[2].replace(",", ""):
+            if str(e["value"]) not in row_text:
                 value_mismatch.append({"doc_name": c[0], "payload": e["value"], "inventory": c[2]})
     out = ["# 05 — الجرد مقابل مسودة حمولة v0.6 التراكمية", "",
            "المسودة `config/values/v0.6.draft.json` مش موقعة، ومش CURRENT، ومفيش كود بيقراها. **والحمولة تراكمية:** بترث `v0.4` وكل اللي قبله، والـ18 المقررة هي **الجزء الخاص بطبقة الحياة** من حمولة v0.6، مش الحمولة كلها. والـ27 غير المقررة مش موجودة في الحمولة أصلاً: لا بمفتاح، ولا بقيمة، ولا بحالة «غير مقرر».", "",
@@ -154,9 +155,21 @@ def main():
              "null_values": null_values, "value_mismatch": value_mismatch}, ensure_ascii=False, indent=2), "```"]
     open(os.path.join(OUT, "05-payload-draft.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-    print("02 rows=%d decided=%d undecided=%d | 03 occurrences=%d untyped=%d | 05 life_entries=%d missing=%d leaked=%d foreign=%d null=%d" % (
+    # 01b — where each ruling's change actually happened, read out of four commits
+    scope = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "ruling_scope.py")],
+                                      capture_output=True, text=True).stdout)
+    out = ["# 01-ب — نطاق كل حكم: قبل النطاق، أو في أنهي نطاق اتغير", "",
+           "مولّد من `tools/ruling_scope.py`. لكل حكم مسبار نصي، والمسبار بيتقرأ من أربع التزامات: `b21ba2b` (اللي قراه)، و`2730c72`، و`1477f46`، والالتزام الحالي. فالتقسيم مش من الذاكرة.", "",
+           "| الحكم | نطاقه | في المستند دلوقتي | في الصفحة دلوقتي |", "|---|---|---|---|"]
+    for r in scope["rows"]:
+        out.append("| %s | %s | %s | %s |" % (r["ruling"], r["where"], "أيوه" if r["in_document_now"] else "لأ",
+                                               "أيوه" if r["in_page_now"] else "لأ"))
+    open(os.path.join(OUT, "01-ruling-scope.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+
+    print("02 rows=%d decided=%d undecided=%d | 03 occurrences=%d untyped=%d misclassified=%d | 05 life_entries=%d missing=%d leaked=%d foreign=%d null=%d mismatch=%d" % (
         len(rows), len(decided), len(undecided), rep["occurrences"], len(rep["untyped"]),
-        len(entries), len(missing), len(leaked), len(foreign), len(null_values)))
+        len(rep.get("misclassified", [])), len(entries), len(missing), len(leaked), len(foreign),
+        len(null_values), len(value_mismatch)))
     return 1 if (missing or leaked or foreign or null_values or value_mismatch or rep["untyped"]) else 0
 
 
