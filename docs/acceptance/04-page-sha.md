@@ -27,7 +27,7 @@ sha=2c79115b10695c7140f78b31bc71fdd1f400eae8 doc=1477f46a78782015c758a6b54b574d6
 | sha المستند اللي على الصفحة | `1477f46a78782015c758a6b54b574d6cda1819a7` |
 | الـHEAD المدفوع وقت النشر | `2c79115b10695c7140f78b31bc71fdd1f400eae8` |
 
-`git diff --stat 2c79115..HEAD` لازم يطلع ملفات `docs/acceptance/` بس، وblob المستند واحد:
+**والالتزامات اللي بعد البناء ماغيرتش المستند ولا مصدر الصفحة:** `git diff --stat 2c79115..HEAD` بيطلع `docs/acceptance/` والمسودة `config/values/v0.6.draft.json` وسكربتات الفحص `tools/*.py` — مفيش مستند ولا `page/src/` فيهم، و`git diff --stat 2c79115..HEAD -- page/src/` فاضي، وblob المستند عند `HEAD` لسه `fc32f1f3…`. وblob المستند واحد في التزام المستند وفي التزام البناء:
 
 ```
 $ git merge-base --is-ancestor 1477f46 2c79115 && echo "ancestor: yes"
