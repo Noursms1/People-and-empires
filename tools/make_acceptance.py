@@ -124,7 +124,7 @@ def inventory_md(text):
     undecided_added = [r for r in added_rows if is_undecided(r[2])]
     old_decided = [r for r in old_rows if not is_undecided(r[2])]
     # the twelve that took the inventory from 45 to 57, and the rows added after that, both computed:
-    # the twelve are the added rows already present at 368812f, the rest came later.
+    # the twelve are the added rows already present at a23b0e3, the first commit whose table has 57 rows.
     names_at_57 = {r[0] for r in doc_rows("a23b0e3")}  # the commit where the inventory first reached 57 rows
     twelve = [r for r in added_rows if r[0] in names_at_57]
     after = [r for r in added_rows if r[0] not in names_at_57]
