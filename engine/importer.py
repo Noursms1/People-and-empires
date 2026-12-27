@@ -1,6 +1,8 @@
 """The importer, and the four things it refuses."""
 import csv
 
+from .derive import gdp_per_capita, satisfaction_scores
+
 REQUIRED_FIELD_COLUMNS = ["subsystem", "field", "unit", "source", "measured_year",
                           "definition", "kind", "missing_rule", "conversion"]
 REQUIRED_CATALOGUE_COLUMNS = ["code", "name_ar", "name_en", "region"]
@@ -70,6 +72,32 @@ def in_window(year, reference_year, window=2):
     return year is not None and (reference_year - window) <= year <= reference_year
 
 
+def derive_pass(fields):
+    """Fill the derived fields that have inputs. Anything without inputs stays unknown."""
+    raw = lambda k: (fields[k]["raw"] if k in fields and "raw" in fields[k] else None)
+    gdppc, why = gdp_per_capita(raw("gdp_nominal"), raw("pop_total"))
+    if gdppc is None:
+        fields["gdp_per_capita"] = {"derived": True, "unknown": True, "reason": why}
+    else:
+        fields["gdp_per_capita"] = {"derived": True, "computed": gdppc,
+                                    "formula": "gdp_nominal / pop_total"}
+    parts, sat, missing, coverage = satisfaction_scores(
+        kcal=raw("food_supply_kcal"), unemployment=raw("unemployment"),
+        institutions=raw("institutions"), tax_burden=raw("tax_burden"),
+        freedoms=raw("freedoms_index"), gdppc=gdppc,
+        inflation=raw("inflation_cpi"))
+    if sat is None:
+        fields["satisfaction"] = {"derived": True, "unknown": True, "coverage": 0.0,
+                                  "missing": missing,
+                                  "reason": "no satisfaction input available"}
+    else:
+        fields["satisfaction"] = {"derived": True, "computed": sat,
+                                  "formula": "weighted seven scores, renormalised",
+                                  "coverage": coverage, "missing": missing,
+                                  "components": {k: v for k, v in parts.items() if v is not None}}
+    return fields
+
+
 def import_world(catalogue_rows, field_spec, readings, reference_year):
     """Build country records. A missing reading is unknown, never zero."""
     countries = []
@@ -78,6 +106,22 @@ def import_world(catalogue_rows, field_spec, readings, reference_year):
         given = readings.get(code, {})
         fields = {}
         for name, spec in field_spec.items():
+            # A derived field is never imported as data: it is computed by the tick
+            # from its inputs. Importing a reading for it is what let an imported
+            # satisfaction number sit next to a computed one.
+            if spec["kind"] == "derived":
+                fields[name] = {"derived": True, "status": "computed_by_tick",
+                                "source": spec["source"], "unit": spec["unit"]}
+                continue
+            if spec["kind"] == "design":
+                entry = given.get(name)
+                if entry is None or entry[0] is None:
+                    fields[name] = {"design": None, "unknown": True,
+                                    "reason": "no design value for this country"}
+                else:
+                    fields[name] = {"design": entry[0], "unit": spec["unit"],
+                                    "source": spec["source"], "year": None}
+                continue
             entry = given.get(name)
             if entry is None:
                 fields[name] = {"unknown": True, "reason": "no reading for this country"}
@@ -86,7 +130,7 @@ def import_world(catalogue_rows, field_spec, readings, reference_year):
             if value is None:
                 fields[name] = {"unknown": True, "reason": "reading is empty"}
                 continue
-            if spec["kind"] != "design" and not in_window(year, reference_year):
+            if not in_window(year, reference_year):
                 fields[name] = {
                     "unknown": True,
                     "reason": f"reading year {year} is outside {reference_year}-2..{reference_year}",
@@ -99,6 +143,8 @@ def import_world(catalogue_rows, field_spec, readings, reference_year):
                 "year": year,
                 "kind": spec["kind"],
             }
+        if "satisfaction" in field_spec:
+            derive_pass(fields)
         countries.append({
             "code": code,
             "name_ar": row["name_ar"],
@@ -110,8 +156,22 @@ def import_world(catalogue_rows, field_spec, readings, reference_year):
 
 
 def missing_report(countries, field_spec):
-    """Unknown counts per field, separately, never a single total."""
+    """Unknown counts per raw field, separately, never a single total.
+
+    Derived fields are not counted here: they are not readings, so they cannot be
+    missing. What the tick could not compute is reported by the tick itself.
+    """
     out = {}
-    for name in field_spec:
-        out[name] = sum(1 for c in countries if c["fields"][name].get("unknown"))
+    for name, spec in field_spec.items():
+        def missing(entry):
+            if entry.get("unknown"):
+                return True
+            if entry.get("derived"):
+                return "computed" not in entry          # derived but nothing to compute it from
+            return False
+        out[name] = sum(1 for c in countries if missing(c["fields"][name]))
     return out
+
+
+def derived_fields(field_spec):
+    return [n for n, s in field_spec.items() if s["kind"] == "derived"]

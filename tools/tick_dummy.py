@@ -1,0 +1,54 @@
+"""Run the DUMMY world forward and print what the tick could and could not compute."""
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from engine import importer, tick, values as value_mod  # noqa: E402
+from tools import make_dummy_data  # noqa: E402
+
+REFERENCE_YEAR = 2025
+
+
+def build():
+    resolved = value_mod.resolve()
+    spec = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
+    catalogue = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"),
+                                       resolved["values"]["world"]["catalogue"])
+    readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
+    countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR)
+    record = {"world": {"dummy": True, "values": value_mod.world_stamp(resolved, commit_sha=None, tick=0)},
+              "countries": countries}
+    codes = [c["code"] for c in countries]
+    return tick.build_world(record, set(codes[:resolved["values"]["world"]["full_seats"]]))
+
+
+def main(ticks=12):
+    world = build()
+    start_pop = {c.code: c.pop for c in world["countries"]}
+    start = tick.summary(world)
+    print("WORLD: DUMMY (fixture, not a balance result)")
+    for t in range(1, ticks + 1):
+        tick.step(world, t)
+    end = tick.summary(world)
+    print("ticks       ", ticks)
+    print("population  ", "%.1f bn -> %.1f bn" % (start["pop_bn"], end["pop_bn"]))
+    print("output      ", "%.0f tn -> %.0f tn" % (start["gdp_tn"], end["gdp_tn"]))
+    print("satisfaction", "mean %.2f -> %.2f, unknown %d -> %d"
+          % (start["sat_mean"], end["sat_mean"], start["unknown_sat"], end["unknown_sat"]))
+    cov = end["satisfaction_coverage"]
+    print("coverage    ", "full %d, partial %d, mean %.1f/100" % (cov["full"], cov["partial"], cov["mean"]))
+    print("missing     ", ", ".join("%s=%d" % kv for kv in cov["missing_components"].items()))
+    moved = sum(1 for c in world["countries"] if c.pop is not None and c.pop != start_pop[c.code])
+    print("population moved in", moved, "of", len(world["countries"]), "countries")
+    print("state       ", "legitimacy known %d, stability known %d"
+          % (sum(1 for c in world["countries"] if c.legit is not None),
+             sum(1 for c in world["countries"] if c.stab is not None)))
+    print("digest      ", tick.state_hash(world)[:16])
+    print("sample log  ", " | ".join(world["countries"][0].log[:3]))
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 12)

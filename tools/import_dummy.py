@@ -11,8 +11,10 @@ from engine import importer, values as value_mod  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 REFERENCE_YEAR = 2025
-ITEMS = {"pop_total": 0.30, "gdp_nominal": 0.30, "trade_flows": 0.20,
-         "mil_spend_gdp": 0.10, "net_migration": 0.10}
+# the values file names the five founding items; the field map names the columns
+ITEM_FIELDS = {"population": "pop_total", "gdp_nominal": "gdp_nominal",
+               "trade_openness": "trade_flows", "military_spend": "mil_spend_gdp",
+               "net_migration": "net_migration"}
 
 
 def percentile_scores(countries, item):
@@ -23,13 +25,14 @@ def percentile_scores(countries, item):
     return {code: (i + 1) / n for i, (code, _) in enumerate(vals)} if n else {}
 
 
-def founding_score(countries):
-    percents = {item: percentile_scores(countries, item) for item in ITEMS}
+def founding_score(countries, items):
+    percents = {ITEM_FIELDS[n]: percentile_scores(countries, ITEM_FIELDS[n]) for n in items}
     scores = {}
     for c in countries:
         total, weight = 0.0, 0.0
-        for item, w in ITEMS.items():
-            p = percents[item].get(c["code"])
+        for item, w in items.items():
+            field = ITEM_FIELDS[item]
+            p = percents[field].get(c["code"])
             if p is None:
                 continue                      # unknown: excluded, weights renormalise
             total += w * min(1.0, p)
@@ -56,7 +59,14 @@ def main():
     readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
     countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR)
     missing = importer.missing_report(countries, spec)
-    scores = founding_score(countries)
+    fs = resolved["values"]["founding_score"]
+    items = fs["items"]
+    scores = founding_score(countries, items)
+    undefined = [code for code, s in scores.items() if s is None]
+    limit = 0.10 * len(countries)
+    if len(undefined) > limit:
+        raise SystemExit("refused: %d of %d have no founding score, over the 10%% limit in %s"
+                         % (len(undefined), len(countries), resolved["version"]))
 
     stamp = value_mod.world_stamp(
         resolved,
@@ -84,6 +94,16 @@ def main():
     print("catalogue   ", len(countries), "countries,", len(spec), "fields, reference year", REFERENCE_YEAR)
     print("unknowns    ", sum(missing.values()), "of", len(countries) * len(spec), "readings")
     print("per field   ", ", ".join(f"{k}={v}" for k, v in list(missing.items())[:6]), "...")
+    print("founding    ", "missing per item:",
+          ", ".join("%s=%d" % (name, sum(1 for c in countries
+                                         if c["fields"][ITEM_FIELDS[name]].get("unknown")))
+                    for name in items),
+          "| undefined:", len(undefined), "of", len(countries))
+    covs = [c["fields"]["satisfaction"].get("coverage") for c in countries]
+    print("satisfaction", "unknown:",
+          sum(1 for c in countries if c["fields"]["satisfaction"].get("unknown")),
+          "| coverage mean %.1f/100, full %d of %d"
+          % (sum(covs) / len(covs), sum(1 for v in covs if v >= 99.9), len(covs)))
     ranked = sorted(((s, c) for c, s in scores.items() if s is not None), reverse=True)[:12]
     names = {c["code"]: c["name_ar"] for c in countries}
     print("first 12 by founding score on DUMMY data:")
