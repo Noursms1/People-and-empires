@@ -10,11 +10,13 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import derive, importer, tick  # noqa: E402
+from engine import derive, formulas, importer, tick, values  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 SPEC = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
 CAT = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"), 195)
+
+FORMULAS = formulas.coefficients(values.resolve()["values"])
 
 
 ONE = [{"code": "TST", "name_ar": "اختبار", "name_en": "Test", "region": "test"}]
@@ -30,23 +32,23 @@ def one_country(**over):
                 for name, value in BASE.items()}
     for name, value in over.items():
         readings[name] = (value, 2025) if value is not None else (None, None)
-    countries = importer.import_world(ONE, SPEC, {"TST": readings}, 2025)
+    countries = importer.import_world(ONE, SPEC, {"TST": readings}, 2025, FORMULAS)
     record = countries[0]
     # an initial state by hand: legitimacy, opposition and stability have no source in
     # the field map yet, so a test that needs them states them as a test assumption.
     for name, value in (("legitimacy", 55.0), ("opposition", 40.0), ("stability", 60.0)):
         record["fields"][name] = {"derived": True, "computed": value, "note": "test initial value"}
     world = tick.build_world({"world": {"dummy": True, "values": {"version": "t", "sha256": "x"}},
-                              "countries": [record]}, {"TST"})
+                              "countries": [record]}, {"TST"}, FORMULAS)
     return world, world["countries"][0]
 
 
 def build():
     readings = make_dummy_data.build([r["code"] for r in CAT], list(SPEC))
-    countries = importer.import_world(CAT, SPEC, readings, 2025)
+    countries = importer.import_world(CAT, SPEC, readings, 2025, FORMULAS)
     record = {"world": {"dummy": True, "values": {"version": "t", "sha256": "x"}},
               "countries": countries}
-    return countries, tick.build_world(record, set(c["code"] for c in countries[:100]))
+    return countries, tick.build_world(record, set(c["code"] for c in countries[:100]), FORMULAS)
 
 
 class UnknownStaysUnknown(unittest.TestCase):
@@ -87,7 +89,7 @@ class UnknownStaysUnknown(unittest.TestCase):
         record = {"world": {"dummy": True, "values": {"version": "t", "sha256": "x"}},
                   "countries": [{"code": "TST", "name_ar": "اختبار", "name_en": "Test",
                                  "region": "test", "fields": fields}]}
-        world = tick.build_world(record, {"TST"})
+        world = tick.build_world(record, {"TST"}, FORMULAS)
         victim = world["countries"][0]
         self.assertIsNone(victim.sat)
         for t in range(1, 4):
@@ -100,7 +102,7 @@ class UnknownStaysUnknown(unittest.TestCase):
         sat = countries[0]["fields"]["satisfaction"]
         self.assertIn("coverage", sat)
         self.assertIn("missing", sat)
-        expected = round(100 * sum(w for k, w in derive.WEIGHTS.items()
+        expected = round(100 * sum(w for k, w in derive.weights(FORMULAS).items()
                                    if k not in sat["missing"]), 1)
         self.assertEqual(sat["coverage"], expected)
         self.assertLessEqual(sat["coverage"], 100.0)
@@ -109,7 +111,7 @@ class UnknownStaysUnknown(unittest.TestCase):
         _, world = build()
         tick.step(world, 1)
         self.assertIn("coverage", world["countries"][0].log[-1])
-        cov = tick.summary(world)["satisfaction_coverage"]
+        cov = tick.summary(world, FORMULAS)["satisfaction_coverage"]
         self.assertEqual(cov["full"] + cov["partial"], len(world["countries"]))
         self.assertEqual(cov["partial"], sum(1 for c in world["countries"] if c.sat is not None))
         self.assertTrue(cov["missing_components"])

@@ -7,9 +7,11 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import importer, runner, store, tick  # noqa: E402
+from engine import formulas, importer, runner, store, tick, values  # noqa: E402
 
 SPEC = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
+
+FORMULAS = formulas.coefficients(values.resolve()["values"])
 CAT = [{"code": c, "name_ar": c, "name_en": c, "region": "test"} for c in ("AAA", "BBB", "CCC")]
 READINGS = {c: {"pop_total": (50e6 + i * 1e6, 2025), "gdp_nominal": (5e11 + i * 1e10, 2025),
                 "food_supply_kcal": (2400.0 + i * 20, 2025), "unemployment": (8.0 + i, 2025),
@@ -20,10 +22,10 @@ READINGS = {c: {"pop_total": (50e6 + i * 1e6, 2025), "gdp_nominal": (5e11 + i * 
 
 
 def build():
-    countries = importer.import_world(CAT, SPEC, READINGS, 2025)
+    countries = importer.import_world(CAT, SPEC, READINGS, 2025, FORMULAS)
     record = {"world": {"dummy": True, "values": {"version": "v0.3", "sha256": "abc"}},
               "countries": countries}
-    return tick.build_world(record, {"AAA"})
+    return tick.build_world(record, {"AAA"}, FORMULAS)
 
 
 class RunnerLoop(unittest.TestCase):

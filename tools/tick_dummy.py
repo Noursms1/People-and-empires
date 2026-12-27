@@ -8,37 +8,44 @@ sys.path.insert(0, ROOT)
 
 import tempfile
 
-from engine import importer, runner, store, tick, values as value_mod  # noqa: E402
+from engine import formulas as formula_mod, importer, runner, store, tick, values as value_mod  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 REFERENCE_YEAR = 2025
+WORLD_SEED = 20261227   # a world-creation input, not a formula coefficient
 
 
 def build():
     resolved = value_mod.resolve()
+    f = formula_mod.coefficients(resolved["values"])
     spec = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
     catalogue = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"),
                                        resolved["values"]["world"]["catalogue"])
     readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
-    countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR)
+    countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR, f)
     record = {"world": {"dummy": True, "values": value_mod.world_stamp(resolved, commit_sha=None, tick=0)},
               "countries": countries}
     codes = [c["code"] for c in countries]
-    return tick.build_world(record, set(codes[:resolved["values"]["world"]["full_seats"]]))
+    world = tick.build_world(record, set(codes[:resolved["values"]["world"]["full_seats"]]), f,
+                             seed=WORLD_SEED)
+    return world, f
 
 
 def main(ticks=12):
-    world = build()
+    world, f = build()
     path = os.path.join(tempfile.mkdtemp(), "dummy-world.db")
     db = store.Store(path, "dummy", world["world"]["values"]["version"],
                      world["world"]["values"]["sha256"], seed=world["world"]["seed"])
     loop = runner.Runner(db, world)
+    resolved = value_mod.resolve()
     print("store       ", path)
+    print("values      ", resolved["version"], resolved["sha256"][:16],
+          "| signed:", resolved["values"].get("signed") or "awaiting signature")
     start_pop = {c.code: c.pop for c in world["countries"]}
-    start = tick.summary(world)
+    start = tick.summary(world, f)
     print("WORLD: DUMMY (fixture, not a balance result)")
     loop.run(ticks)
-    end = tick.summary(world)
+    end = tick.summary(world, f)
     print("ticks run   ", loop.tick_no, "| log rows", db.log_count(), "| last snapshot", db.last_tick())
     print("ticks       ", ticks)
     print("population  ", "%.1f bn -> %.1f bn" % (start["pop_bn"], end["pop_bn"]))

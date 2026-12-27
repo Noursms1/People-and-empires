@@ -7,9 +7,11 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import importer, store, tick  # noqa: E402
+from engine import formulas, importer, store, tick, values  # noqa: E402
 
 SPEC = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
+
+FORMULAS = formulas.coefficients(values.resolve()["values"])
 CAT = [{"code": "TST", "name_ar": "اختبار", "name_en": "Test", "region": "test"}]
 READINGS = {"TST": {"pop_total": (50e6, 2025), "gdp_nominal": (5e11, 2025),
                     "food_supply_kcal": (2400.0, 2025), "unemployment": (8.0, 2025),
@@ -19,10 +21,10 @@ READINGS = {"TST": {"pop_total": (50e6, 2025), "gdp_nominal": (5e11, 2025),
 
 
 def world():
-    countries = importer.import_world(CAT, SPEC, READINGS, 2025)
+    countries = importer.import_world(CAT, SPEC, READINGS, 2025, FORMULAS)
     record = {"world": {"dummy": True, "values": {"version": "v0.3", "sha256": "abc"}},
               "countries": countries}
-    return tick.build_world(record, {"TST"})
+    return tick.build_world(record, {"TST"}, FORMULAS)
 
 
 class Persistence(unittest.TestCase):

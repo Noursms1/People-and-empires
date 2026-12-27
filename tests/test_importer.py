@@ -7,7 +7,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import importer  # noqa: E402
+from engine import formulas, importer, values  # noqa: E402
 
 CAT = os.path.join(ROOT, "data", "catalogue.csv")
 FIELDS = os.path.join(ROOT, "data", "fields.csv")
@@ -67,6 +67,9 @@ class ImporterRefusals(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "field_spec_year")
 
 
+F = formulas.coefficients(values.resolve()["values"])
+
+
 class ImportRules(unittest.TestCase):
     def setUp(self):
         self.spec = importer.load_field_spec(FIELDS)
@@ -74,21 +77,21 @@ class ImportRules(unittest.TestCase):
 
     def test_missing_reading_is_unknown_never_zero(self):
         readings = {self.cat[0]["code"]: {"pop_total": (None, None)}}
-        countries = importer.import_world(self.cat, self.spec, readings, 2025)
+        countries = importer.import_world(self.cat, self.spec, readings, 2025, F)
         first = countries[0]["fields"]["pop_total"]
         self.assertTrue(first["unknown"])
         self.assertNotIn("raw", first)
 
     def test_reading_outside_the_window_is_unknown(self):
         readings = {self.cat[0]["code"]: {"pop_total": (5.0e6, 2019)}}
-        countries = importer.import_world(self.cat, self.spec, readings, 2025)
+        countries = importer.import_world(self.cat, self.spec, readings, 2025, F)
         entry = countries[0]["fields"]["pop_total"]
         self.assertTrue(entry["unknown"])
         self.assertIn("outside", entry["reason"])
 
     def test_reading_inside_the_window_keeps_source_and_year(self):
         readings = {self.cat[0]["code"]: {"pop_total": (5.0e6, 2024)}}
-        countries = importer.import_world(self.cat, self.spec, readings, 2025)
+        countries = importer.import_world(self.cat, self.spec, readings, 2025, F)
         entry = countries[0]["fields"]["pop_total"]
         self.assertEqual(entry["raw"], 5.0e6)
         self.assertEqual(entry["year"], 2024)
@@ -96,7 +99,7 @@ class ImportRules(unittest.TestCase):
 
     def test_missing_report_is_per_field(self):
         readings = {self.cat[0]["code"]: {"pop_total": (1.0, 2025)}}
-        countries = importer.import_world(self.cat, self.spec, readings, 2025)
+        countries = importer.import_world(self.cat, self.spec, readings, 2025, F)
         report = importer.missing_report(countries, self.spec)
         self.assertEqual(report["pop_total"], 194)
         self.assertEqual(len(report), len(self.spec))

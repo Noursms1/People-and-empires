@@ -5,7 +5,8 @@
 ## اللي في الشجرة
 
 ```
-config/values/          الأرقام الموقّعة. CURRENT بيسمّي النسخة، وlocks.json بيحفظ بصمة كل نسخة.
+config/values/          الأرقام. CURRENT بيسمّي النسخة، وlocks.json بيحفظ بصمة كل نسخة.
+                        v0.4 فيها بلوك formulas: كل معامل معادلة باسمه ووحدته ومعناه.
 docs/FIELD-MAP.md       خريطة الحقول: 62 حقل، لكل واحد وحدة ومصدر وسنة وتعريف ونوع وتحويل.
 docs/founding-score.md  حقول المجموع التأسيسي الخمسة اللي بتحدد أول 100 مقعد.
 docs/alternatives.md    البدائل المفتوحة وأثر كل بديل.
@@ -15,14 +16,15 @@ docs/formula-constants.md    الأرقام اللي لسه في الكود وم
 data/catalogue.csv      الـ195 بالاسم والكود والمنطقة.
 data/fields.csv         نفس الـ62 حقل بصيغة يقراها المستورد.
 engine/values.py        بيقرا CURRENT مرة واحدة، ويتحقق من البصمة.
+engine/formulas.py      بيقرا معاملات المعادلات من ملف القيم. مفيش معامل في الكود.
 engine/importer.py      المستورد، والأربع حاجات اللي بيرفضها.
 engine/derive.py        الحقول المشتقة: بتتحسب من مدخلاتها، ومابتتقراش.
 engine/tick.py          التكة: شهر واحد، طبقتين، حتمية.
 engine/store.py         التخزين: سجل تكة ملحق فقط، ورقم تكة مايتنفذش مرتين.
 engine/runner.py        الرانر: تكة في الذاكرة = سطر في السجل + لقطة، في معاملة واحدة.
 model/                  نموذج المحاكاة المرجعي اللي طلعت منه أرقام وثيقة التصميم.
-tools/                  توليد بيانات dummy، استيراد كامل، وتشغيل تكة.
-tests/                  27 اختبار.
+tools/                  توليد بيانات dummy، استيراد كامل، تشغيل تكة، وتوليد وثيقة المعاملات.
+tests/                  30 اختبار.
 ```
 
 ## الحالة
@@ -34,9 +36,10 @@ tests/                  27 اختبار.
 ## تشغيله
 
 ```bash
-python3 -m unittest discover -s tests     # 27 اختبار
+python3 -m unittest discover -s tests     # 30 اختبار
 python3 tools/import_dummy.py             # استيراد عالم dummy وتقرير بكل حقل ناقص
 python3 tools/tick_dummy.py 12            # 12 تكة على عالم dummy، مع التغطية
+python3 tools/gen_formula_docs.py         # إعادة طباعة docs/formula-constants.md من ملف القيم
 ```
 
 ## أرقام الـdummy

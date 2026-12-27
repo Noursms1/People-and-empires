@@ -6,20 +6,22 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import importer, tick  # noqa: E402
+from engine import formulas, importer, tick, values  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 SPEC = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
 CAT = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"), 195)
 
+FORMULAS = formulas.coefficients(values.resolve()["values"])
+
 
 def world(full=100):
     readings = make_dummy_data.build([r["code"] for r in CAT], list(SPEC))
-    countries = importer.import_world(CAT, SPEC, readings, 2025)
+    countries = importer.import_world(CAT, SPEC, readings, 2025, FORMULAS)
     record = {"world": {"dummy": True, "values": {"version": "test", "sha256": "x"}},
               "countries": countries}
     codes = [c["code"] for c in countries]
-    return tick.build_world(record, set(codes[:full]))
+    return tick.build_world(record, set(codes[:full]), FORMULAS)
 
 
 class TickRules(unittest.TestCase):

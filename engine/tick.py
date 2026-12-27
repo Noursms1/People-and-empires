@@ -10,6 +10,8 @@ A field the importer marked unknown stays unknown. A formula whose input is
 missing holds its output where it is and logs which input was missing; nothing is
 replaced by a fallback constant. Satisfaction drops the missing score, renormalises
 over what is present, and records its coverage out of 100.
+
+Every coefficient is read from the values file through engine/formulas.py.
 """
 import hashlib
 import math
@@ -17,8 +19,6 @@ import random
 from collections import Counter
 
 from . import derive
-
-WORLD_GDPPC = 12500.0
 
 
 def cl(x, lo, hi):
@@ -31,14 +31,16 @@ def seed_for(world_seed, tick_no):
 
 
 class Country:
-    def __init__(self, record, tier):
-        f = record["fields"]
+    def __init__(self, record, tier, f):
+        fields = record["fields"]
+        self.f = f
         self.code = record["code"]
         self.tier = tier
+
         def g(k):
-            if k not in f:
+            if k not in fields:
                 return None
-            entry = f[k]
+            entry = fields[k]
             if entry.get("unknown"):
                 return None
             if "raw" in entry:
@@ -48,6 +50,7 @@ class Country:
             if "design" in entry:
                 return entry["design"]
             return None
+
         self.pop = g("pop_total")
         self.gdppc = g("gdp_per_capita")
         self.gdp = g("gdp_nominal")
@@ -65,9 +68,9 @@ class Country:
         self.equip = g("equipment_index")
         self.train = g("training_index")
         self.tech = g("combat_power")
-        self.service_pct = derive.DESIGN_SERVICE_SHARE
+        self.service_pct = f["satisfaction.service_share"]
         self.sat = g("satisfaction")
-        sat_entry = f.get("satisfaction", {})
+        sat_entry = fields.get("satisfaction", {})
         self.sat_coverage = sat_entry.get("coverage")
         self.sat_missing = sat_entry.get("missing", [])
         self.legit = g("legitimacy")
@@ -76,7 +79,7 @@ class Country:
         self.war = 0.0
         self.pop0 = self.pop
         self.gdp0 = self.gdp
-        self.unknown = sorted(k for k in f if f[k].get("unknown"))
+        self.unknown = sorted(k for k in fields if fields[k].get("unknown"))
         self.derived_unknown = []
         self.log = []
 
@@ -86,7 +89,7 @@ class Country:
         parts, score, missing, coverage = derive.satisfaction_scores(
             kcal=self.food_cap, unemployment=self.unemp, institutions=self.inst,
             tax_burden=self.tax, freedoms=self.freedoms, gdppc=self.gdppc,
-            service_share=self.service_pct, war=self.war, inflation=self.infl)
+            f=self.f, war=self.war, inflation=self.infl)
         self.sat_coverage, self.sat_missing = coverage, missing
         return parts, score, missing
 
@@ -96,6 +99,7 @@ class Country:
         No input is ever replaced by a fallback constant: a missing reading holds
         the dependent value where it is and the log names the input that was missing.
         """
+        f = self.f
         before = {"pop": self.pop, "gdp": self.gdp, "sat": self.sat}
         note = "complete"
 
@@ -108,14 +112,23 @@ class Country:
             self.log.append("population held: needs " + ", ".join(missing_pop))
             note = "population held: needs " + ", ".join(missing_pop)
         else:
-            natural = cl(2.6 * (1 - (max(200.0, self.gdppc) / 40000) ** 0.5), 0.05, 3.2) / 100 / 12
-            log_g = math.log10(max(200.0, self.gdppc))
-            mig = 0.0012 * (0.80 * (self.sat - 55) / 100
-                            + 0.20 * (log_g - math.log10(WORLD_GDPPC)))
+            natural = cl(
+                f["population.growth_max_pct"]
+                * (1 - (max(f["population.income_floor_usd"], self.gdppc)
+                        / f["population.income_saturation_usd"]) ** 0.5),
+                f["population.growth_min_pct"], f["population.growth_ceiling_pct"]) / 100 / 12
+            log_g = math.log10(max(f["population.income_floor_usd"], self.gdppc))
+            mig = f["population.migration_rate"] * (
+                f["population.migration_weight_satisfaction"]
+                * (self.sat - f["population.migration_neutral_satisfaction"]) / 100
+                + f["population.migration_weight_income"]
+                * (log_g - math.log10(f["population.world_gdppc_usd"])))
             self.pop = self.pop * (1 + natural + mig)
 
             if self.tier == "full" and self.gdp is not None:
-                tfp = cl(0.0015 * (1 - self.gdppc / 80000), 0.0003, 0.0016)
+                tfp = cl(
+                    f["economy.tfp_max"] * (1 - self.gdppc / f["economy.tfp_saturation_gdppc"]),
+                    f["economy.tfp_min"], f["economy.tfp_ceiling"])
                 self.gdp = self.gdp * (1 + tfp)
                 self.gdppc = self.gdp / self.pop
                 if self.debt is not None:
@@ -125,7 +138,7 @@ class Country:
                     if missing_debt:
                         self.log.append("debt held: needs " + ", ".join(missing_debt))
                     else:
-                        revenue = self.tax + 4
+                        revenue = self.tax + f["debt.revenue_tax_add"]
                         spend = self.service_pct * 100 + self.mil_share
                         deficit = spend - revenue
                         nominal = tfp * 12 + self.infl / 100
@@ -134,8 +147,13 @@ class Country:
                     if self.food_cap is None:
                         self.log.append("inflation held: needs food supply")
                     else:
-                        self.infl = 0.85 * self.infl + 0.15 * (
-                            2 + 8 * (1 - cl(self.food_cap / 2200.0, 0, 1.2)))
+                        self.infl = (
+                            f["economy.inflation_smoothing"] * self.infl
+                            + f["economy.inflation_new_weight"] * (
+                                f["economy.inflation_base_pct"]
+                                + f["economy.inflation_food_span"] * (1 - cl(
+                                    self.food_cap / f["satisfaction.kcal_need"], 0,
+                                    f["economy.inflation_food_ratio_cap"]))))
             else:
                 # light: income per head is held flat, so output follows population
                 if self.gdppc is not None:
@@ -158,25 +176,37 @@ class Country:
                 if self.freedoms is None:
                     self.log.append("legitimacy held: needs the freedoms index")
                 else:
-                    self.legit = cl(0.85 * self.legit + 0.15 * (0.65 * sat + 0.35 * self.freedoms), 0, 100)
+                    self.legit = cl(
+                        f["legitimacy.smoothing"] * self.legit
+                        + f["legitimacy.new_weight"] * (
+                            f["legitimacy.satisfaction_weight"] * sat
+                            + f["legitimacy.freedoms_weight"] * self.freedoms), 0, 100)
             if self.opp is not None and self.legit is not None:
                 if self.freedoms is None:
                     self.log.append("opposition held: needs the freedoms index")
                 else:
-                    self.opp = cl(0.85 * self.opp + 0.15 * cl(
-                        50 - 0.9 * (sat - 50) + 0.35 * (self.freedoms - 50) - 0.4 * (self.legit - 50),
-                        3, 95), 0, 100)
+                    self.opp = cl(
+                        f["stability.opposition_smoothing"] * self.opp
+                        + f["stability.opposition_new_weight"] * cl(
+                            f["stability.opposition_base"]
+                            - f["stability.opposition_satisfaction_slope"] * (sat - f["stability.opposition_midpoint"])
+                            + f["stability.opposition_freedoms_slope"] * (self.freedoms - f["stability.opposition_midpoint"])
+                            - f["stability.opposition_legitimacy_slope"] * (self.legit - f["stability.opposition_midpoint"]),
+                            f["stability.opposition_floor"], f["stability.opposition_ceiling"]),
+                        0, 100)
             if self.stab is not None and self.legit is not None and self.opp is not None:
                 if self.inst is None:
                     self.log.append("stability held: needs institutions")
                 else:
-                    self.stab = cl(0.55 * self.legit + 0.25 * self.inst + 0.20 * (100 - self.opp), 0, 100)
+                    self.stab = cl(
+                        f["stability.legitimacy_weight"] * self.legit
+                        + f["stability.institutions_weight"] * self.inst
+                        + f["stability.opposition_weight"] * (100 - self.opp), 0, 100)
         return before, note
 
 
 def step(world, tick_no):
     """Advance every country one month. Deterministic for a given seed and tick."""
-    rnd = random.Random(seed_for(world["world"]["seed"], tick_no))
     world["world"]["tick"] = tick_no
     countries = world["countries"]
     for c in countries:
@@ -185,18 +215,23 @@ def step(world, tick_no):
     return countries
 
 
-def build_world(record, full_codes, seed=20261227):
-    countries = [Country(r, "full" if r["code"] in full_codes else "light") for r in record["countries"]]
+def build_world(record, full_codes, formulas, seed=None):
+    seed = seed if seed is not None else record["world"].get("seed", 0)
+    countries = [Country(r, "full" if r["code"] in full_codes else "light", formulas)
+                 for r in record["countries"]]
     world = {"world": {"seed": seed, "tick": 0, "dummy": record["world"]["dummy"],
                        "values": record["world"]["values"]}, "countries": countries}
     return world
 
 
-def summary(world):
+def summary(world, formulas):
     pop = sum(c.pop for c in world["countries"] if c.pop)
     gdp = sum(c.gdp for c in world["countries"] if c.gdp)
     sats = [c.sat for c in world["countries"] if c.sat is not None]
-    crisis = sum(1 for c in world["countries"] if (c.sat is not None and c.sat < 40) or (c.debt or 0) > 150)
+    crisis_level = formulas["satisfaction.crisis_level"]
+    crisis_debt = formulas["debt.crisis_gdp_pct"]
+    crisis = sum(1 for c in world["countries"]
+                 if (c.sat is not None and c.sat < crisis_level) or (c.debt or 0) > crisis_debt)
     unknown_sat = sum(1 for c in world["countries"] if c.sat is None)
     known = [c for c in world["countries"] if c.sat is not None]
     covs = [c.sat_coverage for c in known if c.sat_coverage is not None]
@@ -247,14 +282,11 @@ def state(world):
                           for c in world["countries"]}}
 
 
+def digest(world):
+    """The world's identity: the same hash a snapshot and a restart must agree on."""
+    return state_hash(world)
+
+
 def state_hash(world):
     import json
     return hashlib.sha256(json.dumps(state(world), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
-def digest(world):
-    blob = "|".join(
-        f"{c.code}:{(c.pop or 0.0):.6f}:{(c.gdp or 0.0):.6f}:{(c.sat or 0.0):.4f}:{(c.debt or 0.0):.4f}"
-        for c in world["countries"]
-    )
-    return hashlib.sha256(blob.encode()).hexdigest()

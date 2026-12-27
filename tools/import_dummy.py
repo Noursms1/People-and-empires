@@ -7,7 +7,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import importer, values as value_mod  # noqa: E402
+from engine import formulas as formula_mod, importer, values as value_mod  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 REFERENCE_YEAR = 2025
@@ -57,7 +57,8 @@ def main():
         resolved["values"]["world"]["catalogue"],
     )
     readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
-    countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR)
+    f = formula_mod.coefficients(resolved["values"])
+    countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR, f)
     missing = importer.missing_report(countries, spec)
     fs = resolved["values"]["founding_score"]
     items = fs["items"]

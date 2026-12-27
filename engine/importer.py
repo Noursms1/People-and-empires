@@ -72,7 +72,7 @@ def in_window(year, reference_year, window=2):
     return year is not None and (reference_year - window) <= year <= reference_year
 
 
-def derive_pass(fields):
+def derive_pass(fields, formulas):
     """Fill the derived fields that have inputs. Anything without inputs stays unknown."""
     raw = lambda k: (fields[k]["raw"] if k in fields and "raw" in fields[k] else None)
     gdppc, why = gdp_per_capita(raw("gdp_nominal"), raw("pop_total"))
@@ -84,7 +84,7 @@ def derive_pass(fields):
     parts, sat, missing, coverage = satisfaction_scores(
         kcal=raw("food_supply_kcal"), unemployment=raw("unemployment"),
         institutions=raw("institutions"), tax_burden=raw("tax_burden"),
-        freedoms=raw("freedoms_index"), gdppc=gdppc,
+        freedoms=raw("freedoms_index"), gdppc=gdppc, f=formulas,
         inflation=raw("inflation_cpi"))
     if sat is None:
         fields["satisfaction"] = {"derived": True, "unknown": True, "coverage": 0.0,
@@ -98,7 +98,7 @@ def derive_pass(fields):
     return fields
 
 
-def import_world(catalogue_rows, field_spec, readings, reference_year):
+def import_world(catalogue_rows, field_spec, readings, reference_year, formulas):
     """Build country records. A missing reading is unknown, never zero."""
     countries = []
     for row in catalogue_rows:
@@ -144,7 +144,7 @@ def import_world(catalogue_rows, field_spec, readings, reference_year):
                 "kind": spec["kind"],
             }
         if "satisfaction" in field_spec:
-            derive_pass(fields)
+            derive_pass(fields, formulas)
         countries.append({
             "code": code,
             "name_ar": row["name_ar"],
