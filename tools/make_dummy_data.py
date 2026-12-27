@@ -5,13 +5,14 @@ stream. Adding a field to the field map therefore cannot change any other field'
 dummy value, so a digest taken before a field-map change still means something after it.
 """
 import hashlib
+import json
 
 RANGES = {
     "pop_total": (0.4e6, 1.4e9), "pop_0_14 / 15_64 / 65plus": (12, 50),
     "birth_rate": (7, 42), "death_rate": (4, 16), "net_migration": (-8e5, 8e5),
     "education_index": (25, 96), "urban_share": (20, 95),
     "food_supply_kcal": (1900, 3600), "undernourishment": (1, 30),
-    "unemployment": (2, 28), "tax_burden": (5, 40), "corruption_index": (15, 92),
+    "unemployment": (2, 28), "tax_burden": (5, 40), "cleanliness_index": (15, 92),
     "service_spend_pc": (60, 12000), "freedoms_index": (10, 95), "satisfaction": (25, 90),
     "gdp_nominal": (2e9, 2.5e13), "gdp_per_capita": (600, 110000), "sector_shares": (8, 70),
     "gdp_growth_real": (-4, 9), "inflation_cpi": (0, 40), "gov_debt_gdp": (0, 190),
@@ -27,8 +28,13 @@ RANGES = {
 
 
 def draw(seed, code, name, salt=""):
-    """A number in [0, 1) that depends only on the seed, the country and the field."""
-    blob = "%s:%s:%s:%s" % (seed, code, name, salt)
+    """A number in [0, 1) from SHA-256 over a canonical encoding of the four parts.
+
+    JSON with sorted keys is unambiguous: no separator can be confused with a value,
+    and it is the same bytes on any machine and any process. Python's hash() is
+    salted per process and would tie the proof to a single run.
+    """
+    blob = json.dumps([seed, code, name, salt], ensure_ascii=False, sort_keys=True)
     return int(hashlib.sha256(blob.encode()).hexdigest()[:16], 16) / 2 ** 64
 
 

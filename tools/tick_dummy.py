@@ -53,7 +53,9 @@ def main(ticks=12):
     print("satisfaction", "mean %.2f -> %.2f, unknown %d -> %d"
           % (start["sat_mean"], end["sat_mean"], start["unknown_sat"], end["unknown_sat"]))
     cov = end["satisfaction_coverage"]
-    print("coverage    ", "full %d, partial %d, mean %.1f/100" % (cov["full"], cov["partial"], cov["mean"]))
+    print("coverage    ", "mean %.1f known + %.1f assumed + %.1f missing = 100 | full known %d, partial %d, on an assumption %d"
+          % (cov["known_mean"], cov["assumed_mean"], cov["missing_mean"],
+             cov["full_known"], cov["partial_known"], cov["resting_on_an_assumption"]))
     print("missing     ", ", ".join("%s=%d" % kv for kv in cov["missing_components"].items()))
     moved = sum(1 for c in world["countries"] if c.pop is not None and c.pop != start_pop[c.code])
     print("population moved in", moved, "of", len(world["countries"]), "countries")

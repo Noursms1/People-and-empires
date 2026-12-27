@@ -100,11 +100,14 @@ def main():
                                          if c["fields"][ITEM_FIELDS[name]].get("unknown")))
                     for name in items),
           "| undefined:", len(undefined), "of", len(countries))
-    covs = [c["fields"]["satisfaction"].get("coverage") for c in countries]
+    known = [c["fields"]["satisfaction"].get("coverage") or 0.0 for c in countries]
+    assumed = [c["fields"]["satisfaction"].get("assumed") or 0.0 for c in countries]
+    missing = [c["fields"]["satisfaction"].get("missing_weight") or 0.0 for c in countries]
     print("satisfaction", "unknown:",
           sum(1 for c in countries if c["fields"]["satisfaction"].get("unknown")),
-          "| coverage mean %.1f/100, full %d of %d"
-          % (sum(covs) / len(covs), sum(1 for v in covs if v >= 99.9), len(covs)))
+          "| coverage mean %.1f known + %.1f assumed + %.1f missing = 100 | full known %d of %d"
+          % (sum(known) / len(known), sum(assumed) / len(assumed),
+             sum(missing) / len(missing), sum(1 for v in known if v >= 99.9), len(known)))
     ranked = sorted(((s, c) for c, s in scores.items() if s is not None), reverse=True)[:12]
     names = {c["code"]: c["name_ar"] for c in countries}
     print("first 12 by founding score on DUMMY data:")

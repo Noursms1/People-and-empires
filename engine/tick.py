@@ -69,9 +69,14 @@ class Country:
         self.train = g("training_index")
         self.tech = g("combat_power")
         self.service_pct = f["satisfaction.service_share"]
+        self.cleanliness = g("cleanliness_index")
+        self.service_spend_pc = g("service_spend_pc")
         self.sat = g("satisfaction")
         sat_entry = fields.get("satisfaction", {})
         self.sat_coverage = sat_entry.get("coverage")
+        self.sat_assumed = sat_entry.get("assumed")
+        self.sat_assumed_inputs = sat_entry.get("assumed_inputs", [])
+        self.sat_missing_weight = sat_entry.get("missing_weight")
         self.sat_missing = sat_entry.get("missing", [])
         self.legit = g("legitimacy")
         self.opp = g("opposition")
@@ -86,11 +91,14 @@ class Country:
     # --- satisfaction -------------------------------------------------
     def scores(self):
         """One implementation, shared with the importer: derive.satisfaction_scores."""
-        parts, score, missing, coverage = derive.satisfaction_scores(
+        parts, score, missing, known, on_assumption, not_known, assumed = derive.satisfaction_scores(
             kcal=self.food_cap, unemployment=self.unemp, institutions=self.inst,
             tax_burden=self.tax, freedoms=self.freedoms, gdppc=self.gdppc,
+            cleanliness_index=self.cleanliness, service_spend_pc=self.service_spend_pc,
             f=self.f, war=self.war, inflation=self.infl)
-        self.sat_coverage, self.sat_missing = coverage, missing
+        self.sat_coverage, self.sat_assumed = known, on_assumption
+        self.sat_missing_weight = not_known
+        self.sat_assumed_inputs, self.sat_missing = assumed, missing
         return parts, score, missing
 
     def advance(self, tick_no):
@@ -168,10 +176,18 @@ class Country:
         else:
             self.derived_unknown = []
             self.derived_note = {"formula": "weighted seven scores, renormalised",
-                                 "coverage": self.sat_coverage, "missing": missing}
+                                 "coverage_known": self.sat_coverage,
+                                 "coverage_assumed": self.sat_assumed,
+                                 "coverage_missing": self.sat_missing_weight,
+                                 "assumed_inputs": self.sat_assumed_inputs,
+                                 "missing": missing}
             self.sat = sat
-            note = ("satisfaction %.2f coverage %s/100 missing %s"
-                    % (sat, self.sat_coverage, "+".join(missing) if missing else "none"))
+            note = ("satisfaction %.2f coverage %s known + %s assumed + %s missing = 100"
+                    " (missing %s%s)"
+                    % (sat, self.sat_coverage, self.sat_assumed, self.sat_missing_weight,
+                       "+".join(missing) if missing else "none",
+                       "; assumed on " + "+".join(self.sat_assumed_inputs)
+                       if self.sat_assumed_inputs else ""))
             if self.legit is not None:
                 if self.freedoms is None:
                     self.log.append("legitimacy held: needs the freedoms index")
@@ -239,11 +255,16 @@ def summary(world, formulas):
     for c in known:
         for name in c.sat_missing:
             missing_names[name] += 1
+    assumed_weights = [c.sat_assumed or 0.0 for c in known]
+    missing_weights = [c.sat_missing_weight or 0.0 for c in known]
     coverage = {
-        "full": sum(1 for v in covs if v >= 99.9),
-        "partial": sum(1 for v in covs if v < 99.9),
-        "mean": (sum(covs) / len(covs)) if covs else None,
-        "histogram": dict(sorted(Counter(covs).items())),
+        "known_mean": (sum(covs) / len(covs)) if covs else None,
+        "assumed_mean": (sum(assumed_weights) / len(assumed_weights)) if assumed_weights else None,
+        "missing_mean": (sum(missing_weights) / len(missing_weights)) if missing_weights else None,
+        "full_known": sum(1 for v in covs if v >= 99.9),
+        "partial_known": sum(1 for v in covs if v < 99.9),
+        "resting_on_an_assumption": sum(1 for v in assumed_weights if v > 0),
+        "known_histogram": dict(sorted(Counter(covs).items())),
         "missing_components": dict(missing_names.most_common()),
     }
     return {"pop_bn": pop / 1e9, "gdp_tn": gdp / 1e12,
@@ -251,7 +272,8 @@ def summary(world, formulas):
             "crisis": crisis, "unknown_sat": unknown_sat, "satisfaction_coverage": coverage}
 
 
-STATE_KEYS = ("pop", "gdp", "gdppc", "sat", "sat_coverage", "sat_missing", "debt",
+STATE_KEYS = ("pop", "gdp", "gdppc", "sat", "sat_coverage", "sat_assumed",
+              "sat_missing_weight", "sat_assumed_inputs", "sat_missing", "debt",
               "infl", "legit", "opp", "stab", "log")
 
 
@@ -276,6 +298,9 @@ def state(world):
     return {"world": world["world"],
             "countries": {c.code: {"tier": c.tier, "pop": c.pop, "gdp": c.gdp, "gdppc": c.gdppc,
                                    "sat": c.sat, "sat_coverage": c.sat_coverage,
+                                   "sat_assumed": c.sat_assumed,
+                                   "sat_missing_weight": c.sat_missing_weight,
+                                   "sat_assumed_inputs": c.sat_assumed_inputs,
                                    "sat_missing": c.sat_missing, "debt": c.debt,
                                    "infl": c.infl, "legit": c.legit, "opp": c.opp,
                                    "stab": c.stab, "log": c.log}

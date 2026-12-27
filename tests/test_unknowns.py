@@ -97,24 +97,29 @@ class UnknownStaysUnknown(unittest.TestCase):
         self.assertIsNone(victim.sat)
         self.assertEqual(victim.derived_unknown, ["satisfaction"])
 
-    def test_satisfaction_carries_its_coverage_and_the_missing_names(self):
+    def test_satisfaction_carries_its_coverage_in_two_parts(self):
         countries, _ = build()
         sat = countries[0]["fields"]["satisfaction"]
-        self.assertIn("coverage", sat)
-        self.assertIn("missing", sat)
-        expected = round(100 * sum(w for k, w in derive.weights(FORMULAS).items()
-                                   if k not in sat["missing"]), 1)
-        self.assertEqual(sat["coverage"], expected)
-        self.assertLessEqual(sat["coverage"], 100.0)
+        w = derive.weights(FORMULAS)
+        expected_known = round(100 * sum(value for name, value in w.items()
+                                         if name not in sat["missing"]
+                                         and name not in sat["assumed_inputs"]), 1)
+        expected_assumed = round(100 * sum(w[name] for name in sat["assumed_inputs"]), 1)
+        self.assertEqual(sat["coverage"], expected_known)
+        self.assertEqual(sat["assumed"], expected_assumed)
+        self.assertLessEqual(sat["coverage"] + sat["assumed"], 100.0)
 
     def test_coverage_reaches_the_log_and_the_report(self):
         _, world = build()
         tick.step(world, 1)
-        self.assertIn("coverage", world["countries"][0].log[-1])
+        line = world["countries"][0].log[-1]
+        self.assertIn("known", line)
+        self.assertIn("assumed", line)
         cov = tick.summary(world, FORMULAS)["satisfaction_coverage"]
-        self.assertEqual(cov["full"] + cov["partial"], len(world["countries"]))
-        self.assertEqual(cov["partial"], sum(1 for c in world["countries"] if c.sat is not None))
+        known = [c for c in world["countries"] if c.sat is not None]
+        self.assertEqual(cov["full_known"] + cov["partial_known"], len(known))
         self.assertTrue(cov["missing_components"])
+        self.assertGreater(cov["assumed_mean"], 0.0)
 
     def test_a_missing_input_holds_its_output_instead_of_a_fallback(self):
         # tax burden unknown: the debt must not move on an invented 15%
@@ -124,6 +129,25 @@ class UnknownStaysUnknown(unittest.TestCase):
             tick.step(world, t)
         self.assertEqual(c.debt, debt0)
         self.assertTrue(any("debt held" in line for line in c.log))
+
+    def test_service_spend_needs_all_four_cofog_lines(self):
+        lines = dict(cofog_707_health=4.0, cofog_709_education=5.0,
+                     cofog_7045_transport=2.0, cofog_7046_communication=1.0)
+        world, c = one_country(**lines)
+        self.assertIsNotNone(c.service_spend_pc)          # all four: computed from readings
+        self.assertNotIn("services", c.sat_assumed_inputs)
+
+        partial = dict(lines)
+        del partial["cofog_7045_transport"]
+        world, c = one_country(**partial)
+        self.assertIsNone(c.service_spend_pc)             # one line missing: unknown
+        self.assertIn("services", c.sat_assumed_inputs)   # and the score says it assumed it
+
+    def test_cleanliness_reads_straight_into_the_score_with_no_inversion(self):
+        world, c = one_country(cleanliness_index=90.0)
+        self.assertEqual(c.scores()[0]["corruption"], 90.0)
+        world, c = one_country(cleanliness_index=20.0)
+        self.assertEqual(c.scores()[0]["corruption"], 20.0)
 
     def test_missing_freedoms_holds_legitimacy_instead_of_a_fallback(self):
         world, c = one_country(freedoms_index=None)

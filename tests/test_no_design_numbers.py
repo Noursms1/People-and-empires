@@ -23,6 +23,7 @@ ALLOWED = {
     "12": "months per year",
     "16": "hex digits in a hash slice",
     "100": "percent",
+    "100.0": "percent",
     "99.9": "float tolerance when comparing coverage to full",
     "1000000.0": "report unit: millions",
     "1000000000.0": "report unit: billions",

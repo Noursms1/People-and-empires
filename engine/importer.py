@@ -68,6 +68,22 @@ def load_catalogue(path, expected_rows):
     return rows
 
 
+def service_spend_per_head(health, education, transport, communication, gdp, pop):
+    """Health, education, transport and communication per head, from the four COFOG lines.
+
+    A missing line makes the field unknown: the whole of economic affairs is never
+    substituted for the transport and communication groups inside it.
+    """
+    lines = {"cofog_707_health": health, "cofog_709_education": education,
+             "cofog_7045_transport": transport, "cofog_7046_communication": communication}
+    missing = sorted(k for k, v in lines.items() if v is None)
+    if missing:
+        return None, "missing COFOG lines: " + ", ".join(missing)
+    if gdp is None or not pop:
+        return None, "gdp_nominal or pop_total missing"
+    return sum(lines.values()) / 100 * gdp / pop, None
+
+
 def in_window(year, reference_year, window=2):
     return year is not None and (reference_year - window) <= year <= reference_year
 
@@ -81,19 +97,31 @@ def derive_pass(fields, formulas):
     else:
         fields["gdp_per_capita"] = {"derived": True, "computed": gdppc,
                                     "formula": "gdp_nominal / pop_total"}
-    parts, sat, missing, coverage = satisfaction_scores(
+    spend, why = service_spend_per_head(raw("cofog_707_health"), raw("cofog_709_education"),
+                                       raw("cofog_7045_transport"), raw("cofog_7046_communication"),
+                                       raw("gdp_nominal"), raw("pop_total"))
+    if spend is None:
+        fields["service_spend_pc"] = {"derived": True, "unknown": True, "reason": why}
+    else:
+        fields["service_spend_pc"] = {"derived": True, "computed": spend,
+                                      "formula": "(707 + 709 + 7045 + 7046) x output / population"}
+    parts, sat, missing, known, on_assumption, not_known, assumed = satisfaction_scores(
         kcal=raw("food_supply_kcal"), unemployment=raw("unemployment"),
         institutions=raw("institutions"), tax_burden=raw("tax_burden"),
-        freedoms=raw("freedoms_index"), gdppc=gdppc, f=formulas,
-        inflation=raw("inflation_cpi"))
+        freedoms=raw("freedoms_index"), gdppc=gdppc,
+        cleanliness_index=raw("cleanliness_index"), service_spend_pc=spend,
+        f=formulas, inflation=raw("inflation_cpi"))
     if sat is None:
         fields["satisfaction"] = {"derived": True, "unknown": True, "coverage": 0.0,
-                                  "missing": missing,
+                                  "assumed": 0.0, "missing_weight": 100.0,
+                                  "assumed_inputs": [], "missing": missing,
                                   "reason": "no satisfaction input available"}
     else:
         fields["satisfaction"] = {"derived": True, "computed": sat,
                                   "formula": "weighted seven scores, renormalised",
-                                  "coverage": coverage, "missing": missing,
+                                  "coverage": known, "assumed": on_assumption,
+                                  "missing_weight": not_known,
+                                  "assumed_inputs": assumed, "missing": missing,
                                   "components": {k: v for k, v in parts.items() if v is not None}}
     return fields
 

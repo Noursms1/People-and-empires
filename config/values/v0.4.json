@@ -1,7 +1,7 @@
 {
   "version": "v0.4",
-  "signed": null,
-  "status": "awaiting signature: moves every formula coefficient out of the code into this block, and changes no value",
+  "signed": "formula coefficients moved out of code; no value changed; freedoms sub-weights deferred to v0.5",
+  "status": "formula coefficients moved out of code; no value changed; freedoms sub-weights deferred to v0.5",
   "supersedes": "v0.3",
   "rule": "The single read source for the engine. config/values/CURRENT names the version; nothing else may be read. 2026-12-27.1 and v0.1 stay frozen and readable.",
   "provenance": {
