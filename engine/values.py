@@ -39,11 +39,24 @@ def resolve(values_dir=VALUES_DIR):
     return {"version": version, "sha256": sha, "values": json.loads(raw)}
 
 
-def world_stamp(resolved, commit_sha=None, tick=0):
-    """What a world archives about the values it was created on."""
-    return {
+def world_stamp(resolved, commit_sha=None, tick=0, datasets=None):
+    """What a world archives about the inputs it was created on.
+
+    `datasets` carries every external dataset the world was built from, each with
+    its version, its sha256 and the date it was retrieved, in the same record as the
+    values version. A world is replayed against the exact inputs it was built on, so
+    a source that restates its history cannot silently change a world in play.
+    """
+    stamp = {
         "version": resolved["version"],
         "sha256": resolved["sha256"],
         "commit_sha_or_tag": commit_sha,
         "resolved_at_tick": tick,
     }
+    if datasets:
+        stamp["datasets"] = [
+            {"name": d["name"], "version": d["version"],
+             "sha256": d["sha256"], "retrieved_on": d["retrieved_on"]}
+            for d in datasets
+        ]
+    return stamp

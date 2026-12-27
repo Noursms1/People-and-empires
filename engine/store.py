@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS worlds (
   values_sha256 TEXT NOT NULL,
   commit_sha_or_tag TEXT,
   seed INTEGER NOT NULL,
+  stamp TEXT,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS tick_log (
@@ -54,7 +55,7 @@ def _now():
 
 class Store:
     def __init__(self, path, world_id, values_version, values_sha256,
-                 commit_sha_or_tag=None, seed=0, crash_after_log=False):
+                 commit_sha_or_tag=None, seed=0, stamp=None, crash_after_log=False):
         self.world_id = world_id
         self.crash_after_log = crash_after_log
         self.db = sqlite3.connect(path)
@@ -65,8 +66,10 @@ class Store:
         if row is None:
             with self.db:
                 self.db.execute(
-                    "INSERT INTO worlds VALUES (?,?,?,?,?,?)",
-                    (world_id, values_version, values_sha256, commit_sha_or_tag, seed, _now()))
+                    "INSERT INTO worlds VALUES (?,?,?,?,?,?,?)",
+                    (world_id, values_version, values_sha256, commit_sha_or_tag, seed,
+                     json.dumps(stamp, sort_keys=True, ensure_ascii=False) if stamp else None,
+                     _now()))
         elif tuple(row) != (values_version, values_sha256):
             raise WorldMismatch(
                 "world %s was created on %s (%s), this engine carries %s (%s)"
@@ -81,6 +84,12 @@ class Store:
     def log_count(self):
         return self.db.execute("SELECT COUNT(*) FROM tick_log WHERE world_id = ?",
                                (self.world_id,)).fetchone()[0]
+
+    def stamp(self):
+        """The values stamp and every dataset the world was built on."""
+        row = self.db.execute("SELECT stamp FROM worlds WHERE world_id = ?",
+                              (self.world_id,)).fetchone()
+        return json.loads(row[0]) if row and row[0] else None
 
     def log_rows(self):
         return self.db.execute(

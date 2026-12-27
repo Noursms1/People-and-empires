@@ -1,5 +1,10 @@
-"""Dummy readings. Labelled dummy everywhere they surface: never a real world."""
-import random
+"""Dummy readings. Labelled dummy everywhere they surface: never a real world.
+
+Each value is drawn from a hash of (seed, country, field), not from a running
+stream. Adding a field to the field map therefore cannot change any other field's
+dummy value, so a digest taken before a field-map change still means something after it.
+"""
+import hashlib
 
 RANGES = {
     "pop_total": (0.4e6, 1.4e9), "pop_0_14 / 15_64 / 65plus": (12, 50),
@@ -21,18 +26,30 @@ RANGES = {
 }
 
 
+def draw(seed, code, name, salt=""):
+    """A number in [0, 1) that depends only on the seed, the country and the field."""
+    blob = "%s:%s:%s:%s" % (seed, code, name, salt)
+    return int(hashlib.sha256(blob.encode()).hexdigest()[:16], 16) / 2 ** 64
+
+
 def build(codes, field_names, seed=7, unknown_rate=0.07, reference_year=2025):
-    rnd = random.Random(seed)
     readings = {}
     for code in codes:
         per = {}
         for name in field_names:
-            if rnd.random() < unknown_rate:
-                per[name] = (None, None)          # an explicit missing reading
+            if name not in RANGES:
+                # no dummy range means no dummy reading: an input we cannot fake stays unknown
+                per[name] = (None, None)
                 continue
-            lo, hi = RANGES.get(name, (0.0, 100.0))
-            value = rnd.uniform(lo, hi)
-            year = reference_year if rnd.random() < 0.75 else reference_year - rnd.choice([1, 1, 2, 3])
+            if draw(seed, code, name, "unknown") < unknown_rate:
+                per[name] = (None, None)      # an explicit missing reading
+                continue
+            lo, hi = RANGES[name]
+            value = lo + (hi - lo) * draw(seed, code, name)
+            if draw(seed, code, name, "year") < 0.75:
+                year = reference_year
+            else:
+                year = reference_year - [1, 1, 2, 3][int(draw(seed, code, name, "gap") * 4)]
             per[name] = (round(value, 2), year)
         # keep the dummy readings internally consistent: GDP from income per head,
         # and trade from a plausible openness ratio. Random-but-consistent, still dummy.
@@ -41,7 +58,9 @@ def build(codes, field_names, seed=7, unknown_rate=0.07, reference_year=2025):
         if pop and gdppc:
             gdp = pop * gdppc
             per["gdp_nominal"] = (round(gdp, 2), per["gdp_per_capita"][1])
-            per["trade_flows"] = (round(gdp * rnd.uniform(0.2, 1.4), 2), per["gdp_nominal"][1])
-            per["service_spend_pc"] = (round(gdppc * rnd.uniform(0.05, 0.22), 2), per["gdp_per_capita"][1])
+            per["trade_flows"] = (round(gdp * (0.2 + 1.2 * draw(seed, code, "trade_flows", "openness")), 2),
+                                  per["gdp_nominal"][1])
+            per["service_spend_pc"] = (round(gdppc * (0.05 + 0.17 * draw(seed, code, "service_spend_pc", "share")), 2),
+                                       per["gdp_per_capita"][1])
         readings[code] = per
     return readings
