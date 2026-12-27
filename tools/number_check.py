@@ -44,6 +44,7 @@ SKIP_LINE = re.compile(r"^\s*\|?\s*[-:| ]+\s*\|?\s*$")
 NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
 LIST_MARK = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+")
 MARKS = dict.fromkeys(map(ord, "\u0640\u200e\u200f\u202a\u202b\u202c\u202d\u202e\ufeff"), None)
+AMBIGUOUS = {"0","2","4","5","8","10","12","18","19","20","25","27","30","38","40","45","47","50","57","60","74","75","90","100","200","250","300","500"}
 BANDS = {"0","4","5","9","10","14","15","19","20","24","25","29","30","34","35","39","40","44","45","49","50","54","55","59","60","64","65","69","70","74","75","79","80","84","85"}
 
 # token -> (class, default meaning)
@@ -140,7 +141,59 @@ SENSES = {
 
 
 # context rules: (token, any-keyword, class, meaning). First match wins, before defaults.
+
+
+NAMED_SECTIONS = {"٤. حدود الطبقة المسمّاة"}
+INST_SECTIONS = {"٥. المؤسسات كطبقة"}
+SAMPLE_SECTIONS = {"٣. أوزان عينة الأسر"}
+OLD_SECTIONS = {"١. أبعاد الأجيال"}
+SAMPLE_SIZES = {
+    "5000": ("structural", "أسر العينة الكاملة"),
+    "500": ("structural", "أسر العينة الخفيفة"),
+    "8": ("structural", "أقاليم الدولة النموذجية"),
+    "20": ("structural", "أقاليم النسخة الكبيرة"),
+    "4": ("structural", "الحد الأدنى لأسر الطبقة"),
+    "3.125": ("derived", "160 طبقة من 500 أسرة: 3.125 أسرة في الطبقة، تحت الحد الأدنى"),
+}
+OLD_NUMBERS = {
+    "19": "رقم قديم اتشال: 19 شريحة عمرية قبل ما تبقى 18",
+}
+
+PROVENANCE_SECTIONS = {"١٥. وين تعيش أرقام التصميم دي"}
+PERF_SECTIONS = {"١٢. الميزانية والحتمية"}
+DIM_SECTIONS = {"١. أبعاد الأجيال"}
+PERFORMANCE = {
+    "75": "حد الزمن: 75 ثانية لكل 12 تكة",
+    "250": "250 مللي لكل دولة في التكة",
+    "12": "12 تكة أفق",
+    "4": "4 أنوية",
+}
+DIM_SIZE = {
+    "8": "أقاليم الدولة النموذجية", "20": "أقاليم النسخة الكبيرة",
+    "18": "شرائح العمر", "2": "حضر/ريف أو النوع", "5": "مستويات التعليم",
+    "4": "مستويات الصحة", "7": "حالات العمل", "12": "المهن", "10": "عشرات الدخل",
+}
+
 CONTEXT = [
+    ("8", "| الإقليم", "structural", "أقاليم الدولة النموذجية"),
+    ("2", "| حضر/ريف", "structural", "حضر/ريف"),
+    ("18", "| العمر", "structural", "شرائح العمر"),
+    ("2", "| النوع", "structural", "النوع"),
+    ("5", "| التعليم", "structural", "مستويات التعليم"),
+    ("4", "| الصحة", "structural", "مستويات الصحة"),
+    ("7", "| حالة العمل", "structural", "حالات العمل"),
+    ("12", "| المهنة", "structural", "المهن"),
+    ("10", "| الدخل", "structural", "عشرات الدخل"),
+    ("18", "18 شريحة", "structural", "شرائح العمر"),
+    ("18", "المفتاح بكل أبعاده", "structural", "شرائح العمر في المفتاح"),
+    ("2", "المفتاح بكل أبعاده", "structural", "حضر/ريف والنوع في المفتاح"),
+    ("5", "المفتاح بكل أبعاده", "structural", "مستويات التعليم في المفتاح"),
+    ("4", "المفتاح بكل أبعاده", "structural", "مستويات الصحة في المفتاح"),
+    ("7", "المفتاح بكل أبعاده", "structural", "حالات العمل في المفتاح"),
+    ("12", "المفتاح بكل أبعاده", "structural", "المهن في المفتاح"),
+    ("10", "المفتاح بكل أبعاده", "structural", "عشرات الدخل في المفتاح"),
+    ("74", "الخريطة", "structural", "صفوف خريطة COFOG السبعة والأربعين بعد استبعاد 704"),
+    ("8", "أقاليم", "structural", "أقاليم الدولة النموذجية"),
     ("100", "تجمع 100", "derived", "مجموع أنصبة التغطية"),
     ("100", "= 100", "derived", "مجموع أنصبة التغطية"),
     ("100", "100+", "structural", "شريحة عمرية مفتوحة"),
@@ -218,21 +271,47 @@ def occurrences(text):
             if tok in COFOG and ("COFOG" in line or "بند" in line or "لابلات" in line or "الخريطة" in line or "الشؤون" in line):
                 continue
             cls, meaning = KINDS.get(tok, (None, None))
+            source = "single-sense"
+            ambiguous = tok in AMBIGUOUS
             band_edge = re.search(r"(?<![0-9])" + re.escape(tok) + r"-\d{1,3}(?![0-9])", line) or \
                         re.search(r"(?<![0-9])\d{1,3}-" + re.escape(tok) + r"(?![0-9])", line)
             if tok in BANDS and band_edge:
-                cls, meaning = "structural", "حد شريحة عمرية"
+                cls, meaning, source = "structural", "حد شريحة عمرية", "context rule"
             for t, kw, c, sense in CONTEXT:
                 if t == tok and kw in line:
-                    cls, meaning = c, sense
+                    cls, meaning, source = c, sense, "context rule"
                     break
+            if source != "context rule":
+                if section in PROVENANCE_SECTIONS:
+                    cls, meaning, source = "provenance", "رقم مذكور في جدول المنشأ، مفتاحه في ملف القيم", "context rule"
+                elif section in PERF_SECTIONS and tok in PERFORMANCE:
+                    cls, meaning, source = "derived", PERFORMANCE[tok], "context rule"
+                elif section in PERF_SECTIONS:
+                    cls, meaning, source = "derived", "معامل أو ناتج داخل حساب الـ75 ثانية، ومجاله مكتوب في نفس الفقرة", "context rule"
+                elif section in DIM_SECTIONS and tok in DIM_SIZE:
+                    cls, meaning, source = "structural", DIM_SIZE[tok], "context rule"
+                elif section in NAMED_SECTIONS:
+                    cls, meaning, source = "structural", "سقف فئة في الطبقة المسمّاة، كاملة أو خفيفة", "context rule"
+                elif section in INST_SECTIONS:
+                    cls, meaning, source = "structural", "عينة المؤسسات المسمّاة، كاملة أو خفيفة", "context rule"
+                elif section in SAMPLE_SECTIONS and tok in SAMPLE_SIZES:
+                    cls, meaning, source = SAMPLE_SIZES[tok][0], SAMPLE_SIZES[tok][1], "context rule"
+                elif section in OLD_SECTIONS and tok in OLD_NUMBERS:
+                    cls, meaning, source = "historical", OLD_NUMBERS[tok], "context rule"
+            if ambiguous and source != "context rule":
+                cls, meaning, source = None, None, "unresolved"
             for kw, sense in SENSES.get(tok, []):
                 if kw in line:
                     meaning = sense
                     break
             out.append({"token": tok, "section": section, "meaning": meaning, "class": cls,
-                        "snippet": line.strip()[:80], "full": line.strip(), "in_table": in_table})
+                        "snippet": line.strip()[:80], "full": line.strip(), "in_table": in_table,
+                        "source": source})
     return out
+
+
+AR_DIGITS = re.compile(r"[\u0660-\u0669]+")
+WORDS = re.compile(r"(?:واحد|اتنين|تلات|تلاتة|أربع|أربعة|خمس|خمسة|ست|ستة|سبع|سبعة|تمان|تمانية|تسع|تسعة|عشر|عشرة|عشرين|تلاتين|أربعين|خمسين|ستين|سبعين|تمانين|تسعين|مية|ميتين)")
 
 
 def main():
@@ -268,8 +347,15 @@ def main():
         hits = [o for o in occ if o["token"] == tok and kw in (o.get("full") or "")]
         got = hits[0]["class"] if hits else "غايب"
         verified.append({"line": kw, "token": tok, "expected": want, "got": got, "pass": got == want})
+    text_body = text.split("---", 2)[-1]
+    ar = AR_DIGITS.findall(text_body)
+    words = WORDS.findall(text_body)
     report = {
         "document": "docs/life-plan-design.md",
+        "excluded_occurrences": {"arabic_indic_digit_runs": len(ar), "written_number_words": len(words)},
+        "by_source": {"context rule": sum(1 for o in occ if o.get("source") == "context rule"),
+                      "single-sense": sum(1 for o in occ if o.get("source") == "single-sense"),
+                      "unresolved": sum(1 for o in occ if o.get("source") == "unresolved")},
         "verified": verified,
         "misclassified": [v for v in verified if not v["pass"]],
         "excluded_scope": EXCLUDED_SCOPE,

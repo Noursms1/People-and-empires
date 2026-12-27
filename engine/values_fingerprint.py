@@ -1,40 +1,58 @@
-"""Two fingerprints for a values payload, and the rule that keeps them apart.
+"""Two fingerprints, and the rule that keeps them apart.
 
-The payload fingerprint covers the whole payload, performance numbers included, and is the
-exact file identity: any change to any value produces a new payload fingerprint.
+payload_sha256   the whole payload, performance keys included: exact file identity.
+identity_sha256  the payload with every entry that DECLARES `world_identity: false` removed,
+                 wherever it sits: world compatibility. The declaration travels with the entry,
+                 not with its parent, so a performance entry added later is excluded too, and a
+                 life value moved under performance (which carries no such flag) is not.
 
-The world identity fingerprint covers the payload with the `performance` subtree excluded,
-by rule rather than by convention. A performance change after signature therefore produces a
-new payload revision with a new payload fingerprint and the same world identity fingerprint,
-so an open world stays valid and does not need to be reopened.
+A performance change after signature produces a new payload revision: new payload_sha256, same
+identity_sha256, and its parent_payload_sha256 records the payload it was derived from. The same
+signer signs it. An open world stays valid because the identity fingerprint did not move.
 
-If the exclusion is removed, performance numbers land inside the world identity, and
-tests/test_values_fingerprint.py fails.
+The canonical encoding is json with sorted keys, no whitespace and UTF-8, so key order in the
+file cannot move either fingerprint.
 """
 import hashlib
 import json
 
-EXCLUDED_FROM_IDENTITY = ("performance",)
+PERFORMANCE_KEYS = ("tick_ms_per_country", "parallel_cores", "tick_budget_seconds")
 
 
 def _canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
+def _strip(value, keys):
+    """Drop entries that declare themselves outside the world identity, plus the declared keys."""
+    if isinstance(value, dict):
+        if value.get("world_identity") is False:
+            return None
+        out = {}
+        for k, v in value.items():
+            if k in keys:
+                continue
+            stripped = _strip(v, keys)
+            if stripped is not None:
+                out[k] = stripped
+        return out
+    if isinstance(value, list):
+        return [x for x in (_strip(v, keys) for v in value) if x is not None]
+    return value
+
+
 def payload_fingerprint(payload):
-    """Exact file identity: the whole payload, performance included."""
     return hashlib.sha256(_canonical(payload)).hexdigest()
 
 
-def identity_fingerprint(payload, exclude=EXCLUDED_FROM_IDENTITY):
-    """World compatibility: the payload without the excluded subtrees."""
-    if not exclude:
-        return payload_fingerprint(payload)
-    trimmed = {k: v for k, v in payload.items() if k not in exclude}
-    return hashlib.sha256(_canonical(trimmed)).hexdigest()
+def identity_fingerprint(payload, exclude=PERFORMANCE_KEYS):
+    return hashlib.sha256(_canonical(_strip(payload, set(exclude)) if exclude else payload)).hexdigest()
 
 
-def both(payload):
-    return {"payload_sha256": payload_fingerprint(payload),
-            "identity_sha256": identity_fingerprint(payload),
-            "excluded_from_identity": list(EXCLUDED_FROM_IDENTITY)}
+def both(payload, parent_payload_sha256=None):
+    out = {"payload_sha256": payload_fingerprint(payload),
+           "identity_sha256": identity_fingerprint(payload),
+           "excluded_from_identity": list(PERFORMANCE_KEYS)}
+    if parent_payload_sha256:
+        out["parent_payload_sha256"] = parent_payload_sha256
+    return out

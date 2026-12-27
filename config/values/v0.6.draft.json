@@ -578,18 +578,6 @@
         "meaning": "حجم عينة المؤسسات للدولة الخفيفة",
         "doc_name": "عينة المؤسسات"
       },
-      "named_cap_full": {
-        "value": 1205,
-        "unit": "persons",
-        "meaning": "سقف الطبقة المسمّاة للدولة الكاملة، شاغلي المناصب الأساسية بس",
-        "doc_name": "سقف الطبقة المسمّاة"
-      },
-      "named_cap_light": {
-        "value": 157,
-        "unit": "persons",
-        "meaning": "سقف الطبقة المسمّاة للدولة الخفيفة",
-        "doc_name": "سقف الطبقة المسمّاة"
-      },
       "named_category_government": {
         "value": 25,
         "unit": "persons",
@@ -755,6 +743,22 @@
       "meaning": "ميزانية التكة؛ والـ75 مشتق (250×100×12÷4) مش ثابت",
       "doc_name": "ميزانية التكة",
       "world_identity": false
+    }
+  },
+  "derived": {
+    "note": "المجاميع اللي بتتشتق من التفصيل، مش موقعة كأرقام مستقلة. المالك هو التفصيل.",
+    "named_cap_full": {
+      "from": "sum(samples.life.named_category_* except *_light)",
+      "expect": 1205
+    },
+    "named_cap_light": {
+      "from": "sum(samples.life.named_category_*_light)",
+      "expect": 157
+    },
+    "tick_budget_floor_seconds": {
+      "from": "tick_ms_per_country * 100 * 12 / parallel_cores / 1000",
+      "expect": 75,
+      "domain": "12-tick horizon, 100 full countries, 4 cores, light tier unmeasured"
     }
   }
 }
