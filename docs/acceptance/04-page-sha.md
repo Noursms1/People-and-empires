@@ -7,32 +7,32 @@
 ## نتيجة البناء المنشور
 
 ```
-sha=db2f7eb70efa757ab1b057401a999c20be5dcf08 doc=9df072f6de70656307e6abd2334a1d75270b5637 pushed=db2f7eb70efa757ab1b057401a999c20be5dcf08 clean=true state=clean
+sha=5842ff35743aecd8a928aefb6c484ab65c4f5f3d doc=5842ff35743aecd8a928aefb6c484ab65c4f5f3d pushed=5842ff35743aecd8a928aefb6c484ab65c4f5f3d clean=true state=clean
 ```
 
 ## اللي بيتحقق منه على الرابط العام
 
-فتحت `https://files.instinct.com/ox0nqt1avmeb` من براوزر نضيف من غير تسجيل دخول (نسخة منشورة 18):
+فتحت `https://files.instinct.com/ox0nqt1avmeb` من براوزر نضيف من غير تسجيل دخول (نسخة منشورة 19):
 
-- **sha البناء** — `db2f7eb70efa757ab1b057401a999c20be5dcf08`
-- **sha المستند** — `9df072f6de70656307e6abd2334a1d75270b5637`
+- **sha البناء** — `5842ff35743aecd8a928aefb6c484ab65c4f5f3d`
+- **sha المستند** — `5842ff35743aecd8a928aefb6c484ab65c4f5f3d`
 - وعلامة «غير منشورة» مش موجودة.
 
 | البند | القيمة |
 |---|---|
-| sha البناء على الصفحة | `db2f7eb70efa757ab1b057401a999c20be5dcf08` |
-| sha المستند على الصفحة | `9df072f6de70656307e6abd2334a1d75270b5637` |
-| الـHEAD المدفوع وقت النشر | `db2f7eb70efa757ab1b057401a999c20be5dcf08` |
+| sha البناء على الصفحة | `5842ff35743aecd8a928aefb6c484ab65c4f5f3d` |
+| sha المستند على الصفحة | `5842ff35743aecd8a928aefb6c484ab65c4f5f3d` |
+| الـHEAD المدفوع وقت النشر | `5842ff35743aecd8a928aefb6c484ab65c4f5f3d` |
 
 ## الحد اللي بيتحقق منه فعلاً، والحد اللي لأ
 
 **اللي بيتحقق:** إن الصفحة بتطبع رقم الالتزام اللي اتبنت منه، وإن التزام المستند سلف لالتزام البناء، وإن blob المستند واحد فيهم:
 
 ```
-$ git merge-base --is-ancestor 9df072f db2f7eb && echo "ancestor: yes"
+$ git merge-base --is-ancestor 5842ff3 5842ff3 && echo "ancestor: yes"
 ancestor: yes
 
-$ git rev-parse 9df072f:docs/life-plan-design.md db2f7eb:docs/life-plan-design.md
+$ git rev-parse 5842ff3:docs/life-plan-design.md 5842ff3:docs/life-plan-design.md
 <same hash both lines>
 ```
 
