@@ -6,6 +6,7 @@ Both claims are held by comparison, not by assertion:
   one tick advances the world by exactly one, and a second world stepped once gives
   the same lines, so the screen is the engine and not a story about it.
 """
+import copy
 import json
 import os
 import re
@@ -102,19 +103,19 @@ class ThePathIsTheEnginesMonths(unittest.TestCase):
 
     def setUp(self):
         self.record = slice_mod.load_record()
+        self.result = slice_mod.run(self.record, F)
+        self.path = self.result["path"]
 
     def test_the_months_run_from_zero_to_twelve_in_order(self):
-        path = slice_mod.path(self.record, F)
-        self.assertEqual([point["month"] for point in path["points"]], list(range(13)))
-        self.assertEqual(path["first_month"], 0)
-        self.assertEqual(path["last_month"], 12)
-        self.assertTrue(path["session_only"])
-        self.assertEqual([column["key"] for column in path["columns"]], list(slice_mod.INDICATORS))
+        self.assertEqual([point["month"] for point in self.path["points"]], list(range(13)))
+        self.assertEqual(self.path["first_month"], 0)
+        self.assertEqual(self.path["last_month"], 12)
+        self.assertTrue(self.result["session_only"])
+        self.assertEqual([column["key"] for column in self.path["columns"]], list(slice_mod.INDICATORS))
 
     def test_every_point_is_what_summary_returns_at_that_month(self):
-        path = slice_mod.path(self.record, F)
         world = fresh(self.record)                      # stepped here, by the test, month by month
-        for point in path["points"]:
+        for point in self.path["points"]:
             self.assertEqual(world["world"]["tick"], point["month"])
             summary = tick.summary(world, F)
             self.assertEqual([cell["key"] for cell in point["cells"]], list(slice_mod.INDICATORS))
@@ -126,10 +127,67 @@ class ThePathIsTheEnginesMonths(unittest.TestCase):
                 tick.step(world, world["world"]["tick"] + 1)
 
     def test_a_second_call_starts_from_month_zero_again(self):
-        first = slice_mod.path(self.record, F)
-        second = slice_mod.path(self.record, F)
-        self.assertEqual(first["points"], second["points"])
-        self.assertEqual(second["points"][0]["month"], 0)
+        again = slice_mod.run(self.record, F)["path"]
+        self.assertEqual(self.path["points"], again["points"])
+        self.assertEqual(again["points"][0]["month"], 0)
+
+
+class TheTwoCountries(unittest.TestCase):
+    """Egypt, and the first light-tier country in catalogue order, at months 0, 1 and 12."""
+
+    def setUp(self):
+        self.record = slice_mod.load_record()
+        self.result = slice_mod.run(self.record, F)
+        self.codes = [c["code"] for c in self.record["countries"]]
+
+    def test_the_primary_is_egypt_and_the_other_is_the_first_light_code(self):
+        self.assertEqual([country["code"] for country in self.result["countries"]],
+                         [slice_mod.PRIMARY, self.codes[slice_mod.full_seat_count()]])
+        primary, comparison = self.result["countries"]
+        self.assertEqual(primary["tier"], "full")
+        self.assertEqual(comparison["tier"], "light")
+        self.assertIsNone(primary["tier_note"])
+        self.assertIn("tick.py:165-168", comparison["tier_note"])
+        self.assertEqual(primary["months"], [0, 1, 12])
+
+    def test_every_key_is_one_of_the_fifteen_and_carries_the_engines_value(self):
+        world = fresh(self.record)                       # the test steps its own world
+        states = {}
+        for month in (0, 1, 12):
+            while world["world"]["tick"] < month:
+                tick.step(world, world["world"]["tick"] + 1)
+            states[month] = copy.deepcopy(tick.state(world)["countries"])
+        for country in self.result["countries"]:
+            code = country["code"]
+            self.assertEqual([row["key"] for row in country["rows"]], list(tick.STATE_KEYS))
+            self.assertEqual(len(country["rows"]), 15)
+            for row in country["rows"]:
+                key = row["key"]
+                first = states[0][code][key]
+                second = states[1][code][key]
+                last = states[12][code][key]
+                self.assertEqual(row["texts"], [slice_mod.display_text(key, first),
+                                                slice_mod.display_text(key, second),
+                                                slice_mod.display_text(key, last)], (code, key))
+                self.assertEqual(row["moved_first_step"], second != first, (code, key))
+                self.assertEqual(row["moved_to_last"], last != first, (code, key))
+
+    def test_the_light_country_holds_income_per_head_while_egypt_moves(self):
+        primary, comparison = self.result["countries"]
+        light_gdppc = next(row for row in comparison["rows"] if row["key"] == "gdppc")
+        self.assertEqual(len(set(light_gdppc["texts"])), 1)
+        self.assertFalse(light_gdppc["moved_to_last"])
+        egypt_gdppc = next(row for row in primary["rows"] if row["key"] == "gdppc")
+        self.assertTrue(egypt_gdppc["moved_to_last"])
+
+    def test_a_key_that_cannot_move_carries_its_reason(self):
+        for country in self.result["countries"]:
+            held = country["held"]
+            for key in ("legit", "stab", "opp"):
+                self.assertIn(key, held, (country["code"], key))
+                self.assertIn("tick.py:", held[key])
+        self.assertIn("صفر قراءات", self.result["world_note"])
+        self.assertIn(str(len(self.codes)), self.result["world_note"])
 
 
 class TheEndpointsRunTheEngine(unittest.TestCase):
@@ -173,9 +231,12 @@ class TheEndpointsRunTheEngine(unittest.TestCase):
             first = json.loads(response.read().decode("utf-8"))
         with urllib.request.urlopen(request) as response:
             second = json.loads(response.read().decode("utf-8"))
-        self.assertEqual([p["month"] for p in first["points"]], list(range(13)))
-        self.assertEqual(first["points"], second["points"])
+        self.assertEqual([point["month"] for point in first["path"]["points"]], list(range(13)))
+        self.assertEqual(first["path"]["points"], second["path"]["points"])
         self.assertTrue(first["session_only"])
+        self.assertEqual([country["code"] for country in first["countries"]],
+                         [country["code"] for country in second["countries"]])
+        self.assertEqual(first["countries"], second["countries"])
 
 
 if __name__ == "__main__":

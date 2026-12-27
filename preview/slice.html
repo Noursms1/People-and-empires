@@ -31,19 +31,49 @@
            border-radius: 10px; padding: 12px 20px; cursor: pointer; }
   button:disabled { background: #9db7d8; cursor: default; }
   #status { color: #5a6068; font-size: 14px; }
+  h2 { font-size: 21px; margin: 34px 0 6px; }
+  .country { background: #fff; border: 1px solid #e7eaee; border-radius: 14px;
+             padding: 14px 14px 8px; margin: 16px 0; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .country-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .country-title { font-size: 18px; font-weight: 600; }
+  .tier { font-size: 12px; border-radius: 999px; padding: 3px 10px; border: 1px solid #cfe1f8;
+          background: #f2f8ff; color: #1f6feb; }
+  .tier.light { border-color: #f0dcae; background: #fff8e6; color: #7a4a00; }
+  .tier-note { color: #7a4a00; font-size: 13px; margin: 8px 0 0; line-height: 1.7; }
+  .country table { margin-top: 10px; table-layout: fixed; }
+  .country th:nth-child(1), .country td:nth-child(1) { width: 15%; }
+  .country th:nth-child(2), .country td:nth-child(2),
+  .country th:nth-child(3), .country td:nth-child(3),
+  .country th:nth-child(4), .country td:nth-child(4) { width: 24%; }
+  .country th:nth-child(5), .country td:nth-child(5) { width: 13%; }
+  .country td.key { font-family: ui-monospace, monospace; font-size: 12px; color: #3b4048;
+                    word-break: break-all; overflow-wrap: anywhere; }
+  .country td.val { font-variant-numeric: tabular-nums; word-break: break-word; white-space: normal; }
+  .moved { font-weight: 600; }
+  .moved.yes { color: #1a7f37; }
+  .moved.no { color: #8a8f98; }
+  .held { margin: 10px 0 8px; padding-inline-start: 18px; color: #5a6068; font-size: 13px; line-height: 1.7; }
   @media (max-width: 620px) {
+    .country { padding: 12px 10px 6px; }
+    .country table { font-size: 10px; }
+    .country th, .country td { padding: 4px 3px; font-size: 10px; white-space: normal; }
+    .country th:nth-child(1), .country td:nth-child(1) { width: 25%; }
+    .country th:nth-child(2), .country td:nth-child(2),
+    .country th:nth-child(3), .country td:nth-child(3),
+    .country th:nth-child(4), .country td:nth-child(4) { width: 21%; }
+    .country th:nth-child(5), .country td:nth-child(5) { width: 12%; }
     h1 { font-size: 21px; }
     .wrap { background: transparent; box-shadow: none; overflow: visible; }
-    table, tbody, tr, td { display: block; width: 100%; }
-    thead { display: none; }
-    tbody tr { background: #fff; border: 1px solid #e7eaee; border-radius: 12px;
-               margin: 10px 0; padding: 8px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
-    tbody tr:first-child { background: #f7fbff; border-color: #cfe1f8; }
-    td { display: flex; justify-content: space-between; gap: 12px;
-         border: 0; padding: 5px 0; font-size: 14px; white-space: normal; }
-    td::before { content: attr(data-label); color: #5a6068; font-size: 13px; }
-    td.month { font-size: 16px; border-bottom: 1px solid #eef1f4; padding-bottom: 7px; margin-bottom: 4px; }
-    td.month::before { content: 'الشهر'; color: #1f6feb; font-weight: 600; }
+    .wrap table, .wrap tbody, .wrap tr, .wrap td { display: block; width: 100%; }
+    .wrap thead { display: none; }
+    .wrap tbody tr { background: #fff; border: 1px solid #e7eaee; border-radius: 12px;
+                     margin: 10px 0; padding: 8px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .wrap tbody tr:first-child { background: #f7fbff; border-color: #cfe1f8; }
+    .wrap td { display: flex; justify-content: space-between; gap: 12px;
+               border: 0; padding: 5px 0; font-size: 14px; white-space: normal; }
+    .wrap td::before { content: attr(data-label); color: #5a6068; font-size: 13px; }
+    .wrap td.month { font-size: 16px; border-bottom: 1px solid #eef1f4; padding-bottom: 7px; margin-bottom: 4px; }
+    .wrap td.month::before { content: 'الشهر'; color: #1f6feb; font-weight: 600; }
   }
 </style>
 </head>
@@ -68,6 +98,10 @@
     <button id="run">شغّل الاتناشر شهر</button>
     <span id="status">لسه مفيش مسار: اضغط الزرار.</span>
   </div>
+
+  <h2>دولتين على نفس المسار: مصر، وأول دولة خفيفة في الكتالوج</h2>
+  <p class="note" id="world-note"></p>
+  <div id="countries"></div>
 </main>
 <script>
 const headEl = document.getElementById('head');
@@ -108,9 +142,86 @@ function paint(path) {
   });
 }
 
-function describe(path) {
-  dummyEl.textContent = path.label;
-  metaEl.textContent = 'قيم ' + path.values_version + ' · ' + path.points.length + ' نقطة على المسار';
+function describe(result) {
+  dummyEl.textContent = result.label;
+  metaEl.textContent = 'قيم ' + result.values_version + ' · ' + result.path.points.length + ' نقطة على المسار';
+}
+
+function paintCountries(result) {
+  document.getElementById('world-note').textContent = result.world_note;
+  const box = document.getElementById('countries');
+  box.replaceChildren();
+  result.countries.forEach(function (country) {
+    const card = document.createElement('article');
+    card.className = 'country';
+
+    const head = document.createElement('div');
+    head.className = 'country-head';
+    const title = document.createElement('div');
+    title.className = 'country-title';
+    title.textContent = country.name_ar + ' — ' + country.code;
+    const tier = document.createElement('span');
+    tier.className = 'tier ' + country.tier;
+    tier.textContent = country.tier === 'light' ? 'خفيفة' : 'كاملة';
+    head.append(title, tier);
+    card.append(head);
+
+    if (country.tier_note) {
+      const note = document.createElement('p');
+      note.className = 'tier-note';
+      note.textContent = country.tier_note;
+      card.append(note);
+    }
+
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    const labels = ['المفتاح'].concat(country.months.map(function (month) { return 'شهر ' + month; }));
+    labels.concat(['اتحرك']).forEach(function (label) {
+      const th = document.createElement('th');
+      th.textContent = label;
+      headRow.append(th);
+    });
+    thead.append(headRow);
+    table.append(thead);
+
+    const tbody = document.createElement('tbody');
+    country.rows.forEach(function (row) {
+      const tr = document.createElement('tr');
+      const key = document.createElement('td');
+      key.className = 'key';
+      key.textContent = row.key;
+      tr.append(key);
+      row.texts.forEach(function (text, index) {
+        const cell = document.createElement('td');
+        cell.className = 'val';
+        cell.dataset.label = 'شهر ' + country.months[index];
+        cell.textContent = text;
+        tr.append(cell);
+      });
+      const moved = document.createElement('td');
+      moved.className = 'moved ' + (row.moved_to_last ? 'yes' : 'no');
+      moved.dataset.label = 'اتحرك';
+      moved.textContent = row.moved_to_last ? 'اتحرك' : 'واقف';
+      tr.append(moved);
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    card.append(table);
+
+    const heldKeys = Object.keys(country.held || {});
+    if (heldKeys.length) {
+      const list = document.createElement('ul');
+      list.className = 'held';
+      heldKeys.forEach(function (key) {
+        const item = document.createElement('li');
+        item.textContent = country.held[key];
+        list.append(item);
+      });
+      card.append(list);
+    }
+    box.append(card);
+  });
 }
 
 button.addEventListener('click', function () {
@@ -118,11 +229,12 @@ button.addEventListener('click', function () {
   statusEl.textContent = 'بنشغّل الاتناشر شهر…';
   fetch('/path', { method: 'POST' }).then(function (response) {
     return response.json();
-  }).then(function (path) {
-    describe(path);
-    paint(path);
-    statusEl.textContent = 'المسار جاهز: من الشهر ' + path.first_month + ' للشهر ' + path.last_month
-      + ' — في الذاكرة بس، مفيش حاجة اتحفظت.';
+  }).then(function (result) {
+    describe(result);
+    paint(result.path);
+    paintCountries(result);
+    statusEl.textContent = 'المسار جاهز: من الشهر ' + result.path.first_month + ' للشهر '
+      + result.path.last_month + ' — في الذاكرة بس، مفيش حاجة اتحفظت.';
     button.disabled = false;
   }).catch(function (error) {
     statusEl.textContent = 'المسار ماحصلش: ' + error;

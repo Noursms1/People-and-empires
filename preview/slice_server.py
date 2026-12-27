@@ -57,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/path":
             # a fresh world every time, so the path is always month 0 to month 12, and nothing is stored
             with self.lock:
-                body = slice_mod.path(self.record, self.coefficients)
+                body = slice_mod.run(self.record, self.coefficients)
             self._send(200, json.dumps(body, ensure_ascii=False))
         else:
             self._send(404, json.dumps({"error": "not found"}))
