@@ -4,8 +4,8 @@
 
 | البند | القيمة |
 |---|---|
-| الالتزام اللي الاختبارات اشتغلت عليه | `6253f6a34e491b4d89296fcc53c62afac1864179` |
-| الشجرة كانت نضيفة وقت التشغيل | **لأ** — والملفات المتسخة: M docs/acceptance/01-ranges.md,  M docs/acceptance/01-ruling-scope.md,  M docs/acceptance/02-inventory.md,  M docs/acceptance/03-number-check.md,  M docs/acceptance/04-page-sha.md |
+| الالتزام اللي الاختبارات اشتغلت عليه | `368812f5d622ccb40e6aa86871329af768285ad1` |
+| الشجرة كانت نضيفة وقت التشغيل | **لأ** — والملفات المتسخة: M tools/make_acceptance.py |
 | اختبارات مجموعة | 48 |
 | نجحت | 48 |
 | فشلت | 0 |

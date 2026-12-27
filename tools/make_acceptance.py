@@ -49,8 +49,12 @@ def main():
         types[c[3]] = types.get(c[3], 0) + 1
     for r in undecided:
         c = cells(r)
-        m = re.search(r"المرحلة (\S+)", c[6])
-        key = "v0.5" if c[6].startswith("v0.5") else ("المرحلة " + m.group(1) if m else c[6])
+        if c[5].strip() == "UNASSIGNED":
+            # the stage column is the authority: an unassigned row is not folded into a phase
+            key = "غير مسند"
+        else:
+            m = re.search(r"المرحلة (\S+)", c[6])
+            key = "v0.5" if c[6].startswith("v0.5") else ("المرحلة " + m.group(1) if m else c[6])
         blocks[key] = blocks.get(key, 0) + 1
     out = ["# 02 — جرد الصفوف الـ58 بتصنيفه الكامل", "",
            "مولّد من `docs/life-plan-design.md` بـ`tools/make_acceptance.py`. الجدول هو جدول المستند نفسه، مافيش نسخة تانية بتتكتب بإيد.", "",
@@ -61,7 +65,7 @@ def main():
            "## التصنيف بالنوع", "", "| النوع | العدد |", "|---|---|"]
     out += ["| %s | %d |" % (k, v) for k, v in sorted(types.items(), key=lambda kv: -kv[1])]
     out += ["", "## الحجب لما يبقى غير مقرر", "", "| المرحلة | العدد |", "|---|---|"]
-    STAGES = ["v0.5", "المرحلة ١", "المرحلة ٢", "المرحلة ٣", "المرحلة ٤", "المرحلة ٥", "المرحلة ٦", "المرحلة ٧"]
+    STAGES = ["v0.5", "غير مسند", "المرحلة ١", "المرحلة ٢", "المرحلة ٣", "المرحلة ٤", "المرحلة ٥", "المرحلة ٦", "المرحلة ٧"]
     for st in STAGES:
         out.append("| %s | %d |" % (st, blocks.get(st, 0)))
     for k, v in sorted(blocks.items()):
