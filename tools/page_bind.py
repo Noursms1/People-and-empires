@@ -37,49 +37,66 @@ def main():
         m = re.search(r"sha:\s*'([0-9a-f]{40})'", open(seal_file, encoding="utf-8").read())
         seal = m.group(1) if m else None
     blocks = BLOCK.findall(src)
-    items, bound, unbound = 0, [], []
+    # per number, not per item: each numeral is bound on its own, and the strength of the binding is named
+    def num_tokens(text):
+        return [t.rstrip(".,").replace(",", "") for t in re.findall(r"\d[\d,\.]*", text)]
+
+    doc_nums = {}
+    for n, line in enumerate(doc, 1):
+        for t in num_tokens(line):
+            doc_nums.setdefault(t, []).append(n)
+    numbers, strong, weak, absent, items = [], 0, 0, 0, 0
     for name, body in blocks:
         for raw in ITEM.findall(body):
             fields = dict(FIELD.findall(raw))
             label = fields.get("label") or fields.get("name") or ""
             detail = fields.get("detail", "")
             value = fields.get("value", "")
-            text = " ".join([label, detail, value])
-            nums = re.findall(r"\d[\d,\.]*", value + " " + detail)
-            if not nums:
-                continue
-            items += 1
-            sw = words(text)
-            best, bestscore = None, 0
-            for n, line in enumerate(doc, 1):
-                sc = len(sw & words(line))
-                if sc > bestscore:
-                    best, bestscore = n, sc
-            # table-row rule: a dimension row binds to the document's dimension table row of the same label
-            if bestscore < 2 and label:
-                for n, line in enumerate(doc, 1):
-                    if line.lstrip().startswith("| " + label):
-                        best, bestscore = n, 2
-                        break
-            rec = {"block": name, "label": label[:60], "numbers": nums, "line": best, "score": bestscore}
-            if bestscore >= 2:
-                rec["doc_excerpt"] = doc[best - 1].strip()[:120]
-                bound.append(rec)
-            else:
-                rec["doc_excerpt"] = None
-                unbound.append(rec)
+            sw = words(" ".join([label, detail, value]))
+            toks = num_tokens(value + " " + detail)
+            if toks:
+                items += 1
+            for t in toks:
+                lines = doc_nums.get(t, [])
+                if not lines:
+                    numbers.append({"block": name, "label": label[:60], "number": t, "line": None,
+                                    "binding": "not in the document", "score": 0})
+                    absent += 1
+                    continue
+                best, bestscore = None, 0
+                for n in lines:
+                    sc = len(sw & words(doc[n - 1]))
+                    if sc > bestscore:
+                        best, bestscore = n, sc
+                if bestscore >= 2:
+                    numbers.append({"block": name, "label": label[:60], "number": t, "line": best,
+                                    "binding": "number and item", "score": bestscore,
+                                    "doc_excerpt": doc[best - 1].strip()[:110]})
+                    strong += 1
+                else:
+                    numbers.append({"block": name, "label": label[:60], "number": t, "line": lines[0],
+                                    "binding": "number only", "score": bestscore,
+                                    "doc_excerpt": doc[lines[0] - 1].strip()[:110]})
+                    weak += 1
     principles = re.search(r"export const principles\s*=\s*\[(.*?)\n\];", src, re.S)
     n_principles = len(ITEM.findall(principles.group(1))) if principles else 0
+    def blob(ref):
+        return subprocess.run(["git", "-C", ROOT, "rev-parse", "%s:docs/life-plan-design.md" % ref],
+                              capture_output=True, text=True).stdout.strip() or None
+
     report = {
         "head": head, "seal_sha": seal, "seal_is_head": (seal == head) if seal else None,
+        "doc_blob_at_seal": blob(seal) if seal else None,
+        "doc_blob_at_head": blob(head),
         "seal_note": "the sha on the page is the commit it was built from, not HEAD",
         "rendered_blocks": [n for n, _ in blocks],
         "items_with_numbers": items,
-        "numbers_total": sum(len(r["numbers"]) for r in bound) + sum(len(r["numbers"]) for r in unbound),
-        "bound_count": len(bound), "unbound_count": len(unbound),
+        "numbers_total": len(numbers),
+        "bound_number_and_item": strong, "bound_number_only": weak, "not_in_document": absent,
+        "binding_note": "each numeral is bound on its own: strong means the same numeral sits on a document line that shares two words with the item; number-only means the numeral is in the document but not on a line about this item; not-in-document means the page computed it",
         "six_sentences": {"rendered": n_principles, "denominator": n_principles,
                           "selection_rule": "all elements of principles; the page prints every one"},
-        "bound": bound, "unbound": unbound,
+        "numbers": numbers,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
 

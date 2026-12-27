@@ -1,7 +1,7 @@
 import React from 'react';
 import { Callout, Closing, Facts, FileCard, Group, Header, NumberedList, Row, Rows } from '@instinct/files';
 import { COMMIT } from './commit';
-import { acceptance, constantTypes, structuralCheck, undecidedBlocks, employmentNotes, budget, constants, constantsRule, decileRule, dimensions, employmentRule, entityBudgets, excluded, forces, households, institutionLevels, institutionWiring, inventory, investment, named, namedRules, principles, promotion, reports, revolutions, risks, stages, stageTests, substitutes, testEight, transitions, treaties } from './data';
+import { acceptance, constantTypes, structuralCheck, undecidedBlocks, employmentNotes, budget, constants, constantsRule, decileRule, dimensions, employmentRule, entityBudgets, excluded, forces, households, institutionLevels, institutionWiring, inventory, investment, named, namedRules, principles, promotion, reports, revolutions, risks, rulings, stages, stageTests, substitutes, testEight, transitions, treaties } from './data';
 
 export function App() {
     return <FileCard>
@@ -18,6 +18,12 @@ export function App() {
             ] : [
                 { label: 'الصفحة غير منشورة', value: 'الشجرة كانت متسخة أو الرقم مش معروف وقت البناء، والرقم اللي على الصفحة مش رقم التزام. الحالة: ' + COMMIT.state },
             ]} />
+        </Group>
+
+        <Group label="الأحكام الخمسة والعشرين: كل حكم وجملته في المستند" heading>
+            <Rows>
+                {rulings.map((ruling, index) => <Row key={ruling.name} number={index + 1} name={ruling.name} detail={ruling.detail} value={ruling.where} valueKnown />)}
+            </Rows>
         </Group>
 
         <Group label="٠. المبدأ والحد" heading>

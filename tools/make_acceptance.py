@@ -34,6 +34,9 @@ def cells(line):
 
 
 def main():
+    # the suite runs before anything is written, so the tree it records is the clean one at HEAD
+    tc = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
+                                   capture_output=True, text=True).stdout)
     text = open(DOC, encoding="utf-8").read()
     rows = inventory(text)
     decided = [r for r in rows if "غير مقرر" not in cells(r)[2]]
@@ -49,7 +52,7 @@ def main():
         m = re.search(r"المرحلة (\S+)", c[6])
         key = "v0.5" if c[6].startswith("v0.5") else ("المرحلة " + m.group(1) if m else c[6])
         blocks[key] = blocks.get(key, 0) + 1
-    out = ["# 02 — جرد الثوابت الـ57 بتصنيفه الكامل", "",
+    out = ["# 02 — جرد الصفوف الـ57 بتصنيفه الكامل", "",
            "مولّد من `docs/life-plan-design.md` بـ`tools/make_acceptance.py`. الجدول هو جدول المستند نفسه، مافيش نسخة تانية بتتكتب بإيد.", "",
            "| البند | العدد |", "|---|---|",
            "| إجمالي الثوابت | %d |" % len(rows),
@@ -68,6 +71,55 @@ def main():
             "## الجدول", "",
             "| الثابت | الوحدة والمعنى | القيمة أو الحالة | النوع | المالك | أول مرحلة بتقراه | بيمنع إيه وهو غير مقرر |",
             "|---|---|---|---|---|---|---|"] + rows
+    # the reconciliation the reviewer asked for: the 45 as they were, the 12 added, named one by one
+    def doc_rows(ref):
+        txt = subprocess.run(["git", "-C", ROOT, "show", "%s:docs/life-plan-design.md" % ref],
+                             capture_output=True, text=True).stdout
+        got = []
+        for line in txt.splitlines():
+            if line.startswith("| ") and line.count("|") >= 4:
+                c = [x.strip() for x in line.strip().strip("|").split("|")]
+                if len(c) >= 7 and c[0] not in ("البند", "الثابت") and not set(c[0]) <= set("-: "):
+                    got.append(c)
+        return got
+
+    old_rows = doc_rows("b21ba2b")
+    new_rows = doc_rows("HEAD")
+    old_names = {r[0] for r in old_rows}
+    added_rows = [r for r in new_rows if r[0] not in old_names]
+    ROW_ORIGIN = {
+        "توزيع فئات الطبقة المسمّاة": "حكم توزيع فئات الطبقة المسمّاة (النطاق ٣): الجرد القديم كان بيسجّل السقف كرقم واحد، فالفئات السبع مالهاش صفوف.",
+        "معامل تعديل دخل الأسرة لعدد أفرادها": "حكم معامل تعديل دخل الأسرة (النطاق ٣): كان جملة في المستند، مش صف بقيمة.",
+        "انتقائية الخصوبة": "حكم «الانتقائيات مصفوفات معاملات»: الخصوبة كانت سلوك موصوف، مش معامل ليه صف.",
+        "توزيع الوفيات": "حكم «الانتقائيات مصفوفات معاملات»: الوفيات كانت متوزعة في الكلام على الصحة والدخل، مش معامل.",
+        "انتقائية الهجرة": "حكم «الانتقائيات مصفوفات معاملات»: مين بيهاجر كان وصف، مش معامل.",
+        "التوزيع الابتدائي للخلايا": "حكم «التوزيع الابتدائي حالة أولية لكل دولة»: مكانش ليه صف خالص.",
+        "إطار العشرات الابتدائي": "حكم «التوزيع الابتدائي حالة أولية لكل دولة»: إطار التكة صفر كان مذكور في الكلام بس.",
+        "معدلات الانتقال التعليمي": "حكم «الانتقائيات مصفوفات معاملات»: القيد والرسوب والتخرج كانوا وصف لانتقال، مش معامل لكل مستوى.",
+        "معدلات الإصابة والتعافي": "حكم «الانتقائيات مصفوفات معاملات»: الإصابة والتعافي كانوا وصف، مش معامل لكل مستوى صحة.",
+        "معدلات التعيين والفصل": "حكم «الانتقائيات مصفوفات معاملات»: سوق العمل كان بسلسلة شاغر، مش معامل تعيين وفصل.",
+        "معدلات تكوين الأسر": "حكم «الانتقائيات مصفوفات معاملات»: تكوين الأسر كان وصف، مش معامل.",
+        "مصفوفة حراك الدخل": "حكم «الانتقائيات مصفوفات معاملات»: الحراك كان مذكور كسلوك، مش كمصفوفة ليه صف.",
+    }
+    decided_added = [r for r in added_rows if r[2] != "غير مقرر"]
+    undecided_added = [r for r in added_rows if r[2] == "غير مقرر"]
+    old_decided = [r for r in old_rows if r[2] != "غير مقرر"]
+    out += ["", "## من 45 لـ57: الاتناشر صف اللي اتضافوا بالاسم", "",
+            "الجدول ده مولّد من الفرق بين جدول المستند عند `b21ba2b` وجدوله عند الـHEAD، مش مكتوب بإيد. الصفوف الـ45 كانت 18 مقررة و27 غير مقررة، والـ12 اللي اتضافوا واحد منهم مقرر و11 غير مقررين، فالحساب بيقفل: 45 + 12 = 57، و18 + 1 = 19، و27 + 11 = 38.", "",
+            "| البند | الحساب |", "|---|---|",
+            "| صفوف الجرد عند b21ba2b | %d |" % len(old_rows),
+            "| منها مقرر | %d |" % len(old_decided),
+            "| منها غير مقرر | %d |" % (len(old_rows) - len(old_decided)),
+            "| صفوف اتضافت | %d |" % len(added_rows),
+            "| منها مقرر | %d |" % len(decided_added),
+            "| منها غير مقرر | %d |" % len(undecided_added),
+            "| صفوف الجرد عند الـHEAD | %d |" % len(new_rows), "",
+            "| # | الصف المضاف | القيمة أو الحالة | النوع | أول مرحلة | ليه كان غايب |", "|---|---|---|---|---|---|"]
+    for i, r in enumerate(added_rows, 1):
+        out.append("| %d | %s | %s | %s | %s | %s |" % (
+            i, r[0], r[2].replace("|", "/")[:70], r[3], r[5], ROW_ORIGIN.get(r[0], "—")))
+    out += ["", "**الصف المقرر الوحيد بينهم: %s**، وهو اللي نقل المقرر من 18 لـ19. والباقي 11 فضلوا غير مقررين، فنقلوا غير المقرر من 27 لـ38." % (
+        "، ".join(r[0] for r in decided_added) or "—"), ""]
     open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
     # 03 — occurrence-level number check
@@ -189,34 +241,59 @@ def main():
                                                "أيوه" if r["in_page_now"] else "لأ"))
     open(os.path.join(OUT, "01-ruling-scope.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
+    # 01c — every range, with its command and its line count, read from git
+    dr = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "diff_ranges.py")],
+                                   capture_output=True, text=True).stdout)
+    out = ["# 01-ج — كل نطاق بأمره وعدد سطوره، مقروء من git", "",
+           "مولّد من `tools/diff_ranges.py` بـ`git diff --numstat`، فالأرقام من git مش من جملة. النطاق الأخير بينتهي عند الـHEAD وقت التوليد.", "",
+           "| النطاق | من | إلى | مضاف | محذوف |", "|---|---|---|---|---|"]
+    for r in dr["ranges"]:
+        if r["to"] is None:
+            out.append("| %s | `%s` | — | — | — |" % (r["label"], r["from"][:12]))
+        else:
+            out.append("| %s | `%s` | `%s` | %d | %d |" % (r["label"], r["from"][:12], r["to"][:12], r["added"], r["removed"]))
+    out += ["| %s | `%s` | `%s` | %d | %d |" % (dr["page_range"]["label"], dr["page_range"]["from"][:12],
+                                                 dr["page_range"]["to"][:12], dr["page_range"]["added"], dr["page_range"]["removed"]), "",
+            "## الأوامر", "", "```"]
+    out += [r["command"] for r in dr["ranges"] if r["command"]]
+    out += [dr["page_range"]["command"], "```", "",
+            "**ومسبار نصي بيثبت صياغة، مش تنفيذ.** السطر اللي فيه الكلام بيثبت إن الصياغة موجودة في الالتزام ده، ومابيثبتش إن الحكم اتنفذ في الكود. اللي بيثبت التنفيذ هو الاختبار اللي بيفشل لما القاعدة تتشال، ودي حاجة تانية خالص.", ""]
+    open(os.path.join(OUT, "01-ranges.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+
     pb = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "page_bind.py")],
                                    capture_output=True, text=True).stdout)
-    out = ["# 04 — أرقام الصفحة: مكانها ومعناها والسطر اللي جاية منه", "",
-           "مولّد من `tools/page_bind.py`. كل رقم في الصفحة مربوط بمكانه (البلوك في `page/src/data.ts` والبند)، وبمعناه (نص البند نفسه)، وبالسطر في `docs/life-plan-design.md` اللي بيحمل نفس الكلمات. الربط لفظي مش رقمي: كلمتين عربيتين على الأقل من 4 حروف مشتركة، والأرقام نفسها مش داخلة في المطابقة. الصفر أو التعادل بيطلع UNBOUND مش تخمين.", "",
+    out = ["# 04 — أرقام الصفحة: كل رقم مربوط لوحده", "",
+           "مولّد من `tools/page_bind.py`. الربط على مستوى **كل رقم**، مش على مستوى البند: كل رقم على الصفحة بيدور على سطر في `docs/life-plan-design.md` فيه **نفس الرقم** وبينه وبين البند كلمتين عربيتين على الأقل. والأرقام نفسها داخلة في المطابقة هنا، لأن السؤال هو هل الرقم ده معناه على الصفحة هو معناه في المستند.", "",
            "| البند | النتيجة |", "|---|---|",
            "| بلوكات معروضة في الصفحة | %d |" % len(pb["rendered_blocks"]),
            "| بنود فيها أرقام | %d |" % pb["items_with_numbers"],
            "| أرقام معروضة | %d |" % pb["numbers_total"],
-           "| مربوطة بسطر في المستند | %d |" % pb["bound_count"],
-           "| **مش مربوطة** | **%d** |" % pb["unbound_count"], "",
+           "| **رقم ولقى سطر فيه نفس الرقم ونفس الموضوع** | **%d** |" % pb["bound_number_and_item"],
+           "| رقم موجود في المستند بس مش على سطر عن البند | %d |" % pb["bound_number_only"],
+           "| رقم مش موجود في المستند خالص (متحسب على الصفحة) | %d |" % pb["not_in_document"], "",
+           "## اللي الربط ده بيثبته واللي مايثبتوش", "",
+           "الربط القوي بيثبت إن الرقم ده، بالمعنى اللي جنبه على الصفحة، موجود في المستند بنفس الرقم وبنفس الموضوع. **ومايثبتش** إن كل حساب على الصفحة مطابق للمستند لو الرقم متحسب على الصفحة من غيره. عشان كده اللي مش قوي متعلّم باسمه فوق ومطبوع في الجدول الكامل تحت، مش مخفي في الإجمالي.", "",
            "## الجمل الست", "",
            "الصفحة بتعرض ست جمل مبادئ (`principles` في `page/src/data.ts`)، والعدد ستة من ستة: المصفوفة فيها ستة عناصر والصفحة بتطبع كل عنصر، فمفيش قاعدة اختيار تخفي واحد.", "",
            "| المقام | القيمة |", "|---|---|",
            "| جمل معروضة | %d |" % pb["six_sentences"]["rendered"],
            "| المقام المعلن | %d |" % pb["six_sentences"]["denominator"], "",
-           "## الختم مش الـHEAD، ومكتوب صريح", "",
+           "## الختم، والـHEAD، وبصمة المستند عند الاتنين", "",
            "| الحاجة | القيمة |", "|---|---|",
-           "| الـHEAD دلوقتي | `%s` |" % pb["head"],
-           "| الـsha المطبوع على الصفحة | `%s` |" % (pb["seal_sha"] or "—"),
-           "| الختم = الـHEAD؟ | %s |" % ("أيوه" if pb["seal_is_head"] else "**لأ**"), "",
-           "الختم على الصفحة هو الـsha اللي الصفحة اتبنت منه، مش الـHEAD الحالي. الفرق مقصود ومطبوع.", "",
-           "## كل بند: مكانه، معناه، والسطر", "",
-           "| البلوك | البند | الأرقام | السطر | من السطر |", "|---|---|---|---|---|"]
-    for r in pb["bound"]:
-        out.append("| %s | %s | %s | %s | %s |" % (r["block"], r["label"], ", ".join(r["numbers"]),
-                                                   r["line"], (r["doc_excerpt"] or "").replace("|", "/")[:80]))
-    if pb["unbound"]:
-        out += ["", "## بنود مش مربوطة", ""] + ["- %s / %s — %s" % (r["block"], r["label"], ", ".join(r["numbers"])) for r in pb["unbound"]]
+           "| الالتزام اللي الصفحة اتبنت منه (الختم) | `%s` |" % (pb["seal_sha"] or "—"),
+           "| الـHEAD وقت توليد الملف ده | `%s` |" % pb["head"],
+           "| بصمة blob مستند التصميم عند الختم | `%s` |" % (pb["doc_blob_at_seal"] or "—"),
+           "| بصمة blob مستند التصميم عند الـHEAD | `%s` |" % (pb["doc_blob_at_head"] or "—"),
+           "| المستند هو هو عند الاتنين؟ | %s |" % ("أيوه" if pb["doc_blob_at_seal"] and pb["doc_blob_at_seal"] == pb["doc_blob_at_head"] else "**لأ**"), "",
+           "الصفحة بتتكلم باسم الالتزام اللي اتبنت منه، والملف ده بيتولد بعده وبيتسجل في الالتزام اللي بعده. والسؤال اللي بيفرق: هل المستند اتغير بينهم؟ البصمتين فوق بيجاوبوا. لو هما واحد، الصفحة لسه بتقول نفس المستند اللي في الـHEAD. ولو اختلفوا، الصفحة بقت قديمة والملف بيقول كده.", "",
+           "وللتحقق من بره: `git rev-parse <الختم>:docs/life-plan-design.md` و`git rev-parse <الـHEAD>:docs/life-plan-design.md`، والصفحة نفسها بتطبع الـsha اللي اتبنت منه.", "",
+           "## كل رقم لوحده: البلوك، والبند، والرقم، ونوع الربط، والسطر", "",
+           "| البلوك | البند | الرقم | نوع الربط | السطر | من السطر |", "|---|---|---|---|---|---|"]
+    for r in pb["numbers"]:
+        out.append("| %s | %s | %s | %s | %s | %s |" % (
+            r["block"], r["label"], r["number"], r["binding"], r["line"] if r["line"] else "—",
+            (r.get("doc_excerpt") or "").replace("|", "/")[:90]))
+    out += [""]
     open(os.path.join(OUT, "04-page-sha.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
     cs = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "count_sweep.py")],
@@ -239,13 +316,11 @@ def main():
         out += ["| %s | %d | %s | %s |" % (h["file"], h["line"], h["stale"], h["text"].replace("|", "/")) for h in cs["hits"]]
     open(os.path.join(OUT, "07-count-sweep.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-    tc = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
-                                   capture_output=True, text=True).stdout)
     out = ["# 08 — مقام الاختبارات", "",
            "مولّد من `tools/test_count.py`. الأرقام من مشغّل `unittest` نفسه، مش من عدّ سطور المخرجات.", "",
            "| البند | القيمة |", "|---|---|",
-           "| الالتزام | `%s` |" % tc["commit"],
-           "| الشجرة نظيفة وقت التشغيل | %s |" % ("أيوه" if tc["tree_clean"] else "**لأ**"),
+           "| الالتزام اللي الاختبارات اشتغلت عليه | `%s` |" % tc["commit"],
+           "| الشجرة كانت نضيفة وقت التشغيل | %s |" % ("أيوه — والاختبارات اتشغلت قبل توليد أي ملف قبول" if tc["tree_clean"] else "**لأ** — والملفات المتسخة: " + ", ".join(tc["dirty_files"][:5])),
            "| اختبارات مجموعة | %d |" % tc["collected"],
            "| نجحت | %d |" % tc["passed"],
            "| فشلت | %d |" % tc["failed"],

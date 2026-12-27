@@ -160,6 +160,25 @@ OLD_NUMBERS = {
 }
 
 PROVENANCE_SECTIONS = {"١٥. وين تعيش أرقام التصميم دي"}
+# numbers in section 15 that are NOT values in the values file, each with its real sense there.
+# A version number is a version, a row count is a row count; neither is a values-file value.
+SECTION15_MEANINGS = {
+    "0.6": ("structural", "نسخة ملف القيم v0.6"),
+    "0.5": ("structural", "نسخة ملف القيم v0.5"),
+    "19": ("structural", "الصفوف المقررة"),
+    "57": ("structural", "صفوف الجرد"),
+    "38": ("structural", "الصفوف غير المقررة"),
+    "34": ("structural", "مدخلات طبقة الحياة في الحمولة"),
+    "25": ("structural", "حدود المناصب الأساسية في الدولة الكاملة"),
+    "200": ("structural", "حدود المناصب الأساسية في الدولة الخفيفة"),
+    "250": ("derived", "250 مللي لكل دولة في التكة"),
+    "4": ("derived", "4 أنوية"),
+    "90": ("derived", "90 ثانية ميزانية التكة"),
+    "12": ("structural", "12 مستشار لكل دولة"),
+    "20": ("structural", "أقاليم سيناريو النسخة الكبيرة"),
+    "74": ("structural", "صفوف خريطة COFOG"),
+}
+PAYLOAD_VALUES = set()
 PERF_SECTIONS = {"١٢. الميزانية والحتمية"}
 DIM_SECTIONS = {"١. أبعاد الأجيال"}
 PERFORMANCE = {
@@ -229,6 +248,11 @@ VERIFY = [
     ("حكومة", "12", "inventory"),
     ("رؤساء المؤسسات", "60", "inventory"),
     ("أصحاب الأعمال", "300", "inventory"),
+    # the two the reviewer named: one numeral, two meanings, both must come out right
+    ("v0.6 توقيع جزئي صريح", "0.6", "structural"),
+    ("v0.5 الأول", "0.5", "structural"),
+    ("جرد الصفوف الكامل", "57", "structural"),
+    ("صف المقررة", "19", "structural"),
 ]
 
 
@@ -282,8 +306,12 @@ def occurrences(text):
                     cls, meaning, source = c, sense, "context rule"
                     break
             if source != "context rule":
-                if section in PROVENANCE_SECTIONS:
-                    cls, meaning, source = "provenance", "رقم مذكور في جدول المنشأ، مفتاحه في ملف القيم", "context rule"
+                if section in PROVENANCE_SECTIONS and re.search(r"v" + re.escape(tok) + r"(?![0-9.])", line):
+                    cls, meaning, source = "structural", "نسخة ملف القيم v%s" % tok, "context rule"
+                elif section in PROVENANCE_SECTIONS and tok in PAYLOAD_VALUES:
+                    cls, meaning, source = "provenance", "رقم تصميم موجود كقيمة في ملف القيم", "context rule"
+                elif section in PROVENANCE_SECTIONS and tok in SECTION15_MEANINGS:
+                    cls, meaning, source = SECTION15_MEANINGS[tok] + ("context rule",)
                 elif section in PERF_SECTIONS and tok in PERFORMANCE:
                     cls, meaning, source = "derived", PERFORMANCE[tok], "context rule"
                 elif section in PERF_SECTIONS:
@@ -310,11 +338,36 @@ def occurrences(text):
     return out
 
 
+def _payload_values(path):
+    """Every number that appears as a value in the draft payload, as a string, so a provenance claim is checkable."""
+    import json as _json
+    try:
+        data = _json.load(open(path, encoding="utf-8"))
+    except Exception:
+        return set()
+    out = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "value" in node and not isinstance(node["value"], (dict, list)):
+                out.add(str(node["value"]).replace(",", "").rstrip("0").rstrip(".") if isinstance(node["value"], float) else str(node["value"]).replace(",", ""))
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(data)
+    return out
+
+
 AR_DIGITS = re.compile(r"[\u0660-\u0669]+")
 WORDS = re.compile(r"(?:واحد|اتنين|تلات|تلاتة|أربع|أربعة|خمس|خمسة|ست|ستة|سبع|سبعة|تمان|تمانية|تسع|تسعة|عشر|عشرة|عشرين|تلاتين|أربعين|خمسين|ستين|سبعين|تمانين|تسعين|مية|ميتين)")
 
 
 def main():
+    global PAYLOAD_VALUES
+    PAYLOAD_VALUES = _payload_values(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                  "config", "values", "v0.6.draft.json"))
     text = open(DOC, encoding="utf-8").read()
     inv = inventory_rows(text)
     value_owner = {}
@@ -347,6 +400,11 @@ def main():
         hits = [o for o in occ if o["token"] == tok and kw in (o.get("full") or "")]
         got = hits[0]["class"] if hits else "غايب"
         verified.append({"line": kw, "token": tok, "expected": want, "got": got, "pass": got == want})
+    # a provenance claim is checkable: the number must be a value in the values file. If it is not,
+    # the occurrence is misclassified by construction, whatever else is true about it.
+    provenance_errors = [{"token": o["token"], "section": o["section"],
+                          "why": "ادّعى المنشأ ومالوش قيمة في ملف القيم", "snippet": o["snippet"]}
+                         for o in occ if o["class"] == "provenance" and o["token"] not in PAYLOAD_VALUES]
     text_body = text.split("---", 2)[-1]
     ar = AR_DIGITS.findall(text_body)
     words = WORDS.findall(text_body)
@@ -357,7 +415,8 @@ def main():
                       "single-sense": sum(1 for o in occ if o.get("source") == "single-sense"),
                       "unresolved": sum(1 for o in occ if o.get("source") == "unresolved")},
         "verified": verified,
-        "misclassified": [v for v in verified if not v["pass"]],
+        "misclassified": [v for v in verified if not v["pass"]] + provenance_errors,
+        "provenance_errors": provenance_errors,
         "excluded_scope": EXCLUDED_SCOPE,
         "out_of_scope": OUT_OF_SCOPE,
         "occurrences": len(occ),
