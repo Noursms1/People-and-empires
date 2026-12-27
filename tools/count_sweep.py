@@ -1,6 +1,9 @@
 """Sweep the acceptance files for stale counts in current claims."""
 import glob, json, os, re, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import BASE_COMMIT
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STALE = {
     "45 constants": r"45\s*(?:\*\*)?\s*(?:ثابت|صف)",
@@ -12,7 +15,7 @@ STALE = {
 
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "docs", "acceptance", "*.md")))
-    commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = BASE_COMMIT
     hits, scanned = [], 0
     for path in files:
         in_fence = False

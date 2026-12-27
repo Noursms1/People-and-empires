@@ -15,6 +15,9 @@ It is not the current HEAD, and this tool prints both so the gap is visible.
 """
 import json, os, re, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import BASE_COMMIT
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AR = re.compile(r"[\u0621-\u064A]{4,}")
 STOP = set("التي الذي هذا هذه على إلى من عن مع بين لكل غير ثم كما لكن وهو وهي اللي فيه فيها بيت".split())
@@ -30,7 +33,7 @@ def words(s):
 def main():
     doc = open(os.path.join(ROOT, "docs", "life-plan-design.md"), encoding="utf-8").read().splitlines()
     src = open(os.path.join(ROOT, "page", "src", "data.ts"), encoding="utf-8").read()
-    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    head = BASE_COMMIT
     seal_file = "/downloads/page-life/src/commit.ts"
     seal = None
     if os.path.exists(seal_file):

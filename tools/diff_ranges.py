@@ -5,12 +5,15 @@ from a sentence. The last range ends at HEAD, whatever HEAD is when this runs.
 """
 import json, os, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import BASE_COMMIT
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RANGES = [
     ("النطاق ٠: اللي قراه قبل أي تعديل", "b21ba2b", None),
     ("النطاق ١: الثمانية والتشديدين", "b21ba2b", "2730c72"),
     ("النطاق ٢: السبعة عوالم لما اتقررت", "2730c72", "1477f46"),
-    ("النطاق ٣: من 1477f46 للالتزام الحالي (الـ%d صف، حجب المرحلة ١، الأقاليم، توزيع الفئات، معامل الأسرة)", "1477f46", "HEAD"),
+    ("النطاق ٣: من 1477f46 للالتزام الحالي (الـ%d صف، حجب المرحلة ١، الأقاليم، توزيع الفئات، معامل الأسرة)", "1477f46", "BASE"),
 ]
 PATHS = ["docs/life-plan-design.md"]
 
@@ -38,7 +41,7 @@ def main():
         if "%d" in label:
             label = label % rows
         a_full = git("rev-parse", a).strip()
-        b_full = head if b in (None, "HEAD") else git("rev-parse", b).strip()
+        b_full = BASE_COMMIT if b == "BASE" else (head if b is None else git("rev-parse", b).strip())
         if b is None:
             out.append({"label": label, "from": a_full, "to": None, "command": None,
                         "added": None, "removed": None, "files": []})
@@ -61,7 +64,7 @@ def main():
             "removed": sum(int(l.split("\t")[1]) for l in pnum if len(l.split("\t")) > 1 and l.split("\t")[1].isdigit()),
             "files": [{"path": l.split("\t")[2], "added": l.split("\t")[0], "removed": l.split("\t")[1]}
                       for l in pnum if len(l.split("\t")) > 2]}
-    print(json.dumps({"head": head, "paths": PATHS, "ranges": out, "page_range": page}, ensure_ascii=False, indent=2))
+    print(json.dumps({"head": head, "base_commit": BASE_COMMIT, "paths": PATHS, "ranges": out, "page_range": page}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
