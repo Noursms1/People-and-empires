@@ -22,6 +22,16 @@ else
     clean=true; state=clean
 fi
 
+# the page must print the injected sha, never a hand-typed one
+if ! grep -q "COMMIT.sha" "$repo/page/src/App.tsx"; then
+    echo "REFUSING TO BUILD: App.tsx does not render COMMIT.sha" >&2
+    exit 1
+fi
+if grep -Eq "[0-9a-f]{40}" "$repo/page/src/App.tsx" "$repo/page/src/data.ts"; then
+    echo "REFUSING TO BUILD: a 40-hex sha is hardcoded in the page source" >&2
+    exit 1
+fi
+
 mkdir -p "$dest/src"
 cp "$repo/page/src/App.tsx" "$repo/page/src/data.ts" "$dest/src/"
 printf "export const COMMIT = { sha: '%s', clean: %s, state: '%s' };\n" "$sha" "$clean" "$state" > "$dest/src/commit.ts"
