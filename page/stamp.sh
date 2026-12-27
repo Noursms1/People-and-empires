@@ -8,6 +8,7 @@ dest=/downloads/page-life
 ssh_cmd="ssh -i /tmp/ssh/pe_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/ssh/known_hosts"
 
 sha=$(git -C "$repo" rev-parse HEAD 2>/dev/null || echo unknown)
+doc=$(git -C "$repo" log -1 --format=%H -- docs/life-plan-design.md 2>/dev/null || echo unknown)
 pushed=$(GIT_SSH_COMMAND="$ssh_cmd" git -C "$repo" ls-remote origin main 2>/dev/null | cut -f1)
 
 dirty=$(git -C "$repo" status --porcelain -- . ':!page/src/commit.ts')
@@ -34,8 +35,8 @@ fi
 
 mkdir -p "$dest/src"
 cp "$repo/page/src/App.tsx" "$repo/page/src/data.ts" "$dest/src/"
-printf "export const COMMIT = { sha: '%s', clean: %s, state: '%s' };\n" "$sha" "$clean" "$state" > "$dest/src/commit.ts"
-echo "sha=$sha pushed=$pushed clean=$clean state=$state"
+printf "export const COMMIT = { sha: '%s', doc: '%s', clean: %s, state: '%s' };\n" "$sha" "$doc" "$clean" "$state" > "$dest/src/commit.ts"
+echo "sha=$sha doc=$doc pushed=$pushed clean=$clean state=$state"
 
 if [ "$clean" != "true" ]; then
     echo "REFUSING TO PUBLISH: the page would not carry the pushed HEAD ($state)" >&2
