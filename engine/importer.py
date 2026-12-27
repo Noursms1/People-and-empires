@@ -1,0 +1,117 @@
+"""The importer, and the four things it refuses."""
+import csv
+
+REQUIRED_FIELD_COLUMNS = ["subsystem", "field", "unit", "source", "measured_year",
+                          "definition", "kind", "missing_rule", "conversion"]
+REQUIRED_CATALOGUE_COLUMNS = ["code", "name_ar", "name_en", "region"]
+KINDS = {"raw", "derived", "design"}
+
+
+class ImportRefused(Exception):
+    def __init__(self, code, detail):
+        super().__init__(f"{code}: {detail}")
+        self.code = code
+        self.detail = detail
+
+
+def load_field_spec(path):
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        raise ImportRefused("field_spec_empty", "the field map has no rows")
+    missing_cols = [c for c in REQUIRED_FIELD_COLUMNS if c not in rows[0]]
+    if missing_cols:
+        raise ImportRefused("field_spec_columns", f"missing columns: {', '.join(missing_cols)}")
+    for i, row in enumerate(rows, start=2):
+        for col in ("unit", "source", "measured_year", "definition", "missing_rule"):
+            if not (row.get(col) or "").strip():
+                raise ImportRefused(
+                    "field_spec_incomplete",
+                    f"line {i} field {row.get('field')!r} has no {col}",
+                )
+        kind = (row.get("kind") or "").strip()
+        if kind not in KINDS:
+            raise ImportRefused("field_spec_bad_kind", f"line {i} kind {kind!r}")
+        if kind == "design" and row["measured_year"].strip() != "not measured":
+            raise ImportRefused(
+                "field_spec_year",
+                f"line {i} field {row['field']!r} is a design value but claims a measurement year",
+            )
+    return {r["field"].strip(): r for r in rows}
+
+
+def load_catalogue(path, expected_rows):
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        raise ImportRefused("catalogue_empty", "the catalogue has no rows")
+    missing_cols = [c for c in REQUIRED_CATALOGUE_COLUMNS if c not in rows[0]]
+    if missing_cols:
+        raise ImportRefused("catalogue_columns", f"missing columns: {', '.join(missing_cols)}")
+    if len(rows) != expected_rows:
+        raise ImportRefused(
+            "catalogue_rows",
+            f"{len(rows)} rows, the values file requires exactly {expected_rows}",
+        )
+    seen, dupes = set(), []
+    for r in rows:
+        code = (r["code"] or "").strip()
+        if not code:
+            raise ImportRefused("catalogue_code", f"a row has no code: {r}")
+        if code in seen:
+            dupes.append(code)
+        seen.add(code)
+    if dupes:
+        raise ImportRefused("duplicate_code", f"duplicated codes: {', '.join(sorted(dupes))}")
+    return rows
+
+
+def in_window(year, reference_year, window=2):
+    return year is not None and (reference_year - window) <= year <= reference_year
+
+
+def import_world(catalogue_rows, field_spec, readings, reference_year):
+    """Build country records. A missing reading is unknown, never zero."""
+    countries = []
+    for row in catalogue_rows:
+        code = row["code"].strip()
+        given = readings.get(code, {})
+        fields = {}
+        for name, spec in field_spec.items():
+            entry = given.get(name)
+            if entry is None:
+                fields[name] = {"unknown": True, "reason": "no reading for this country"}
+                continue
+            value, year = entry
+            if value is None:
+                fields[name] = {"unknown": True, "reason": "reading is empty"}
+                continue
+            if spec["kind"] != "design" and not in_window(year, reference_year):
+                fields[name] = {
+                    "unknown": True,
+                    "reason": f"reading year {year} is outside {reference_year}-2..{reference_year}",
+                }
+                continue
+            fields[name] = {
+                "raw": value,
+                "unit": spec["unit"],
+                "source": spec["source"],
+                "year": year,
+                "kind": spec["kind"],
+            }
+        countries.append({
+            "code": code,
+            "name_ar": row["name_ar"],
+            "name_en": row["name_en"],
+            "region": row["region"],
+            "fields": fields,
+        })
+    return countries
+
+
+def missing_report(countries, field_spec):
+    """Unknown counts per field, separately, never a single total."""
+    out = {}
+    for name in field_spec:
+        out[name] = sum(1 for c in countries if c["fields"][name].get("unknown"))
+    return out
