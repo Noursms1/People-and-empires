@@ -54,7 +54,7 @@ class Breaks(unittest.TestCase):
         self.broken(self.text[:i] + "|" + "|".join(cells) + "|" + self.text[i + len(row):], 5)
 
     def test_4_the_prose_count_disagrees_with_the_table(self):
-        self.broken(self.text.replace("جرد الصفوف الكامل، 58 صف", "جرد الصفوف الكامل، 57 صف", 1), 3)
+        self.broken(self.text.replace("جرد الصفوف الكامل، 59 صف", "جرد الصفوف الكامل، 57 صف", 1), 3)
 
     def test_5_a_row_is_deleted(self):
         i, row = self.first_row(self.text)
@@ -67,9 +67,9 @@ class Breaks(unittest.TestCase):
 
     def test_the_real_document_passes(self):
         parsed = gen.parse(DOC)
-        self.assertEqual(len(parsed["rows"]), 58)
+        self.assertEqual(len(parsed["rows"]), 59)
         self.assertEqual(len(parsed["decided"]), 19)
-        self.assertEqual(len(parsed["undecided"]), 39)
+        self.assertEqual(len(parsed["undecided"]), 40)
 
 
 if __name__ == "__main__":
