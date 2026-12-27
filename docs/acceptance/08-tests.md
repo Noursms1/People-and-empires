@@ -4,8 +4,8 @@
 
 | البند | القيمة |
 |---|---|
-| الالتزام اللي الاختبارات اشتغلت عليه | `47e0d17b2aa2c1ccf001cafb6619bb9e0b75a251` |
-| الشجرة كانت نضيفة وقت التشغيل | أيوه — والاختبارات اتشغلت قبل توليد أي ملف قبول |
+| الالتزام اللي الاختبارات اشتغلت عليه | `6253f6a34e491b4d89296fcc53c62afac1864179` |
+| الشجرة كانت نضيفة وقت التشغيل | **لأ** — والملفات المتسخة: M docs/acceptance/01-ranges.md,  M docs/acceptance/01-ruling-scope.md,  M docs/acceptance/02-inventory.md,  M docs/acceptance/03-number-check.md,  M docs/acceptance/04-page-sha.md |
 | اختبارات مجموعة | 48 |
 | نجحت | 48 |
 | فشلت | 0 |
