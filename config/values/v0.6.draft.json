@@ -1,0 +1,143 @@
+{
+  "version": "v0.6-draft",
+  "signed": false,
+  "status": "مسودة للمقارنة بس: مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الحمولة فيها الـ18 المقررة من الجرد، والـ27 غير المقررة براها.",
+  "supersedes": null,
+  "note": "الملف ده بيتولد من الجرد (docs/life-plan-design.md القسم ١٥) بـtools/make_v06_draft.py، والفحص بيتأكد إن الـ18 اللي فيه هي الـ18 المقررة بالظبط، والـ27 غير المقررة مش موجودة.",
+  "blocks": {
+    "formulas": {
+      "creation_demand_ratio": {
+        "value": 1.1,
+        "unit": "ratio of demand to capacity",
+        "meaning": "الطلب على الطاقة اللي بعده يتفتح مقترح مشروع أو فجوة طاقة",
+        "doc_name": "نسبة الطلب على الطاقة للإنشاء"
+      },
+      "closure_utilisation_floor": {
+        "value": 0.5,
+        "unit": "share of capacity in use",
+        "meaning": "الاستغلال اللي تحته بيتفتح قرار إغلاق",
+        "doc_name": "حد الاستغلال للإغلاق"
+      },
+      "closure_low_ticks": {
+        "value": 12,
+        "unit": "ticks",
+        "meaning": "عدد التكات المتصلة تحت حد الإغلاق قبل قرار الإغلاق",
+        "doc_name": "تكات الاستغلال المنخفض قبل الإغلاق"
+      }
+    },
+    "samples": {
+      "stratum_min_households": {
+        "value": 4,
+        "unit": "households",
+        "meaning": "أقل عدد أسر في الطبقة قبل الدمج",
+        "doc_name": "الحد الأدنى لأسر الطبقة"
+      },
+      "household_sample_full": {
+        "value": 5000,
+        "unit": "households",
+        "meaning": "حجم عينة الأسر للدولة الكاملة",
+        "doc_name": "حجم عينة الأسر"
+      },
+      "household_sample_light": {
+        "value": 500,
+        "unit": "households",
+        "meaning": "حجم عينة الأسر للدولة الخفيفة",
+        "doc_name": "حجم عينة الأسر"
+      },
+      "institution_sample_full": {
+        "value": 200,
+        "unit": "institutions",
+        "meaning": "حجم عينة المؤسسات للدولة الكاملة",
+        "doc_name": "عينة المؤسسات"
+      },
+      "institution_sample_light": {
+        "value": 40,
+        "unit": "institutions",
+        "meaning": "حجم عينة المؤسسات للدولة الخفيفة",
+        "doc_name": "عينة المؤسسات"
+      },
+      "named_cap_full": {
+        "value": 1205,
+        "unit": "persons",
+        "meaning": "سقف الطبقة المسمّاة للدولة الكاملة، شاغلي المناصب الأساسية بس",
+        "doc_name": "سقف الطبقة المسمّاة"
+      },
+      "named_cap_light": {
+        "value": 157,
+        "unit": "persons",
+        "meaning": "سقف الطبقة المسمّاة للدولة الخفيفة",
+        "doc_name": "سقف الطبقة المسمّاة"
+      },
+      "advisers_per_country": {
+        "value": 12,
+        "unit": "persons",
+        "meaning": "عدد المستشارين لكل دولة",
+        "doc_name": "عدد المستشارين"
+      }
+    },
+    "schema": {
+      "age_bands": {
+        "value": 18,
+        "unit": "bands",
+        "meaning": "عدد شرائح العمر، الشريحة الأخيرة مفتوحة",
+        "doc_name": "شرائح العمر"
+      },
+      "employment_states": {
+        "value": 7,
+        "unit": "states",
+        "meaning": "عدد حالات العمل، حالة أساسية واحدة لكل شخص",
+        "doc_name": "حالات العمل"
+      },
+      "professions": {
+        "value": 12,
+        "unit": "professions",
+        "meaning": "عدد المهن، للمشتغل والباحث عن شغل بس",
+        "doc_name": "المهن"
+      },
+      "education_levels": {
+        "value": 5,
+        "unit": "levels",
+        "meaning": "عدد مستويات التعليم",
+        "doc_name": "مستويات التعليم"
+      },
+      "health_levels": {
+        "value": 4,
+        "unit": "levels",
+        "meaning": "عدد مستويات الصحة",
+        "doc_name": "مستويات الصحة"
+      },
+      "income_deciles": {
+        "value": 10,
+        "unit": "deciles",
+        "meaning": "عدد عشرات دخل الأسرة",
+        "doc_name": "عشرات الدخل"
+      },
+      "regions_typical": {
+        "value": 8,
+        "unit": "regions",
+        "meaning": "عدد أقاليم الدولة النموذجية؛ 20 سيناريو بيتسجل مع العالم مش ثابت",
+        "doc_name": "الأقاليم"
+      }
+    },
+    "performance": {
+      "tick_ms_per_country": {
+        "value": 250,
+        "unit": "milliseconds",
+        "meaning": "زمن التكة للدولة الواحدة، بره بصمة هوية العالم",
+        "doc_name": "زمن التكة للدولة"
+      },
+      "parallel_cores": {
+        "value": 4,
+        "unit": "cores",
+        "meaning": "عدد أنوية التوازي المفترضة، بره بصمة هوية العالم",
+        "doc_name": "أنوية التوازي"
+      },
+      "tick_budget_seconds": {
+        "value": 90,
+        "unit": "seconds",
+        "meaning": "ميزانية التكة، بره بصمة هوية العالم",
+        "doc_name": "ميزانية التكة"
+      }
+    }
+  }
+}

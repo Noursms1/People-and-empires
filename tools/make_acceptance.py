@@ -1,8 +1,11 @@
-"""Build the acceptance artefacts 02 (inventory) and 03 (number check) from the document.
+"""Build the acceptance artefacts from the document and the v0.6 draft payload.
 
-Both are generated, never typed: 02 is the document's own inventory table plus its
-counts, 03 is the number_check report. Running this after any document edit keeps the
-artefacts and the document from drifting apart.
+02  the 45-constant inventory with its full classification, taken from the document
+03  the occurrence-level number check: every number, where it appears, what it means there,
+    its class, and the inventory row that owns it
+05  the inventory against the v0.6 draft payload: the decided ones inside, the undecided outside
+
+Nothing here is hand-written, so the artefacts cannot drift from the document or the draft.
 """
 import json
 import os
@@ -12,73 +15,130 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "docs", "life-plan-design.md")
+DRAFT = os.path.join(ROOT, "config", "values", "v0.6.draft.json")
 OUT = os.path.join(ROOT, "docs", "acceptance")
+NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
 
 
 def inventory(text):
-    rows = [l for l in text.splitlines() if l.startswith("| ") and l.count("|") >= 8
-            and re.search(r"\| (معامل كوني|عدد بنيوي|حد سياسة|حالة أولية|قاعدة قانونية أو مخطط|ميزانية أداء)", l)]
+    rows = []
+    for line in text.splitlines():
+        if line.startswith("| ") and line.count("|") >= 8 and re.search(
+                r"\| (معامل كوني|عدد بنيوي|حد سياسة|حالة أولية|قاعدة قانونية أو مخطط|ميزانية أداء)", line):
+            rows.append(line)
     return rows
+
+
+def cells(line):
+    return [c.strip() for c in line.strip("|").split("|")]
 
 
 def main():
     text = open(DOC, encoding="utf-8").read()
     rows = inventory(text)
-    undecided = [r for r in rows if "غير مقرر" in r.split("|")[3]]
-    types = {}
+    decided = [r for r in rows if "غير مقرر" not in cells(r)[2]]
+    undecided = [r for r in rows if "غير مقرر" in cells(r)[2]]
+
+    # 02 — inventory
+    types, blocks = {}, {}
     for r in rows:
-        cells = [c.strip() for c in r.strip("|").split("|")]
-        types[cells[3]] = types.get(cells[3], 0) + 1
-    blocks = {}
+        c = cells(r)
+        types[c[3]] = types.get(c[3], 0) + 1
     for r in undecided:
-        cells = [c.strip() for c in r.strip("|").split("|")]
-        m = re.match(r"المرحلة (\S+)|v0\.5", cells[6])
-        key = ("v0.5" if cells[6].startswith("v0.5") else "المرحلة " + m.group(1)) if m or cells[6].startswith("v0.5") else cells[6]
+        c = cells(r)
+        m = re.search(r"المرحلة (\S+)", c[6])
+        key = "v0.5" if c[6].startswith("v0.5") else ("المرحلة " + m.group(1) if m else c[6])
         blocks[key] = blocks.get(key, 0) + 1
+    out = ["# 02 — جرد الثوابت الـ45 بتصنيفه الكامل", "",
+           "مولّد من `docs/life-plan-design.md` بـ`tools/make_acceptance.py`. الجدول هو جدول المستند نفسه، مافيش نسخة تانية بتتكتب بإيد.", "",
+           "| البند | العدد |", "|---|---|",
+           "| إجمالي الثوابت | %d |" % len(rows),
+           "| غير مقرر | %d |" % len(undecided),
+           "| مقرر | %d |" % len(decided), "",
+           "## التصنيف بالنوع", "", "| النوع | العدد |", "|---|---|"]
+    out += ["| %s | %d |" % (k, v) for k, v in sorted(types.items(), key=lambda kv: -kv[1])]
+    out += ["", "## الحجب لما يبقى غير مقرر", "", "| المرحلة | العدد |", "|---|---|"]
+    out += ["| %s | %d |" % (k, v) for k, v in sorted(blocks.items())]
+    out += ["", "## الجدول", "",
+            "| الثابت | الوحدة والمعنى | القيمة أو الحالة | النوع | المالك | أول مرحلة بتقراه | بيمنع إيه وهو غير مقرر |",
+            "|---|---|---|---|---|---|---|"] + rows
+    open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-    lines = ["# 02 — جرد الثوابت الـ45 بتصنيفه الكامل", "",
-             "مولّد من `docs/life-plan-design.md` بـ`tools/make_acceptance.py`. الجدول ده هو جدول المستند نفسه، مافيش نسخة تانية بتتكتب بإيد.", "",
-             "## الأعداد", "",
-             "| البند | العدد |", "|---|---|",
-             "| إجمالي الثوابت | %d |" % len(rows),
-             "| غير مقرر | %d |" % len(undecided),
-             "| مقرر | %d |" % (len(rows) - len(undecided)), ""]
-    lines += ["## التصنيف بالنوع", "", "| النوع | العدد |", "|---|---|"]
-    for k, v in sorted(types.items(), key=lambda kv: -kv[1]):
-        lines.append("| %s | %d |" % (k, v))
-    lines += ["", "## الحجب لما يبقى غير مقرر", "", "| المرحلة | العدد |", "|---|---|"]
-    for k, v in sorted(blocks.items()):
-        lines.append("| %s | %d |" % (k, v))
-    lines += ["", "## الجدول", "",
-              "| الثابت | الوحدة والمعنى | القيمة أو الحالة | النوع | المالك | أول مرحلة بتقراه | بيمنع إيه وهو غير مقرر |",
-              "|---|---|---|---|---|---|---|"]
-    lines += rows
-    open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
-
+    # 03 — occurrence-level number check
     rep = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "number_check.py")],
                                     capture_output=True, text=True).stdout)
-    out = ["# 03 — فحص أرقام المستند", "",
-           "مولّد من `tools/number_check.py`. كل رقم في المستند لازم يكون واحد من أربعة أنواع: في الجرد، أو تعريف بنيوي، أو مثال، أو مشتق. **مفيش نوع خامس.**", "",
-           "## الحكم", "",
-           "| البند | النتيجة |", "|---|---|",
-           "| أرقام متمايزة في المستند | %d |" % rep["distinct_numbers"],
-           "| مصنّفة | %d |" % rep["classified"],
-           "| **بلا نوع** | **%d** |" % len(rep["unclassified"]),
-           "| صفوف الجرد | %d |" % rep["inventory_rows"],
-           "| قيم جرد مش موجودة في المستند | %d |" % len(rep["inventory_values_missing_from_document"]),
-           "| أرقام تصميم بلا صف في الجرد | %d |" % len(rep["inventory_numbers_without_a_row"]), "",
-           "## التوزيع بالنوع", "", "| النوع | العدد |", "|---|---|"]
-    for k, v in sorted(rep["by_kind"].items(), key=lambda kv: -kv[1]):
-        out.append("| %s | %d |" % (k, v))
-    out += ["", "## كل رقم ونوعه وسببه", "", "| الرقم | النوع | السبب | مرات الظهور | أول قسم |", "|---|---|---|---|---|"]
-    for row in rep["rows"]:
-        out.append("| %s | %s | %s | %d | %s |" % (row["token"], row["kind"], row["reason"], row["count"], row["section"]))
-    if rep["unclassified"]:
-        out += ["", "## أرقام بلا نوع", ""] + ["- %s — %s" % (u["token"], u["line"]) for u in rep["unclassified"]]
+    out = ["# 03 — فحص أرقام المستند، على مستوى الظهور", "",
+           "مولّد من `tools/number_check.py`. الفحص على مستوى **كل ظهور** لرقم، مش على مستوى القيمة المتمايزة، لأن الرقم الواحد بيحمل معاني مختلفة: 12 هي المهن والمستشارين والتكات، و4 هي مستويات الصحة وأعضاء الأسرة والأنوية.", "",
+           "## الحكم", "", "| البند | النتيجة |", "|---|---|",
+           "| ظهور رقم في المستند | %d |" % rep["occurrences"],
+           "| أرقام متمايزة | %d |" % rep["distinct_numbers"],
+           "| **ظهور بلا نوع** | **%d** |" % len(rep["untyped"]),
+           "| صفوف الجرد | %d |" % rep["inventory_rows"], "",
+           "## التوزيع بالنوع، على مستوى الظهور", "", "| النوع | عدد الظهور |", "|---|---|"]
+    out += ["| %s | %d |" % (k, v) for k, v in sorted(rep["by_class"].items(), key=lambda kv: -kv[1])]
+    out += ["", "## أرقام ليها أكتر من معنى", "",
+            "الرقم الواحد بمعاني مختلفة في مواضع مختلفة — وده اللي كان بيختفي في فحص القيمة المتمايزة.", "",
+            "| الرقم | المعاني | عدد الظهور |", "|---|---|---|"]
+    out += ["| %s | %s | %d |" % (m["token"], " / ".join(m["meanings"]), m["count"]) for m in rep["multi_meaning"]]
+    out += ["", "## كل ظهور: الرقم، والمعنى هناك، والنوع، وصف الجرد", "",
+            "| # | القسم | الرقم | المعنى في مكانه | النوع | صف الجرد المالك | من السطر |", "|---|---|---|---|---|---|---|"]
+    for i, o in enumerate(rep["rows"], 1):
+        out.append("| %d | %s | %s | %s | %s | %s | %s |" % (
+            i, o["section"], o["token"], o["meaning"] or "—", o["class"], o["inventory_row"],
+            (o["snippet"] or "").replace("|", "/")))
+    if rep["untyped"]:
+        out += ["", "## ظهور بلا نوع", ""] + ["- %s — %s" % (u["token"], u["snippet"]) for u in rep["untyped"]]
     open(os.path.join(OUT, "03-number-check.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
-    print("02 rows=%d undecided=%d | 03 distinct=%d unclassified=%d" % (
-        len(rows), len(undecided), rep["distinct_numbers"], len(rep["unclassified"])))
+
+    # 05 — inventory against the v0.6 draft payload
+    draft = json.load(open(DRAFT, encoding="utf-8"))
+    entries = []
+    for block, items in draft["blocks"].items():
+        for key, e in items.items():
+            entries.append({"block": block, "key": key, "value": e["value"], "doc_name": e["doc_name"]})
+    by_name = {}
+    for e in entries:
+        by_name.setdefault(e["doc_name"], []).append(e)
+    decided_names = [cells(r)[0] for r in decided]
+    undecided_names = [cells(r)[0] for r in undecided]
+    missing = [n for n in decided_names if n not in by_name]
+    extra = [n for n in by_name if n not in decided_names]
+    leaked = [n for n in by_name if n in undecided_names]
+    value_mismatch = []
+    for r in decided:
+        c = cells(r)
+        for e in by_name.get(c[0], []):
+            if str(e["value"]) not in c[2].replace(",", ""):
+                value_mismatch.append({"doc_name": c[0], "payload": e["value"], "inventory": c[2]})
+    out = ["# 05 — الجرد مقابل مسودة حمولة v0.6", "",
+           "المسودة `config/values/v0.6.draft.json` مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الغرض منها إثبات واحد لواحد: **الـ18 المقررة في الجرد هي اللي في الحمولة، والـ27 غير المقررة برّاها.**", "",
+           "| البند | النتيجة |", "|---|---|",
+           "| صفوف الجرد المقررة | %d |" % len(decided_names),
+           "| مدخلات الحمولة | %d |" % len(entries),
+           "| صفوف مقررة بلا مدخل في الحمولة | %d |" % len(missing),
+           "| مدخلات في الحمولة بلا صف مقرر | %d |" % len(extra),
+           "| صفوف غير مقررة دخلت الحمولة | %d |" % len(leaked),
+           "| مدخلات قيمتها مابتطابقش الجرد | %d |" % len(value_mismatch), "",
+           "**18 صف مقرر ← 21 مدخل في الحمولة**، لأن تلات صفوف بتحمل زوج كاملة/خفيفة (عينة الأسر، وعينة المؤسسات، وسقف الطبقة المسمّاة) فكل صف بيتحول لمدخلين.", "",
+           "## المقرر اللي في الحمولة", "", "| صف الجرد | البلوك | المفتاح | القيمة |", "|---|---|---|---|"]
+    for n in decided_names:
+        for e in by_name.get(n, []):
+            out.append("| %s | %s | %s | %s |" % (n, e["block"], e["key"], e["value"]))
+    out += ["", "## غير المقرر، ومكانه بره الحمولة", "", "| صف الجرد | بيمنع إيه |", "|---|---|"]
+    for r in undecided:
+        c = cells(r)
+        out.append("| %s | %s |" % (c[0], c[6]))
+    if missing or extra or leaked or value_mismatch:
+        out += ["", "## اختلافات", "", "```", json.dumps(
+            {"missing": missing, "extra": extra, "leaked": leaked, "value_mismatch": value_mismatch},
+            ensure_ascii=False, indent=2), "```"]
+    open(os.path.join(OUT, "05-payload-draft.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+
+    print("02 rows=%d decided=%d undecided=%d | 03 occurrences=%d untyped=%d | 05 entries=%d missing=%d extra=%d leaked=%d" % (
+        len(rows), len(decided), len(undecided), rep["occurrences"], len(rep["untyped"]),
+        len(entries), len(missing), len(extra), len(leaked)))
+    return 1 if (missing or extra or leaked or value_mismatch or rep["untyped"]) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

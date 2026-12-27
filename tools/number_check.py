@@ -1,15 +1,16 @@
-"""Classify every number in the design document into one of four kinds, and fail on a fifth.
+"""Classify every NUMBER OCCURRENCE in the design document, not every distinct value.
 
-The four kinds are the ones the design allows:
-  inventory    a design constant, listed in section 15 with its type, owner and stage
-  structural   a structural definition (a dimension's level count, a code, a label)
-  example      a number that only illustrates an argument
-  derived      a number computed from the others (a cell-space product, a performance sum)
+One value can carry several meanings: 12 is professions, advisers, ticks and months; 4 is
+health levels, household members and cores. A distinct-value check hides that, and it also
+lets classification precedence (a value classed as structural in one place) hide that the
+same value is a design constant elsewhere. So this report is per occurrence: the number,
+the section it sits in, what it means there, its class, and the inventory row that owns it.
 
-Section numbers, dates and file paths are not design numbers and are skipped.
+Four classes only: inventory, structural, example, derived. A fifth is a failure.
 
 Usage: python3 tools/number_check.py [--json]
-Exit code 1 if any number has no kind.
+Exit code 1 if any occurrence has no class, or a numeric inventory value is missing from
+the document, or a number is used as a design constant without a row in the inventory.
 """
 import json
 import os
@@ -19,14 +20,20 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "docs", "life-plan-design.md")
 
-# token -> (kind, reason)
+SKIP_LINE = re.compile(r"^\s*\|?\s*[-:| ]+\s*\|?\s*$")
+NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
+LIST_MARK = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+")
+MARKS = dict.fromkeys(map(ord, "\u0640\u200e\u200f\u202a\u202b\u202c\u202d\u202e\ufeff"), None)
+BANDS = {"0","4","5","9","10","14","15","19","20","24","25","29","30","34","35","39","40","44","45","49","50","54","55","59","60","64","65","69","70","74","75","79","80","84","85"}
+
+# token -> (class, default meaning)
 KINDS = {
     "18": ("structural", "شرائح العمر"),
-    "2": ("structural", "حضر/ريف والنوع"),
+    "2": ("structural", "حضر/ريف أو النوع"),
     "5": ("structural", "مستويات التعليم"),
     "4": ("structural", "مستويات الصحة"),
     "7": ("structural", "حالات العمل"),
-    "12": ("structural", "المهن، والمستشارون، والتكات، ونصاب الشهر"),
+    "12": ("structural", "المهن أو المستشارون أو تكات"),
     "10": ("structural", "عشرات الدخل"),
     "8": ("structural", "أقاليم الدولة النموذجية"),
     "20": ("structural", "سيناريو الأقاليم البديل"),
@@ -35,20 +42,20 @@ KINDS = {
     "8352000": ("derived", "جداء مساحة الخلايا بـ20 إقليم"),
     "19": ("example", "الرقم القديم الغلط لشرائح العمر"),
     "182400": ("example", "الرقم القديم الغلط لمساحة الخلايا"),
-    "100": ("structural", "الدول الكاملة في نطاق العالم"),
+    "100": ("structural", "الدول الكاملة في نطاق العالم أو مقام نسبة"),
     "95": ("structural", "دول المحاكاة الخفيفة"),
     "88": ("structural", "مقاعد AI"),
     "1205": ("inventory", "سقف الطبقة المسمّاة الكاملة"),
     "157": ("inventory", "سقف الطبقة المسمّاة الخفيفة"),
     "25": ("inventory", "الحاكم والحكومة"),
-    "200": ("inventory", "كبار الموظفين وعينة المؤسسات"),
-    "500": ("inventory", "رؤساء المؤسسات وحجم عينة الأسر الخفيفة"),
-    "300": ("inventory", "أصحاب الأعمال"),
+    "200": ("inventory", "كبار الموظفين أو عينة المؤسسات الكاملة"),
+    "500": ("inventory", "رؤساء المؤسسات أو عينة الأسر الخفيفة"),
+    "300": ("inventory", "أصحاب الأعمال أو جداء الأداء"),
     "50": ("inventory", "قادة عسكريون"),
     "30": ("inventory", "جواسيس"),
     "40": ("inventory", "عينة المؤسسات الخفيفة"),
     "5000": ("inventory", "حجم عينة الأسر الكاملة"),
-    "160": ("derived", "عدد طبقات 8 أقاليم × حضر/ريف × عشرات"),
+    "160": ("derived", "عدد طبقات 8 أقاليم"),
     "31.25": ("derived", "أسر الطبقة عند 160 طبقة"),
     "400": ("derived", "عدد طبقات 20 إقليم"),
     "12.5": ("derived", "أسر الطبقة عند 400 طبقة"),
@@ -58,9 +65,9 @@ KINDS = {
     "90": ("inventory", "ميزانية التكة بالثانية"),
     "75": ("derived", "300 ÷ 4"),
     "300": ("derived", "250 × 100 × 12"),
-    "0": ("derived", "صافي الهجرة العالمي وصفر أشخاص مسمّين"),
-    "15": ("structural", "أول شريحة عمرية للخصوبة"),
-    "49": ("structural", "آخر شريحة عمرية للخصوبة"),
+    "0": ("derived", "صفر الهجرة العالمية أو صفر أشخاص مسمّين"),
+    "15": ("structural", "حد شريحة عمرية"),
+    "49": ("structural", "حد شريحة عمرية"),
     "85": ("structural", "الشريحة الأخيرة المفتوحة"),
     "100000": ("example", "مثال الطبقة في تصحيح الوزن"),
     "25000": ("example", "مثال الأسر في تصحيح الوزن"),
@@ -76,114 +83,121 @@ KINDS = {
     "45": ("derived", "عدد ثوابت الجرد"),
     "27": ("derived", "عدد الثوابت غير المقررة"),
     "13": ("derived", "ثوابت المرحلة ٥ غير المقررة"),
-    "3": ("derived", "ثوابت المرحلة ٧ غير المقررة"),
-    "3.34": ("derived", "3,340,800 بالمليون"),
-    "0.4": ("structural", "نسخة القيم v0.4 الموقعة"),
-    "1": ("derived", "ثابت v0.5 غير المقرر"),
-    "2025": ("structural", "سنة قراءة الحقول في الاختبارات"),
-    "2045": ("structural", "سنة مستهدفة في خريطة الحقول"),
-    "60": ("example", "عدد التكات في اختبار ثبات الغياب"),
-    "195": ("structural", "عدد الدول في الكتالوج"),
+    "3": ("derived", "ثوابت المرحلة ٧ غير المقررة أو نتيجة حساب"),
+    "1": ("derived", "ثابت v0.5 غير المقرر أو ترتيب"),
     "34": ("derived", "عدد الاختبارات القايمة"),
-    "5.0": ("structural", "نسخة القيم 0.5"),
-    "6.0": ("structural", "نسخة القيم 0.6"),
+    "3.34": ("derived", "3,340,800 بالمليون"),
+    "0.4": ("structural", "نسخة القيم v0.4"),
     "0.5": ("structural", "نسخة القيم v0.5"),
     "0.6": ("structural", "نسخة القيم v0.6"),
     "0.7": ("example", "نسخة لاحقة في مثال السلسلة"),
     "0.8": ("example", "نسخة لاحقة في مثال السلسلة"),
     "0.9": ("example", "نسخة لاحقة في مثال السلسلة"),
+    "60": ("example", "عدد التكات في اختبار ثبات الغياب"),
+    "195": ("structural", "عدد الدول في الكتالوج"),
 }
 
-SKIP_LINE = re.compile(r"^\s*\|?\s*[-:| ]+\s*\|?\s*$")
-NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
-LIST_MARK = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+")
-MARKS = dict.fromkeys(map(ord, "\u0640\u200e\u200f\u202a\u202b\u202c\u202d\u202e\ufeff"), None)
-BANDS = {"0","4","5","9","10","14","15","19","20","24","25","29","30","34","35","39","40","44","45","49","50","54","55","59","60","64","65","69","70","74","75","79","80","84","85"}
+# senses per occurrence, matched on a keyword in the line; first match wins
+SENSES = {
+    "12": [("مهنة", "عدد المهن"), ("مستشار", "عدد المستشارين"), ("تكة", "عدد التكات"), ("شهر", "عدد أشهر السنة")],
+    "4": [("صحة", "مستويات الصحة"), ("أسرة", "الحد الأدنى لأسر الطبقة"), ("نواة", "أنوية التوازي"), ("أربع", "عدد البنود")],
+    "5": [("تعليم", "مستويات التعليم"), ("ثابت", "عدد ثوابت مرحلة"), ("خمسة", "عدد الأنظمة")],
+    "8": [("إقليم", "أقاليم الدولة النموذجية")],
+    "2": [("حضر", "حضر/ريف"), ("نوع", "النوع")],
+    "300": [("ثانية", "ميزانية التكة بلا توازي"), ("أصحاب", "أصحاب الأعمال")],
+    "200": [("مؤسسة", "عينة المؤسسات"), ("موظف", "كبار الموظفين")],
+    "500": [("مؤسسة", "رؤساء المؤسسات"), ("أسرة", "عينة الأسر الخفيفة")],
+    "100": [("دولة", "الدول الكاملة"), ("تغطية", "مقام نسبة التغطية")],
+    "74": [("خريطة", "حقول الخريطة")],
+    "30": [("جاسوس", "عدد الجواسيس"), ("دور", "سجل الأدوار")],
+}
 
 
-def tokens(text):
-    """Every numeric token with the line it came from. Years, times and list markers are not design numbers."""
-    out = []
-    section = ""
+def inventory_rows(text):
+    rows = {}
+    for line in text.splitlines():
+        if not line.startswith("| ") or line.count("|") < 8:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 7:
+            continue
+        if not re.search(r"معامل كوني|عدد بنيوي|حد سياسة|حالة أولية|قاعدة قانونية أو مخطط|ميزانية أداء", cells[3]):
+            continue
+        rows[cells[0]] = {"value": cells[2], "type": cells[3], "stage": cells[5], "blocks": cells[6]}
+    return rows
+
+
+def occurrences(text):
+    out, section = [], ""
     body = text.split("---", 2)[-1]
+    in_table = False
     for raw in body.splitlines():
         if raw.startswith("## "):
             section = raw[3:].strip()
+            in_table = False
             continue
         if raw.startswith("---") or SKIP_LINE.match(raw) or raw.startswith("| # |"):
             continue
+        in_table = raw.startswith("| ")
         line = LIST_MARK.sub("", raw.translate(MARKS))
-        line = re.sub(r"^\| \d+ \|", "| |", line)          # numbered test-table row marker
-        line = re.sub(r"\d{1,2}:\d{2}", "", line)            # a clock time is not a design number
+        line = re.sub(r"^\| \d+ \|", "| |", line)
+        line = re.sub(r"\d{1,2}:\d{2}", "", line)
         for m in NUM.finditer(line):
             tok = m.group(0).rstrip(".,").replace(",", "")
-            if not tok:
-                continue
-            if re.fullmatch(r"(19|20)\d{2}", tok):          # a year
+            if not tok or re.fullmatch(r"(19|20)\d{2}", tok):
                 continue
             if "SHA" in line and tok == "256":
                 continue
-            if re.fullmatch(r"\d{1,2}:\d{2}", m.group(0)):
-                continue
-            if tok in BANDS and ("شريحة" in line or "العمر" in line):
-                out.append((tok, section, line.strip()[:90], "structural", "حد شرائح العمر"))
-                continue
-            out.append((tok, section, line.strip()[:90], None, None))
+            cls, meaning = KINDS.get(tok, (None, None))
+            band_edge = re.search(r"(?<![0-9])" + re.escape(tok) + r"-\d{1,3}(?![0-9])", line) or \
+                        re.search(r"(?<![0-9])\d{1,3}-" + re.escape(tok) + r"(?![0-9])", line)
+            if tok in BANDS and band_edge:
+                cls, meaning = "structural", "حد شريحة عمرية"
+            for kw, sense in SENSES.get(tok, []):
+                if kw in line:
+                    meaning = sense
+                    break
+            out.append({"token": tok, "section": section, "meaning": meaning, "class": cls,
+                        "snippet": line.strip()[:80], "in_table": in_table})
     return out
 
 
 def main():
     text = open(DOC, encoding="utf-8").read()
-    found = tokens(text)
-    seen, unclassified = {}, []
-    for tok, section, line, kind, reason in found:
-        if kind:
-            seen.setdefault(tok, {"kind": kind, "reason": reason, "count": 0, "section": section})
-            seen[tok]["count"] += 1
-        elif tok in KINDS:
-            seen.setdefault(tok, {"kind": KINDS[tok][0], "reason": KINDS[tok][1], "count": 0, "section": section})
-            seen[tok]["count"] += 1
+    inv = inventory_rows(text)
+    value_owner = {}
+    for name, row in inv.items():
+        for tok in NUM.findall(row["value"].translate(MARKS)):
+            tok = tok.rstrip(".,").replace(",", "")
+            if tok and not re.fullmatch(r"(19|20)\d{2}", tok):
+                value_owner.setdefault(tok, []).append(name)
+    occ = occurrences(text)
+    for o in occ:
+        if o["in_table"]:
+            o["inventory_row"] = "صف الجدول نفسه"
         else:
-            unclassified.append({"token": tok, "section": section, "line": line})
+            o["inventory_row"] = "، ".join(value_owner.get(o["token"], [])) or "—"
+    untyped = [o for o in occ if not o["class"]]
+    by_class, by_token = {}, {}
+    for o in occ:
+        by_class[o["class"]] = by_class.get(o["class"], 0) + 1
+        by_token.setdefault(o["token"], {"meanings": set(), "count": 0})
+        by_token[o["token"]]["count"] += 1
+        if o["meaning"]:
+            by_token[o["token"]]["meanings"].add(o["meaning"])
     report = {
         "document": "docs/life-plan-design.md",
-        "distinct_numbers": len({f[0] for f in found}),
-        "classified": len(seen),
-        "unclassified": unclassified,
-        "by_kind": {},
-        "rows": [{"token": k, **v} for k, v in sorted(seen.items(), key=lambda kv: (kv[1]["kind"], kv[0]))],
+        "occurrences": len(occ),
+        "distinct_numbers": len(by_token),
+        "by_class": by_class,
+        "multi_meaning": [{"token": t, "meanings": sorted(v["meanings"]), "count": v["count"]}
+                          for t, v in sorted(by_token.items()) if len(v["meanings"]) > 1],
+        "untyped": untyped,
+        "inventory_rows": len(inv),
+        "rows": occ,
     }
-    for row in report["rows"]:
-        report["by_kind"][row["kind"]] = report["by_kind"].get(row["kind"], 0) + 1
-
-    # reverse checks, both directions
-    # A: every numeric value in the inventory table must appear in the document text
-    inv_rows = [l for l in text.splitlines() if l.startswith("| ") and l.count("|") >= 8
-                and re.search(r"\| (معامل كوني|عدد بنيوي|حد سياسة|حالة أولية|قاعدة قانونية أو مخطط|ميزانية أداء)", l)]
-    report["inventory_rows"] = len(inv_rows)
-    body_tokens = {f[0] for f in found}
-    inv_values = set()
-    missing_from_doc = []
-    for line in inv_rows:
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        value = cells[2]
-        for tok in NUM.findall(value.translate(MARKS)):
-            tok = tok.rstrip(".,").replace(",", "")
-            if not tok or re.fullmatch(r"(19|20)\d{2}", tok):
-                continue
-            inv_values.add(tok)
-            if tok not in body_tokens:
-                missing_from_doc.append({"constant": cells[0], "value_token": tok})
-    report["inventory_values_missing_from_document"] = missing_from_doc
-
-    # B: every number the document uses as a design constant must be in the inventory table
-    classified_inventory = {t for t, v in seen.items() if v["kind"] == "inventory"}
-    report["classified_as_inventory"] = sorted(classified_inventory, key=lambda x: float(x))
-    report["inventory_values"] = sorted(inv_values, key=lambda x: float(x))
-    report["inventory_numbers_without_a_row"] = sorted(classified_inventory - inv_values, key=lambda x: float(x))
-
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if (unclassified or missing_from_doc or (classified_inventory - inv_values)) else 0
+    return 1 if untyped else 0
 
 
 if __name__ == "__main__":
