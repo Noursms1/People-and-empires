@@ -4,7 +4,9 @@
 "غير مقرر — قراره" as decided. That mistake has returned twice; this test is what stops it returning
 a third time, and it holds both the function and the artefact that is generated from it.
 """
-import os, sys, unittest
+import io, os, sys, unittest
+from contextlib import redirect_stdout
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -37,15 +39,37 @@ class StatusWithANote(unittest.TestCase):
         self.assertEqual(sum(1 for r in rows if acc.is_undecided(r[2])), 40)
         self.assertEqual(sum(1 for r in rows if not acc.is_undecided(r[2])), 19)
 
-    def test_the_artefact_agrees_with_the_document(self):
-        art = open(ART, encoding="utf-8").read()
-        self.assertIn("| إجمالي الثوابت | 59 |", art)
-        self.assertIn("| غير مقرر | 40 |", art)
-        self.assertIn("| مقرر | 19 |", art)
-        self.assertIn("| منها مقرر | 18 |", art)
-        self.assertIn("| صفوف اتضافت | 14 |", art)
-        self.assertIn("| منها مقرر | 1 |", art)
-        self.assertIn("**الصف المقرر الوحيد بينهم: توزيع فئات الطبقة المسمّاة**", art)
+    def test_the_artefact_is_byte_for_byte_a_fresh_generation(self):
+        """Presence is not agreement: a file can carry 59 and the old 57 sentence at once.
+
+        So the committed artefact is compared with what the generator produces right now, as bytes,
+        over the whole file. This covers 02 only; 08 is a record of a run and is never compared here.
+        """
+        fresh, rows, decided, undecided = acc.inventory_md(open(DOC, encoding="utf-8").read())
+        committed = open(ART, "rb").read()
+        self.assertEqual(fresh.encode("utf-8"), committed,
+                         "docs/acceptance/02-inventory.md differs from a fresh generation")
+
+
+class ARedSuiteWritesNothing(unittest.TestCase):
+    """A red suite must refuse before the first file is written, not write and then print the failure."""
+
+    def test_a_red_suite_refuses_before_the_first_file(self):
+        def snapshot():
+            return {f: os.stat(os.path.join(os.path.dirname(ART), f)).st_mtime_ns
+                    for f in sorted(os.listdir(os.path.dirname(ART)))}
+
+        before = snapshot()
+        built = []
+        red = {"commit": "0" * 40, "tree_clean": True, "collected": 63, "passed": 62,
+               "failed": 1, "errors": 0, "skipped": 0, "exit": 1, "modules": []}
+        with mock.patch.object(acc, "run_suite", return_value=red), \
+             mock.patch.object(acc, "build", side_effect=built.append), \
+             redirect_stdout(io.StringIO()):
+            code = acc.main()
+        self.assertEqual(code, 2)
+        self.assertEqual(built, [], "build() ran on a red suite")
+        self.assertEqual(before, snapshot(), "an artefact file changed on a red suite")
 
 
 if __name__ == "__main__":

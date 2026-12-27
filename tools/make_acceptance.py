@@ -43,15 +43,15 @@ def is_undecided(cell):
     return "غير مقرر" in cell
 
 
-def main():
-    # the suite runs before anything is written, so the tree it records is the clean one at HEAD
-    tc = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
-                                   capture_output=True, text=True).stdout)
-    text = open(DOC, encoding="utf-8").read()
+def inventory_md(text):
+    """The 02 artefact as text, with the rows, decided and undecided lists it was built from.
+
+    Split out of the writer so a test can compare a fresh generation against the committed file
+    byte for byte without writing anything, and so 02 cannot be produced by hand.
+    """
     rows = inventory(text)
     decided = [r for r in rows if not is_undecided(cells(r)[2])]
     undecided = [r for r in rows if is_undecided(cells(r)[2])]
-
     # 02 — inventory
     types, blocks = {}, {}
     for r in rows:
@@ -123,8 +123,27 @@ def main():
     decided_added = [r for r in added_rows if not is_undecided(r[2])]
     undecided_added = [r for r in added_rows if is_undecided(r[2])]
     old_decided = [r for r in old_rows if not is_undecided(r[2])]
-    out += ["", "## من 45 لـ57: الاتناشر صف اللي اتضافوا بالاسم", "",
-            "الجدول ده مولّد من الفرق بين جدول المستند عند `b21ba2b` وجدوله عند الـHEAD، مش مكتوب بإيد. وده حساب الاتناشر صف اللي وصلوا الجرد لـ57، مش حساب الصف 58 اللي اتضاف بعديهم كفجوة مفتوحة، فالاتناشر لسه اثناشر والـ57 لسه 57 في السطر ده. الصفوف الـ45 كانت 18 مقررة و27 غير مقررة، والـ12 اللي اتضافوا واحد منهم مقرر و11 غير مقررين، فالحساب بيقفل: 45 + 12 = 57، و18 + 1 = 19، و27 + 11 = 38.", "",
+    # the twelve that took the inventory from 45 to 57, and the rows added after that, both computed:
+    # the twelve are the added rows already present at 368812f, the rest came later.
+    names_at_57 = {r[0] for r in doc_rows("a23b0e3")}  # the commit where the inventory first reached 57 rows
+    twelve = [r for r in added_rows if r[0] in names_at_57]
+    after = [r for r in added_rows if r[0] not in names_at_57]
+    twelve_decided = [r for r in twelve if not is_undecided(r[2])]
+    twelve_undecided = [r for r in twelve if is_undecided(r[2])]
+    after_decided = [r for r in after if not is_undecided(r[2])]
+    after_undecided = [r for r in after if is_undecided(r[2])]
+    out += ["", "## المصالحة التاريخية من 45 لحد الآن، على مرحلتين", "",
+            "الجدول ده مولّد من الفرق بين جدول المستند عند `b21ba2b` وجدوله عند الـHEAD، وكل رقم في السطور اللي تحت محسوب من نفس القوايم اللي الجدول بيتحسب منها، مش مكتوب بإيد.", "",
+            "**المرحلة الأولى، من %d لـ%d:** %d صف بالاسم، منهم %d مقرر و%d غير مقرر، فغير المقرر نقل من %d لـ%d." % (
+                len(old_rows), len(old_rows) + len(twelve),
+                len(twelve), len(twelve_decided), len(twelve_undecided),
+                len(old_rows) - len(old_decided), len(old_rows) - len(old_decided) + len(twelve_undecided)),
+            "",
+            "**المرحلة التانية، من %d لـ%d:** بعدهم %d صف، منهم %d مقرر و%d غير مقرر، فغير المقرر وصل %d." % (
+                len(old_rows) + len(twelve), len(rows), len(after), len(after_decided), len(after_undecided), len(undecided)),
+            "",
+            "**والجدول بيجمع الكل من `b21ba2b` لحد الآن:** مضاف %d، مقرر %d، غير مقرر %d." % (
+                len(added_rows), len(decided_added), len(undecided_added)), "",
             "| البند | الحساب |", "|---|---|",
             "| صفوف الجرد عند b21ba2b | %d |" % len(old_rows),
             "| منها مقرر | %d |" % len(old_decided),
@@ -132,14 +151,45 @@ def main():
             "| صفوف اتضافت | %d |" % len(added_rows),
             "| منها مقرر | %d |" % len(decided_added),
             "| منها غير مقرر | %d |" % len(undecided_added),
-            "| صفوف الجرد عند الـHEAD | %d |" % len(new_rows), "",
-            "| # | الصف المضاف | القيمة أو الحالة | النوع | أول مرحلة | ليه كان غايب |", "|---|---|---|---|---|---|"]
+            "| صفوف الجرد عند الـHEAD | %d |" % len(rows), "",
+            "| # | الصف المضاف | القيمة أو الحالة | النوع | المرحلة | ليه كان غايب |", "|---|---|---|---|---|---|"]
+    stage_of = {r[0]: "الأولى" for r in twelve}
+    stage_of.update({r[0]: "التانية" for r in after})
     for i, r in enumerate(added_rows, 1):
         out.append("| %d | %s | %s | %s | %s | %s |" % (
-            i, r[0], r[2].replace("|", "/")[:70], r[3], r[5], ROW_ORIGIN.get(r[0], "—")))
-    out += ["", "**الصف المقرر الوحيد بينهم: %s**، وهو اللي نقل المقرر من 18 لـ19. والباقي 11 فضلوا غير مقررين، فنقلوا غير المقرر من 27 لـ38." % (
-        "، ".join(r[0] for r in decided_added) or "—"), ""]
-    open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+            i, r[0], r[2].replace("|", "/")[:70], r[3], stage_of.get(r[0], "—"), ROW_ORIGIN.get(r[0], "—")))
+    out += ["", "**والصفوف المقررة بين المضافين: %s**، %d صف، وهو اللي نقل المقرر من %d لـ%d. والباقي %d فضلوا غير مقررين، فنقلوا غير المقرر من %d لـ%d." % (
+        "، ".join(r[0] for r in decided_added) or "—", len(decided_added), len(old_decided), len(decided),
+        len(undecided_added), len(old_rows) - len(old_decided), len(undecided)), ""]
+    return "\n".join(out) + "\n", rows, decided, undecided
+
+
+def run_suite():
+    """The suite, run before any artefact is written. An unreadable report counts as red."""
+    raw = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
+                         capture_output=True, text=True).stdout
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return {"commit": "unknown", "tree_clean": False, "collected": 0, "passed": 0,
+                "failed": 1, "errors": 0, "skipped": 0, "exit": 1, "modules": [],
+                "report_unreadable": raw[:400]}
+
+
+def main():
+    tc = run_suite()
+    if tc.get("exit") != 0:
+        # a red suite never produces artefacts: refuse before the first file is written
+        print("REFUSING: the suite failed at %s (%d failed, %d errors)" % (
+            tc.get("commit"), tc.get("failed", 0), tc.get("errors", 0)))
+        return 2
+    return build(tc)
+
+
+def build(tc):
+    text = open(DOC, encoding="utf-8").read()
+    inv, rows, decided, undecided = inventory_md(text)
+    open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write(inv)
 
     # 03 — occurrence-level number check
     rep = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "number_check.py")],
@@ -377,7 +427,8 @@ def main():
         len(rows), len(decided), len(undecided), rep["occurrences"], len(rep["untyped"]),
         len(rep.get("misclassified", [])), len(entries), len(missing), len(leaked), len(foreign),
         len(null_values), len(value_mismatch)))
-    return 1 if (missing or leaked or foreign or null_values or value_mismatch or rep["untyped"]) else 0
+    return 1 if (tc.get("exit") or missing or leaked or foreign or null_values
+                 or value_mismatch or rep["untyped"]) else 0
 
 
 if __name__ == "__main__":
