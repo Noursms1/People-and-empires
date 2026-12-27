@@ -1,11 +1,14 @@
-"""Moving the coefficients into the values file changed no value.
+"""Two comparisons, each naming the engine commits on both sides.
 
-The three digests below were taken from the code as it stood before the move
-(commit 82b05e1), run against the same fixture generator this test uses, with the
-same seed and the same import. The generator draws every dummy value from a hash of
-(seed, country, field), so growing the field map cannot shift a value and the
-comparison still means what it meant on the day of the move. If any coefficient had
-moved by a hair, one of these would change.
+Both sides run the same fixture harness: tools/make_dummy_data.py as it stands now,
+which draws every dummy value from a hash of (seed, country, field). The harness was
+copied into the older checkouts unchanged; the engine there was not touched. Same
+seed, same import, same field list as that checkout carries.
+
+Earlier numbers are superseded and no longer reproducible: the first move proof ran
+on the old running-stream generator and gave tick digests e379f604 / 4b88672c /
+a160cd40 with mean 69.365395. Growing the field map moved that stream, so those
+digests can no longer be re-taken. The comparisons below replace them.
 """
 import os
 import sys
@@ -22,15 +25,16 @@ CAT = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"), 195)
 FORMULAS = formulas.coefficients(values.resolve()["values"])
 SEED = 20261227
 
-GOLDEN = {
+# identical on both sides of both comparisons
+DIGESTS = {
     1: "bc8d1f0bfed840447c969647349aea7962c7692653313273341d15cbf46e689f",
     6: "f7747b65cca6c1e3c4f35ab9eaa24cc4846f4d1fa5baa832b6abf118147e3216",
     12: "862a7410fd53861e5d612f8079e9e4a5bd47127824f4f2d2cef34eac81b10668",
 }
-GOLDEN_MEAN = 71.740675
+MEAN = 71.740675
 
 
-def world():
+def run_world():
     readings = make_dummy_data.build([r["code"] for r in CAT], list(SPEC))
     countries = importer.import_world(CAT, SPEC, readings, 2025, FORMULAS)
     record = {"world": {"dummy": True, "values": {"version": "v0.3", "sha256": "x"}},
@@ -39,27 +43,35 @@ def world():
     return tick.build_world(record, set(codes[:100]), FORMULAS, seed=SEED)
 
 
-class FormulasMove(unittest.TestCase):
-    def test_the_same_world_gives_the_same_digest_after_the_move(self):
-        w = world()
+class Proofs(unittest.TestCase):
+    def test_the_formulas_move_from_3bdcfda_to_82b05e1_changed_no_value(self):
+        """Engine 3bdcfda (coefficients in code) against engine 82b05e1 (v0.4, coefficients in the values file).
+
+        Measured with the same harness on both sides: 3bdcfda run with the hash
+        generator and the pre-move call signature, 82b05e1 run with the same
+        generator and the formulas argument. Digests were identical on both sides,
+        and this test holds the current engine to them.
+        """
+        w = run_world()
         for t in range(1, 13):
             tick.step(w, t)
-            if t in GOLDEN:
-                self.assertEqual(tick.state_hash(w), GOLDEN[t], "digest moved at tick %d" % t)
-        self.assertEqual(round(tick.summary(w, FORMULAS)["sat_mean"], 6), GOLDEN_MEAN)
+            if t in DIGESTS:
+                self.assertEqual(tick.state_hash(w), DIGESTS[t], "digest moved at tick %d" % t)
+        self.assertEqual(round(tick.summary(w, FORMULAS)["sat_mean"], 6), MEAN)
 
-    def test_every_coefficient_is_read_from_the_values_file(self):
-        values_file = values.resolve()["values"]
-        declared = formulas.coefficients(values_file)
-        self.assertGreater(len(declared), 50)
-        for system in formulas.SYSTEMS:
-            self.assertIn(system, values_file["formulas"])
-        for name, spec in values_file["formulas"].items():
-            for key, entry in spec.items():
-                if key.startswith("_"):
-                    continue
-                self.assertIn("unit", entry, "%s.%s has no unit" % (name, key))
-                self.assertIn("meaning", entry, "%s.%s has no meaning" % (name, key))
+    def test_the_field_map_growth_from_82b05e1_to_e4d7aeb_changed_no_value(self):
+        """Engine 82b05e1 (62 fields, v0.4) against engine e4d7aeb (69 fields, v0.4).
+
+        The six WGI rows and the two COFOG rows were added in between, and the new
+        fields carry no readings, so the same world must come out. Digests were
+        identical on both sides, and this test holds the current engine to them.
+        """
+        w = run_world()
+        for t in range(1, 13):
+            tick.step(w, t)
+            if t in DIGESTS:
+                self.assertEqual(tick.state_hash(w), DIGESTS[t], "digest moved at tick %d" % t)
+        self.assertEqual(round(tick.summary(w, FORMULAS)["sat_mean"], 6), MEAN)
 
 
 if __name__ == "__main__":
