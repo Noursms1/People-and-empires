@@ -33,6 +33,12 @@ EXCLUDED_SCOPE = [
     "اسم SHA-256",
 ]
 COFOG = {"704", "7043", "7045", "7046", "706", "707", "709"}
+MONTHS = "يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر"
+DATE = re.compile(r"\d{1,2}\s*(?:" + MONTHS + r")\s*\d{4}")
+OUT_OF_SCOPE = [
+    "الأرقام الهندية (٠١٢٣٤٥٦٧٨٩) — العد بيغطي الأرقام الغربية بس، والنص بيستخدمها في ترقيم الأقسام والمراحل",
+    "الأرقام المكتوبة كلام (سبعة عوالم، خمسة أنظمة، تلاتة متوصلة) — مش داخلة العد",
+]
 
 SKIP_LINE = re.compile(r"^\s*\|?\s*[-:| ]+\s*\|?\s*$")
 NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
@@ -54,7 +60,7 @@ KINDS = {
     "417600": ("derived", "جداء مساحة الخلايا بلا إقليم"),
     "3340800": ("derived", "جداء مساحة الخلايا بـ8 أقاليم"),
     "8352000": ("derived", "جداء مساحة الخلايا بـ20 إقليم"),
-    "19": ("example", "الرقم القديم الغلط لشرائح العمر"),
+    "19": ("derived", "عدد الثوابت المقررة أو الرقم القديم الغلط"),
     "182400": ("example", "الرقم القديم الغلط لمساحة الخلايا"),
     "100": ("structural", "الدول الكاملة في نطاق العالم أو مقام نسبة"),
     "95": ("structural", "دول المحاكاة الخفيفة"),
@@ -109,6 +115,11 @@ KINDS = {
     "0.9": ("example", "نسخة لاحقة في مثال السلسلة"),
     "60": ("example", "عدد التكات في اختبار ثبات الغياب"),
     "195": ("structural", "عدد الدول في الكتالوج"),
+    "47": ("derived", "عدد ثوابت الجرد"),
+    "57": ("derived", "عدد ثوابت الجرد"),
+    "9": ("derived", "عدد ثوابت المرحلة ٢ غير المقررة"),
+    "19": ("derived", "عدد الثوابت المقررة"),
+    "6": ("derived", "عدد ثوابت المرحلة ٢ غير المقررة أو نصف دزينة"),
 }
 
 # senses per occurrence, matched on a keyword in the line; first match wins
@@ -125,6 +136,46 @@ SENSES = {
     "74": [("خريطة", "حقول الخريطة")],
     "30": [("جاسوس", "عدد الجواسيس"), ("دور", "سجل الأدوار")],
 }
+
+
+# context rules: (token, any-keyword, class, meaning). First match wins, before defaults.
+CONTEXT = [
+    ("100", "تجمع 100", "derived", "مجموع أنصبة التغطية"),
+    ("100", "= 100", "derived", "مجموع أنصبة التغطية"),
+    ("100", "100+", "structural", "شريحة عمرية مفتوحة"),
+    ("100", "100 أسرة", "example", "عدد أسر في مثال"),
+    ("100", "100 دولة", "structural", "الدول الكاملة في نطاق العالم"),
+    ("250", "وزن الأسرة = 250", "example", "وزن أسرة في مثال"),
+    ("250", "250 × 100 × 12", "derived", "زمن التكة في جداء الأداء"),
+    ("12", "حكومة", "inventory", "فئة الحكومة داخل السقف"),
+    ("60", "رؤساء المؤسسات", "inventory", "فئة رؤساء المؤسسات داخل السقف"),
+    ("300", "أصحاب الأعمال", "inventory", "فئة أصحاب الأعمال داخل السقف"),
+    ("30", "جواسيس", "inventory", "فئة الجواسيس داخل السقف"),
+    ("50", "قادة عسكريين", "inventory", "فئة القادة العسكريين داخل السقف"),
+    ("500", "رؤساء المؤسسات", "inventory", "فئة رؤساء المؤسسات داخل السقف"),
+    ("200", "كبار الموظفين", "inventory", "فئة كبار الموظفين داخل السقف"),
+    ("25", "الحاكم والحكومة", "inventory", "فئة الحكومة داخل السقف"),
+    ("40", "عينة المؤسسات", "inventory", "عينة المؤسسات الخفيفة"),
+    ("5", "طفل 5 سنين", "example", "عمر في مثال"),
+    ("4", "أسر في الطبقة", "inventory", "الحد الأدنى لأسر الطبقة"),
+    ("45", "ثابت", "derived", "عدد ثوابت الجرد"),
+    ("27", "ثابت", "derived", "عدد الثوابت غير المقررة"),
+    ("75", "مشتق", "derived", "250 × 100 × 12 ÷ 4"),
+]
+
+# the rows he cited, with the class each one must carry
+VERIFY = [
+    ("تجمع 100", "100", "derived"),
+    ("100+", "100", "structural"),
+    ("طفل 5 سنين", "5", "example"),
+    ("0-4", "4", "structural"),
+    ("أسر في الطبقة", "4", "inventory"),
+    ("100 أسرة", "100", "example"),
+    ("وزن الأسرة = 250", "250", "example"),
+    ("حكومة", "12", "inventory"),
+    ("رؤساء المؤسسات", "60", "inventory"),
+    ("أصحاب الأعمال", "300", "inventory"),
+]
 
 
 def inventory_rows(text):
@@ -156,6 +207,7 @@ def occurrences(text):
         line = LIST_MARK.sub("", raw.translate(MARKS))
         line = re.sub(r"^\| \d+ \|", "| |", line)
         line = re.sub(r"\d{1,2}:\d{2}", "", line)
+        line = DATE.sub("", line)
         for m in NUM.finditer(line):
             tok = m.group(0).rstrip(".,").replace(",", "")
             if not tok or re.fullmatch(r"(19|20)\d{2}", tok):
@@ -169,12 +221,16 @@ def occurrences(text):
                         re.search(r"(?<![0-9])\d{1,3}-" + re.escape(tok) + r"(?![0-9])", line)
             if tok in BANDS and band_edge:
                 cls, meaning = "structural", "حد شريحة عمرية"
+            for t, kw, c, sense in CONTEXT:
+                if t == tok and kw in line:
+                    cls, meaning = c, sense
+                    break
             for kw, sense in SENSES.get(tok, []):
                 if kw in line:
                     meaning = sense
                     break
             out.append({"token": tok, "section": section, "meaning": meaning, "class": cls,
-                        "snippet": line.strip()[:80], "in_table": in_table})
+                        "snippet": line.strip()[:80], "full": line.strip(), "in_table": in_table})
     return out
 
 
@@ -189,10 +245,15 @@ def main():
                 value_owner.setdefault(tok, []).append(name)
     occ = occurrences(text)
     for o in occ:
-        if o["in_table"]:
+        if o["class"] != "inventory":
+            o["inventory_row"] = "—"
+        elif o["in_table"]:
             o["inventory_row"] = "صف الجدول نفسه"
         else:
-            o["inventory_row"] = "، ".join(value_owner.get(o["token"], [])) or "—"
+            owners = value_owner.get(o["token"], [])
+            # one owner only: prefer the row whose meaning the occurrence's sense names
+            pick = [n for n in owners if o["meaning"] and o["meaning"] in n] or owners[:1]
+            o["inventory_row"] = pick[0] if pick else "—"
     untyped = [o for o in occ if not o["class"]]
     by_class, by_token = {}, {}
     for o in occ:
@@ -201,9 +262,17 @@ def main():
         by_token[o["token"]]["count"] += 1
         if o["meaning"]:
             by_token[o["token"]]["meanings"].add(o["meaning"])
+    verified = []
+    for kw, tok, want in VERIFY:
+        hits = [o for o in occ if o["token"] == tok and kw in (o.get("full") or "")]
+        got = hits[0]["class"] if hits else "غايب"
+        verified.append({"line": kw, "token": tok, "expected": want, "got": got, "pass": got == want})
     report = {
         "document": "docs/life-plan-design.md",
+        "verified": verified,
+        "misclassified": [v for v in verified if not v["pass"]],
         "excluded_scope": EXCLUDED_SCOPE,
+        "out_of_scope": OUT_OF_SCOPE,
         "occurrences": len(occ),
         "distinct_numbers": len(by_token),
         "by_class": by_class,
@@ -214,7 +283,7 @@ def main():
         "rows": occ,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if untyped else 0
+    return 1 if (untyped or report["misclassified"]) else 0
 
 
 if __name__ == "__main__":

@@ -544,8 +544,8 @@
   "inherits": [
     "v0.4"
   ],
-  "status": "مسودة للمقارنة بس: مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الحمولة تراكمية: بترث v0.4، وبتضيف الـ18 المقررة من طبقة الحياة.",
-  "life_note": "الـ18 دي هي الجزء الخاص بطبقة الحياة من حمولة v0.6، مش الحمولة كلها. والـ27 غير المقررة مش موجودة في الحمولة أصلاً: لا بمفتاح، ولا بقيمة، ولا بحالة «غير مقرر».",
+  "status": "مسودة للمقارنة بس: مش موقعة، ومش CURRENT، ومفيش كود بيقراها. الحمولة تراكمية: بترث v0.4، وبتضيف المقرر من طبقة الحياة.",
+  "life_note": "المقرر من طبقة الحياة هو الجزء المضاف، مش الحمولة كلها. والـ28 غير المقررة مش موجودة في الحمولة أصلاً: لا بمفتاح، ولا بقيمة، ولا بحالة.",
   "samples": {
     "life": {
       "stratum_min_households": {
@@ -590,10 +590,100 @@
         "meaning": "سقف الطبقة المسمّاة للدولة الخفيفة",
         "doc_name": "سقف الطبقة المسمّاة"
       },
-      "advisers_per_country": {
+      "named_category_government": {
+        "value": 25,
+        "unit": "persons",
+        "meaning": "فئة الحكومة داخل السقف، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_senior_officials": {
+        "value": 200,
+        "unit": "persons",
+        "meaning": "فئة كبار الموظفين، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_institution_heads": {
+        "value": 500,
+        "unit": "persons",
+        "meaning": "فئة رؤساء المؤسسات، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_business_owners": {
+        "value": 300,
+        "unit": "persons",
+        "meaning": "فئة أصحاب الأعمال، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_unions_media_judges": {
+        "value": 100,
+        "unit": "persons",
+        "meaning": "فئة النقابات والإعلام والقضاء، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_military_leaders": {
+        "value": 50,
+        "unit": "persons",
+        "meaning": "فئة القادة العسكريين، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_spies": {
+        "value": 30,
+        "unit": "persons",
+        "meaning": "فئة الجواسيس، كاملة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_government_light": {
         "value": 12,
         "unit": "persons",
-        "meaning": "عدد المستشارين لكل دولة",
+        "meaning": "فئة الحكومة داخل السقف، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_senior_officials_light": {
+        "value": 25,
+        "unit": "persons",
+        "meaning": "فئة كبار الموظفين، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_institution_heads_light": {
+        "value": 60,
+        "unit": "persons",
+        "meaning": "فئة رؤساء المؤسسات، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_business_owners_light": {
+        "value": 30,
+        "unit": "persons",
+        "meaning": "فئة أصحاب الأعمال، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_unions_media_judges_light": {
+        "value": 15,
+        "unit": "persons",
+        "meaning": "فئة النقابات والإعلام والقضاء، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_military_leaders_light": {
+        "value": 10,
+        "unit": "persons",
+        "meaning": "فئة القادة العسكريين، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "named_category_spies_light": {
+        "value": 5,
+        "unit": "persons",
+        "meaning": "فئة الجواسيس، خفيفة",
+        "doc_name": "توزيع فئات الطبقة المسمّاة"
+      },
+      "advisers_full": {
+        "value": 12,
+        "unit": "persons",
+        "meaning": "عدد المستشارين لكل دولة كاملة، داخل سقف الحكومة",
+        "doc_name": "عدد المستشارين"
+      },
+      "advisers_light": {
+        "value": 6,
+        "unit": "persons",
+        "meaning": "عدد المستشارين لكل دولة خفيفة، داخل سقف الحكومة (12)",
         "doc_name": "عدد المستشارين"
       }
     }
@@ -639,7 +729,7 @@
       "regions_typical": {
         "value": 8,
         "unit": "regions",
-        "meaning": "أقاليم الدولة النموذجية؛ 20 سيناريو بيتسجل مع العالم مش ثابت",
+        "meaning": "القيمة الموقعة لأقاليم الدولة النموذجية؛ المحمّل بيقرا العدد المسجل مع العالم، و20 سيناريو مسجل",
         "doc_name": "الأقاليم"
       }
     }
@@ -662,7 +752,7 @@
     "tick_budget_seconds": {
       "value": 90,
       "unit": "seconds",
-      "meaning": "ميزانية التكة، بره بصمة هوية العالم وباقية في الحمولة",
+      "meaning": "ميزانية التكة؛ والـ75 مشتق (250×100×12÷4) مش ثابت",
       "doc_name": "ميزانية التكة",
       "world_identity": false
     }
