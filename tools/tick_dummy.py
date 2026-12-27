@@ -6,7 +6,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import importer, tick, values as value_mod  # noqa: E402
+import tempfile
+
+from engine import importer, runner, store, tick, values as value_mod  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 REFERENCE_YEAR = 2025
@@ -27,12 +29,17 @@ def build():
 
 def main(ticks=12):
     world = build()
+    path = os.path.join(tempfile.mkdtemp(), "dummy-world.db")
+    db = store.Store(path, "dummy", world["world"]["values"]["version"],
+                     world["world"]["values"]["sha256"], seed=world["world"]["seed"])
+    loop = runner.Runner(db, world)
+    print("store       ", path)
     start_pop = {c.code: c.pop for c in world["countries"]}
     start = tick.summary(world)
     print("WORLD: DUMMY (fixture, not a balance result)")
-    for t in range(1, ticks + 1):
-        tick.step(world, t)
+    loop.run(ticks)
     end = tick.summary(world)
+    print("ticks run   ", loop.tick_no, "| log rows", db.log_count(), "| last snapshot", db.last_tick())
     print("ticks       ", ticks)
     print("population  ", "%.1f bn -> %.1f bn" % (start["pop_bn"], end["pop_bn"]))
     print("output      ", "%.0f tn -> %.0f tn" % (start["gdp_tn"], end["gdp_tn"]))
@@ -47,6 +54,12 @@ def main(ticks=12):
           % (sum(1 for c in world["countries"] if c.legit is not None),
              sum(1 for c in world["countries"] if c.stab is not None)))
     print("digest      ", tick.state_hash(world)[:16])
+    db.close()
+    again = store.Store(path, "dummy", world["world"]["values"]["version"],
+                        world["world"]["values"]["sha256"], seed=world["world"]["seed"])
+    print("reopened at ", again.last_tick(), "| same digest",
+          store.state_digest(again.load_state()[1]) == tick.state_hash(world))
+    again.close()
     print("sample log  ", " | ".join(world["countries"][0].log[:3]))
 
 

@@ -177,6 +177,7 @@ class Country:
 def step(world, tick_no):
     """Advance every country one month. Deterministic for a given seed and tick."""
     rnd = random.Random(seed_for(world["world"]["seed"], tick_no))
+    world["world"]["tick"] = tick_no
     countries = world["countries"]
     for c in countries:
         before, note = c.advance(tick_no)
@@ -213,6 +214,26 @@ def summary(world):
     return {"pop_bn": pop / 1e9, "gdp_tn": gdp / 1e12,
             "sat_mean": (sum(sats) / len(sats)) if sats else None,
             "crisis": crisis, "unknown_sat": unknown_sat, "satisfaction_coverage": coverage}
+
+
+STATE_KEYS = ("pop", "gdp", "gdppc", "sat", "sat_coverage", "sat_missing", "debt",
+              "infl", "legit", "opp", "stab", "log")
+
+
+def restore(world, state):
+    """Put a stored state back onto a world rebuilt from the same imported record.
+
+    The snapshot holds what moves. The inputs a formula needs stay in the record,
+    which is rebuilt from the archived values version, never from a live pointer.
+    """
+    for c in world["countries"]:
+        saved = state.get("countries", {}).get(c.code)
+        if not saved:
+            continue
+        for key in STATE_KEYS:
+            setattr(c, key, saved.get(key))
+    world["world"]["tick"] = state.get("world", {}).get("tick", 0)
+    return world
 
 
 def state(world):
