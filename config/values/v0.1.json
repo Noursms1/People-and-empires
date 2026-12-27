@@ -1,0 +1,136 @@
+{
+  "version": "v0.1",
+  "signed": "Nour Omar, 27 Dec 2026",
+  "rule": "Design numbers the engine reads. 2026-12-27.1 stays frozen and readable; this file is the next set and is locked before the first experimental run.",
+  "provenance": {
+    "influence.weights": "signed 27 Dec 2026, voting term replaced by voting impact",
+    "terms": "signed 27 Dec 2026, founding term 5 years",
+    "human_advantage": "signed 27 Dec 2026, capped and decaying",
+    "promotion": "signed 27 Dec 2026, hosting removed from reasons",
+    "founding_score": "signed 27 Dec 2026, percentile normalisation",
+    "war_gate": "design values for the first experimental world, not facts",
+    "assembly": "approved 27 Dec 2026 with three constraints: agenda and pressure only, 60 absolute yes, delay penalty and anti-farming"
+  },
+  "world": {
+    "catalogue": 195,
+    "full_seats": 100,
+    "human_seats": 12,
+    "ai_seats": 88,
+    "light_seats": 95,
+    "council_seats": 12,
+    "light_seats_status": "observer, no vote"
+  },
+  "influence": {
+    "weights": {
+      "trade": 0.22,
+      "alliances": 0.18,
+      "voting_impact": 0.14,
+      "institutions": 0.12,
+      "aid": 0.1,
+      "reputation": 0.09,
+      "technology": 0.08,
+      "diaspora": 0.07
+    },
+    "missing_term": "excluded, remaining weights renormalised, printed as no_reading (never zero)",
+    "voting_impact": {
+      "proposal_share": 0.6,
+      "decisive_share": 0.4,
+      "proposal_divisor": 5,
+      "decisive_divisor": 6,
+      "close_margin_ratio": 0.2,
+      "close_margin_floor_votes": 1,
+      "decisive_margin_council_votes": 1,
+      "decisive_margin_assembly_votes": "flip changes reaching 60 yes",
+      "decisive_rule": "counts only if flipping one vote changes the result, or changes reaching the 60 yes threshold in the assembly"
+    }
+  },
+  "bodies": {
+    "assembly_seats": 100,
+    "council_seats": 12,
+    "assembly_powers": [
+      "condemnation",
+      "fact_finding_mission",
+      "agenda_setting"
+    ],
+    "assembly_not_powers": {
+      "treaty_registration": "administrative procedure, not a vote",
+      "institution_budgets": "recommendation to the council, not final approval"
+    },
+    "assembly_threshold_yes": 60,
+    "assembly_threshold_basis": "absolute yes out of 100 seats, not a share of votes cast",
+    "assembly_forces_council_vote": true,
+    "assembly_force_window_ticks": 3,
+    "council_delay_penalty": "recorded publicly and deducted from every council member voting impact",
+    "council_tie": "motion fails",
+    "proposal_needs_supporters": 5,
+    "proposal_same_topic_cooldown_ticks": 12,
+    "voting_impact_annual_cap": 1.0,
+    "light_seats_status": "observer, no vote, voting term reads no_reading (never zero)"
+  },
+  "terms": {
+    "ticks_per_year": 12,
+    "founding_years": 5,
+    "regular_years": 25,
+    "evaluation": "average influence across the term",
+    "average_window_start": "first tick at which every term has a reading",
+    "tie_break": [
+      "reputation",
+      "population",
+      "tenure"
+    ]
+  },
+  "human_advantage": {
+    "relative_increase": 0.15,
+    "cap_influence_points": 5,
+    "decay": "linear across the founding term, zero at its end",
+    "free_council_motions_per_term": 1
+  },
+  "promotion": {
+    "shadow_influence_threshold": 40,
+    "threshold_consecutive_ticks": 6,
+    "demotion_threshold": 30,
+    "demotion_consecutive_ticks": 12,
+    "events": [
+      "war_on_soil",
+      "treaty_with_full_seat"
+    ],
+    "removed_reasons": [
+      "hosting_world_institution"
+    ],
+    "decided_by": "simulation, announced in the world report",
+    "reversible": true,
+    "shadow_influence_visible": false
+  },
+  "founding_score": {
+    "items": {
+      "population": 0.3,
+      "gdp_nominal": 0.3,
+      "trade_openness": 0.2,
+      "military_spend": 0.1,
+      "net_migration": 0.1
+    },
+    "normalisation": "percentile rank 0-1 across the 195",
+    "cap_per_item": 1,
+    "missing": "excluded for that country, weights renormalised, never zero",
+    "used": "once, at tick 0, then retired"
+  },
+  "war_gate": {
+    "diplomatic_steps": 5,
+    "legitimacy_cost_after_path": 3,
+    "legitimacy_cost_before_path": 12,
+    "reputation_cost_before_path": 20
+  },
+  "supersedes": "2026-12-27.1",
+  "locked_for": "first experimental run",
+  "importer_validation": {
+    "catalogue_rows_must_equal": 195,
+    "reject_duplicate_codes": true,
+    "reject_field_without": [
+      "source",
+      "measured_year",
+      "unit",
+      "missing_rule"
+    ],
+    "note": "the importer refuses the file rather than importing a partial catalogue"
+  }
+}

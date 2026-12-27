@@ -1,0 +1,91 @@
+{
+  "version": "2026-12-27.1",
+  "signed": "Nour Omar, 27 Dec 2026",
+  "rule": "Every design number the engine uses is read from this file. No design constant is written in code.",
+  "provenance": {
+    "influence.weights": "signed 27 Dec 2026, voting term replaced by voting impact",
+    "terms": "signed 27 Dec 2026, founding term 5 years",
+    "human_advantage": "signed 27 Dec 2026, capped and decaying",
+    "promotion": "signed 27 Dec 2026, hosting removed from reasons",
+    "founding_score": "signed 27 Dec 2026, percentile normalisation",
+    "war_gate": "design values for the first experimental world, not facts"
+  },
+  "world": { "catalogue": 195, "full_seats": 100, "human_seats": 12, "ai_seats": 88, "light_seats": 95, "council_seats": 12 },
+  "influence": {
+    "weights": {
+      "trade": 0.22,
+      "alliances": 0.18,
+      "voting_impact": 0.14,
+      "institutions": 0.12,
+      "aid": 0.10,
+      "reputation": 0.09,
+      "technology": 0.08,
+      "diaspora": 0.07
+    },
+    "missing_term": "excluded, remaining weights renormalised, printed as no_reading (never zero)",
+    "voting_impact": {
+      "proposal_share": 0.6,
+      "decisive_share": 0.4,
+      "proposal_divisor": 5,
+      "decisive_divisor": 6,
+      "close_margin_ratio": 0.2,
+      "close_margin_floor_votes": 1,
+      "decisive_margin_council_votes": 1,
+      "decisive_margin_assembly_votes": 2
+    }
+  },
+  "bodies": {
+    "assembly_seats": 100,
+    "council_seats": 12,
+    "assembly_majority": 0.5,
+    "assembly_forces_council_vote_share": 0.6,
+    "assembly_force_window_ticks": 3,
+    "proposals_per_seat_per_term": 1,
+    "light_proposals_per_years": 5,
+    "council_tie": "motion fails"
+  },
+  "terms": {
+    "ticks_per_year": 12,
+    "founding_years": 5,
+    "regular_years": 25,
+    "evaluation": "average influence across the term",
+    "average_window_start": "first tick at which every term has a reading",
+    "tie_break": ["reputation", "population", "tenure"]
+  },
+  "human_advantage": {
+    "relative_increase": 0.15,
+    "cap_influence_points": 5,
+    "decay": "linear across the founding term, zero at its end",
+    "free_council_motions_per_term": 1
+  },
+  "promotion": {
+    "shadow_influence_threshold": 40,
+    "threshold_consecutive_ticks": 6,
+    "demotion_threshold": 30,
+    "demotion_consecutive_ticks": 12,
+    "events": ["war_on_soil", "treaty_with_full_seat"],
+    "removed_reasons": ["hosting_world_institution"],
+    "decided_by": "simulation, announced in the world report",
+    "reversible": true,
+    "shadow_influence_visible": false
+  },
+  "founding_score": {
+    "items": {
+      "population": 0.30,
+      "gdp_nominal": 0.30,
+      "trade_openness": 0.20,
+      "military_spend": 0.10,
+      "net_migration": 0.10
+    },
+    "normalisation": "percentile rank 0-1 across the 195",
+    "cap_per_item": 1,
+    "missing": "excluded for that country, weights renormalised, never zero",
+    "used": "once, at tick 0, then retired"
+  },
+  "war_gate": {
+    "diplomatic_steps": 5,
+    "legitimacy_cost_after_path": 3,
+    "legitimacy_cost_before_path": 12,
+    "reputation_cost_before_path": 20
+  }
+}
