@@ -1,12 +1,13 @@
 import React from 'react';
 import { Callout, Closing, Facts, FileCard, Group, Header, NumberedList, Row, Rows } from '@instinct/files';
-import { acceptance, undecidedBlocks, employmentNotes, budget, constants, constantsRule, decileRule, dimensions, employmentRule, entityBudgets, excluded, forces, households, institutionLevels, institutionWiring, inventory, investment, named, namedRules, principles, promotion, reports, revolutions, risks, stages, stageTests, substitutes, testEight, transitions, treaties } from './data';
+import { COMMIT } from './commit';
+import { acceptance, constantTypes, structuralCheck, undecidedBlocks, employmentNotes, budget, constants, constantsRule, decileRule, dimensions, employmentRule, entityBudgets, excluded, forces, households, institutionLevels, institutionWiring, inventory, investment, named, namedRules, principles, promotion, reports, revolutions, risks, stages, stageTests, substitutes, testEight, transitions, treaties } from './data';
 
 export function App() {
     return <FileCard>
         <Header
             title="خطة الحياة: التصميم"
-            fact="للمراجعة قبل أي كود · 27 ديسمبر 2026 · متحدث بقراراته · sha ed82b1b"
+            fact={"للمراجعة قبل أي كود · 27 ديسمبر 2026 · متحدث بقراراته · " + (COMMIT.clean ? "sha " + COMMIT.sha.slice(0, 7) : "غير منشورة")}
             intro="نفس المستند، متحدث بقراراته. طبقة حياة تحت الدولة: أجيال، وانتقالات، وأسر موزونة، وأشخاص مسمّون، وخمسة أنظمة، وتلاتة متوصلة بيها: المؤسسات والتقارير والمستشارون. وكل اختبار قبول مربوط بالمرحلة اللي بيقفلها."
         />
 
@@ -116,9 +117,12 @@ export function App() {
             <Rows>
                 {acceptance.map((test, index) => <Row key={test.name} number={index + 1} name={test.name} detail={test.detail} value={test.value} valueKnown />)}
             </Rows>
-            <Callout title="العدد: سبعة قايمة، وواحد مقرر ولسه مش في tests/، وخمسة جداد (٩–١٣) — تلتاشر في الإجمالي" tone="warning">
-                سطر الاختبار ٨ في الجدول فوق، وسنده في النص اللي بعده، والاختبارات ٩–١٣ في جدولهم تحت. ومفيش إعادة ترقيم لحاجة.
+            <Callout title="العدد: سبعة قايمة، وواحد مقرر ولسه مش في tests/، وأربعة جداد (٩–١٢) — اتناشر في الإجمالي" tone="warning">
+                سطر الاختبار ٨ في الجدول فوق، وسنده في النص اللي بعده، والاختبارات ٩–١٢ في جدولهم تحت. وفوق الاختبارات فيه فحص مش اختبار: «فحص ملكية الحالة»، المرحلة صفر، بيتشغّل مع كل مرحلة، ومابيتعدش في الاتناشر ولا بيقفل مرحلة.
             </Callout>
+            <Rows>
+                {structuralCheck.map((row, index) => <Row key={row.name} number={index + 1} name={row.name} detail={row.detail} value={row.value} valueKnown />)}
+            </Rows>
             <Callout title="الاختبار ٨ مقرر، بستة بنود، بيقفل المرحلة ٢" tone="note">
                 حالته النهاردة: بيفشل، لأن حالة العالم فيها صفر أشخاص مسمّين وصفر مناصب وصفر جواسيس. الاختبار متكتب في proposals/test_named_layer.py بره tests/، وبيتنقل لـtests/ أول ما المرحلة ٢ تبدأ.
             </Callout>
@@ -162,8 +166,11 @@ export function App() {
         <Group label="١٥. وين تعيش أرقام التصميم دي" heading>
             <Facts items={constantsRule} />
             <Rows>
-                {constants.map((constant, index) => <Row key={constant.name} number={index + 1} name={constant.name} detail={constant.detail} value={constant.value} valueKnown />)}
+                {constantTypes.map((type, index) => <Row key={type.name} number={index + 1} name={type.name} detail={type.detail} value={type.value} valueKnown />)}
             </Rows>
+            <Callout title="ترتيب الحجب في الزمن مختلف عن حجمه" tone="note">
+                المرحلة ٥ أكبر حزمة غير مقررة (13)، لكن أول حجب في الزمن هو المرحلة ٢ بخمسة لأن الكود بيوصلها الأول. وأرقام المرحلة ٥ هي الأصعب في التصميم، وأرقام المرحلة ٢ هي الأقرب للاحتياج.
+            </Callout>
             <Callout title="ميزانية الأداء بره هوية العالم" tone="warning">
                 معاملات المحاكاة وحدود العينات وبنية المخطط والسياسة والقواعد بتدخل ملف القيم، لكن ميزانية الأداء بتتغير من غير ما تتغير بصمة عالم شغال.
             </Callout>
@@ -173,14 +180,16 @@ export function App() {
             <Rows>
                 {undecidedBlocks.map((row, index) => <Row key={row.name} number={index + 1} name={row.name} detail={row.detail} value={row.value} valueKnown />)}
             </Rows>
-            <Callout title="جرد الثوابت: 45 ثابت، و«غير مقرر» مش قابل للتوقيع" tone="note">
-                كل ثابت باسمه ووحدته ومعناه وفئته وقيمته، وبيمنع إيه وهو غير مقرر. والتوقيع مش شامل رقم مش موجود: المرحلة ماتبدأش وفيها ثابت غير مقرر بتقراه.
+            <Callout title="جرد الثوابت: 45 ثابت بنوعه ومالكه ومرحلته" tone="note">
+                كل ثابت باسمه ووحدته ومعناه وقيمته أو حالته ونوعه ومالكه وأول مرحلة بتقراه واللي بيمنعه. والملف الموقّع بيحمل الـ18 المقررة بس، والجرد سجل حالة بره الحمولة مربوط بالالتزام اللي فيه المستند.
             </Callout>
             <Rows>
                 {inventory.map((constant, index) => <Row key={constant.name} number={index + 1} name={constant.name} detail={constant.detail} value={constant.value} valueKnown />)}
             </Rows>
         </Group>
 
-        <Closing>التصميم للمراجعة. مفيش كود قبل ما النسخة دي توقع، ومفيش مرحلة بتقرا ثابت غير مقرر. · sha المحتوى: ed82b1b615da38f5dce514c6df8b7c8fe220a900 — والرقم ده هو الالتزام اللي فيه المستند ومصدر الصفحة؛ السطر اللي بيحمله جاي في الالتزام اللي بعده، لأن الالتزام مايحتويش بصمته.</Closing>
+        <Closing>{COMMIT.clean
+                ? "التصميم للمراجعة. مفيش كود قبل ما النسخة دي توقع، ومفيش مرحلة بتقرا ثابت غير مقرر. · sha " + COMMIT.sha + " — الالتزام اللي الصفحة دي اتبنت منه، محقون وقت البناء من الريبو نفسه ومش مكتوب بإيد."
+                : "الصفحة دي غير منشورة: الشجرة كانت متسخة أو الرقم مش معروف وقت البناء، والرقم اللي على الصفحة مش رقم التزام. · الحالة: " + COMMIT.state}</Closing>
     </FileCard>;
 }
