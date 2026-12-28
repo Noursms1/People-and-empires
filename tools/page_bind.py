@@ -30,6 +30,18 @@ def words(s):
     return {w for w in AR.findall(s) if w not in STOP}
 
 
+def seal_verdict(seal, blob_at_seal, blob_at_base):
+    """Three answers, and unknown is one of them.
+
+    A page with no readable seal has no comparison to make. Reporting "different" there turns missing
+    data into a finding: it says the page is stale when the truth is that nobody can tell. So the two
+    blobs are only compared when both exist, and a missing seal is its own answer.
+    """
+    if not seal or not blob_at_seal or not blob_at_base:
+        return "unknown"
+    return "same" if blob_at_seal == blob_at_base else "different"
+
+
 def main():
     doc = open(os.path.join(ROOT, "docs", "life-plan-design.md"), encoding="utf-8").read().splitlines()
     src = open(os.path.join(ROOT, "page", "src", "data.ts"), encoding="utf-8").read()
@@ -87,10 +99,14 @@ def main():
         return subprocess.run(["git", "-C", ROOT, "rev-parse", "%s:docs/life-plan-design.md" % ref],
                               capture_output=True, text=True).stdout.strip() or None
 
+    blob_at_seal = blob(seal) if seal else None
+    blob_at_base = blob(head)
     report = {
-        "head": head, "seal_sha": seal, "seal_is_head": (seal == head) if seal else None,
-        "doc_blob_at_seal": blob(seal) if seal else None,
-        "doc_blob_at_head": blob(head),
+        "head": head, "base_commit": BASE_COMMIT, "seal_sha": seal,
+        "seal_is_head": (seal == head) if seal else None,
+        "doc_blob_at_seal": blob_at_seal,
+        "doc_blob_at_head": blob_at_base,
+        "verdict": seal_verdict(seal, blob_at_seal, blob_at_base),
         "seal_note": "the sha on the page is the commit it was built from, not HEAD",
         "rendered_blocks": [n for n, _ in blocks],
         "items_with_numbers": items,
