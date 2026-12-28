@@ -1,6 +1,6 @@
 """Build the acceptance artefacts from the document and the v0.6 draft payload.
 
-02  the 45-constant inventory with its full classification, taken from the document
+02  the inventory of every design constant, with its full classification, taken from the document
 03  the occurrence-level number check: every number, where it appears, what it means there,
     its class, and the inventory row that owns it
 05  the inventory against the v0.6 draft payload: the decided ones inside, the undecided outside
@@ -13,10 +13,15 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import BASE_COMMIT  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "docs", "life-plan-design.md")
 DRAFT = os.path.join(ROOT, "config", "values", "v0.6.draft.json")
 OUT = os.path.join(ROOT, "docs", "acceptance")
+SEAL_VERDICT = {"same": "أيوه", "different": "**لأ**",
+                "unknown": "**مجهول** — مفيش ختم يتقارن، فمفيش حكم"}
 NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
 
 
@@ -66,7 +71,7 @@ def inventory_md(text):
             m = re.search(r"المرحلة (\S+)", c[6])
             key = "v0.5" if c[6].startswith("v0.5") else ("المرحلة " + m.group(1) if m else c[6])
         blocks[key] = blocks.get(key, 0) + 1
-    out = ["# 02 — جرد الصفوف الـ58 بتصنيفه الكامل", "",
+    out = ["# 02 — جرد الصفوف الـ%d بتصنيفه الكامل" % len(rows), "",
            "مولّد من `docs/life-plan-design.md` بـ`tools/make_acceptance.py`. الجدول هو جدول المستند نفسه، مافيش نسخة تانية بتتكتب بإيد.", "",
            "| البند | العدد |", "|---|---|",
            "| إجمالي الثوابت | %d |" % len(rows),
@@ -212,7 +217,7 @@ def build(tc):
             "| معنى واحد في المستند كله: الرقم مالهوش إلا معنى واحد، والقاعدة مش محتاجة سياق | %d |" % rep["by_source"]["single-sense"],
             "| **بلا نوع** | **%d** |" % rep["by_source"]["unresolved"], "",
             "## المقام المستبعد، معلن", "",
-            "الأرقام اللي بتتكتب بالحروف أو بالأرقام الهندية مش داخلة الـ263، والمقام بتاعها مكتوب:", "",
+            "الأرقام اللي بتتكتب بالحروف أو بالأرقام الهندية مش داخلة الـ%d، والمقام بتاعها مكتوب:" % rep["occurrences"], "",
             "| النوع | عدد الظهور المستبعد |", "|---|---|",
             "| أرقام هندية (٠-٩) | %d |" % rep["excluded_occurrences"]["arabic_indic_digit_runs"],
             "| أرقام مكتوبة بالحروف | %d |" % rep["excluded_occurrences"]["written_number_words"], "",
@@ -347,15 +352,15 @@ def build(tc):
            "| المقام | القيمة |", "|---|---|",
            "| جمل معروضة | %d |" % pb["six_sentences"]["rendered"],
            "| المقام المعلن | %d |" % pb["six_sentences"]["denominator"], "",
-           "## الختم، والـHEAD، وبصمة المستند عند الاتنين", "",
+           "## الختم، والـbase، وبصمة المستند عند الاتنين", "",
            "| الحاجة | القيمة |", "|---|---|",
-           "| الالتزام اللي الصفحة اتبنت منه (الختم) | `%s` |" % (pb["seal_sha"] or "—"),
+           "| الالتزام اللي الصفحة اتبنت منه (الختم) | %s |" % (("`%s`" % pb["seal_sha"]) if pb["seal_sha"] else "**مجهول** — مفيش ملف ختم مقروء"),
            "| الـbase commit المسجل | `%s` |" % pb["head"],
-           "| بصمة blob مستند التصميم عند الختم | `%s` |" % (pb["doc_blob_at_seal"] or "—"),
-           "| بصمة blob مستند التصميم عند الـbase | `%s` |" % (pb["doc_blob_at_head"] or "—"),
-           "| المستند هو هو عند الاتنين؟ | %s |" % ("أيوه" if pb["doc_blob_at_seal"] and pb["doc_blob_at_seal"] == pb["doc_blob_at_head"] else "**لأ**"), "",
-           "الصفحة بتتكلم باسم الالتزام اللي اتبنت منه، والمقارنة هنا مع الـbase commit المسجل، مش مع الـHEAD. والسؤال اللي بيفرق: هل المستند اتغير بينهم؟ البصمتين فوق بيجاوبوا. لو هما واحد، الصفحة لسه بتقول نفس المستند اللي في الـHEAD. ولو اختلفوا، الصفحة بقت قديمة والملف بيقول كده.", "",
-           "وللتحقق من بره: `git rev-parse <الختم>:docs/life-plan-design.md` و`git rev-parse <الـHEAD>:docs/life-plan-design.md`، والصفحة نفسها بتطبع الـsha اللي اتبنت منه.", "",
+           "| بصمة blob مستند التصميم عند الختم | %s |" % (("`%s`" % pb["doc_blob_at_seal"]) if pb["doc_blob_at_seal"] else "**مجهول**"),
+           "| بصمة blob مستند التصميم عند الـbase | %s |" % (("`%s`" % pb["doc_blob_at_head"]) if pb["doc_blob_at_head"] else "**مجهول**"),
+           "| المستند هو هو عند الاتنين؟ | %s |" % SEAL_VERDICT.get(pb["verdict"], pb["verdict"]), "",
+           "الصفحة بتتكلم باسم الالتزام اللي اتبنت منه، والمقارنة هنا مع الـbase commit المسجل، مش مع الـHEAD. والسؤال اللي بيفرق: هل المستند اتغير بينهم؟ البصمتين فوق بيجاوبوا. لو هما واحد، الصفحة لسه بتقول نفس المستند اللي في الـbase. ولو اختلفوا، الصفحة بقت قديمة والملف بيقول كده. ولو الختم نفسه مش مقروء، الحكم **مجهول**: مفيش مقارنة، ومابيتقريش دليل على إن الصفحة قديمة. البيانات الغايبة مش دليل.", "",
+           "وللتحقق من بره: `git rev-parse <الختم>:docs/life-plan-design.md` و`git rev-parse <الـbase commit المسجل>:docs/life-plan-design.md`، والصفحة نفسها بتطبع الـsha اللي اتبنت منه.", "",
            "## كل رقم لوحده: البلوك، والبند، والرقم، ونوع الربط، والسطر", "",
            "| البلوك | البند | الرقم | نوع الربط | السطر | من السطر |", "|---|---|---|---|---|---|"]
     for r in pb["numbers"]:
@@ -368,9 +373,11 @@ def build(tc):
     cs = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "count_sweep.py")],
                                    capture_output=True, text=True).stdout)
     out = ["# 07 — كنس الأرقام القديمة: النطاق والنتيجة", "",
-           "مولّد من `tools/count_sweep.py`. الكنس على ملفات القبول بس، والالتزام اللي اتشغل عليه مكتوب.", "",
+           "مولّد من `tools/count_sweep.py`. الكنس على ملفات القبول في الشجرة اللي هو شغال فيها، فالسطر الأول بيسمّي الشجرة دي، والـbase مكتوب جنبه كخط أساس ثابت ومش هو الشجرة اللي اتفحصت.", "",
            "| البند | القيمة |", "|---|---|",
-           "| الفحص اتعمل على base commit | `%s` |" % cs["commit"],
+           "| الشجرة اللي اتفحصت فعلاً (working tree عند) | `%s` |" % cs["tree_commit"],
+           "| الشجرة كانت نضيفة وقت الفحص | %s |" % ("أيوه" if not cs["tree_dirty"] else "**لأ** — وفيها: " + ", ".join(cs["tree_dirty"][:5])),
+           "| الـbase commit المسجل | `%s` |" % cs["base_commit"],
            "| الملفات المكنوسة | %d |" % len(cs["files"]),
            "| سطور اتقرأت (بره الكود وبره الاقتباس) | %d |" % cs["lines_scanned"],
            "| الأرقام القديمة اللي بندور عليها | %d |" % len(cs["stale_list"]),
@@ -389,7 +396,8 @@ def build(tc):
            "مولّد من `tools/test_count.py`. الأرقام من مشغّل `unittest` نفسه، مش من عدّ سطور المخرجات.", "",
            "| البند | القيمة |", "|---|---|",
            "| الالتزام اللي الاختبارات اشتغلت عليه | `%s` |" % tc["commit"],
-           "| الشجرة كانت نضيفة وقت التشغيل | %s |" % ("أيوه — والاختبارات اتشغلت قبل توليد أي ملف قبول" if tc["tree_clean"] else "**لأ** — والملفات المتسخة: " + ", ".join(tc["dirty_files"][:5])),
+           "| الـbase commit المسجل | `%s` |" % BASE_COMMIT,
+           "| الشجرة كانت نضيفة قبل التشغيل | %s |" % ("أيوه — والاختبارات اتشغلت قبل توليد أي ملف قبول" if tc["tree_clean"] else "**لأ** — والملفات المتسخة: " + ", ".join(tc["dirty_files"][:5])),
            "| اختبارات مجموعة | %d |" % tc["collected"],
            "| نجحت | %d |" % tc["passed"],
            "| فشلت | %d |" % tc["failed"],
@@ -397,7 +405,8 @@ def build(tc):
            "| اتخطّت | %d |" % tc["skipped"],
            "| كود الخروج | %d |" % tc["exit"], "",
            "## الملفات", ""] + ["- `tests/%s`" % m for m in tc["modules"]]
-    out += ["", "المقام هو %d اختبار في %d ملفات، وكلهم بيشتغلوا على نفس الالتزام المكتوب فوق. مفيش اختبار متخطّى." % (tc["collected"], len(tc["modules"])), ""]
+    out += ["", "المقام هو %d اختبار في %d ملفات، وكلهم بيشتغلوا على نفس الالتزام المكتوب فوق. مفيش اختبار متخطّى." % (tc["collected"], len(tc["modules"])), "",
+            "**وقراءة الشجرة بتتاخد قبل ما الـsuite تشتغل،** و`__pycache__` و`.pyc` مش داخلين فيها: الـsuite نفسها بتعيد كتابتهم وقت الاستيراد، فلو دخلوا القراءة يبقى الحكم بيتغير بالمفسّر مش بالشجرة، ونفس الالتزام يتقري نضيف على جهاز ومتسخ على التاني. و08 و07 هما الملفين اللي بيسجّلوا الشجرة اللي اشتغلوا عليها، فالالتزام فيهم بيتحرك مع كل توليد، وده مقصود: التشغيل بيسبق الكتابة، فالالتزام اللي بيحمل الملف هو اللي بعده. والباقي مثبّت على الـbase.", ""]
     open(os.path.join(OUT, "08-tests.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
     fp = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fingerprint_proof.py")],
