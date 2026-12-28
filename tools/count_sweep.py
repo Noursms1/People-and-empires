@@ -1,8 +1,15 @@
-"""Sweep the acceptance files for stale counts in current claims."""
+"""Sweep the acceptance files for stale counts in current claims.
+
+The sweep reads the files in the working tree, which is the only place the current claims live, so the
+report names that tree: its commit and whether it was dirty when the files were read. The base commit is
+printed beside it as the fixed baseline the artefacts are measured against, and it is not the tree that
+was scanned. Printing one where the other belongs is how a provenance line starts lying.
+"""
 import glob, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import BASE_COMMIT
+from test_count import dirty_source_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STALE = {
@@ -13,9 +20,12 @@ STALE = {
     "34 tests": r"34\s*اختبار",
 }
 
-def main():
-    files = sorted(glob.glob(os.path.join(ROOT, "docs", "acceptance", "*.md")))
-    commit = BASE_COMMIT
+
+def report(root=ROOT):
+    files = sorted(glob.glob(os.path.join(root, "docs", "acceptance", "*.md")))
+    tree_commit = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"],
+                                 capture_output=True, text=True).stdout.strip()
+    dirty = dirty_source_files(root)
     hits, scanned = [], 0
     for path in files:
         in_fence = False
@@ -29,11 +39,18 @@ def main():
             for name, pat in STALE.items():
                 if re.search(pat, line):
                     hits.append({"file": os.path.basename(path), "line": n, "stale": name, "text": line.strip()[:90]})
-    report = {"commit": commit, "files": [os.path.basename(f) for f in files],
-              "excluded": ["01-doc-diff.patch", "fenced code blocks", "quoted before-blocks"],
-              "lines_scanned": scanned, "stale_list": list(STALE), "hits": hits}
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if hits else 0
+    return {"tree_commit": tree_commit, "tree_dirty": dirty,
+            "base_commit": BASE_COMMIT,
+            "files": [os.path.basename(f) for f in files],
+            "excluded": ["01-doc-diff.patch", "fenced code blocks", "quoted before-blocks"],
+            "lines_scanned": scanned, "stale_list": list(STALE), "hits": hits}
+
+
+def main():
+    rep = report()
+    print(json.dumps(rep, ensure_ascii=False, indent=2))
+    return 1 if rep["hits"] else 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
