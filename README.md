@@ -29,7 +29,7 @@ engine/store.py         التخزين: سجل تكة ملحق فقط، ورقم
 engine/runner.py        الرانر: تكة في الذاكرة = سطر في السجل + لقطة، في معاملة واحدة.
 model/                  نموذج المحاكاة المرجعي اللي طلعت منه أرقام وثيقة التصميم.
 tools/                  توليد بيانات dummy، استيراد كامل، تشغيل تكة، وتوليد وثيقة المعاملات.
-tests/                  34 اختبار.
+tests/                  الاختبارات، ومقامها مسجل في docs/acceptance/08-tests.md.
 proposals/              اختبارات مقترحة، بره tests/ لحد ما تتقرر. حالياً الاختبار الثامن لطبقة الأسماء.
 ```
 
@@ -47,7 +47,7 @@ proposals/              اختبارات مقترحة، بره tests/ لحد م�
 ## تشغيله
 
 ```bash
-python3 -m unittest discover -s tests     # 34 اختبار
+python3 -m unittest discover -s tests     # الاختبارات (المقام في docs/acceptance/08-tests.md)
 python3 tools/import_dummy.py             # استيراد عالم dummy وتقرير بكل حقل ناقص
 python3 tools/tick_dummy.py 12            # 12 تكة على عالم dummy، مع التغطية
 python3 tools/gen_formula_docs.py         # إعادة طباعة docs/formula-constants.md من ملف القيم

@@ -1,0 +1,349 @@
+﻿"""Minimal local playable prototype on top of the existing simulation engine.
+
+Run:
+  python play_game.py
+Then open http://127.0.0.1:8765
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+
+from engine import formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
+
+WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
+DB_PATH = os.path.join(ROOT, "world", "play.db")
+SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
+PLAY_DIR = os.path.join(ROOT, "play")
+
+LOCK = threading.Lock()
+GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None}
+
+
+def load_record():
+    with open(WORLD_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build_world(record, resolved, seed=20261227):
+    f = formula_mod.coefficients(resolved["values"])
+    codes = [c["code"] for c in record["countries"]]
+    full = set(codes[: resolved["values"]["world"]["full_seats"]])
+    world = tick.build_world(record, full, f, seed=seed)
+    return world, f
+
+
+def save_meta():
+    meta = {
+        "player": GAME["player"],
+        "policies": {},
+    }
+    if GAME["world"]:
+        for c in GAME["world"]["countries"]:
+            meta["policies"][c.code] = {
+                "tax": c.tax,
+                "mil_share": c.mil_share,
+                "service_pct": c.service_pct,
+            }
+    with open(SIDE_PATH, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+
+
+def load_meta():
+    if not os.path.exists(SIDE_PATH):
+        return {}
+    with open(SIDE_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def apply_policies(meta):
+    policies = meta.get("policies", {})
+    if not GAME["world"]:
+        return
+    for c in GAME["world"]["countries"]:
+        p = policies.get(c.code)
+        if not p:
+            continue
+        if p.get("tax") is not None:
+            c.tax = p["tax"]
+        if p.get("mil_share") is not None:
+            c.mil_share = p["mil_share"]
+        if p.get("service_pct") is not None:
+            c.service_pct = p["service_pct"]
+
+
+def new_game(player_code):
+    record = load_record()
+    resolved = value_mod.resolve()
+    world, f = build_world(record, resolved)
+    if GAME.get("store"):
+        try:
+            GAME["store"].close()
+        except Exception:
+            pass
+        GAME["store"] = None
+    if os.path.exists(DB_PATH):
+        os.remove(DB_PATH)
+    if os.path.exists(SIDE_PATH):
+        os.remove(SIDE_PATH)
+    st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
+    run = runner_mod.Runner(st, world)
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": player_code})
+    save_meta()
+    return game_state()
+
+
+def open_game():
+    if not os.path.exists(DB_PATH) or not os.path.exists(WORLD_PATH):
+        return None
+    record = load_record()
+    resolved = value_mod.resolve()
+    world, f = build_world(record, resolved)
+    st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
+    run = runner_mod.Runner(st, world)
+    meta = load_meta()
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": meta.get("player")})
+    apply_policies(meta)
+    return game_state()
+
+
+def ensure_game():
+    if GAME["runner"] is None:
+        state = open_game()
+        if state is None:
+            record = load_record()
+            codes = [c["code"] for c in record["countries"]]
+            player = "EGY" if "EGY" in codes else codes[0]
+            state = new_game(player)
+        return state
+    return game_state()
+
+
+_NAME_CACHE = None
+
+def name_cache():
+    global _NAME_CACHE
+    if _NAME_CACHE is None:
+        rec = load_record()
+        _NAME_CACHE = {c["code"]: {"name_ar": c.get("name_ar", c["code"]), "name_en": c.get("name_en", c["code"])} for c in rec["countries"]}
+    return _NAME_CACHE
+
+
+def country_row_fast(c):
+    names = name_cache().get(c.code, {"name_ar": c.code, "name_en": c.code})
+    return {
+        "code": c.code,
+        "name_ar": names["name_ar"],
+        "name_en": names["name_en"],
+        "tier": c.tier,
+        "pop": c.pop,
+        "gdp": c.gdp,
+        "gdppc": c.gdppc,
+        "sat": c.sat,
+        "legit": c.legit,
+        "stab": c.stab,
+        "opp": c.opp,
+        "debt": c.debt,
+        "infl": c.infl,
+        "unemp": c.unemp,
+        "tax": c.tax,
+        "mil_share": c.mil_share,
+        "service_pct": c.service_pct,
+        "food_cap": c.food_cap,
+        "energy": c.energy,
+        "inst": c.inst,
+        "freedoms": c.freedoms,
+        "sat_coverage": c.sat_coverage,
+        "unknown_count": len(c.unknown),
+        "log": c.log[-12:],
+    }
+
+
+def game_state():
+    w = GAME["world"]
+    f = GAME["formulas"]
+    run = GAME["runner"]
+    summary = tick.summary(w, f)
+    countries = [country_row_fast(c) for c in w["countries"]]
+    countries.sort(key=lambda x: (-(x["pop"] or 0)))
+    player = GAME["player"]
+    player_row = next((c for c in countries if c["code"] == player), None)
+    # history for player
+    history = []
+    if GAME.get("store") and player:
+        try:
+            rows = GAME["store"].db.execute(
+                "SELECT tick_no, state FROM snapshots WHERE world_id = ? ORDER BY tick_no DESC LIMIT 24",
+                (GAME["store"].world_id,)).fetchall()
+            for tick_no, blob in reversed(rows):
+                st = json.loads(blob)
+                cs = st.get("countries", {}).get(player)
+                if cs:
+                    history.append({"tick": tick_no, "sat": cs.get("sat"), "gdp": cs.get("gdp"), "pop": cs.get("pop"), "debt": cs.get("debt"), "legit": cs.get("legit"), "stab": cs.get("stab")})
+        except Exception:
+            history = []
+    return {
+        "tick": run.tick_no,
+        "player": player,
+        "summary": summary,
+        "player_country": player_row,
+        "countries": countries,
+        "history": history,
+    }
+
+
+def set_policy(code, patch):
+    for c in GAME["world"]["countries"]:
+        if c.code != code:
+            continue
+        if "tax" in patch and patch["tax"] is not None:
+            c.tax = max(0.0, min(60.0, float(patch["tax"])))
+        if "mil_share" in patch and patch["mil_share"] is not None:
+            c.mil_share = max(0.0, min(30.0, float(patch["mil_share"])))
+        if "service_pct" in patch and patch["service_pct"] is not None:
+            c.service_pct = max(0.0, min(0.60, float(patch["service_pct"])))
+        save_meta()
+        return country_row_fast(c)
+    return None
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code, body, content_type="application/json; charset=utf-8"):
+        data = body if isinstance(body, (bytes, bytearray)) else body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _json(self, code, obj):
+        self._send(code, json.dumps(obj, ensure_ascii=False))
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        qs = parse_qs(parsed.query)
+        if path == "/api/state":
+            with LOCK:
+                self._json(200, ensure_game())
+            return
+        if path == "/api/country":
+            code = (qs.get("code") or [GAME.get("player")])[0]
+            with LOCK:
+                ensure_game()
+                row = None
+                for c in GAME["world"]["countries"]:
+                    if c.code == code:
+                        row = country_row_fast(c)
+                        break
+                if row is None:
+                    self._json(404, {"error": "not found"})
+                else:
+                    self._json(200, row)
+            return
+        if path == "/" or path == "/index.html":
+            return self._serve_file(os.path.join(PLAY_DIR, "index.html"), "text/html; charset=utf-8")
+        safe = os.path.normpath(os.path.join(PLAY_DIR, path.lstrip("/")))
+        if safe.startswith(os.path.normpath(PLAY_DIR)) and os.path.exists(safe) and os.path.isfile(safe):
+            ctype = "text/plain; charset=utf-8"
+            if safe.endswith(".js"):
+                ctype = "application/javascript; charset=utf-8"
+            elif safe.endswith(".css"):
+                ctype = "text/css; charset=utf-8"
+            return self._serve_file(safe, ctype)
+        self._json(404, {"error": "not found"})
+
+    def _serve_file(self, path, ctype):
+        if not os.path.exists(path):
+            self._json(404, {"error": "missing file", "path": path})
+            return
+        with open(path, "rb") as f:
+            data = f.read()
+        self._send(200, data, ctype)
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except Exception:
+            body = {}
+        if parsed.path == "/api/new":
+            player = (body.get("player") or "EGY").upper()
+            with LOCK:
+                self._json(200, new_game(player))
+            return
+        if parsed.path == "/api/tick":
+            n = int(body.get("n") or 1)
+            n = max(1, min(120, n))
+            with LOCK:
+                ensure_game()
+                done = GAME["runner"].run(n)
+                if done == 0 and n > 0:
+                    # desync recovery: reload from persisted state
+                    try:
+                        if GAME.get("store"):
+                            GAME["store"].close()
+                    except Exception:
+                        pass
+                    GAME["store"] = None
+                    GAME["runner"] = None
+                    st = open_game()
+                    if st is None:
+                        st = new_game(GAME.get("player") or "EGY")
+                save_meta()
+                state = game_state()
+                state["advanced"] = done
+                self._json(200, state)
+            return
+        if parsed.path == "/api/policy":
+            code = (body.get("code") or GAME.get("player") or "EGY").upper()
+            with LOCK:
+                ensure_game()
+                row = set_policy(code, body.get("policy") or {})
+                if row is None:
+                    self._json(404, {"error": "not found"})
+                else:
+                    self._json(200, {"ok": True, "country": row, "state": game_state()})
+            return
+        self._json(404, {"error": "not found"})
+
+    def log_message(self, fmt, *args):
+        sys.stdout.write("[play] " + (fmt % args) + "\n")
+
+
+def main():
+    os.makedirs(os.path.join(ROOT, "world"), exist_ok=True)
+    os.makedirs(PLAY_DIR, exist_ok=True)
+    port = int(os.environ.get("PORT", "8765"))
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"Play server running on http://127.0.0.1:{port}")
+    print("Press Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        with LOCK:
+            if GAME.get("store"):
+                GAME["store"].close()
+
+
+if __name__ == "__main__":
+    main()
