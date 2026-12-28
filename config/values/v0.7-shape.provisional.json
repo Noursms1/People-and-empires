@@ -1,0 +1,212 @@
+{
+  "version": "v0.7-shape.provisional",
+  "provisional": true,
+  "why_this_file": "The shape record (published 28 Dec 2026, generations 1-15) fixes the seven worlds and every size that follows from them, and leaves a named list open. This file holds a provisional value for each of those open items so the build can move. Nothing here is a decision of the owner's. Every entry carries its reason and what changes when it is replaced.",
+  "decided_by_the_record": {
+    "note": "read from the record, not chosen here",
+    "province_km": 50,
+    "tick_days": 30,
+    "column_km_per_day": 30,
+    "fields_per_side": {
+      "1": 32,
+      "2": 18,
+      "3": 26,
+      "4": 36,
+      "5": 48,
+      "6": 62,
+      "7": 80
+    },
+    "depth": {
+      "1": 1,
+      "2": 2,
+      "3": 2,
+      "4": 3,
+      "5": 3,
+      "6": 4,
+      "7": 4
+    },
+    "kind": {
+      "1": "single",
+      "2": "nested",
+      "3": "adjacent",
+      "4": "branching",
+      "5": "layer",
+      "6": "adjacent",
+      "7": "council"
+    },
+    "screen_w": 360,
+    "screen_h": 640,
+    "reference_tile_px": 60,
+    "zoom_step": 1.5,
+    "sprite_of_tile": 0.75,
+    "nest_side_ratio": 0.7071,
+    "shadow_duration_of_transition": 12,
+    "shadow_cycle_of_duration": 5,
+    "shadow_alpha_base": 0.34,
+    "shadow_alpha_per_depth": 0.02,
+    "cap_is_one_plus_depth": true,
+    "tile_px_recorded": {
+      "1": 60,
+      "2": 45,
+      "3": 40,
+      "4": 30,
+      "5": 24,
+      "6": 20,
+      "7": 18
+    },
+    "layer_extent_km": 4000,
+    "world_1_ruling": {
+      "by": "owner, 28 Dec 2026",
+      "words": "«العالم الأول هو المساحه الكامله بالبكسل» and «أيوه علشان كل عالم وفيه كائناته»",
+      "supersedes": "the record's row for world 1: 12 fields per side, 600 km, 360,000 km2",
+      "kept_from_the_record": "tile 60 px, 6 tiles across 360, 0.4167 km per pixel, 150 km visible",
+      "now": {
+        "fields_per_side": 32,
+        "side_km": 1600,
+        "provinces": 1024,
+        "px_per_side": 3840,
+        "km_per_pixel": 0.4167,
+        "crossing_days": 53.3
+      },
+      "arithmetic": "3,840 px x 0.4167 km/px = 1,600 km; 1,600 / 50 km = 32 provinces a side; 32^2 = 1,024; 3,600 / 60 = 64 tiles across the world",
+      "why": "each world has its own creatures, so the worlds differ in kind, not only in scale",
+      "record_correction": {
+        "row": "world 1",
+        "fields_per_side": 32,
+        "tiles_across_world": 64,
+        "crossing_days": 53.33,
+        "words": "«ما يتسابش الكود ماشي بقراءة والسجل بيقول غيرها»",
+        "note": "the record's world-1 row must be corrected to these numbers, not left at 12 fields and 600 km"
+      }
+    },
+    "worlds_named_by_owner": {
+      "4": "الجن",
+      "5": "دواب السماء",
+      "6": "الملائكة",
+      "7": "عرش الإله الذى يرى ويعرف كل شيء",
+      "note": "his words, 28 Dec 2026; nothing added beyond them. Worlds 1-3 are the record's shape rules, not names."
+    },
+    "world_7_open": {
+      "question": "is world 7 playable, or the frame above play?",
+      "why": "the contract rests on a creature not knowing the outcome before it commits; an entity that knows everything has no range in front of it",
+      "state": "asked by main, not answered, not built"
+    },
+    "world_5_derivation_open": {
+      "inconsistency": "48 fields x 50 km = 2,400 km, the record prints 4,000 km, and 4,000 is world 7's side at 80 fields",
+      "readings": [
+        "4,000 km side with 48 fields -> 83.33 km a field",
+        "50 km fields -> 2,400 km side",
+        "printed 4,000 with 80 fields -> the fifth borrows the seventh's grid"
+      ],
+      "state": "the engine currently uses the map extent (4,000 km); this must be settled by the containment ladder, not by the code"
+    },
+    "square_count": {
+      "statement": "784 cells + 1 root = 785 nodes",
+      "sum_five_levels_at_12": 62350352784
+    },
+    "world_7_status": {
+      "value": "frame above play",
+      "why": "what sees and knows everything has no range, no cost and no uncertainty, so it does not enter the creature contract",
+      "what_it_is": "a reference and an observation, no decisions and no orders"
+    },
+    "world_types": {
+      "1": "region",
+      "5": "layer",
+      "7": "frame",
+      "2": "region",
+      "3": "region",
+      "4": "region",
+      "6": "region",
+      "note": "his ruling 28 Dec 2026: every world carries a type (region, layer, frame). Read against the record at generation filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P (28 Dec, 91 items, «3 أنواع»): world 1 «إقليم» on his own sentence, worlds 2, 3, 4, 6 «إقليم» on their النوع row and on the containment sentence that lists the regions as 1 و2 و3 و4 و6 و7, world 5 «طبقة», world 7 «إطار» on his sentence «الأول إقليم، والخامس طبقة، والسابع إطار» and on the record's closing line for it. Conflict in the record, not resolved here: world 7's النوع row still prints «إقليم. مقاساته بالكيلومتر المربع.» and the containment sentence still counts it among the six regions, while the same page ends it «السابع إطار فوق اللعب». His sentence wins in the build; the row and the count are a record defect for him to correct, not for me to edit."
+    },
+    "layer_geometry": {
+      "extent_km": 4000,
+      "grid": 48,
+      "cell_km": 83.3333,
+      "px_across": 3840,
+      "tile_px": 24,
+      "note": "the 50 km province measure is for regional worlds and does not apply to a layer cell"
+    },
+    "containment_by_type": {
+      "1": 1600,
+      "2": 900,
+      "3": 1300,
+      "note": "written by type, not size: not an ascending ladder, and the interface must not imply one"
+    }
+  },
+  "provisional_values": [
+    {
+      "key": "tile_px_source",
+      "value": "record_table",
+      "provisional": true,
+      "reason": "The record prints two things that disagree: a formula (tile = 60 / 1.5^(depth-1)) and a table (60, 45, 40, 30, 24, 20, 18 px). The formula reproduces only worlds 1 and 3 (60 and 40); for depth 2 it gives 40 where the table says 45 for world 2, and for depth 3 it gives 26.67 where the table says 30 and 24. The table is the approved, printed column and it is the one that reproduces every other printed number: km per pixel 50/(2 x tile) gives 0.42, 0.56, 0.63, 0.83, 1.04, 1.25, 1.39, the visible span 150 to 500 km, and tiles across 6, 8, 9, 12, 15, 18, 20 as integers. So the build reads the table and treats the formula as a claim that fails on five worlds.",
+      "what_changes": "If the owner rules the formula is the rule, five worlds' tiles change (world 2 to 40, world 4 to 26.67, world 5 to 26.67, world 6 to 17.78, world 7 to 17.78), tiles across stop being integers, and every km per pixel, precision and visible span moves with them."
+    },
+    {
+      "key": "subdivision_factor",
+      "value": {
+        "1": 1,
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2
+      },
+      "provisional": true,
+      "reason": "The record fixes the depth of each world and, for world 2 only, that its square is divided into three per side. The factor for the other six is not in the record. 2 is the smallest factor that produces a second level at all, and it keeps the child square an exact halving, which is the only division the square itself names (area one quarter). World 2 keeps 3 because the record says three.",
+      "what_changes": "The number of cells per level, the side of a sub-square in fields, and the total cell count. Every size the record derives (tile px, km per pixel, reach, cap, precision) is computed from fields per side, which is fixed, so a change here moves the address space and the nesting, not the screen scale.",
+      "breaks": "World 6 has 62 fields per side and 4 levels: 62 is 2 x 31, so no factor above 2 divides it, and 62 / 2 = 31, then 15.5. The engine records exact_division=false for that world and uses ceil, so the deepest level is ragged. This is a fact about 62, not a bug: any uniform factor breaks it."
+    },
+    {
+      "key": "structure_axis",
+      "value": "shape_axis_only",
+      "provisional": true,
+      "reason": "The record leaves one question open: whether the record holds a shape axis and a dimension axis whose crossings are worlds (2, 3, 4 dimensions, open-ended), or dimension is a property spread over the seven so the count stays seven. The provisional value keeps the seven as the record states them, with no dimension rows, because that is what the record currently prints and adding rows would change its count.",
+      "what_changes": "If the owner picks the two-axis reading, the count of worlds stops being fixed at seven and the engine gains a dimension coordinate. Nothing else moves: each world's sizes are computed from its own rule."
+    },
+    {
+      "key": "province_scale_alternative",
+      "value": "keep_50_km",
+      "provisional": true,
+      "reason": "The record fixes the province at 50 x 50 km, and also records the alternative (2 km province, individual creature visible, worlds 625 times smaller, world 7 becomes 25,600 km2) as open. Keeping 50 km is the recorded state; the alternative is not adopted.",
+      "what_changes": "At 2 km the world's area falls 625 times, a sprite covers 0.75 km instead of 18.75 km, and an individual is a readable pixel. That is a different game, not a smaller one."
+    },
+    {
+      "key": "install_order",
+      "value": "innermost_first",
+      "provisional": true,
+      "reason": "The record says the order of installations among themselves is open. Innermost first is the order that follows from the nesting rule (each level sits inside the one before), and it is the order the layout code needs to draw without overlap.",
+      "what_changes": "Only the drawing order of installations and which one a click hits when two overlap."
+    },
+    {
+      "key": "screen_sharing",
+      "value": "shared_13",
+      "provisional": true,
+      "reason": "The record prints 61 screens if each world keeps its own set (6 + depth each), and names 13 shared screens as the one number that moves if sharing is decided. 13 is provisional because a phone screen set is not per-world content.",
+      "what_changes": "One row of the record's screen table, 61 to 13."
+    },
+    {
+      "key": "distance_rate_per_world",
+      "value": "derived",
+      "provisional": false,
+      "reason": "Not open: the record derives km per pixel for each world from world width in km divided by the fields per side times the province side, and crossing days from width divided by 30 km a day. The engine computes both; nothing is chosen."
+    },
+    {
+      "key": "travel_time",
+      "value": "km_over_30_per_day_ceil_to_tick",
+      "provisional": true,
+      "reason": "The record gives the column 30 km a day and the tick one month of 30 days. It does not say what happens to a partial day at the tick boundary. Rounding up to the next tick is provisional: it never lets an army arrive before it could have walked.",
+      "what_changes": "An army's arrival tick moves by at most one tick."
+    }
+  ],
+  "world_type_evidence": {
+    "1": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, world 1 النوع: «إقليم، بنص صاحب اللعبة: كل عالم يتوسم نوعه: إقليم، طبقة، أو إطار. الأول إقليم، والخامس طبقة، والسابع إطار»",
+    "2": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, world 2 النوع: «إقليم. مقاساته بالكيلومتر المربع.» and the containment sentence naming 1 و2 و3 و4 و6 و7 as the regions",
+    "3": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, world 3 النوع: «إقليم. مقاساته بالكيلومتر المربع.» and the containment sentence naming 1 و2 و3 و4 و6 و7 as the regions",
+    "4": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, world 4 النوع: «إقليم. مقاساته بالكيلومتر المربع.» and the containment sentence naming 1 و2 و3 و4 و6 و7 as the regions",
+    "5": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, world 5 النوع: «طبقة. امتدادها الخريطة كلها» and «الخامس مش إقليم: طبقة على الخريطة كلها، فمالهوش احتواء»",
+    "6": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, world 6 النوع: «إقليم. مقاساته بالكيلومتر المربع.» and the containment sentence naming 1 و2 و3 و4 و6 و7 as the regions",
+    "7": "record gen filerevision-01MAXXB5ZPXP9EFHNRCM7MSM0P, his sentence quoted in world 1's row and the record's closing line for world 7: «السابع إطار فوق اللعب، مش عالم بيتلعب». Contradicted by world 7's own النوع row, which still says إقليم."
+  }
+}
