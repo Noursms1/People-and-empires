@@ -167,6 +167,7 @@ SECTION15_MEANINGS = {
     "0.5": ("structural", "نسخة ملف القيم v0.5"),
     "19": ("structural", "الصفوف المقررة"),
     "58": ("structural", "صفوف الجرد"),
+    "59": ("structural", "إجمالي صفوف الجرد: 19 مقرر و40 غير مقرر"),
     "38": ("structural", "الصفوف غير المقررة في المراحل"),
     "39": ("structural", "الصفوف غير المقررة كلها، ومعاها الصف غير المسند"),
     "34": ("structural", "مدخلات طبقة الحياة في الحمولة"),
@@ -252,7 +253,7 @@ VERIFY = [
     # the two the reviewer named: one numeral, two meanings, both must come out right
     ("v0.6 توقيع جزئي صريح", "0.6", "structural"),
     ("v0.5 الأول", "0.5", "structural"),
-    ("جرد الصفوف الكامل", "58", "structural"),
+    ("جرد الصفوف الكامل", "59", "structural"),
     ("صف المقررة", "19", "structural"),
 ]
 

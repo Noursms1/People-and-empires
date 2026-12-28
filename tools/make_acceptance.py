@@ -1,6 +1,6 @@
 """Build the acceptance artefacts from the document and the v0.6 draft payload.
 
-02  the 45-constant inventory with its full classification, taken from the document
+02  the inventory of every design constant, with its full classification, taken from the document
 03  the occurrence-level number check: every number, where it appears, what it means there,
     its class, and the inventory row that owns it
 05  the inventory against the v0.6 draft payload: the decided ones inside, the undecided outside
@@ -13,10 +13,15 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import BASE_COMMIT  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "docs", "life-plan-design.md")
 DRAFT = os.path.join(ROOT, "config", "values", "v0.6.draft.json")
 OUT = os.path.join(ROOT, "docs", "acceptance")
+SEAL_VERDICT = {"same": "أيوه", "different": "**لأ**",
+                "unknown": "**مجهول** — مفيش ختم يتقارن، فمفيش حكم"}
 NUM = re.compile(r"(?<![0-9.,])[0-9][0-9,.]*(?![0-9])")
 
 
@@ -33,15 +38,25 @@ def cells(line):
     return [c.strip() for c in line.strip("|").split("|")]
 
 
-def main():
-    # the suite runs before anything is written, so the tree it records is the clean one at HEAD
-    tc = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
-                                   capture_output=True, text=True).stdout)
-    text = open(DOC, encoding="utf-8").read()
-    rows = inventory(text)
-    decided = [r for r in rows if "غير مقرر" not in cells(r)[2]]
-    undecided = [r for r in rows if "غير مقرر" in cells(r)[2]]
 
+def is_undecided(cell):
+    """A status counts as undecided when it contains غير مقرر, note or no note.
+
+    غير مقرر contains مقرر, so this test comes first and decided is its negation. One function for the
+    question, used by the totals and by the reconciliation, so the two cannot drift apart again.
+    """
+    return "غير مقرر" in cell
+
+
+def inventory_md(text):
+    """The 02 artefact as text, with the rows, decided and undecided lists it was built from.
+
+    Split out of the writer so a test can compare a fresh generation against the committed file
+    byte for byte without writing anything, and so 02 cannot be produced by hand.
+    """
+    rows = inventory(text)
+    decided = [r for r in rows if not is_undecided(cells(r)[2])]
+    undecided = [r for r in rows if is_undecided(cells(r)[2])]
     # 02 — inventory
     types, blocks = {}, {}
     for r in rows:
@@ -56,7 +71,7 @@ def main():
             m = re.search(r"المرحلة (\S+)", c[6])
             key = "v0.5" if c[6].startswith("v0.5") else ("المرحلة " + m.group(1) if m else c[6])
         blocks[key] = blocks.get(key, 0) + 1
-    out = ["# 02 — جرد الصفوف الـ58 بتصنيفه الكامل", "",
+    out = ["# 02 — جرد الصفوف الـ%d بتصنيفه الكامل" % len(rows), "",
            "مولّد من `docs/life-plan-design.md` بـ`tools/make_acceptance.py`. الجدول هو جدول المستند نفسه، مافيش نسخة تانية بتتكتب بإيد.", "",
            "| البند | العدد |", "|---|---|",
            "| إجمالي الثوابت | %d |" % len(rows),
@@ -110,11 +125,30 @@ def main():
         "معدلات تكوين الأسر": "حكم «الانتقائيات مصفوفات معاملات»: تكوين الأسر كان وصف، مش معامل.",
         "مصفوفة حراك الدخل": "حكم «الانتقائيات مصفوفات معاملات»: الحراك كان مذكور كسلوك، مش كمصفوفة ليه صف.",
     }
-    decided_added = [r for r in added_rows if r[2] != "غير مقرر"]
-    undecided_added = [r for r in added_rows if r[2] == "غير مقرر"]
-    old_decided = [r for r in old_rows if r[2] != "غير مقرر"]
-    out += ["", "## من 45 لـ57: الاتناشر صف اللي اتضافوا بالاسم", "",
-            "الجدول ده مولّد من الفرق بين جدول المستند عند `b21ba2b` وجدوله عند الـHEAD، مش مكتوب بإيد. وده حساب الاتناشر صف اللي وصلوا الجرد لـ57، مش حساب الصف 58 اللي اتضاف بعديهم كفجوة مفتوحة، فالاتناشر لسه اثناشر والـ57 لسه 57 في السطر ده. الصفوف الـ45 كانت 18 مقررة و27 غير مقررة، والـ12 اللي اتضافوا واحد منهم مقرر و11 غير مقررين، فالحساب بيقفل: 45 + 12 = 57، و18 + 1 = 19، و27 + 11 = 38.", "",
+    decided_added = [r for r in added_rows if not is_undecided(r[2])]
+    undecided_added = [r for r in added_rows if is_undecided(r[2])]
+    old_decided = [r for r in old_rows if not is_undecided(r[2])]
+    # the twelve that took the inventory from 45 to 57, and the rows added after that, both computed:
+    # the twelve are the added rows already present at a23b0e3, the first commit whose table has 57 rows.
+    names_at_57 = {r[0] for r in doc_rows("a23b0e3")}  # the commit where the inventory first reached 57 rows
+    twelve = [r for r in added_rows if r[0] in names_at_57]
+    after = [r for r in added_rows if r[0] not in names_at_57]
+    twelve_decided = [r for r in twelve if not is_undecided(r[2])]
+    twelve_undecided = [r for r in twelve if is_undecided(r[2])]
+    after_decided = [r for r in after if not is_undecided(r[2])]
+    after_undecided = [r for r in after if is_undecided(r[2])]
+    out += ["", "## المصالحة التاريخية من 45 لحد الآن، على مرحلتين", "",
+            "الجدول ده مولّد من الفرق بين جدول المستند عند `b21ba2b` وجدوله عند الـHEAD، وكل رقم في السطور اللي تحت محسوب من نفس القوايم اللي الجدول بيتحسب منها، مش مكتوب بإيد.", "",
+            "**المرحلة الأولى، من %d لـ%d:** %d صف بالاسم، منهم %d مقرر و%d غير مقرر، فغير المقرر نقل من %d لـ%d." % (
+                len(old_rows), len(old_rows) + len(twelve),
+                len(twelve), len(twelve_decided), len(twelve_undecided),
+                len(old_rows) - len(old_decided), len(old_rows) - len(old_decided) + len(twelve_undecided)),
+            "",
+            "**المرحلة التانية، من %d لـ%d:** بعدهم %d صف، منهم %d مقرر و%d غير مقرر، فغير المقرر وصل %d." % (
+                len(old_rows) + len(twelve), len(rows), len(after), len(after_decided), len(after_undecided), len(undecided)),
+            "",
+            "**والجدول بيجمع الكل من `b21ba2b` لحد الآن:** مضاف %d، مقرر %d، غير مقرر %d." % (
+                len(added_rows), len(decided_added), len(undecided_added)), "",
             "| البند | الحساب |", "|---|---|",
             "| صفوف الجرد عند b21ba2b | %d |" % len(old_rows),
             "| منها مقرر | %d |" % len(old_decided),
@@ -122,14 +156,45 @@ def main():
             "| صفوف اتضافت | %d |" % len(added_rows),
             "| منها مقرر | %d |" % len(decided_added),
             "| منها غير مقرر | %d |" % len(undecided_added),
-            "| صفوف الجرد عند الـHEAD | %d |" % len(new_rows), "",
-            "| # | الصف المضاف | القيمة أو الحالة | النوع | أول مرحلة | ليه كان غايب |", "|---|---|---|---|---|---|"]
+            "| صفوف الجرد عند الـHEAD | %d |" % len(rows), "",
+            "| # | الصف المضاف | القيمة أو الحالة | النوع | المرحلة | ليه كان غايب |", "|---|---|---|---|---|---|"]
+    stage_of = {r[0]: "الأولى" for r in twelve}
+    stage_of.update({r[0]: "التانية" for r in after})
     for i, r in enumerate(added_rows, 1):
         out.append("| %d | %s | %s | %s | %s | %s |" % (
-            i, r[0], r[2].replace("|", "/")[:70], r[3], r[5], ROW_ORIGIN.get(r[0], "—")))
-    out += ["", "**الصف المقرر الوحيد بينهم: %s**، وهو اللي نقل المقرر من 18 لـ19. والباقي 11 فضلوا غير مقررين، فنقلوا غير المقرر من 27 لـ38." % (
-        "، ".join(r[0] for r in decided_added) or "—"), ""]
-    open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+            i, r[0], r[2].replace("|", "/")[:70], r[3], stage_of.get(r[0], "—"), ROW_ORIGIN.get(r[0], "—")))
+    out += ["", "**والصفوف المقررة بين المضافين: %s**، %d صف، وهو اللي نقل المقرر من %d لـ%d. والباقي %d فضلوا غير مقررين، فنقلوا غير المقرر من %d لـ%d." % (
+        "، ".join(r[0] for r in decided_added) or "—", len(decided_added), len(old_decided), len(decided),
+        len(undecided_added), len(old_rows) - len(old_decided), len(undecided)), ""]
+    return "\n".join(out) + "\n", rows, decided, undecided
+
+
+def run_suite():
+    """The suite, run before any artefact is written. An unreadable report counts as red."""
+    raw = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "test_count.py")],
+                         capture_output=True, text=True).stdout
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return {"commit": "unknown", "tree_clean": False, "collected": 0, "passed": 0,
+                "failed": 1, "errors": 0, "skipped": 0, "exit": 1, "modules": [],
+                "report_unreadable": raw[:400]}
+
+
+def main():
+    tc = run_suite()
+    if tc.get("exit") != 0:
+        # a red suite never produces artefacts: refuse before the first file is written
+        print("REFUSING: the suite failed at %s (%d failed, %d errors)" % (
+            tc.get("commit"), tc.get("failed", 0), tc.get("errors", 0)))
+        return 2
+    return build(tc)
+
+
+def build(tc):
+    text = open(DOC, encoding="utf-8").read()
+    inv, rows, decided, undecided = inventory_md(text)
+    open(os.path.join(OUT, "02-inventory.md"), "w", encoding="utf-8").write(inv)
 
     # 03 — occurrence-level number check
     rep = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "number_check.py")],
@@ -152,7 +217,7 @@ def main():
             "| معنى واحد في المستند كله: الرقم مالهوش إلا معنى واحد، والقاعدة مش محتاجة سياق | %d |" % rep["by_source"]["single-sense"],
             "| **بلا نوع** | **%d** |" % rep["by_source"]["unresolved"], "",
             "## المقام المستبعد، معلن", "",
-            "الأرقام اللي بتتكتب بالحروف أو بالأرقام الهندية مش داخلة الـ263، والمقام بتاعها مكتوب:", "",
+            "الأرقام اللي بتتكتب بالحروف أو بالأرقام الهندية مش داخلة الـ%d، والمقام بتاعها مكتوب:" % rep["occurrences"], "",
             "| النوع | عدد الظهور المستبعد |", "|---|---|",
             "| أرقام هندية (٠-٩) | %d |" % rep["excluded_occurrences"]["arabic_indic_digit_runs"],
             "| أرقام مكتوبة بالحروف | %d |" % rep["excluded_occurrences"]["written_number_words"], "",
@@ -254,7 +319,7 @@ def main():
     dr = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "diff_ranges.py")],
                                    capture_output=True, text=True).stdout)
     out = ["# 01-ج — كل نطاق بأمره وعدد سطوره، مقروء من git", "",
-           "مولّد من `tools/diff_ranges.py` بـ`git diff --numstat`، فالأرقام من git مش من جملة. النطاق الأخير بينتهي عند الـHEAD وقت التوليد.", "",
+           "مولّد من `tools/diff_ranges.py` بـ`git diff --numstat`، فالأرقام من git مش من جملة. النطاق الأخير بينتهي عند الـbase commit المسجل في `tools/base.py`، مش عند الـHEAD، فإعادة التوليد مابتغيّرش الرقم.", "",
            "| النطاق | من | إلى | مضاف | محذوف |", "|---|---|---|---|---|"]
     for r in dr["ranges"]:
         if r["to"] is None:
@@ -287,15 +352,15 @@ def main():
            "| المقام | القيمة |", "|---|---|",
            "| جمل معروضة | %d |" % pb["six_sentences"]["rendered"],
            "| المقام المعلن | %d |" % pb["six_sentences"]["denominator"], "",
-           "## الختم، والـHEAD، وبصمة المستند عند الاتنين", "",
+           "## الختم، والـbase، وبصمة المستند عند الاتنين", "",
            "| الحاجة | القيمة |", "|---|---|",
-           "| الالتزام اللي الصفحة اتبنت منه (الختم) | `%s` |" % (pb["seal_sha"] or "—"),
-           "| الـHEAD وقت توليد الملف ده | `%s` |" % pb["head"],
-           "| بصمة blob مستند التصميم عند الختم | `%s` |" % (pb["doc_blob_at_seal"] or "—"),
-           "| بصمة blob مستند التصميم عند الـHEAD | `%s` |" % (pb["doc_blob_at_head"] or "—"),
-           "| المستند هو هو عند الاتنين؟ | %s |" % ("أيوه" if pb["doc_blob_at_seal"] and pb["doc_blob_at_seal"] == pb["doc_blob_at_head"] else "**لأ**"), "",
-           "الصفحة بتتكلم باسم الالتزام اللي اتبنت منه، والملف ده بيتولد بعده وبيتسجل في الالتزام اللي بعده. والسؤال اللي بيفرق: هل المستند اتغير بينهم؟ البصمتين فوق بيجاوبوا. لو هما واحد، الصفحة لسه بتقول نفس المستند اللي في الـHEAD. ولو اختلفوا، الصفحة بقت قديمة والملف بيقول كده.", "",
-           "وللتحقق من بره: `git rev-parse <الختم>:docs/life-plan-design.md` و`git rev-parse <الـHEAD>:docs/life-plan-design.md`، والصفحة نفسها بتطبع الـsha اللي اتبنت منه.", "",
+           "| الالتزام اللي الصفحة اتبنت منه (الختم) | %s |" % (("`%s`" % pb["seal_sha"]) if pb["seal_sha"] else "**مجهول** — مفيش ملف ختم مقروء"),
+           "| الـbase commit المسجل | `%s` |" % pb["head"],
+           "| بصمة blob مستند التصميم عند الختم | %s |" % (("`%s`" % pb["doc_blob_at_seal"]) if pb["doc_blob_at_seal"] else "**مجهول**"),
+           "| بصمة blob مستند التصميم عند الـbase | %s |" % (("`%s`" % pb["doc_blob_at_head"]) if pb["doc_blob_at_head"] else "**مجهول**"),
+           "| المستند هو هو عند الاتنين؟ | %s |" % SEAL_VERDICT.get(pb["verdict"], pb["verdict"]), "",
+           "الصفحة بتتكلم باسم الالتزام اللي اتبنت منه، والمقارنة هنا مع الـbase commit المسجل، مش مع الـHEAD. والسؤال اللي بيفرق: هل المستند اتغير بينهم؟ البصمتين فوق بيجاوبوا. لو هما واحد، الصفحة لسه بتقول نفس المستند اللي في الـbase. ولو اختلفوا، الصفحة بقت قديمة والملف بيقول كده. ولو الختم نفسه مش مقروء، الحكم **مجهول**: مفيش مقارنة، ومابيتقريش دليل على إن الصفحة قديمة. البيانات الغايبة مش دليل.", "",
+           "وللتحقق من بره: `git rev-parse <الختم>:docs/life-plan-design.md` و`git rev-parse <الـbase commit المسجل>:docs/life-plan-design.md`، والصفحة نفسها بتطبع الـsha اللي اتبنت منه.", "",
            "## كل رقم لوحده: البلوك، والبند، والرقم، ونوع الربط، والسطر", "",
            "| البلوك | البند | الرقم | نوع الربط | السطر | من السطر |", "|---|---|---|---|---|---|"]
     for r in pb["numbers"]:
@@ -308,9 +373,11 @@ def main():
     cs = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "count_sweep.py")],
                                    capture_output=True, text=True).stdout)
     out = ["# 07 — كنس الأرقام القديمة: النطاق والنتيجة", "",
-           "مولّد من `tools/count_sweep.py`. الكنس على ملفات القبول بس، والالتزام اللي اتشغل عليه مكتوب.", "",
+           "مولّد من `tools/count_sweep.py`. الكنس على ملفات القبول في الشجرة اللي هو شغال فيها، فالسطر الأول بيسمّي الشجرة دي، والـbase مكتوب جنبه كخط أساس ثابت ومش هو الشجرة اللي اتفحصت.", "",
            "| البند | القيمة |", "|---|---|",
-           "| الالتزام | `%s` |" % cs["commit"],
+           "| الشجرة اللي اتفحصت فعلاً (working tree عند) | `%s` |" % cs["tree_commit"],
+           "| الشجرة كانت نضيفة وقت الفحص | %s |" % ("أيوه" if not cs["tree_dirty"] else "**لأ** — وفيها: " + ", ".join(cs["tree_dirty"][:5])),
+           "| الـbase commit المسجل | `%s` |" % cs["base_commit"],
            "| الملفات المكنوسة | %d |" % len(cs["files"]),
            "| سطور اتقرأت (بره الكود وبره الاقتباس) | %d |" % cs["lines_scanned"],
            "| الأرقام القديمة اللي بندور عليها | %d |" % len(cs["stale_list"]),
@@ -329,7 +396,8 @@ def main():
            "مولّد من `tools/test_count.py`. الأرقام من مشغّل `unittest` نفسه، مش من عدّ سطور المخرجات.", "",
            "| البند | القيمة |", "|---|---|",
            "| الالتزام اللي الاختبارات اشتغلت عليه | `%s` |" % tc["commit"],
-           "| الشجرة كانت نضيفة وقت التشغيل | %s |" % ("أيوه — والاختبارات اتشغلت قبل توليد أي ملف قبول" if tc["tree_clean"] else "**لأ** — والملفات المتسخة: " + ", ".join(tc["dirty_files"][:5])),
+           "| الـbase commit المسجل | `%s` |" % BASE_COMMIT,
+           "| الشجرة كانت نضيفة قبل التشغيل | %s |" % ("أيوه — والاختبارات اتشغلت قبل توليد أي ملف قبول" if tc["tree_clean"] else "**لأ** — والملفات المتسخة: " + ", ".join(tc["dirty_files"][:5])),
            "| اختبارات مجموعة | %d |" % tc["collected"],
            "| نجحت | %d |" % tc["passed"],
            "| فشلت | %d |" % tc["failed"],
@@ -337,7 +405,8 @@ def main():
            "| اتخطّت | %d |" % tc["skipped"],
            "| كود الخروج | %d |" % tc["exit"], "",
            "## الملفات", ""] + ["- `tests/%s`" % m for m in tc["modules"]]
-    out += ["", "المقام هو %d اختبار في %d ملفات، وكلهم بيشتغلوا على نفس الالتزام المكتوب فوق. مفيش اختبار متخطّى." % (tc["collected"], len(tc["modules"])), ""]
+    out += ["", "المقام هو %d اختبار في %d ملفات، وكلهم بيشتغلوا على نفس الالتزام المكتوب فوق. مفيش اختبار متخطّى." % (tc["collected"], len(tc["modules"])), "",
+            "**وقراءة الشجرة بتتاخد قبل ما الـsuite تشتغل،** و`__pycache__` و`.pyc` مش داخلين فيها: الـsuite نفسها بتعيد كتابتهم وقت الاستيراد، فلو دخلوا القراءة يبقى الحكم بيتغير بالمفسّر مش بالشجرة، ونفس الالتزام يتقري نضيف على جهاز ومتسخ على التاني. و08 و07 هما الملفين اللي بيسجّلوا الشجرة اللي اشتغلوا عليها، فالالتزام فيهم بيتحرك مع كل توليد، وده مقصود: التشغيل بيسبق الكتابة، فالالتزام اللي بيحمل الملف هو اللي بعده. والباقي مثبّت على الـbase.", ""]
     open(os.path.join(OUT, "08-tests.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 
     fp = json.loads(subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fingerprint_proof.py")],
@@ -367,7 +436,8 @@ def main():
         len(rows), len(decided), len(undecided), rep["occurrences"], len(rep["untyped"]),
         len(rep.get("misclassified", [])), len(entries), len(missing), len(leaked), len(foreign),
         len(null_values), len(value_mismatch)))
-    return 1 if (missing or leaked or foreign or null_values or value_mismatch or rep["untyped"]) else 0
+    return 1 if (tc.get("exit") or missing or leaked or foreign or null_values
+                 or value_mismatch or rep["untyped"]) else 0
 
 
 if __name__ == "__main__":
