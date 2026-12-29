@@ -1,0 +1,217 @@
+{
+ "schema": "pe.render/1",
+ "state_tick": 0,
+ "world_seed": 3061947517,
+ "frame": {
+  "bbox": [
+   21.6,
+   21.667,
+   39.6,
+   31.806
+  ],
+  "size": [
+   1440,
+   910
+  ],
+  "pad": 0,
+  "projection": "mercator"
+ },
+ "provinces": [
+  {
+   "id": "EGY-SHAMAL",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-ASWAN",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-ALBAHR",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-MATRUH",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-ALWADI",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-ASSUWA",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-JANUBS",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-BURSAI",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ADDAQA",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ASHSHA",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALISMA",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-DUMYAT",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-KAFRAS",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALBUHA",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALISKA",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALQAHI",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALJIZA",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-ALMINY",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-ALFAYY",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-BANISU",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-ALMINU",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALQALY",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-ALGHAR",
+   "owner": "player",
+   "fill": "#2F6B4F"
+  },
+  {
+   "id": "EGY-SUHAJ",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-QINA",
+   "owner": "enemy",
+   "fill": "#963434"
+  },
+  {
+   "id": "EGY-ASYUT",
+   "owner": "neutral",
+   "fill": "#78808A"
+  },
+  {
+   "id": "EGY-LUXOR",
+   "owner": "enemy",
+   "fill": "#963434"
+  }
+ ],
+ "units": [
+  {
+   "id": "u-0001",
+   "kind": "armour",
+   "x": 664.0,
+   "y": 69.3,
+   "count": 12
+  },
+  {
+   "id": "u-0002",
+   "kind": "armour",
+   "x": 860.8,
+   "y": 56.9,
+   "count": 5
+  },
+  {
+   "id": "u-0003",
+   "kind": "armour",
+   "x": 785.9,
+   "y": 162.0,
+   "count": 3
+  },
+  {
+   "id": "u-0004",
+   "kind": "naval",
+   "x": 664.0,
+   "y": 69.3
+  },
+  {
+   "id": "u-0005",
+   "kind": "armour",
+   "x": 845.9,
+   "y": 110.3,
+   "count": 8
+  },
+  {
+   "id": "u-0006",
+   "kind": "air",
+   "x": 870.6,
+   "y": 188.1,
+   "count": 6
+  }
+ ],
+ "buildings": [
+  {
+   "id": "b-0001",
+   "kind": "capital",
+   "x": 785.9,
+   "y": 162.0
+  }
+ ],
+ "creatures": [
+  {
+   "id": "c-0001",
+   "kind": "creature",
+   "x": 872.4,
+   "y": 772.6
+  }
+ ],
+ "banner_drawn": true,
+ "drawn_by": "tools/render_state_reference.py (reference implementation of PE-GOV-1)"
+}
