@@ -60,7 +60,7 @@ class TwoFingerprints(unittest.TestCase):
                                 "a change above the step must not be rounded away at %g" % m)
 
     def test_the_step_is_a_named_constant(self):
-        self.assertEqual(store.CANONICAL_SIGNIFICANT_DIGITS, 12)
+        self.assertEqual(store.CANONICAL_SIGNIFICANT_DIGITS, 9)
 
     def test_the_state_handed_in_is_not_modified(self):
         state = state_with(1.2345678901234567, key="gdp")

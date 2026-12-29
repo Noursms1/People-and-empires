@@ -54,7 +54,11 @@ def state_digest(state):
 # cannot survive the rounding at any magnitude. A count of decimal places cannot do
 # this job: at six places a value near 1e12 still moves by about 2e-4 per unit in the
 # last place, which is two hundred times the step.
-CANONICAL_SIGNIFICANT_DIGITS = 12
+# The declared tolerance is 1e-9 relative: nine significant digits. One ULP of math.log10 is
+# about 1e-16 relative, so it is absorbed; a real change to a coefficient or a formula moves the
+# number by far more than the ninth digit, so it is not. The tolerance lives here, in one place,
+# and a test proves both sides of it.
+CANONICAL_SIGNIFICANT_DIGITS = 9
 
 
 def canonical_number(value):
