@@ -80,10 +80,20 @@ def load_meta():
     try:
         with open(SIDE_PATH, "r", encoding="utf-8") as f:
             meta = json.load(f)
-    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
+    except OSError as exc:
+        # The file may be perfectly good: the path was unreadable, or something that is
+        # not a file is sitting there. Moving it aside would hide a working policy file,
+        # so it stays where it is and the failure is reported.
+        META_ERROR["quarantined"] = None
+        META_ERROR["message"] = (
+            "ملف السياسات مااتقراش (%s). الملف سايبه في مكانه، واللعبة بدأت من غير سياسات." % exc)
+        sys.stdout.write("[play] the policy file could not be read (%s); it was left in place. "
+                         "Starting with no policies.\n" % exc)
+        return {}
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         keep = "%s.corrupt-%s" % (SIDE_PATH, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
         try:
-            os.replace(SIDE_PATH, keep)
+            keep = _quarantine(SIDE_PATH, keep)
             META_ERROR["quarantined"] = keep
             line = "the policy file would not parse (%s); it was moved to %s" % (exc, keep)
             player = ("ملف السياسات ماقراش (%s). اتنسخ في %s، واللعبة بدأت من غير سياسات."
@@ -120,6 +130,33 @@ def reload_from_disk():
     GAME["store"] = None
     GAME["runner"] = None
     return open_game()
+
+
+def _quarantine(path, base):
+    """Move a file that will not parse to a name that does not exist yet.
+
+    The name is reserved with O_EXCL before the move, so a second broken file written
+    in the same second cannot overwrite the archive the first one left behind.
+    """
+    n = 0
+    while True:
+        candidate = base if n == 0 else "%s-%d" % (base, n)
+        try:
+            fd = os.open(candidate, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            n += 1
+            continue
+        os.close(fd)
+        break
+    try:
+        os.replace(path, candidate)
+    except OSError:
+        try:
+            os.unlink(candidate)           # the reservation, not an archive
+        except OSError:
+            pass
+        raise
+    return candidate
 
 
 def apply_policies(meta):

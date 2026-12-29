@@ -120,6 +120,33 @@ class PolicyFile(unittest.TestCase):
                 play_game.save_meta()
         self.assertEqual(play_game.META_ERROR["message"], before)
 
+    def test_a_second_corrupt_file_does_not_erase_the_first(self):
+        """Two broken files under the same clock second keep two archives."""
+        with mock.patch.object(play_game.time, "strftime", return_value="20261229T120000Z"):
+            self.write("first broken file")
+            play_game.load_meta()
+            self.write("second broken file")
+            play_game.load_meta()
+        kept = self.corrupt_files()
+        self.assertEqual(len(kept), 2, "the second quarantine overwrote the first")
+        contents = []
+        for name in kept:
+            with open(os.path.join(self.dir, name), encoding="utf-8") as f:
+                contents.append(f.read())
+        self.assertEqual(sorted(contents), ["first broken file", "second broken file"])
+
+    def test_an_unreadable_path_is_not_moved_aside(self):
+        """A path that cannot be read is reported, and left where it is."""
+        os.makedirs(self.path)                 # opening a directory raises OSError, not a parse error
+        try:
+            self.assertEqual(play_game.load_meta(), {})
+            self.assertIsNotNone(play_game.META_ERROR["message"])
+            self.assertIsNone(play_game.META_ERROR["quarantined"])
+            self.assertTrue(os.path.isdir(self.path), "a readable-looking path was moved aside")
+            self.assertEqual(self.corrupt_files(), [])
+        finally:
+            os.rmdir(self.path)
+
 
 if __name__ == "__main__":
     unittest.main()
