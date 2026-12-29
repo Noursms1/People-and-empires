@@ -346,10 +346,18 @@
     if (!svg) return;
     const r = svg.getBoundingClientRect();
     const z = typeof Z !== 'undefined' ? Z : { scale: 1, x: 0, y: 0 };
-    const mx = (e.clientX - r.left) / r.width * 1920;
-    const my = (e.clientY - r.top) / r.height * 960;
-    const lon = ((mx - z.x) / z.scale) / 1920 * 360 - 180;
-    const lat = 90 - ((my - z.y) / z.scale) / 960 * 180;
+    // The SVG keeps its 1920x960 viewBox under the default "meet" fit, so a click has to
+    // pass through the same letterbox the map draws with: one CSS pixel is `base` viewBox
+    // units and the margins are ox, oy. Without them a click near an edge lands on a
+    // country the player is not pointing at.
+    const base = Math.min(r.width / 1920, r.height / 960);
+    if (!base) return;
+    const ox = (r.width - base * 1920) / 2;
+    const oy = (r.height - base * 960) / 2;
+    const mx = ((e.clientX - r.left - ox) / base - z.x) / z.scale;
+    const my = ((e.clientY - r.top - oy) / base - z.y) / z.scale;
+    const lon = mx / 1920 * 360 - 180;
+    const lat = 90 - my / 960 * 180;
     let best = null, bd = Infinity;
     for (const [code, [cla, clo]] of Object.entries(CENTROIDS)) {
       const d = (cla - lat) ** 2 + (clo - lon) ** 2;
