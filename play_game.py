@@ -1,4 +1,4 @@
-﻿"""Minimal local playable prototype on top of the existing simulation engine.
+"""Minimal local playable prototype on top of the existing simulation engine.
 
 Run:
   python play_game.py
@@ -97,6 +97,26 @@ def load_meta():
     META_ERROR["message"] = None
     META_ERROR["quarantined"] = None
     return meta
+
+
+def default_player(codes):
+    """The country a game falls back to when nothing recorded one: Egypt, else the first."""
+    return "EGY" if "EGY" in codes else codes[0]
+
+
+def reload_from_disk():
+    """Throw the in-memory world away and rebuild it from what is in the store.
+
+    Returns the state, or None when there is nothing on disk to open.
+    """
+    try:
+        if GAME.get("store"):
+            GAME["store"].close()
+    except Exception:
+        pass
+    GAME["store"] = None
+    GAME["runner"] = None
+    return open_game()
 
 
 def apply_policies(meta):
@@ -331,19 +351,27 @@ class Handler(BaseHTTPRequestHandler):
             n = max(1, min(120, n))
             with LOCK:
                 ensure_game()
-                done = GAME["runner"].run(n)
-                if done == 0 and n > 0:
+                conflict = None
+                try:
+                    done = GAME["runner"].run(n)
+                except store_mod.TickConflict as exc:
+                    # Another writer owns this tick number with a different state. The
+                    # in-memory world has already moved, so it is thrown away and rebuilt
+                    # from the store, and the player is told what happened.
+                    conflict = exc
+                    done = 0
+                if conflict is not None or (done == 0 and n > 0):
                     # desync recovery: reload from persisted state
-                    try:
-                        if GAME.get("store"):
-                            GAME["store"].close()
-                    except Exception:
-                        pass
-                    GAME["store"] = None
-                    GAME["runner"] = None
-                    st = open_game()
+                    st = reload_from_disk()
                     if st is None:
-                        st = new_game(GAME.get("player") or "EGY")
+                        st = new_game(GAME.get("player") or default_player(
+                            [c["code"] for c in load_record()["countries"]]))
+                    if conflict is not None:
+                        state = game_state()
+                        state["advanced"] = 0
+                        state["conflict"] = str(conflict)
+                        self._json(409, state)
+                        return
                 save_meta()
                 state = game_state()
                 state["advanced"] = done
