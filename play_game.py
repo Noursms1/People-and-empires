@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -21,6 +22,10 @@ from engine import formulas as formula_mod, runner as runner_mod, store as store
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
 SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
+# What went wrong with the policy file, if anything. It is reported to the player
+# rather than swallowed: a policy file that cannot be read is not the same thing as
+# a player who never set a policy, and only one of them is allowed to be silent.
+META_ERROR = {"message": None, "quarantined": None}
 PLAY_DIR = os.path.join(ROOT, "play")
 
 LOCK = threading.Lock()
@@ -52,15 +57,42 @@ def save_meta():
                 "mil_share": c.mil_share,
                 "service_pct": c.service_pct,
             }
-    with open(SIDE_PATH, "w", encoding="utf-8") as f:
+    tmp = SIDE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, SIDE_PATH)          # the old file or the new one, never half of either
 
 
 def load_meta():
+    """The saved policies, or {} with the failure named in META_ERROR.
+
+    A file that will not parse is moved aside, not overwritten and not deleted: the
+    bytes a player may still want are kept in a .corrupt-<stamp> file, the error is
+    reported, and only then does an empty set of policies begin.
+    """
     if not os.path.exists(SIDE_PATH):
         return {}
-    with open(SIDE_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(SIDE_PATH, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
+        keep = "%s.corrupt-%s" % (SIDE_PATH, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+        try:
+            os.replace(SIDE_PATH, keep)
+            META_ERROR["quarantined"] = keep
+            detail = "the policy file would not parse (%s); it was moved to %s" % (exc, keep)
+        except OSError as move_exc:
+            META_ERROR["quarantined"] = None
+            detail = ("the policy file would not parse (%s) and could not be moved aside (%s); "
+                      "it is still at %s" % (exc, move_exc, SIDE_PATH))
+        META_ERROR["message"] = detail
+        sys.stdout.write("[play] %s. Starting with no policies.\n" % detail)
+        return {}
+    META_ERROR["message"] = None
+    META_ERROR["quarantined"] = None
+    return meta
 
 
 def apply_policies(meta):
@@ -196,6 +228,7 @@ def game_state():
         "player_country": player_row,
         "countries": countries,
         "history": history,
+        "policy_error": META_ERROR["message"],
     }
 
 

@@ -1,4 +1,5 @@
-"""Persistence, measured by the four cases rather than asserted in prose."""
+"""Persistence, measured by the five cases rather than asserted in prose."""
+import json
 import os
 import sys
 import tempfile
@@ -46,6 +47,59 @@ class Persistence(unittest.TestCase):
         self.assertEqual(s.log_rows()[-1][1], digest)
         self.assertEqual(s.last_tick(), 1)
         s.close()
+
+    def test_a_different_state_for_a_recorded_tick_is_a_conflict_not_a_repeat(self):
+        """Case 5: the same tick number twice, with a different state, is not a repeat.
+
+        A quiet False here would let two different worlds share a tick number and
+        say nothing about it. The guard is the primary key, so the second write
+        cannot land, and what comes back names the tick and both states.
+        """
+        w = world()
+        tick.step(w, 1)
+        s = self.open()
+        first = tick.state(w)
+        self.assertTrue(s.record_tick(1, first))
+        recorded = s.log_rows()[-1][1]
+
+        other = json.loads(json.dumps(first))
+        other["countries"]["TST"]["pop"] = (other["countries"]["TST"]["pop"] or 0) + 1
+        with self.assertRaises(store.TickConflict) as ctx:
+            s.record_tick(1, other)
+        self.assertEqual(ctx.exception.tick_no, 1)
+        self.assertEqual(ctx.exception.recorded, recorded)
+        self.assertNotEqual(ctx.exception.recorded, ctx.exception.offered)
+
+        # the first state is still the one that owns the tick
+        self.assertEqual(s.log_count(), 1)
+        self.assertEqual(s.log_rows()[-1][1], recorded)
+        self.assertEqual(s.load_state()[1], first)
+        s.close()
+
+    def test_a_second_writer_on_the_same_file_gets_the_guard_not_an_integrity_error(self):
+        """Two open stores on one file: the loser is told what happened.
+
+        This is the read-then-write race the old code had: both connections find
+        the tick missing, both insert, and one of them used to see a bare
+        IntegrityError from the driver. It now sees TickConflict instead.
+        """
+        w = world()
+        tick.step(w, 1)
+        first = tick.state(w)
+        a = self.open()
+        b = self.open()
+        self.assertTrue(a.record_tick(1, first))
+
+        other = json.loads(json.dumps(first))
+        other["countries"]["TST"]["gdp"] = (other["countries"]["TST"]["gdp"] or 0) + 1
+        with self.assertRaises(store.TickConflict):
+            b.record_tick(1, other)
+
+        # the same state through the second connection is a repeat, not a conflict
+        self.assertFalse(b.record_tick(1, first))
+        self.assertEqual(b.log_count(), 1)
+        a.close()
+        b.close()
 
     def test_a_crash_after_the_log_write_and_before_the_snapshot_returns_to_the_same_state(self):
         w = world()
