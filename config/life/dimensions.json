@@ -1,0 +1,14 @@
+{
+  "source": "docs/life-plan-design.md:34-44 (جدول أبعاد المفتاح: تسعة)، :46 (المفتاح كامل من المرحلة ١)، :50 (الجداء)، :386-392 (صفوف الجرد السبعة)، config/values/v0.6.draft.json schema.life (سبعة مفاتيح)",
+  "dimensions": [
+    {"name": "الإقليم", "doc_row": "الإقليم", "inventory_row": "الأقاليم", "payload_key": "regions_typical"},
+    {"name": "حضر/ريف", "doc_row": "حضر/ريف", "inventory_row": null, "payload_key": null},
+    {"name": "العمر", "doc_row": "العمر", "inventory_row": "شرائح العمر", "payload_key": "age_bands"},
+    {"name": "النوع", "doc_row": "النوع", "inventory_row": null, "payload_key": null},
+    {"name": "التعليم", "doc_row": "التعليم", "inventory_row": "مستويات التعليم", "payload_key": "education_levels"},
+    {"name": "الصحة", "doc_row": "الصحة", "inventory_row": "مستويات الصحة", "payload_key": "health_levels"},
+    {"name": "حالة العمل", "doc_row": "حالة العمل", "inventory_row": "حالات العمل", "payload_key": "employment_states"},
+    {"name": "المهنة", "doc_row": "المهنة", "inventory_row": "المهن", "payload_key": "professions"},
+    {"name": "الدخل", "doc_row": "الدخل", "inventory_row": "عشرات الدخل", "payload_key": "income_deciles"}
+  ]
+}

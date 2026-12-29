@@ -1,0 +1,55 @@
+{
+  "stage": "المرحلة ١",
+  "generator": "engine/tick_zero.py",
+  "source": "docs/life-plan-design.md:440 — الكود بيعلن الثوابت اللي بيقراها، والمحمّل بيفشل على الثابت الغائب. مفيش قيمة افتراضية ومفيش تحذير.",
+  "reads": [
+    {
+      "name": "انتقائية الخصوبة",
+      "path": null,
+      "kind": "ثابت غير مقرر",
+      "source": "docs/life-plan-design.md:419-423"
+    },
+    {
+      "name": "توزيع الوفيات",
+      "path": null,
+      "kind": "ثابت غير مقرر",
+      "source": "docs/life-plan-design.md:419-423"
+    },
+    {
+      "name": "انتقائية الهجرة",
+      "path": null,
+      "kind": "ثابت غير مقرر",
+      "source": "docs/life-plan-design.md:419-423"
+    },
+    {
+      "name": "التوزيع الابتدائي للخلايا",
+      "path": null,
+      "kind": "ثابت غير مقرر",
+      "source": "docs/life-plan-design.md:419-423"
+    },
+    {
+      "name": "إطار العشرات الابتدائي",
+      "path": null,
+      "kind": "ثابت غير مقرر",
+      "source": "docs/life-plan-design.md:419-423"
+    },
+    {
+      "name": "وحدة إطار العشرات ومقامه",
+      "path": null,
+      "kind": "قرار هيكلي مفتوح",
+      "source": "docs/life-plan-design.md:107 — ورقة ب، ق١"
+    },
+    {
+      "name": "تعريف تدفق الهجرة وإشارته وتركيبه",
+      "path": null,
+      "kind": "قرار هيكلي مفتوح",
+      "source": "docs/life-plan-design.md:295 (مجموع صافي الهجرة في العالم = صفر)، engine/phase1_population.py (بيفحص الإغلاق على التدفقات المعطاة)، وengine/tick.py:134 (+mig = صافي داخل) — ورقة هـ، ق١"
+    },
+    {
+      "name": "تركيبة الخصوبة",
+      "path": null,
+      "kind": "قرار هيكلي مفتوح",
+      "source": "docs/life-plan-design.md:419-423 — ورقة د، ق١"
+    }
+  ]
+}
