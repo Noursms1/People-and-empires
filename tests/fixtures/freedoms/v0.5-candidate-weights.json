@@ -1,0 +1,12 @@
+{
+  "version": "v0.5-candidate",
+  "signed": false,
+  "current": false,
+  "note": "مرشح v0.5 للأوزان بس: مش موقّع، ومش CURRENT، ومفيش كود بيقراه. التلاتة متساويين ومجموعهم واحد.",
+  "rule": "متوسط متساوٍ للتلاتة × 100، والأوزان معاملات متساوية مجموعها 1 في بلوك formulas",
+  "weights": {
+    "vdem_v2x_freexp_altinf": {"value": 0.3333333333333333, "unit": "share", "meaning": "وزن حرية التعبير والمصادر البديلة"},
+    "vdem_v2x_frassoc_thick": {"value": 0.3333333333333333, "unit": "share", "meaning": "وزن حرية تكوين الجمعيات"},
+    "vdem_v2x_suffr": {"value": 0.3333333333333333, "unit": "share", "meaning": "وزن نسبة السكان اللي لهم حق التصويت"}
+  }
+}

@@ -135,6 +135,50 @@ class TheDraftAgainstTheRecord(unittest.TestCase):
         self.assertTrue(declared, "the draft carries no constant named in the record")
         self.assertEqual(vv.formula_type_violations(draft, declared), [])
 
+    def test_the_legacy_list_is_exactly_the_unnamed_constants_and_its_denominator(self):
+        """The transitional scope is a written list with a count, not a silence about missing rows."""
+        with open(DRAFT, encoding="utf-8") as handle:
+            draft = json.load(handle)
+        unnamed, named = [], []
+        for block, entries in draft["formulas"].items():
+            for name, entry in entries.items():
+                path = "%s.%s" % (block, name)
+                (named if isinstance(entry, dict) and entry.get("doc_name") else unnamed).append(path)
+        self.assertEqual(sorted(unnamed), sorted(vv.FORMULAS_LEGACY_OUT_OF_SCOPE))
+        self.assertEqual(len(vv.FORMULAS_LEGACY_OUT_OF_SCOPE), 64)
+        self.assertEqual(len(unnamed) + len(named), 67)
+
+    def test_a_new_constant_without_a_type_row_is_refused(self):
+        """A constant that is not on the legacy list cannot escape the check by staying unrecorded."""
+        with open(DRAFT, encoding="utf-8") as handle:
+            draft = json.load(handle)
+        types = self.declared()
+        declared = {}
+        for block, entries in draft["formulas"].items():
+            for name, entry in entries.items():
+                doc_name = entry.get("doc_name") if isinstance(entry, dict) else None
+                if doc_name:
+                    declared["%s.%s" % (block, name)] = types[doc_name]
+        draft["formulas"]["satisfaction"]["weight_new"] = {
+            "value": 0.01, "unit": "share", "meaning": "a new constant with no row"}
+        got = vv.formula_type_violations(draft, declared)
+        self.assertEqual([(v["code"], v["name"]) for v in got],
+                         [("formula_type_unknown", "satisfaction.weight_new")])
+
+    def test_the_v0_5_candidate_weights_are_equal_and_sum_to_one(self):
+        """The candidate is a fixture, not a version: a change to its weights before the lock is red."""
+        path = os.path.join(ROOT, "tests", "fixtures", "freedoms", "v0.5-candidate-weights.json")
+        with open(path, encoding="utf-8") as handle:
+            candidate = json.load(handle)
+        weights = candidate["weights"]
+        values = [weights[name]["value"] for name in vv.FREEDOM_WEIGHTS]
+        self.assertEqual(len(values), 3)
+        self.assertLessEqual(max(values) - min(values), 1e-12, "the candidate weights are no longer equal")
+        self.assertAlmostEqual(sum(values), 1.0, places=12)
+        self.assertEqual(vv.freedom_weight_violations(weights), [])
+        self.assertFalse(candidate["signed"])
+        self.assertFalse(candidate["current"])
+
     def test_a_policy_row_put_in_formulas_would_be_refused(self):
         with open(DRAFT, encoding="utf-8") as handle:
             draft = json.load(handle)

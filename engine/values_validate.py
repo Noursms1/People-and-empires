@@ -65,13 +65,89 @@ FORMULA_TYPE_CODES = {
 }
 FREEDOM_WEIGHTS = ("vdem_v2x_freexp_altinf", "vdem_v2x_frassoc_thick", "vdem_v2x_suffr")
 
+# The constants that predate the inventory row that carries a type. Written out by name, because a
+# scope defined by "no row exists" is a silence, not a boundary: 64 of the 67 constants in the v0.6
+# draft's formulas block. The three that carry a doc_name are typed by the record and are not on this
+# list, and nothing else may be added to it: a new or changed constant needs a declared type, and
+# without one it is refused as formula_type_unknown.
+FORMULAS_LEGACY_OUT_OF_SCOPE = (
+    "debt.crisis_gdp_pct",
+    "debt.revenue_tax_add",
+    "economy.inflation_base_pct",
+    "economy.inflation_food_ratio_cap",
+    "economy.inflation_food_span",
+    "economy.inflation_new_weight",
+    "economy.inflation_smoothing",
+    "economy.tfp_ceiling",
+    "economy.tfp_max",
+    "economy.tfp_min",
+    "economy.tfp_saturation_gdppc",
+    "legitimacy.freedoms_weight",
+    "legitimacy.new_weight",
+    "legitimacy.satisfaction_weight",
+    "legitimacy.smoothing",
+    "military._note",
+    "population.growth_ceiling_pct",
+    "population.growth_max_pct",
+    "population.growth_min_pct",
+    "population.income_floor_usd",
+    "population.income_saturation_usd",
+    "population.migration_neutral_satisfaction",
+    "population.migration_rate",
+    "population.migration_weight_income",
+    "population.migration_weight_satisfaction",
+    "population.world_gdppc_usd",
+    "research._note",
+    "satisfaction.crisis_level",
+    "satisfaction.food_base",
+    "satisfaction.food_ratio_cap",
+    "satisfaction.food_slope",
+    "satisfaction.inflation_free",
+    "satisfaction.inflation_penalty",
+    "satisfaction.jobs_base",
+    "satisfaction.jobs_slope",
+    "satisfaction.kcal_need",
+    "satisfaction.need_base",
+    "satisfaction.need_slope",
+    "satisfaction.security_base",
+    "satisfaction.security_midpoint",
+    "satisfaction.security_slope",
+    "satisfaction.security_war_penalty",
+    "satisfaction.service_share",
+    "satisfaction.tax_base",
+    "satisfaction.tax_slope",
+    "satisfaction.weight_corruption",
+    "satisfaction.weight_food",
+    "satisfaction.weight_freedoms",
+    "satisfaction.weight_jobs",
+    "satisfaction.weight_security",
+    "satisfaction.weight_services",
+    "satisfaction.weight_tax",
+    "stability.institutions_weight",
+    "stability.legitimacy_weight",
+    "stability.opposition_base",
+    "stability.opposition_ceiling",
+    "stability.opposition_floor",
+    "stability.opposition_freedoms_slope",
+    "stability.opposition_legitimacy_slope",
+    "stability.opposition_midpoint",
+    "stability.opposition_new_weight",
+    "stability.opposition_satisfaction_slope",
+    "stability.opposition_smoothing",
+    "stability.opposition_weight",
+)
 
-def formula_type_violations(payload, declared_types):
+
+def formula_type_violations(payload, declared_types, legacy=FORMULAS_LEGACY_OUT_OF_SCOPE):
     """Every constant in `formulas` must declare a type, and only a coefficient may live there.
 
     `declared_types` maps a constant's path (`satisfaction.weight_food`) or its bare name to the type
     the record gives it. An entry may also carry its own `type`. Nothing is assumed from the block a
     constant sits in: the block is what is being checked.
+
+    The one exception is the written legacy list, and it is a list of names, not a rule about missing
+    rows: a constant that is not on it and carries no type is refused, so a new constant cannot escape
+    the check by staying unrecorded.
     """
     out = []
     types = declared_types if isinstance(declared_types, dict) else {}
@@ -82,16 +158,13 @@ def formula_type_violations(payload, declared_types):
             if name.startswith("_"):
                 continue  # a note, not a constant
             path = "%s.%s" % (block, name)
-            # A constant is in scope when the record has a row for it (by path or by name) or when the
-            # entry names its row. A constant older than the inventory is out of scope: there is no row
-            # to carry its type, and inventing one here would be the check writing the record.
+            if path in legacy:
+                continue  # named in the written list, not skipped by the absence of a row
             declared = None
             if path in types or name in types:
                 declared = types.get(path, types.get(name))
             elif isinstance(entry, dict) and entry.get("doc_name"):
                 declared = entry.get("type")
-            else:
-                continue
             if not declared:
                 out.append({"code": "formula_type_unknown", "name": path, "type": None,
                             "detail": "the constant carries no declared type"})
