@@ -116,37 +116,33 @@
   function coverage(c) {
     if (!c) return '';
     const cov = c.sat_coverage;
-    // The engine reports coverage as one number, not as a breakdown. Printing a
-    // three-way split when there is none showed three zeros beside a claim that they
-    // sum to 100; the bar now says what the number is, and a breakdown is drawn only
-    // when the state actually carries one.
+    // Three shapes arrive here and only one of them is a three-way split:
+    // a country reports coverage as a single number, the world summary reports
+    // known_mean / assumed_mean / missing_mean, and an older shape used
+    // known / assumed / missing. Anything else is not measured, and saying so
+    // is better than printing zeros beside a line claiming they sum to 100.
+    const pick = (o, ...keys) => {
+      for (const key of keys) if (typeof o[key] === 'number') return o[key];
+      return null;
+    };
     if (cov === null || cov === undefined) {
-      return `<div class="pe-sub">تغطية الرضا: مش مقاسة على الحالة دي</div>`;
+      return `<div class="pe-sub">\u062a\u063a\u0637\u064a\u0629 \u0627\u0644\u0631\u0636\u0627: \u0645\u0634 \u0645\u0642\u0627\u0633\u0629</div>`;
     }
     if (typeof cov === 'number') {
       const k = Math.max(0, Math.min(100, cov)), m = 100 - k;
-      return `<div class="pe-sub">تغطية الرضا: <b>${n(k, 1)}%</b> معروفة، والباقي (${n(m, 1)}%) ناقص</div>
-        <div class="pe-bar">
-          <i style="width:${k}%;background:#3ddc97"></i>
-          <i style="width:${m}%;background:#6b7a90"></i>
-        </div>
-        <div class="pe-legend">
-          <span>معروف <b>${n(k, 1)}%</b></span>
-          <span>ناقص <b>${n(m, 1)}%</b></span>
-        </div>`;
+      return `<div class="pe-sub">\u062a\u063a\u0637\u064a\u0629 \u0627\u0644\u0631\u0636\u0627: <b>${n(k, 1)}%</b> \u0645\u0639\u0631\u0648\u0641\u0629\u060c \u0648\u0627\u0644\u0628\u0627\u0642\u064a (${n(m, 1)}%) \u0646\u0627\u0642\u0635</div>
+        <div class="pe-bar"><i style="width:${k}%;background:#3ddc97"></i><i style="width:${m}%;background:#6b7a90"></i></div>
+        <div class="pe-legend"><span>\u0645\u0639\u0631\u0648\u0641 <b>${n(k, 1)}%</b></span><span>\u0646\u0627\u0642\u0635 <b>${n(m, 1)}%</b></span></div>`;
     }
-    const k = cov.known ?? 0, a = cov.assumed ?? 0, m = cov.missing ?? 0;
-    return `<div class="pe-sub">تغطية الرضا: معروف + مفترض + ناقص = 100</div>
-      <div class="pe-bar">
-        <i style="width:${k}%;background:#3ddc97"></i>
-        <i style="width:${a}%;background:#ffcc66"></i>
-        <i style="width:${m}%;background:#6b7a90"></i>
-      </div>
-      <div class="pe-legend">
-        <span>معروف <b>${n(k, 1)}%</b></span>
-        <span>مفترض <b>${n(a, 1)}%</b></span>
-        <span>ناقص <b>${n(m, 1)}%</b></span>
-      </div>`;
+    const k = pick(cov, 'known', 'known_mean');
+    const a = pick(cov, 'assumed', 'assumed_mean');
+    const m = pick(cov, 'missing', 'missing_mean');
+    if (k === null || a === null || m === null) {
+      return `<div class="pe-sub">\u062a\u063a\u0637\u064a\u0629 \u0627\u0644\u0631\u0636\u0627: \u0645\u0634 \u0645\u0642\u0627\u0633\u0629</div>`;
+    }
+    return `<div class="pe-sub">\u0645\u0639\u0631\u0648\u0641 + \u0645\u0641\u062a\u0631\u0636 + \u0646\u0627\u0642\u0635 = 100</div>
+      <div class="pe-bar"><i style="width:${k}%;background:#3ddc97"></i><i style="width:${a}%;background:#ffcc66"></i><i style="width:${m}%;background:#6b7a90"></i></div>
+      <div class="pe-legend"><span>\u0645\u0639\u0631\u0648\u0641 <b>${n(k, 1)}%</b></span><span>\u0645\u0641\u062a\u0631\u0636 <b>${n(a, 1)}%</b></span><span>\u0646\u0627\u0642\u0635 <b>${n(m, 1)}%</b></span></div>`;
   }
   function countryCards(c) {
     if (!c) return '<div class="pe-sub">لا توجد دولة.</div>';
