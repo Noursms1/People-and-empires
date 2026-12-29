@@ -1,0 +1,21 @@
+{
+  "stage": "المرحلة ١",
+  "source": "docs/life-plan-design.md:448 (المرحلة ١ محجوبة بخمسة)، والصفوف السبعة بتاعة الأبعاد في :386-392 وميزانية الأداء في :430-432",
+  "reads": [
+    {"name": "شرائح العمر", "path": "schema.life.age_bands"},
+    {"name": "حالات العمل", "path": "schema.life.employment_states"},
+    {"name": "المهن", "path": "schema.life.professions"},
+    {"name": "مستويات التعليم", "path": "schema.life.education_levels"},
+    {"name": "مستويات الصحة", "path": "schema.life.health_levels"},
+    {"name": "عشرات الدخل", "path": "schema.life.income_deciles"},
+    {"name": "الأقاليم", "path": "schema.life.regions_typical"},
+    {"name": "زمن التكة للدولة", "path": "performance.tick_ms_per_country"},
+    {"name": "أنوية التوازي", "path": "performance.parallel_cores"},
+    {"name": "ميزانية التكة", "path": "performance.tick_budget_seconds"},
+    {"name": "انتقائية الخصوبة", "path": null},
+    {"name": "توزيع الوفيات", "path": null},
+    {"name": "انتقائية الهجرة", "path": null},
+    {"name": "التوزيع الابتدائي للخلايا", "path": null},
+    {"name": "إطار العشرات الابتدائي", "path": null}
+  ]
+}
