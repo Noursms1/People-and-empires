@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -256,8 +257,16 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self._json(200, row)
             return
+        if path == "/api/env":
+            self._json(200, {
+                "python": platform.python_version(),
+                "machine": platform.machine(),
+                "libc": "%s %s" % platform.libc_ver(),
+                "values_version": value_mod.resolve()["values"]["version"],
+            })
+            return
         if path == "/" or path == "/index.html":
-            return self._serve_file(os.path.join(PLAY_DIR, "index.html"), "text/html; charset=utf-8")
+            return self._serve_index()
         safe = os.path.normpath(os.path.join(PLAY_DIR, path.lstrip("/")))
         if safe.startswith(os.path.normpath(PLAY_DIR)) and os.path.exists(safe) and os.path.isfile(safe):
             ctype = "text/plain; charset=utf-8"
@@ -267,6 +276,19 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = "text/css; charset=utf-8"
             return self._serve_file(safe, ctype)
         self._json(404, {"error": "not found"})
+
+    def _serve_index(self):
+        """Serve the map page with the control overlay attached, without editing it."""
+        path = os.path.join(PLAY_DIR, "index.html")
+        if not os.path.exists(path):
+            self._json(404, {"error": "missing file", "path": path})
+            return
+        with open(path, "rb") as f:
+            html = f.read()
+        tag = b'<script src="/panel.js"></script>'
+        if tag not in html:
+            html = html.replace(b"</body>", tag + b"</body>")
+        self._send(200, html, "text/html; charset=utf-8")
 
     def _serve_file(self, path, ctype):
         if not os.path.exists(path):
