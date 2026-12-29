@@ -7,10 +7,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import formulas as formula_mod, importer, values as value_mod  # noqa: E402
+from engine import formulas as formula_mod, importer, underground, values as value_mod  # noqa: E402
 from tools import make_dummy_data  # noqa: E402
 
 REFERENCE_YEAR = 2025
+WORLD_SEED = 20261227      # the world seed the underground language is drawn from
 # the values file names the five founding items; the field map names the columns
 ITEM_FIELDS = {"population": "pop_total", "gdp_nominal": "gdp_nominal",
                "trade_openness": "trade_flows", "military_spend": "mil_spend_gdp",
@@ -52,9 +53,11 @@ def commit_sha_for(path):
 def main():
     resolved = value_mod.resolve()
     spec = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
+    world_values = resolved["values"]["world"]
     catalogue = importer.load_catalogue(
         os.path.join(ROOT, "data", "catalogue.csv"),
-        resolved["values"]["world"]["catalogue"],
+        world_values["catalogue"],
+        importer.declared_entities(world_values),
     )
     readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
     f = formula_mod.coefficients(resolved["values"])
@@ -74,13 +77,20 @@ def main():
         commit_sha=commit_sha_for("config/values/%s.json" % resolved["version"]),
         tick=0,
     )
+    subsurface = [c["code"] for c in countries if c.get("entity") == "subsurface"]
+    # The underground terms are built here, once, and stored with the world: a view reads
+    # the word and the symbol, it never generates either.
+    terms = underground.build(WORLD_SEED, subsurface)
     world = {
         "world": {
             "dummy": True,
             "label": "DUMMY - not a real world, no real readings",
             "reference_year": REFERENCE_YEAR,
+            "seed": WORLD_SEED,
             "values": stamp,
             "catalogue_rows": len(countries),
+            "entities": importer.entity_counts(catalogue),
+            "underground": {"terms": terms, "coverage": underground.coverage(terms)},
             "fields": len(spec),
         },
         "countries": countries,
@@ -93,6 +103,8 @@ def main():
     print("WORLD: DUMMY (not real data)")
     print("values      ", stamp["version"], stamp["sha256"][:16], "commit", (stamp["commit_sha_or_tag"] or "none")[:7])
     print("catalogue   ", len(countries), "countries,", len(spec), "fields, reference year", REFERENCE_YEAR)
+    print("underground ", len(terms), "terms, dictionary coverage known",
+          underground.coverage(terms)["known"], "of", underground.coverage(terms)["denominator"])
     print("unknowns    ", sum(missing.values()), "of", len(countries) * len(spec), "readings")
     print("per field   ", ", ".join(f"{k}={v}" for k, v in list(missing.items())[:6]), "...")
     print("founding    ", "missing per item:",

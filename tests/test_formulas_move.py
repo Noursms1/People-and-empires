@@ -21,18 +21,23 @@ CAT = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"), 195)
 FORMULAS = formulas.coefficients(values.resolve()["values"])
 SEED = 20261227
 
+# Re-pinned on 29 Dec 2026 for one deliberate change: ISR is a subsurface entity, so its
+# services component is unknown instead of resting on an assumption (docs/proofs.md, 5).
+# The change is proved to be the only cause: importing the same catalogue with ISR left as
+# a surface state reproduces the previous digests byte for byte (1014bdd3 / 971b2839 / 3ace0510)
+# and the previous mean 67.87194.
 GOLDEN = {
-    1: "1014bdd3e6c160c24725db89e9b5be367d9623d029e44dabbd3582187a07b66d",
-    6: "971b28392c87f3769e4560f5e458313f61535334367eb7ef1e042aec8019df96",
-    12: "3ace0510adf1d4c26e9e9cec740116b301049c41d25cea98e332ed8cb7a85702",
+    1: "016fbcd079947efb0d704975fb59f979d33ea7d73489a347d140cbe1f9319942",
+    6: "17f3e94d17c2f30460c6302a3c2ee1156d56977d18a3e34b8235d69e11e8d85a",
+    12: "6b2b15750368b667aa9c7162a31aac261d8a471cf703100aa795534bb5618afc",
 }
 # The same three ticks through the canonical fingerprint: every float rounded to nine
 # significant digits (1e-9 relative) before hashing, so a 1-ULP difference in math.log10
 # cannot move it. This is what the engine is compared against in every environment.
 CANONICAL_GOLDEN = {
-    1: "c3767f62fa5702133d8c721861ca342f60cf660d893cb95f0a0e7d50795342de",
-    6: "11a24ff2c3c823306c86be3358659796196725ee7681dee95d8c6463f6efcf05",
-    12: "16508d21c7d007545db218614f58b3eced6a28d6cb0b7fb3cf44fad46a50746e",
+    1: "49abc9fa74b0e8002b9817d59ea15f12594f75489e476b7f4440ad311792aec6",
+    6: "b54ead81667945517853343c54ace4a28713863a8ea545adc263e922c245c188",
+    12: "d8122ba2460d98360255e4e8506b93a7083fca27ec777bfbd1ce3761b6410fba",
 }
 
 # The environment the exact digests were measured in. math.log10 is not correctly rounded and
@@ -48,7 +53,7 @@ def in_measurement_environment():
     return (platform.python_version(), platform.machine(), libc) == MEASUREMENT_ENVIRONMENT
 
 
-GOLDEN_MEAN = 67.87194
+GOLDEN_MEAN = 67.83975
 
 
 def run_world():

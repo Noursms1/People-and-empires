@@ -36,6 +36,9 @@ class Country:
         self.f = f
         self.code = record["code"]
         self.tier = tier
+        # surface state or subsurface entity: a subsurface entity has no surface
+        # services, so that component is unknown for it rather than assumed
+        self.entity = record.get("entity", "state")
 
         def g(k):
             if k not in fields:
@@ -95,7 +98,8 @@ class Country:
             kcal=self.food_cap, unemployment=self.unemp, institutions=self.inst,
             tax_burden=self.tax, freedoms=self.freedoms, gdppc=self.gdppc,
             cleanliness_index=self.cleanliness, service_spend_pc=self.service_spend_pc,
-            f=self.f, war=self.war, inflation=self.infl)
+            f=self.f, war=self.war, inflation=self.infl,
+            surface=self.entity != "subsurface")
         self.sat_coverage, self.sat_assumed = known, on_assumption
         self.sat_missing_weight = not_known
         self.sat_assumed_inputs, self.sat_missing = assumed, missing

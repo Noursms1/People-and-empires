@@ -3,13 +3,64 @@
   "dummy": true,
   "label": "DUMMY - not a real world, no real readings",
   "reference_year": 2025,
+  "seed": 20261227,
   "values": {
-   "version": "v0.4",
-   "sha256": "237b0b5f0d79ebffe9b11299d221e228a7432ad09ab87a8e2f0fcdb76c15879f",
-   "commit_sha_or_tag": "82b05e14a54b2d610a97fa613b847ffd279ba5f4",
+   "version": "v0.4.1",
+   "sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+   "commit_sha_or_tag": "85f3d4b7d044ed18896346171c03daf2da6e548f",
    "resolved_at_tick": 0
   },
   "catalogue_rows": 195,
+  "entities": {
+   "state": 194,
+   "subsurface": 1
+  },
+  "underground": {
+   "terms": [
+    {
+     "id": "ISR:depth:1",
+     "entity": "ISR",
+     "level": 1,
+     "depth": -1,
+     "state": "missing",
+     "meaning": null,
+     "word": "miith",
+     "symbol": "M2 8a4 4 0 0 1 8 0M2 10l4-8 4 8zM2 2h4v4",
+     "symbol_salt": ""
+    },
+    {
+     "id": "ISR:depth:2",
+     "entity": "ISR",
+     "level": 2,
+     "depth": -2,
+     "state": "missing",
+     "meaning": null,
+     "word": "ashsu",
+     "symbol": "M2 10l4-8 4 8zM6 1l5 5-5 5-5-5zM6 1v4h4",
+     "symbol_salt": ""
+    },
+    {
+     "id": "ISR:depth:3",
+     "entity": "ISR",
+     "level": 3,
+     "depth": -3,
+     "state": "missing",
+     "meaning": null,
+     "word": "merrosu",
+     "symbol": "M2 6h8M3 3l6 6m0-6l-6 6M6 1l5 5-5 5-5-5z",
+     "symbol_salt": ""
+    }
+   ],
+   "coverage": {
+    "known": 0.0,
+    "assumed": 0.0,
+    "missing": 100.0,
+    "terms": 3,
+    "deciphered": 0,
+    "denominator": "3 terms",
+    "rule": "known share of the terms, the same shape as satisfaction coverage"
+   }
+  },
   "fields": 74
  },
  "countries": [
@@ -18,6 +69,7 @@
    "name_ar": "المغرب",
    "name_en": "Morocco",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1015746144.59,
@@ -458,6 +510,7 @@
    "name_ar": "الجزائر",
    "name_en": "Algeria",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 860486333.19,
@@ -895,6 +948,7 @@
    "name_ar": "تونس",
    "name_en": "Tunisia",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 496836522.69,
@@ -1334,6 +1388,7 @@
    "name_ar": "ليبيا",
    "name_en": "Libya",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 174989063.04,
@@ -1778,6 +1833,7 @@
    "name_ar": "مصر",
    "name_en": "Egypt",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1208502778.18,
@@ -2203,6 +2259,7 @@
    "name_ar": "السودان",
    "name_en": "Sudan",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 543330685.63,
@@ -2644,6 +2701,7 @@
    "name_ar": "إسرائيل",
    "name_en": "Israel",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "subsurface",
    "fields": {
     "pop_total": {
      "raw": 262941850.08,
@@ -2738,22 +2796,20 @@
     },
     "satisfaction": {
      "derived": true,
-     "computed": 79.95203508771931,
+     "computed": 73.67490476190477,
      "formula": "weighted seven scores, renormalised",
      "coverage": 42.0,
-     "assumed": 15.0,
-     "missing_weight": 43.0,
-     "assumed_inputs": [
-      "services"
-     ],
+     "assumed": 0,
+     "missing_weight": 58.0,
+     "assumed_inputs": [],
      "missing": [
       "freedoms",
       "jobs",
-      "security"
+      "security",
+      "services"
      ],
      "components": {
       "food": 100,
-      "services": 100,
       "corruption": 40.99,
       "tax": 70.629
      }
@@ -3078,6 +3134,7 @@
    "name_ar": "فلسطين",
    "name_en": "Palestine",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 343690905.8,
@@ -3514,6 +3571,7 @@
    "name_ar": "الأردن",
    "name_en": "Jordan",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 804050261.62,
@@ -3955,6 +4013,7 @@
    "name_ar": "لبنان",
    "name_en": "Lebanon",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 604184581.11,
@@ -4396,6 +4455,7 @@
    "name_ar": "سوريا",
    "name_en": "Syria",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1295201146.85,
@@ -4834,6 +4894,7 @@
    "name_ar": "العراق",
    "name_en": "Iraq",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 251069753.17,
@@ -5272,6 +5333,7 @@
    "name_ar": "السعودية",
    "name_en": "Saudi Arabia",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 750506078.3,
@@ -5704,6 +5766,7 @@
    "name_ar": "اليمن",
    "name_en": "Yemen",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 424161698.23,
@@ -6134,6 +6197,7 @@
    "name_ar": "عُمان",
    "name_en": "Oman",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1042278668.03,
@@ -6566,6 +6630,7 @@
    "name_ar": "الإمارات",
    "name_en": "United Arab Emirates",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1116493880.56,
@@ -7001,6 +7066,7 @@
    "name_ar": "قطر",
    "name_en": "Qatar",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 39392915.0,
@@ -7436,6 +7502,7 @@
    "name_ar": "البحرين",
    "name_en": "Bahrain",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 470193906.44,
@@ -7877,6 +7944,7 @@
    "name_ar": "الكويت",
    "name_en": "Kuwait",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1033039769.04,
@@ -8315,6 +8383,7 @@
    "name_ar": "إيران",
    "name_en": "Iran",
    "region": "شمال أفريقيا والشرق الأوسط",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 926646198.26,
@@ -8762,6 +8831,7 @@
    "name_ar": "موريتانيا",
    "name_en": "Mauritania",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1131399947.0,
@@ -9197,6 +9267,7 @@
    "name_ar": "مالي",
    "name_en": "Mali",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 897469728.0,
@@ -9626,6 +9697,7 @@
    "name_ar": "النيجر",
    "name_en": "Niger",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 267703117.83,
@@ -10061,6 +10133,7 @@
    "name_ar": "تشاد",
    "name_en": "Chad",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 144804493.71,
@@ -10494,6 +10567,7 @@
    "name_ar": "السنغال",
    "name_en": "Senegal",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1054399495.27,
@@ -10930,6 +11004,7 @@
    "name_ar": "غامبيا",
    "name_en": "Gambia",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 725459234.41,
@@ -11371,6 +11446,7 @@
    "name_ar": "غينيا بيساو",
    "name_en": "Guinea-Bissau",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 761498156.44,
@@ -11812,6 +11888,7 @@
    "name_ar": "غينيا",
    "name_en": "Guinea",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 804710204.94,
@@ -12247,6 +12324,7 @@
    "name_ar": "سيراليون",
    "name_en": "Sierra Leone",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1289418419.17,
@@ -12684,6 +12762,7 @@
    "name_ar": "ليبيريا",
    "name_en": "Liberia",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 243057513.87,
@@ -13122,6 +13201,7 @@
    "name_ar": "ساحل العاج",
    "name_en": "Cote d Ivoire",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1025626393.7,
@@ -13551,6 +13631,7 @@
    "name_ar": "غانا",
    "name_en": "Ghana",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 770030107.84,
@@ -13992,6 +14073,7 @@
    "name_ar": "توجو",
    "name_en": "Togo",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1380272942.83,
@@ -14436,6 +14518,7 @@
    "name_ar": "بنين",
    "name_en": "Benin",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 136368462.88,
@@ -14866,6 +14949,7 @@
    "name_ar": "نيجيريا",
    "name_en": "Nigeria",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1126707530.29,
@@ -15294,6 +15378,7 @@
    "name_ar": "بوركينا فاسو",
    "name_en": "Burkina Faso",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 359730944.58,
@@ -15735,6 +15820,7 @@
    "name_ar": "الكاميرون",
    "name_en": "Cameroon",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1108317600.73,
@@ -16170,6 +16256,7 @@
    "name_ar": "أفريقيا الوسطى",
    "name_en": "Central African Republic",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 910358717.84,
@@ -16610,6 +16697,7 @@
    "name_ar": "غينيا الاستوائية",
    "name_en": "Equatorial Guinea",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1218492070.68,
@@ -17051,6 +17139,7 @@
    "name_ar": "الجابون",
    "name_en": "Gabon",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1071771458.76,
@@ -17492,6 +17581,7 @@
    "name_ar": "الكونغو",
    "name_en": "Congo",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 622056673.63,
@@ -17933,6 +18023,7 @@
    "name_ar": "الكونغو الديمقراطية",
    "name_en": "DR Congo",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 397070835.87,
@@ -18370,6 +18461,7 @@
    "name_ar": "أنغولا",
    "name_en": "Angola",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 885691914.96,
@@ -18811,6 +18903,7 @@
    "name_ar": "زامبيا",
    "name_en": "Zambia",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1001776810.87,
@@ -19246,6 +19339,7 @@
    "name_ar": "مالاوي",
    "name_en": "Malawi",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 249312086.8,
@@ -19683,6 +19777,7 @@
    "name_ar": "موزمبيق",
    "name_en": "Mozambique",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1255109832.0,
@@ -20114,6 +20209,7 @@
    "name_ar": "زيمبابوي",
    "name_en": "Zimbabwe",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 473506597.39,
@@ -20554,6 +20650,7 @@
    "name_ar": "بوتسوانا",
    "name_en": "Botswana",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 10384533.47,
@@ -20985,6 +21082,7 @@
    "name_ar": "ناميبيا",
    "name_en": "Namibia",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 397932827.29,
@@ -21429,6 +21527,7 @@
    "name_ar": "جنوب أفريقيا",
    "name_en": "South Africa",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1162382457.28,
@@ -21867,6 +21966,7 @@
    "name_ar": "ليسوتو",
    "name_en": "Lesotho",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1147857845.51,
@@ -22311,6 +22411,7 @@
    "name_ar": "إسواتيني",
    "name_en": "Eswatini",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1218740764.07,
@@ -22748,6 +22849,7 @@
    "name_ar": "مدغشقر",
    "name_en": "Madagascar",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 179331756.46,
@@ -23183,6 +23285,7 @@
    "name_ar": "موريشيوس",
    "name_en": "Mauritius",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 801069737.58,
@@ -23627,6 +23730,7 @@
    "name_ar": "جزر القمر",
    "name_en": "Comoros",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 913761968.26,
@@ -24074,6 +24178,7 @@
    "name_ar": "سيشل",
    "name_en": "Seychelles",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -24501,6 +24606,7 @@
    "name_ar": "تنزانيا",
    "name_en": "Tanzania",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 735731292.62,
@@ -24936,6 +25042,7 @@
    "name_ar": "كينيا",
    "name_en": "Kenya",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 6302479.75,
@@ -25383,6 +25490,7 @@
    "name_ar": "أوغندا",
    "name_en": "Uganda",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 132947061.53,
@@ -25824,6 +25932,7 @@
    "name_ar": "رواندا",
    "name_en": "Rwanda",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 113407846.32,
@@ -26256,6 +26365,7 @@
    "name_ar": "بوروندي",
    "name_en": "Burundi",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 30275604.18,
@@ -26685,6 +26795,7 @@
    "name_ar": "إثيوبيا",
    "name_en": "Ethiopia",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -27112,6 +27223,7 @@
    "name_ar": "إريتريا",
    "name_en": "Eritrea",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 494606787.32,
@@ -27556,6 +27668,7 @@
    "name_ar": "جيبوتي",
    "name_en": "Djibouti",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1389480456.66,
@@ -27991,6 +28104,7 @@
    "name_ar": "الصومال",
    "name_en": "Somalia",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -28427,6 +28541,7 @@
    "name_ar": "الرأس الأخضر",
    "name_en": "Cape Verde",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 921863780.04,
@@ -28859,6 +28974,7 @@
    "name_ar": "ساو تومي وبرينسيبي",
    "name_en": "Sao Tome and Principe",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 951258271.68,
@@ -29298,6 +29414,7 @@
    "name_ar": "جنوب السودان",
    "name_en": "South Sudan",
    "region": "أفريقيا جنوب الصحراء",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1096736309.15,
@@ -29739,6 +29856,7 @@
    "name_ar": "ألبانيا",
    "name_en": "Albania",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1237946279.24,
@@ -30186,6 +30304,7 @@
    "name_ar": "أندورا",
    "name_en": "Andorra",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -30619,6 +30738,7 @@
    "name_ar": "النمسا",
    "name_en": "Austria",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 209055648.83,
@@ -31058,6 +31178,7 @@
    "name_ar": "بيلاروسيا",
    "name_en": "Belarus",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 688231610.24,
@@ -31496,6 +31617,7 @@
    "name_ar": "بلجيكا",
    "name_en": "Belgium",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -31926,6 +32048,7 @@
    "name_ar": "البوسنة والهرسك",
    "name_en": "Bosnia and Herzegovina",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 519276308.5,
@@ -32373,6 +32496,7 @@
    "name_ar": "بلغاريا",
    "name_en": "Bulgaria",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 399379429.94,
@@ -32811,6 +32935,7 @@
    "name_ar": "كرواتيا",
    "name_en": "Croatia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 603358330.36,
@@ -33241,6 +33366,7 @@
    "name_ar": "قبرص",
    "name_en": "Cyprus",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1154684531.64,
@@ -33676,6 +33802,7 @@
    "name_ar": "التشيك",
    "name_en": "Czechia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1376602820.03,
@@ -34113,6 +34240,7 @@
    "name_ar": "الدنمارك",
    "name_en": "Denmark",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 605496252.87,
@@ -34548,6 +34676,7 @@
    "name_ar": "إستونيا",
    "name_en": "Estonia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 955454133.32,
@@ -34986,6 +35115,7 @@
    "name_ar": "فنلندا",
    "name_en": "Finland",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1134537329.02,
@@ -35424,6 +35554,7 @@
    "name_ar": "فرنسا",
    "name_en": "France",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 787261134.41,
@@ -35870,6 +36001,7 @@
    "name_ar": "ألمانيا",
    "name_en": "Germany",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1318071684.57,
@@ -36305,6 +36437,7 @@
    "name_ar": "اليونان",
    "name_en": "Greece",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 503739152.68,
@@ -36746,6 +36879,7 @@
    "name_ar": "المجر",
    "name_en": "Hungary",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 171132569.13,
@@ -37183,6 +37317,7 @@
    "name_ar": "آيسلندا",
    "name_en": "Iceland",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 512187207.28,
@@ -37621,6 +37756,7 @@
    "name_ar": "أيرلندا",
    "name_en": "Ireland",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 535344083.62,
@@ -38065,6 +38201,7 @@
    "name_ar": "إيطاليا",
    "name_en": "Italy",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 54412506.86,
@@ -38506,6 +38643,7 @@
    "name_ar": "لاتفيا",
    "name_en": "Latvia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 256384729.55,
@@ -38947,6 +39085,7 @@
    "name_ar": "ليختنشتاين",
    "name_en": "Liechtenstein",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 136331783.3,
@@ -39390,6 +39529,7 @@
    "name_ar": "ليتوانيا",
    "name_en": "Lithuania",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1111387617.18,
@@ -39828,6 +39968,7 @@
    "name_ar": "لوكسمبورج",
    "name_en": "Luxembourg",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1344904575.27,
@@ -40263,6 +40404,7 @@
    "name_ar": "مالطا",
    "name_en": "Malta",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1146579379.5,
@@ -40690,6 +40832,7 @@
    "name_ar": "مولدوفا",
    "name_en": "Moldova",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 670545053.0,
@@ -41119,6 +41262,7 @@
    "name_ar": "موناكو",
    "name_en": "Monaco",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 212255487.39,
@@ -41548,6 +41692,7 @@
    "name_ar": "الجبل الأسود",
    "name_en": "Montenegro",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -41984,6 +42129,7 @@
    "name_ar": "هولندا",
    "name_en": "Netherlands",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -42414,6 +42560,7 @@
    "name_ar": "مقدونيا الشمالية",
    "name_en": "North Macedonia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -42852,6 +42999,7 @@
    "name_ar": "النرويج",
    "name_en": "Norway",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 492329638.91,
@@ -43289,6 +43437,7 @@
    "name_ar": "بولندا",
    "name_en": "Poland",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 333749084.33,
@@ -43727,6 +43876,7 @@
    "name_ar": "البرتغال",
    "name_en": "Portugal",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 925879066.96,
@@ -44168,6 +44318,7 @@
    "name_ar": "رومانيا",
    "name_en": "Romania",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 273657677.91,
@@ -44611,6 +44762,7 @@
    "name_ar": "روسيا",
    "name_en": "Russia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1259602326.33,
@@ -45046,6 +45198,7 @@
    "name_ar": "سان مارينو",
    "name_en": "San Marino",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1360237316.46,
@@ -45483,6 +45636,7 @@
    "name_ar": "صربيا",
    "name_en": "Serbia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1166580411.63,
@@ -45926,6 +46080,7 @@
    "name_ar": "سلوفاكيا",
    "name_en": "Slovakia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 629240019.74,
@@ -46363,6 +46518,7 @@
    "name_ar": "سلوفينيا",
    "name_en": "Slovenia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 153968960.87,
@@ -46801,6 +46957,7 @@
    "name_ar": "إسبانيا",
    "name_en": "Spain",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 197974277.53,
@@ -47232,6 +47389,7 @@
    "name_ar": "السويد",
    "name_en": "Sweden",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 60952576.33,
@@ -47672,6 +47830,7 @@
    "name_ar": "سويسرا",
    "name_en": "Switzerland",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 82752715.96,
@@ -48109,6 +48268,7 @@
    "name_ar": "أوكرانيا",
    "name_en": "Ukraine",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 548659599.17,
@@ -48544,6 +48704,7 @@
    "name_ar": "المملكة المتحدة",
    "name_en": "United Kingdom",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1056622899.38,
@@ -48979,6 +49140,7 @@
    "name_ar": "الفاتيكان",
    "name_en": "Vatican City",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1120674267.87,
@@ -49426,6 +49588,7 @@
    "name_ar": "تركيا",
    "name_en": "Turkey",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -49856,6 +50019,7 @@
    "name_ar": "أرمينيا",
    "name_en": "Armenia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1002137768.8,
@@ -50295,6 +50459,7 @@
    "name_ar": "أذربيجان",
    "name_en": "Azerbaijan",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 708294228.68,
@@ -50715,6 +50880,7 @@
    "name_ar": "جورجيا",
    "name_en": "Georgia",
    "region": "أوروبا والقوقاز",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 157511715.92,
@@ -51161,6 +51327,7 @@
    "name_ar": "كازاخستان",
    "name_en": "Kazakhstan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 29341551.52,
@@ -51592,6 +51759,7 @@
    "name_ar": "قيرغيزستان",
    "name_en": "Kyrgyzstan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 771384096.72,
@@ -52027,6 +52195,7 @@
    "name_ar": "طاجيكستان",
    "name_en": "Tajikistan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 722055867.04,
@@ -52456,6 +52625,7 @@
    "name_ar": "تركمانستان",
    "name_en": "Turkmenistan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 876150765.05,
@@ -52889,6 +53059,7 @@
    "name_ar": "أوزبكستان",
    "name_en": "Uzbekistan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 382634699.92,
@@ -53329,6 +53500,7 @@
    "name_ar": "أفغانستان",
    "name_en": "Afghanistan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 685433246.63,
@@ -53767,6 +53939,7 @@
    "name_ar": "بنغلاديش",
    "name_en": "Bangladesh",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 531892777.83,
@@ -54207,6 +54380,7 @@
    "name_ar": "بوتان",
    "name_en": "Bhutan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 376571472.07,
@@ -54636,6 +54810,7 @@
    "name_ar": "الهند",
    "name_en": "India",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -55066,6 +55241,7 @@
    "name_ar": "المالديف",
    "name_en": "Maldives",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1088337377.07,
@@ -55495,6 +55671,7 @@
    "name_ar": "نيبال",
    "name_en": "Nepal",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 675168639.82,
@@ -55939,6 +56116,7 @@
    "name_ar": "باكستان",
    "name_en": "Pakistan",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1008368359.91,
@@ -56382,6 +56560,7 @@
    "name_ar": "سريلانكا",
    "name_en": "Sri Lanka",
    "region": "آسيا الوسطى والجنوبية",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1337640072.34,
@@ -56820,6 +56999,7 @@
    "name_ar": "الصين",
    "name_en": "China",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 999348539.19,
@@ -57264,6 +57444,7 @@
    "name_ar": "اليابان",
    "name_en": "Japan",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 404181594.57,
@@ -57705,6 +57886,7 @@
    "name_ar": "منغوليا",
    "name_en": "Mongolia",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 252194555.12,
@@ -58142,6 +58324,7 @@
    "name_ar": "كوريا الشمالية",
    "name_en": "North Korea",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 242427663.09,
@@ -58583,6 +58766,7 @@
    "name_ar": "كوريا الجنوبية",
    "name_en": "South Korea",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1130202406.68,
@@ -59027,6 +59211,7 @@
    "name_ar": "بروناي",
    "name_en": "Brunei",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 896976069.31,
@@ -59467,6 +59652,7 @@
    "name_ar": "كمبوديا",
    "name_en": "Cambodia",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 609523876.23,
@@ -59905,6 +60091,7 @@
    "name_ar": "إندونيسيا",
    "name_en": "Indonesia",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1120792484.39,
@@ -60343,6 +60530,7 @@
    "name_ar": "لاوس",
    "name_en": "Laos",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 863805293.99,
@@ -60784,6 +60972,7 @@
    "name_ar": "ماليزيا",
    "name_en": "Malaysia",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1156207912.22,
@@ -61219,6 +61408,7 @@
    "name_ar": "ميانمار",
    "name_en": "Myanmar",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1397015673.23,
@@ -61657,6 +61847,7 @@
    "name_ar": "الفلبين",
    "name_en": "Philippines",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 613566089.71,
@@ -62104,6 +62295,7 @@
    "name_ar": "سنغافورة",
    "name_en": "Singapore",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 653736169.51,
@@ -62538,6 +62730,7 @@
    "name_ar": "تايلاند",
    "name_en": "Thailand",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 953244406.45,
@@ -62976,6 +63169,7 @@
    "name_ar": "تيمور الشرقية",
    "name_en": "Timor-Leste",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 770294825.54,
@@ -63420,6 +63614,7 @@
    "name_ar": "فيتنام",
    "name_en": "Vietnam",
    "region": "شرق وجنوب شرق آسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 672820456.87,
@@ -63858,6 +64053,7 @@
    "name_ar": "أنتيجوا وبربودا",
    "name_en": "Antigua and Barbuda",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -64294,6 +64490,7 @@
    "name_ar": "الأرجنتين",
    "name_en": "Argentina",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 645576466.01,
@@ -64727,6 +64924,7 @@
    "name_ar": "الباهاما",
    "name_en": "Bahamas",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 724968396.51,
@@ -65171,6 +65369,7 @@
    "name_ar": "بربادوس",
    "name_en": "Barbados",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -65598,6 +65797,7 @@
    "name_ar": "بليز",
    "name_en": "Belize",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1373614447.91,
@@ -66033,6 +66233,7 @@
    "name_ar": "بوليفيا",
    "name_en": "Bolivia",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1356332990.62,
@@ -66468,6 +66669,7 @@
    "name_ar": "البرازيل",
    "name_en": "Brazil",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1142132222.78,
@@ -66896,6 +67098,7 @@
    "name_ar": "كندا",
    "name_en": "Canada",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 572512408.48,
@@ -67333,6 +67536,7 @@
    "name_ar": "تشيلي",
    "name_en": "Chile",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -67772,6 +67976,7 @@
    "name_ar": "كولومبيا",
    "name_en": "Colombia",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 503788263.37,
@@ -68216,6 +68421,7 @@
    "name_ar": "كوستاريكا",
    "name_en": "Costa Rica",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 128069459.14,
@@ -68651,6 +68857,7 @@
    "name_ar": "كوبا",
    "name_en": "Cuba",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -69084,6 +69291,7 @@
    "name_ar": "دومينيكا",
    "name_en": "Dominica",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 915574606.27,
@@ -69524,6 +69732,7 @@
    "name_ar": "الدومينيكان",
    "name_en": "Dominican Republic",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1059028265.43,
@@ -69947,6 +70156,7 @@
    "name_ar": "الإكوادور",
    "name_en": "Ecuador",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1019814922.42,
@@ -70379,6 +70589,7 @@
    "name_ar": "السلفادور",
    "name_en": "El Salvador",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 672876156.04,
@@ -70810,6 +71021,7 @@
    "name_ar": "غرينادا",
    "name_en": "Grenada",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1100121380.75,
@@ -71251,6 +71463,7 @@
    "name_ar": "جواتيمالا",
    "name_en": "Guatemala",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 525241463.85,
@@ -71686,6 +71899,7 @@
    "name_ar": "غيانا",
    "name_en": "Guyana",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1379134000.72,
@@ -72130,6 +72344,7 @@
    "name_ar": "هايتي",
    "name_en": "Haiti",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -72559,6 +72774,7 @@
    "name_ar": "هندوراس",
    "name_en": "Honduras",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 701868756.57,
@@ -72989,6 +73205,7 @@
    "name_ar": "جامايكا",
    "name_en": "Jamaica",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1064171256.62,
@@ -73424,6 +73641,7 @@
    "name_ar": "المكسيك",
    "name_en": "Mexico",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "unknown": true,
@@ -73860,6 +74078,7 @@
    "name_ar": "نيكاراجوا",
    "name_en": "Nicaragua",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 711078138.24,
@@ -74304,6 +74523,7 @@
    "name_ar": "بنما",
    "name_en": "Panama",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 69975284.35,
@@ -74750,6 +74970,7 @@
    "name_ar": "باراجواي",
    "name_en": "Paraguay",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1246674537.77,
@@ -75191,6 +75412,7 @@
    "name_ar": "بيرو",
    "name_en": "Peru",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 23062595.96,
@@ -75626,6 +75848,7 @@
    "name_ar": "سانت كيتس ونيفيس",
    "name_en": "Saint Kitts and Nevis",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 191250465.68,
@@ -76073,6 +76296,7 @@
    "name_ar": "سانت لوسيا",
    "name_en": "Saint Lucia",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 567851141.31,
@@ -76513,6 +76737,7 @@
    "name_ar": "سانت فينسنت والغرينادين",
    "name_en": "Saint Vincent and the Grenadines",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 240840874.3,
@@ -76945,6 +77170,7 @@
    "name_ar": "سورينام",
    "name_en": "Suriname",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1076650133.9,
@@ -77379,6 +77605,7 @@
    "name_ar": "ترينيداد وتوباجو",
    "name_en": "Trinidad and Tobago",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 423761828.64,
@@ -77826,6 +78053,7 @@
    "name_ar": "الولايات المتحدة",
    "name_en": "United States",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 456495275.97,
@@ -78264,6 +78492,7 @@
    "name_ar": "أوروجواي",
    "name_en": "Uruguay",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 526364934.91,
@@ -78693,6 +78922,7 @@
    "name_ar": "فنزويلا",
    "name_en": "Venezuela",
    "region": "الأمريكتان",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 451145583.75,
@@ -79133,6 +79363,7 @@
    "name_ar": "أستراليا",
    "name_en": "Australia",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 67216794.36,
@@ -79563,6 +79794,7 @@
    "name_ar": "فيجي",
    "name_en": "Fiji",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 794008739.29,
@@ -80001,6 +80233,7 @@
    "name_ar": "كيريباتي",
    "name_en": "Kiribati",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 837447782.24,
@@ -80439,6 +80672,7 @@
    "name_ar": "جزر مارشال",
    "name_en": "Marshall Islands",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 64216162.56,
@@ -80877,6 +81111,7 @@
    "name_ar": "ميكرونيزيا",
    "name_en": "Micronesia",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 349179605.78,
@@ -81306,6 +81541,7 @@
    "name_ar": "ناورو",
    "name_en": "Nauru",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 890385100.19,
@@ -81744,6 +81980,7 @@
    "name_ar": "نيوزيلندا",
    "name_en": "New Zealand",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 628505254.96,
@@ -82176,6 +82413,7 @@
    "name_ar": "بالاو",
    "name_en": "Palau",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 925811752.08,
@@ -82613,6 +82851,7 @@
    "name_ar": "بابوا غينيا الجديدة",
    "name_en": "Papua New Guinea",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1219009881.98,
@@ -83031,6 +83270,7 @@
    "name_ar": "ساموا",
    "name_en": "Samoa",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1041235663.13,
@@ -83466,6 +83706,7 @@
    "name_ar": "جزر سليمان",
    "name_en": "Solomon Islands",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 790721018.64,
@@ -83898,6 +84139,7 @@
    "name_ar": "تونجا",
    "name_en": "Tonga",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 245977684.5,
@@ -84339,6 +84581,7 @@
    "name_ar": "توفالو",
    "name_en": "Tuvalu",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 1346589392.89,
@@ -84779,6 +85022,7 @@
    "name_ar": "فانواتو",
    "name_en": "Vanuatu",
    "region": "أوقيانوسيا",
+   "entity": "state",
    "fields": {
     "pop_total": {
      "raw": 821008169.26,

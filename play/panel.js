@@ -15,6 +15,8 @@
     #pe-top button:hover{border-color:var(--pe-acc)}
     #pe-top button:disabled{opacity:.45;cursor:default}
     #pe-top button.pe-primary{background:#1c548f;border-color:#397ec4}
+    #pe-top .pe-dummy{order:9;width:100%;text-align:center;background:#4a3212;border:1px solid #9a6b25;color:#ffdda1;border-radius:7px;padding:3px 8px;font-size:11px}
+    #pe-top .pe-dummy[hidden]{display:none}
     #pe-sheet{position:fixed;bottom:0;left:0;right:0;z-index:20;border-top:1px solid var(--pe-line);border-radius:14px 14px 0 0;max-height:62vh;display:flex;flex-direction:column;transition:transform .2s ease}
     #pe-sheet.pe-collapsed{transform:translateY(calc(100% - 40px))}
     #pe-tabs{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--pe-line);flex:0 0 auto}
@@ -64,6 +66,7 @@
     <button class="pe-primary" id="pe-step1">تكة واحدة</button>
     <button id="pe-step12">+12 تكة</button>
     <button id="pe-new">لعبة جديدة</button>
+    <div class="pe-dummy" id="pe-dummy">عالم تجريبي (DUMMY) — الأرقام تركيبية، مش قياسات حقيقية</div>
   `;
   document.body.appendChild(top);
 
@@ -113,6 +116,33 @@
   }
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  // Interface text comes from the payload's one label map, never from a copy here.
+  function label(key, vars) {
+    const text = (window.PE_LAYERS && window.PE_LAYERS.labels && window.PE_LAYERS.labels[key]) || '';
+    if (!text) return '';
+    return String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+  }
+  // A buried entity has no surface name: the catalogue's name for its region is not its
+  // name, so the card and the lists show its code and what it is instead.
+  function isSubsurface(c) {
+    return !!c && c.entity === 'subsurface';
+  }
+  function entityName(c) {
+    return `<span dir="ltr">${esc(c.code)}</span> · ${esc(label('underground.entity'))}`;
+  }
+  function rowName(c) {
+    const name = isSubsurface(c) ? esc(label('underground.entity')) : esc(c.name_ar || c.code);
+    return `<span class="n">${name} <small style="color:var(--pe-mut)" dir="ltr">${esc(c.code)}</small></span>`;
+  }
+  function dictionaryLine(c) {
+    const L = window.PE_LAYERS;
+    if (!isSubsurface(c) || !L || !L.underground || !L.underground.dictionary) return '';
+    const cov = L.underground.dictionary.coverage;
+    if (!cov) return '';
+    return `<div class="pe-sub">${esc(label('underground.dictionary', {
+      layer: label('underground.layer'), known: n(cov.known, 1), deciphered: cov.deciphered,
+      terms: cov.terms, not_deciphered: L.underground.not_deciphered }))}</div>`;
   }
   function call(path, opts = {}) {
     return fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts }).then(r => r.json());
@@ -171,7 +201,9 @@
   }
   function countryCards(c) {
     if (!c) return '<div class="pe-sub">لا توجد دولة.</div>';
-    return `<div class="pe-h">${esc(c.name_ar)} <span style="color:var(--pe-mut);font-size:12px" dir="ltr">${esc(c.code)}</span>
+    return `<div class="pe-h">${isSubsurface(c)
+        ? entityName(c)
+        : `${esc(c.name_ar)} <span style="color:var(--pe-mut);font-size:12px" dir="ltr">${esc(c.code)}</span>`}
       <span style="font-size:11px;color:var(--pe-mut)">${c.tier === 'full' ? 'محاكاة كاملة' : 'محاكاة أخف'}</span></div>
       <div class="pe-grid">
         ${stat('الرضا', n(c.sat, 1))}
@@ -184,7 +216,7 @@
         ${stat('الاستقرار', n(c.stab, 1))}
         ${stat('المعارضة', n(c.opp, 1))}
         ${stat('حقول ناقصة', n(c.unknown_count, 0))}
-      </div>${coverage(c)}${lifeLayers(c)}`;
+      </div>${coverage(c)}${dictionaryLine(c)}${lifeLayers(c)}`;
   }
   function policies(c) {
     if (!c) return '';
@@ -214,7 +246,7 @@
       </div>
       ${coverage({ sat_coverage: cov })}
       <div class="pe-sub">أعلى الرضا (اضغط لعرض الدولة)</div>
-      <div class="pe-list">${rows.map(c => `<div class="pe-row" data-inspect="${esc(c.code)}"><span class="n">${esc(c.name_ar)} <small style="color:var(--pe-mut)" dir="ltr">${esc(c.code)}</small></span><span class="v">${n(c.sat, 1)}</span></div>`).join('')}</div>`;
+      <div class="pe-list">${rows.map(c => `<div class="pe-row" data-inspect="${esc(c.code)}">${rowName(c)}<span class="v">${n(c.sat, 1)}</span></div>`).join('')}</div>`;
   }
   function renderCountry() {
     const q = (document.querySelector('#pe-search')?.value || '').trim().toLowerCase();
@@ -224,11 +256,13 @@
     const c = inspected ? (STATE?.countries || []).find(x => x.code === inspected) : null;
     return `<input id="pe-search" placeholder="ابحث بالاسم العربي أو الإنجليزي أو الكود…" value="${esc(q)}">
       ${c ? `<div style="margin-top:10px">${countryCards(c)}</div>` : '<div class="pe-sub">اضغط على دولة من الخريطة أو القائمة لعرض تفاصيلها.</div>'}
-      <div class="pe-list">${list.map(x => `<div class="pe-row" data-inspect="${esc(x.code)}"><span class="n">${esc(x.name_ar)} <small style="color:var(--pe-mut)" dir="ltr">${esc(x.code)}</small></span><span class="v">${n(x.sat, 1)}</span></div>`).join('')}</div>`;
+      <div class="pe-list">${list.map(x => `<div class="pe-row" data-inspect="${esc(x.code)}">${rowName(x)}<span class="v">${n(x.sat, 1)}</span></div>`).join('')}</div>`;
   }
   function render() {
     if (!STATE) return;
     tickEl.textContent = 'تكة ' + STATE.tick + ' · ' + (STATE.player || '—');
+    const dummyEl = top.querySelector('#pe-dummy');
+    if (dummyEl) dummyEl.hidden = STATE.dummy === false;
     if (tab === 'player') body.innerHTML = countryCards(STATE.player_country) + policies(STATE.player_country);
     else if (tab === 'world') body.innerHTML = renderWorld();
     else body.innerHTML = renderCountry();
@@ -312,10 +346,18 @@
     if (!svg) return;
     const r = svg.getBoundingClientRect();
     const z = typeof Z !== 'undefined' ? Z : { scale: 1, x: 0, y: 0 };
-    const mx = (e.clientX - r.left) / r.width * 1920;
-    const my = (e.clientY - r.top) / r.height * 960;
-    const lon = ((mx - z.x) / z.scale) / 1920 * 360 - 180;
-    const lat = 90 - ((my - z.y) / z.scale) / 960 * 180;
+    // The SVG keeps its 1920x960 viewBox under the default "meet" fit, so a click has to
+    // pass through the same letterbox the map draws with: one CSS pixel is `base` viewBox
+    // units and the margins are ox, oy. Without them a click near an edge lands on a
+    // country the player is not pointing at.
+    const base = Math.min(r.width / 1920, r.height / 960);
+    if (!base) return;
+    const ox = (r.width - base * 1920) / 2;
+    const oy = (r.height - base * 960) / 2;
+    const mx = ((e.clientX - r.left - ox) / base - z.x) / z.scale;
+    const my = ((e.clientY - r.top - oy) / base - z.y) / z.scale;
+    const lon = mx / 1920 * 360 - 180;
+    const lat = 90 - my / 960 * 180;
     let best = null, bd = Infinity;
     for (const [code, [cla, clo]] of Object.entries(CENTROIDS)) {
       const d = (cla - lat) ** 2 + (clo - lon) ** 2;

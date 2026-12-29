@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,12 +18,13 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from engine import derive as derive_mod, formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
+from engine import derive as derive_mod, formulas as formula_mod, labels as label_mod, runner as runner_mod, store as store_mod, tick, underground as underground_mod, values as value_mod  # noqa: E402
 
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
 SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
 PLAY_DIR = os.path.join(ROOT, "play")
+ENTITIES_PATH = os.path.join(ROOT, "config", "entities.json")
 
 LOCK = threading.Lock()
 GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None}
@@ -31,6 +33,20 @@ GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player"
 def load_record():
     with open(WORLD_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_declaration():
+    """The entity declaration the repo carries: 194 surface states, one buried entity."""
+    with open(ENTITIES_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+DECLARATION = load_declaration()
+# The buried entity's answers, server-side only: what a term resolves to once the game
+# deciphers it. Nothing deciphers a term at the start, so every term stays missing with no
+# meaning, and no payload or page carries a word from this key. The key is read here so the
+# server holds it; a client never does.
+ANSWER_KEY = underground_mod.answer_key(DECLARATION, DECLARATION.get("subsurface_codes") or [])
 
 
 def build_world(record, resolved, seed=20261227):
@@ -141,6 +157,7 @@ def country_row_fast(c):
     names = name_cache().get(c.code, {"name_ar": c.code, "name_en": c.code})
     return {
         "code": c.code,
+        "entity": getattr(c, "entity", "state"),
         "name_ar": names["name_ar"],
         "name_en": names["name_en"],
         "tier": c.tier,
@@ -193,6 +210,10 @@ def game_state():
     return {
         "tick": run.tick_no,
         "player": player,
+        "dummy": bool(w["world"].get("dummy")),
+        "world_label": w["world"].get("label") or (
+            "DUMMY - not a real world, no real readings" if w["world"].get("dummy") else None
+        ),
         "summary": summary,
         "player_country": player_row,
         "countries": countries,
@@ -217,6 +238,9 @@ def layers_state():
     Weights come from the archived values file; component scores come from
     Country.scores(), the same derive.satisfaction_scores path the tick uses.
     An unmeasured component stays None: the UI says "not measured", never zero.
+
+    The entity split travels with the data: each row carries its entity type, and the
+    two denominators are counted here once so no view has to count them again.
     """
     ensure_game()
     f = GAME["formulas"]
@@ -229,17 +253,216 @@ def layers_state():
     for c in GAME["world"]["countries"]:
         parts, score, missing = c.scores()
         countries[c.code] = {
+            "entity": getattr(c, "entity", "state"),
             "parts": parts,
             "sat": score,
             "assumed": list(c.sat_assumed_inputs),
+            "assumed_weight": c.sat_assumed,
             "missing": missing,
+            "missing_weight": c.sat_missing_weight,
             "coverage": c.sat_coverage,
         }
+    subsurface = sorted(code for code, row in countries.items() if row["entity"] == "subsurface")
+    surface = sorted(code for code, row in countries.items() if row["entity"] == "state")
     return {
         "version": value_mod.resolve()["values"]["version"],
         "components": components,
         "countries": countries,
+        "entity_counts": {"state": len(surface), "subsurface": len(subsurface),
+                          "total": len(countries)},
+        "surface_count": len(surface),
+        "subsurface_count": len(subsurface),
+        "surface_codes": surface,
+        "subsurface_codes": subsurface,
+        "surface_border_codes": surface_border_codes(subsurface),
+        "underground": underground_state(subsurface),
+        # every text label the underground layer uses, from the one map that holds them
+        "labels": label_mod.LABELS,
     }
+
+
+BORDERS_PATH = os.path.join(PLAY_DIR, "borders.json")
+_BORDERS = None
+
+# The underground layer is a view, not a measurement: the repo holds no depth data, so
+# the number of cubes and their spacing are chosen for legibility and declared as such.
+UNDERGROUND_GRID = {"cols": 4, "depth_levels": 3}
+UNDERGROUND_GRID_WHY = ("display only: the repo holds no depth data, so the number of "
+                        "cubes and their spacing are chosen for legibility, not measured")
+
+
+_RECORD = None
+
+
+def world_record():
+    """The world record the game is played on, read once."""
+    global _RECORD
+    if _RECORD is None:
+        _RECORD = load_record()
+    return _RECORD
+
+
+def borders():
+    """The geometry file the map draws, read once."""
+    global _BORDERS
+    if _BORDERS is None:
+        with open(BORDERS_PATH, "r", encoding="utf-8") as f:
+            _BORDERS = json.load(f)
+    return _BORDERS
+
+
+def surface_border_codes(subsurface_codes):
+    """The codes the surface layer draws: every ring in the geometry file except the
+
+    subsurface entities. The geometry file is kept as it is; the exclusion happens here,
+    once, so the surface path is decided in one place and can be counted in a test.
+    """
+    skip = set(subsurface_codes)
+    return sorted(code for code in borders() if code not in skip)
+
+
+def ring_points(d):
+    """The ring's vertices, in the map's viewBox units."""
+    return [(float(a), float(b)) for a, b in
+            re.findall(r"[ML]\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)", d or "")]
+
+
+def point_in_ring(point, ring):
+    """Ray casting: is the point inside this ring? The ring is a display outline, not a border."""
+    x, y = point
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def area_centroid(ring):
+    """The area-weighted centroid of the ring, in the map's viewBox units.
+
+    The centre of the shape's area, not of the box around it: this footprint is two lobes
+    with a corridor between them, so its box centre falls in the corridor and away from the
+    shape. A display point, like the ring itself.
+    """
+    if not ring:
+        return None
+    a2 = cx = cy = 0.0
+    for i in range(len(ring)):
+        x0, y0 = ring[i]
+        x1, y1 = ring[(i + 1) % len(ring)]
+        cross = x0 * y1 - x1 * y0
+        a2 += cross
+        cx += (x0 + x1) * cross
+        cy += (y0 + y1) * cross
+    if not a2:
+        return None
+    return {"x": round(cx / (3 * a2), 2), "y": round(cy / (3 * a2), 2)}
+
+
+def polygon_centre(ring):
+    """The centre of the ring's vertices. A display point, like the ring itself."""
+    if not ring:
+        return None
+    return {"x": round(sum(p[0] for p in ring) / len(ring), 2),
+            "y": round(sum(p[1] for p in ring) / len(ring), 2)}
+
+
+def path_bbox(d):
+    """The bounding box of a ring, in the map's viewBox units."""
+    pairs = re.findall(r"[ML]\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)", d or "")
+    if not pairs:
+        return None
+    xs = [float(a) for a, _ in pairs]
+    ys = [float(b) for _, b in pairs]
+    return {"x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys)}
+
+
+def underground_state(subsurface_codes):
+    """The underground view layer: cubes under the region, not one of the seven.
+
+    Nothing in it is measured. The footprint is the bounding box of the region's ring in
+    play/borders.json, the depth is a display level (negative: below the surface), and
+    the grid is chosen for legibility. The layer is off until it is toggled on.
+
+    The components are the terms of the underground dictionary: each one carries a drawn
+    symbol and a word, and neither is a translation. Both are read from the world record,
+    which stored them at import; nothing here generates a word.
+    """
+    geo = borders()
+    record = world_record()
+    stored = record.get("world", {}).get("underground", {})
+    codes = set(subsurface_codes)
+    terms = [t for t in stored.get("terms", []) if t.get("entity") in codes]
+    entities = {}
+    for code in subsurface_codes:
+        box = path_bbox(geo.get(code))
+        ring = ring_points(geo.get(code))
+        cubes = []
+        if box:
+            for level in range(UNDERGROUND_GRID["depth_levels"]):
+                for col in range(UNDERGROUND_GRID["cols"]):
+                    cubes.append({"col": col, "level": level, "depth": -(level + 1),
+                                  "term": underground_mod.term_id(code, level + 1)})
+        anchor = None
+        if box:
+            # The stack is anchored at the centre of the footprint's area, not at its bottom
+            # edge and not at the centre of the box around it: the bottom edge put it under
+            # the neighbours, and the box centre falls in the corridor between the two lobes.
+            # The point is a display position either way, and it says so.
+            centroid = area_centroid(ring)
+            anchor = {
+                "x": centroid["x"],
+                "y": centroid["y"],
+                "kind": "area-weighted centroid of the footprint's ring: a display position, not a geographic measurement",
+                "inside_ring": point_in_ring(((box["x0"] + box["x1"]) / 2, (box["y0"] + box["y1"]) / 2), ring),
+                "polygon_centre": polygon_centre(ring),
+            }
+            anchor["connector"] = bool(not anchor["inside_ring"] and anchor["polygon_centre"])
+        entities[code] = {
+            "code": code,
+            "footprint": dict(box or {}, kind="bounding box of the region's ring in play/borders.json"),
+            "anchor": anchor,
+            "grid": dict(UNDERGROUND_GRID, why=UNDERGROUND_GRID_WHY),
+            "cubes": cubes,
+        }
+    # A term's form and its salt stay on the server. The payload carries what a view
+    # needs and nothing it could read a vocabulary out of: a term that has not been
+    # deciphered reaches the page as a state and a drawn symbol, never as letters.
+    public_terms = [
+        {k: v for k, v in term.items() if k not in ("word", "symbol_salt")}
+        for term in terms
+    ]
+    return {
+        "key": "underground",
+        "label": label_mod.LABELS["underground.layer"],
+        "visible_by_default": False,
+        "is_satisfaction_layer": False,
+        "depth_unit": "display level below the surface, not a measurement",
+        "depth_unit_label": label_mod.LABELS["underground.depth_unit"],
+        "not_deciphered": label_mod.LABELS["underground.not_deciphered"],
+        "entities": entities,
+        "dictionary": underground_mod.dictionary(public_terms),
+    }
+
+
+def subsurface_codes():
+    """The codes the played world declares as subsurface entities."""
+    return sorted(c.code for c in GAME["world"]["countries"]
+                  if getattr(c, "entity", "state") == "subsurface")
+
+
+def underground_public():
+    """/api/underground: the underground view /api/layers carries, under its own route.
+
+    One shape, two routes: the layer and the words it does not carry are decided in
+    underground_state, so a test can read either route and see the same thing.
+    """
+    ensure_game()
+    return underground_state(subsurface_codes())
 
 
 def set_policy(code, patch):
@@ -329,6 +552,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/layers":
             with LOCK:
                 self._json(200, layers_state())
+            return
+        if path == "/api/underground":
+            with LOCK:
+                self._json(200, underground_public())
             return
         if path == "/api/env":
             self._json(200, {

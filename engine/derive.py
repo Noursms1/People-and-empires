@@ -27,13 +27,18 @@ def gdp_per_capita(gdp, pop):
 
 
 def satisfaction_scores(*, kcal, unemployment, institutions, tax_burden, freedoms,
-                        gdppc, cleanliness_index, service_spend_pc, f, war=0.0, inflation=None):
+                        gdppc, cleanliness_index, service_spend_pc, f, war=0.0, inflation=None,
+                        surface=True):
     """Seven component scores, their weighted mean, the missing names and the coverage.
 
     Coverage comes back in two parts: the weight resting on readings, and the weight
     resting on an assumption. `service_share` fills in for a missing spending reading,
     so a score built on it is not the same as one built on readings, and the two are
     never added into one number.
+
+    `surface` says whether the entity is a surface state. A subsurface entity has no
+    surface services: the component is unknown for it, and it is never put on an
+    assumption, because there is no reading that could exist to replace.
     """
     w = weights(f)
     parts = {}
@@ -46,7 +51,9 @@ def satisfaction_scores(*, kcal, unemployment, institutions, tax_burden, freedom
     assumed = set()
     need = None if gdppc is None else (f["satisfaction.need_base"]
                                        + f["satisfaction.need_slope"] * gdppc)
-    if gdppc is None:
+    if not surface:
+        parts["services"] = None
+    elif gdppc is None:
         parts["services"] = None
     elif service_spend_pc is not None:
         parts["services"] = cl(100 * service_spend_pc / need, 0, 100)
