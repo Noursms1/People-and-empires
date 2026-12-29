@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,7 +17,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from engine import formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
+from engine import derive as derive_mod, formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
 
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
@@ -199,6 +200,48 @@ def game_state():
     }
 
 
+LAYER_LABELS = {
+    "food": "الأكل",
+    "jobs": "الشغل",
+    "security": "الأمن",
+    "services": "الخدمات",
+    "corruption": "الفساد",
+    "tax": "الضرائب",
+    "freedoms": "الحريات",
+}
+
+
+def layers_state():
+    """The seven satisfaction layers, from the equations the engine actually runs.
+
+    Weights come from the archived values file; component scores come from
+    Country.scores(), the same derive.satisfaction_scores path the tick uses.
+    An unmeasured component stays None: the UI says "not measured", never zero.
+    """
+    ensure_game()
+    f = GAME["formulas"]
+    weights = derive_mod.weights(f)
+    components = [
+        {"key": k, "label": LAYER_LABELS[k], "weight": weights[k]}
+        for k in derive_mod.COMPONENTS
+    ]
+    countries = {}
+    for c in GAME["world"]["countries"]:
+        parts, score, missing = c.scores()
+        countries[c.code] = {
+            "parts": parts,
+            "sat": score,
+            "assumed": list(c.sat_assumed_inputs),
+            "missing": missing,
+            "coverage": c.sat_coverage,
+        }
+    return {
+        "version": value_mod.resolve()["values"]["version"],
+        "components": components,
+        "countries": countries,
+    }
+
+
 def set_policy(code, patch):
     for c in GAME["world"]["countries"]:
         if c.code != code:
@@ -212,6 +255,33 @@ def set_policy(code, patch):
         save_meta()
         return country_row_fast(c)
     return None
+
+
+PANEL_TAG = b'<script src="/panel.js"></script>'
+MAP_TAG = b'<script src="/map.js"></script>'
+PANEL_MISSING_NOTICE = (
+    '<div id="pe-panel-missing" role="alert" dir="rtl" style="position:fixed;bottom:0;left:0;'
+    'right:0;z-index:30;background:#5a1f1f;color:#ffe8e8;font:13px/1.4 system-ui,sans-serif;'
+    'padding:8px 12px;text-align:center">\u0644\u0648\u062d\u0629 \u0627\u0644\u062a\u062d\u0643\u0645 '
+    '\u0645\u0627 \u0627\u062a\u062d\u0645\u0651\u0644\u062a\u0634: \u0627\u0644\u0635\u0641\u062d\u0629 '
+    '\u0645\u0627\u0644\u0647\u0627\u0634 &lt;/body&gt;.</div>'
+)
+
+
+def attach_panel(html):
+    """Attach the control overlay to the map page, and never raise.
+
+    Returns (html, attached). The script tag goes before </body>; a page with no
+    </body> keeps its bytes and gets a visible notice instead of the panel.
+    """
+    if PANEL_TAG in html:
+        return html, True
+    if b"</body>" in html:
+        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + b"</body>", 1), True
+    notice = PANEL_MISSING_NOTICE.encode("utf-8")
+    if b"</html>" in html:
+        return html.replace(b"</html>", notice + b"</html>", 1), False
+    return html + notice, False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -256,8 +326,20 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self._json(200, row)
             return
+        if path == "/api/layers":
+            with LOCK:
+                self._json(200, layers_state())
+            return
+        if path == "/api/env":
+            self._json(200, {
+                "python": platform.python_version(),
+                "machine": platform.machine(),
+                "libc": "%s %s" % platform.libc_ver(),
+                "values_version": value_mod.resolve()["values"]["version"],
+            })
+            return
         if path == "/" or path == "/index.html":
-            return self._serve_file(os.path.join(PLAY_DIR, "index.html"), "text/html; charset=utf-8")
+            return self._serve_index()
         safe = os.path.normpath(os.path.join(PLAY_DIR, path.lstrip("/")))
         if safe.startswith(os.path.normpath(PLAY_DIR)) and os.path.exists(safe) and os.path.isfile(safe):
             ctype = "text/plain; charset=utf-8"
@@ -267,6 +349,24 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = "text/css; charset=utf-8"
             return self._serve_file(safe, ctype)
         self._json(404, {"error": "not found"})
+
+    def _serve_index(self):
+        """Serve the map page with the control overlay attached, without editing it.
+
+        The map is the thing that has to keep working: if the page cannot carry the
+        overlay, the page is served anyway, the panel is the part that fails, and the
+        failure is said in the log and on the page rather than in a broken response.
+        """
+        path = os.path.join(PLAY_DIR, "index.html")
+        if not os.path.exists(path):
+            self._json(404, {"error": "missing file", "path": path})
+            return
+        with open(path, "rb") as f:
+            html = f.read()
+        html, attached = attach_panel(html)
+        if not attached:
+            self.log_error("the control overlay was not attached: play/index.html has no </body>")
+        self._send(200, html, "text/html; charset=utf-8")
 
     def _serve_file(self, path, ctype):
         if not os.path.exists(path):
