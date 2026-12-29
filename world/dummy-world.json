@@ -3,6 +3,7 @@
   "dummy": true,
   "label": "DUMMY - not a real world, no real readings",
   "reference_year": 2025,
+  "seed": 20261227,
   "values": {
    "version": "v0.4.1",
    "sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
@@ -13,6 +14,49 @@
   "entities": {
    "state": 194,
    "subsurface": 1
+  },
+  "underground": {
+   "terms": [
+    {
+     "id": "ISR:depth:1",
+     "entity": "ISR",
+     "level": 1,
+     "depth": -1,
+     "state": "missing",
+     "meaning": null,
+     "word": "miith",
+     "symbol": "M2 8a4 4 0 0 1 8 0M2 10l4-8 4 8zM2 2h4v4"
+    },
+    {
+     "id": "ISR:depth:2",
+     "entity": "ISR",
+     "level": 2,
+     "depth": -2,
+     "state": "missing",
+     "meaning": null,
+     "word": "ashsu",
+     "symbol": "M2 10l4-8 4 8zM6 1l5 5-5 5-5-5zM6 1v4h4"
+    },
+    {
+     "id": "ISR:depth:3",
+     "entity": "ISR",
+     "level": 3,
+     "depth": -3,
+     "state": "missing",
+     "meaning": null,
+     "word": "merrosu",
+     "symbol": "M2 6h8M3 3l6 6m0-6l-6 6M6 1l5 5-5 5-5-5z"
+    }
+   ],
+   "coverage": {
+    "known": 0.0,
+    "assumed": 0.0,
+    "missing": 100.0,
+    "terms": 3,
+    "deciphered": 0,
+    "denominator": "3 terms",
+    "rule": "known share of the terms, the same shape as satisfaction coverage"
+   }
   },
   "fields": 74
  },
