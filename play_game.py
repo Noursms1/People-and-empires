@@ -63,6 +63,9 @@ def save_meta():
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, SIDE_PATH)          # the old file or the new one, never half of either
+    # The file on disk is readable again, so the warning about it is no longer true.
+    META_ERROR["message"] = None
+    META_ERROR["quarantined"] = None
 
 
 def load_meta():

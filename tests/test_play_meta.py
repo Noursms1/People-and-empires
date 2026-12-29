@@ -99,6 +99,27 @@ class PolicyFile(unittest.TestCase):
         self.assertIsNotNone(state["policy_error"])
         self.assertIn("ماقراش", state["policy_error"])
 
+    def test_a_successful_save_clears_the_warning(self):
+        """The banner must go away when the policy file is written again, not before."""
+        self.write("{")
+        play_game.load_meta()
+        self.assertIsNotNone(play_game.META_ERROR["message"])
+
+        play_game.GAME["player"] = "EGY"
+        play_game.save_meta()
+        self.assertIsNone(play_game.META_ERROR["message"])
+        self.assertIn("policies", play_game.load_meta())
+
+    def test_a_failed_save_keeps_the_warning(self):
+        self.write("{")
+        play_game.load_meta()
+        before = play_game.META_ERROR["message"]
+        self.assertIsNotNone(before)
+        with mock.patch.object(play_game.json, "dump", side_effect=RuntimeError("disk full")):
+            with self.assertRaises(RuntimeError):
+                play_game.save_meta()
+        self.assertEqual(play_game.META_ERROR["message"], before)
+
 
 if __name__ == "__main__":
     unittest.main()
