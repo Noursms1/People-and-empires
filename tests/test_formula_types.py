@@ -174,10 +174,31 @@ class TheDraftAgainstTheRecord(unittest.TestCase):
         values = [weights[name]["value"] for name in vv.FREEDOM_WEIGHTS]
         self.assertEqual(len(values), 3)
         self.assertLessEqual(max(values) - min(values), 1e-12, "the candidate weights are no longer equal")
-        self.assertAlmostEqual(sum(values), 1.0, places=12)
+        total = sum(values)
+        # The decimal sum of the three equal weights is 0.9999999999999999; the sum the check sees
+        # is a floating-point one. The tolerance is a named value, not a comparison written here.
+        self.assertLessEqual(abs(total - 1.0), vv.FREEDOMS_WEIGHT_SUM_TOLERANCE,
+                             "the candidate weights do not add up to one inside the declared tolerance")
         self.assertEqual(vv.freedom_weight_violations(weights), [])
         self.assertFalse(candidate["signed"])
         self.assertFalse(candidate["current"])
+
+    def test_the_sum_tolerance_is_a_named_value_and_its_boundary_is_tested(self):
+        """Both sides of the declared tolerance: just inside is accepted, just outside is refused."""
+        tolerance = vv.FREEDOMS_WEIGHT_SUM_TOLERANCE
+        self.assertEqual(tolerance, 1e-9)
+
+        def weights(value):
+            return {name: {"value": value} for name in vv.FREEDOM_WEIGHTS}
+
+        inside = 0.3333333336666  # three of them sum to 1.0000000009998: inside 1e-9
+        self.assertLessEqual(abs(3 * inside - 1.0), tolerance)
+        self.assertEqual(vv.freedom_weight_violations(weights(inside)), [])
+
+        outside = 0.3333333337  # three of them sum to 1.0000000011: outside 1e-9
+        self.assertGreater(abs(3 * outside - 1.0), tolerance)
+        codes = [v["code"] for v in vv.freedom_weight_violations(weights(outside))]
+        self.assertEqual(codes, ["freedoms_weights_sum_not_one"])
 
     def test_a_policy_row_put_in_formulas_would_be_refused(self):
         with open(DRAFT, encoding="utf-8") as handle:

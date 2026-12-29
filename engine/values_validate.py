@@ -175,7 +175,15 @@ def formula_type_violations(payload, declared_types, legacy=FORMULAS_LEGACY_OUT_
     return out
 
 
-def freedom_weight_violations(weights, tolerance=1e-9):
+# The one tolerance the freedom weights are judged by, written down and tested rather than left in a
+# call: the three equal weights are 0.3333333333333333 each, whose exact decimal sum is
+# 0.9999999999999999, and the sum the check sees is a floating-point one. A tolerance that lives
+# only inside a comparison makes "the weights add up to one" an implicit claim; this one is a named
+# value, it is what the validator uses by default, and a test proves both sides of its boundary.
+FREEDOMS_WEIGHT_SUM_TOLERANCE = 1e-9
+
+
+def freedom_weight_violations(weights, tolerance=FREEDOMS_WEIGHT_SUM_TOLERANCE):
     """The three freedom weights: all present, each in (0, 1], and summing to one."""
     if not isinstance(weights, dict):
         return [{"code": "freedoms_weights_missing", "name": "freedoms", "detail": "no weights block"}]
