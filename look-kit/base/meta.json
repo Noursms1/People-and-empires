@@ -1,0 +1,64 @@
+{
+ "frames": {
+  "country": {
+   "file": "base/country.png",
+   "size_px": [
+    1440,
+    910
+   ],
+   "bbox_wgs84": [
+    21.6,
+    21.667,
+    39.6,
+    31.806
+   ],
+   "bbox_order": "lon_min, lat_min, lon_max, lat_max",
+   "projection": "Web Mercator (EPSG:3857), cropped to the bbox and resampled to the frame",
+   "ground_resolution_m_per_px": 545.5,
+   "native_px": [
+    3277,
+    2071
+   ],
+   "frame_to_native_ratio": 0.439,
+   "source": "NASA Blue Marble Next Generation, via NASA GIBS (layer BlueMarble_NextGeneration, TileMatrixSet GoogleMapsCompatible_Level8, zoom 8)",
+   "licence": "public domain (NASA)",
+   "attribution": "Imagery: NASA Blue Marble Next Generation (NASA Earth Observatory / NASA GIBS), public domain."
+  },
+  "delta": {
+   "file": "base/delta.png",
+   "size_px": [
+    1440,
+    910
+   ],
+   "bbox_wgs84": [
+    29.15,
+    29.129,
+    33.05,
+    31.259
+   ],
+   "bbox_order": "lon_min, lat_min, lon_max, lat_max",
+   "projection": "Web Mercator (EPSG:3857), cropped to the bbox and resampled to the frame",
+   "ground_resolution_m_per_px": 264.2,
+   "native_px": [
+    1420,
+    898
+   ],
+   "frame_to_native_ratio": 1.014,
+   "source": "NASA MODIS Terra corrected reflectance true colour, median of 6 dates 2026-06-20 / 2026-07-05 / 2026-07-20 / 2026-08-04 / 2026-08-19 / 2026-09-03, via NASA GIBS (layer MODIS_Terra_CorrectedReflectance_TrueColor, TileMatrixSet GoogleMapsCompatible_Level9, zoom 9)",
+   "licence": "public domain (NASA)",
+   "attribution": "Imagery: NASA MODIS Terra true colour (NASA EOSDIS GIBS), public domain. Median composite of six dates, June-September 2026."
+  }
+ },
+ "zoom_limits": {
+  "stops_adding_detail": {
+   "country": "zoom 8 in GIBS terms, about 545 m per pixel at Egypt: the imagery has nothing finer",
+   "delta": "zoom 9 in GIBS terms, about 264 m per pixel at Egypt: MODIS is 250 m at best, so this is the floor for this source"
+  },
+  "what_goes_deeper": [
+   "Sentinel-2 L2A (Copernicus, free and open including commercial use, attribution required), 10 m per pixel, usable to about zoom 14",
+   "Landsat 8/9 Collection 2 (USGS, public domain), 30 m per pixel, usable to about zoom 12",
+   "OpenStreetMap vector tiles (ODbL, attribution + share-alike) for roads, place names and coastlines at any zoom"
+  ],
+  "rejected_on_licence": "EOX Sentinel-2 cloudless is beautiful and cloud-free, but its WMTS capabilities declare CC BY-NC-SA 4.0 (non-commercial + share-alike). Read from https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml on 29 Dec 2026. Not used here."
+ }
+}

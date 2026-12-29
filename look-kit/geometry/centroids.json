@@ -1,0 +1,114 @@
+{
+ "source": "computed from geometry/provinces.geojson (mean of the largest ring)",
+ "crs": "EPSG:4326 lon,lat",
+ "centroids": {
+  "Shamal Sina'": [
+   33.3671,
+   30.8764
+  ],
+  "Aswan": [
+   32.5048,
+   23.2539
+  ],
+  "Al Bahr al Ahmar": [
+   33.5309,
+   25.3455
+  ],
+  "Matruh": [
+   26.7681,
+   30.7831
+  ],
+  "Al Wadi at Jadid": [
+   30.8949,
+   23.8457
+  ],
+  "As Suways": [
+   32.4823,
+   29.7868
+  ],
+  "Janub Sina'": [
+   33.8795,
+   28.6958
+  ],
+  "Bur Sa`id": [
+   32.3598,
+   31.1994
+  ],
+  "Ad Daqahliyah": [
+   31.6047,
+   31.1119
+  ],
+  "Ash Sharqiyah": [
+   31.7882,
+   30.8355
+  ],
+  "Al Isma`iliyah": [
+   32.1733,
+   30.6273
+  ],
+  "Dumyat": [
+   31.7923,
+   31.3778
+  ],
+  "Kafr ash Shaykh": [
+   30.8413,
+   31.3213
+  ],
+  "Al Buhayrah": [
+   30.434,
+   31.0255
+  ],
+  "Al Iskandariyah": [
+   29.8994,
+   31.0667
+  ],
+  "Al Qahirah": [
+   31.4236,
+   30.0697
+  ],
+  "Al Jizah": [
+   30.7119,
+   29.5714
+  ],
+  "Al Minya": [
+   30.4911,
+   28.0145
+  ],
+  "Al Fayyum": [
+   30.7232,
+   29.3446
+  ],
+  "Bani Suwayf": [
+   30.9525,
+   29.1288
+  ],
+  "Al Minufiyah": [
+   31.0251,
+   30.469
+  ],
+  "Al Qalyubiyah": [
+   31.2377,
+   30.3583
+  ],
+  "Al Gharbiyah": [
+   31.0567,
+   30.8692
+  ],
+  "Suhaj": [
+   31.8577,
+   26.5207
+  ],
+  "Qina": [
+   32.5385,
+   25.8575
+  ],
+  "Asyut": [
+   31.1707,
+   27.2175
+  ],
+  "Luxor": [
+   32.6511,
+   25.706
+  ]
+ }
+}

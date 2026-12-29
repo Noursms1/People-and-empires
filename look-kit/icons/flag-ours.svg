@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <!-- faction flag, ours: a pole and a plain pennant. Fill the pennant with the owner colour. -->
+  <line x1="5" y1="22" x2="5" y2="3"/>
+  <path d="M5 4.2 19 7.6 5 11z" fill="currentColor" stroke="none"/>
+</svg>

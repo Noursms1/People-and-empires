@@ -1,0 +1,37 @@
+{
+ "note": "owner colours are ours; they are the three the game already uses, with an alpha for the terrain underlay",
+ "owner": {
+  "ours": {
+   "hex": "#2F6B4F",
+   "fill_alpha": 0.47,
+   "note": "the same green as OWNER_COLOR.player in App.tsx"
+  },
+  "theirs": {
+   "hex": "#963434",
+   "fill_alpha": 0.47
+  },
+  "neutral": {
+   "hex": "#78808A",
+   "fill_alpha": 0.34
+  }
+ },
+ "furniture": {
+  "province_border": {
+   "hex": "#FFFFFF",
+   "width_px": 1.2,
+   "note": "white over imagery, the way their map reads"
+  },
+  "label": {
+   "hex": "#FFFFFF",
+   "size_px": 9,
+   "note": "white text; add a dark 1px halo for legibility on bright ground"
+  },
+  "army_chip": {
+   "hex": "#8C3B3B"
+  },
+  "sea": {
+   "hex": "#0B1B33",
+   "note": "only if a flat fill is used instead of imagery"
+  }
+ }
+}
