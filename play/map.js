@@ -92,6 +92,16 @@
     return rgb(t < 0.5 ? lerp([255, 107, 107], [255, 204, 102], t * 2)
                        : lerp([255, 204, 102], [61, 220, 151], (t - 0.5) * 2));
   }
+  // Every text label the underground layer uses comes from the payload's `labels` map, which
+  // the server builds from engine/labels.py. The view holds no copy: the translation pull
+  // request will change that one map, not this script.
+  function label(key, vars) {
+    const map = (LAYERS && LAYERS.labels) || {};
+    const text = map[key];
+    if (text === undefined) return '';
+    return String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
+  }
+
   function observed(countries, code) {
     return (countries || []).find(c => c.code === code) || null;
   }
@@ -165,7 +175,15 @@
     const meta = activeMeta();
     const avg = meanScore();
     const u = LAYERS?.underground;
-    const underLine = underground && u ? `<div class="pe-ls" style="margin-top:4px;color:#bfe9d6">طبقة ${u.label}: ${Object.keys(u.entities || {}).join('، ')} — مكعبات تحت الأرض، العمق ${u.depth_unit}.</div>` : '';
+    const cov = u && u.dictionary && u.dictionary.coverage;
+    const dictLine = cov ? label('underground.dictionary', {
+      layer: u.label, known: n(cov.known, 1), deciphered: cov.deciphered,
+      terms: cov.terms, not_deciphered: u.not_deciphered,
+    }) : '';
+    const underLine = underground && u ? `<div class="pe-ls" style="margin-top:4px;color:#bfe9d6">${label('underground.legend', {
+      layer: u.label, entities: Object.keys(u.entities || {}).join('، '),
+      depth_unit: u.depth_unit_label || u.depth_unit,
+    })}<br>${dictLine}</div>` : '';
     legend.innerHTML = `<div class="pe-lt">${active ? 'طبقة ' : ''}${meta ? meta.label : 'الرضا'} ${active ? '(' + Math.round(meta.weight * 100) + '% من الرضا)' : ''}</div>
       <div class="pe-ls">متوسط الخريطة: ${avg === null ? 'مش مقاسة' : n(avg, 1)}</div>
       <div class="pe-ramp"></div>
@@ -221,7 +239,7 @@
     const value = v.value === null || v.value === undefined ? 'مش مقاسة' : n(v.value, 1);
     const tag = v.assumed ? ' · مفترض' : '';
     const cov = v.coverage === null || v.coverage === undefined ? '' : ` · تغطية ${n(v.coverage, 0)}%`;
-    const where = isSubsurface(code) ? 'تحت السطح · ' : '';
+    const where = isSubsurface(code) ? label('underground.layer') + ' · ' : '';
     tip.textContent = `${where}${row.name_ar || code} (${code}) — ${label}: ${value}${tag}${cov}`;
     tip.style.display = 'block';
     tipCode = code;
@@ -298,6 +316,24 @@
     render();
   }
 
+  function termAtLevel(u, code, level) {
+    const terms = (u && u.dictionary && u.dictionary.terms) || [];
+    return terms.find(t => t.entity === code && t.level === level) || null;
+  }
+
+  function showTermTip(term) {
+    const u = LAYERS && LAYERS.underground;
+    if (!u) return;
+    const cov = (u.dictionary && u.dictionary.coverage) || { known: 0, deciphered: 0, terms: 0 };
+    tip.textContent = label('underground.term_tip', {
+      id: term.id, not_deciphered: u.not_deciphered, depth: term.depth,
+      known: n(cov.known, 1), deciphered: cov.deciphered, terms: cov.terms,
+    });
+    tip.style.display = 'block';
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => { tip.style.display = 'none'; }, 4000);
+  }
+
   function undergroundMarkup() {
     const u = LAYERS?.underground;
     if (!u || !u.entities) return '';
@@ -309,10 +345,17 @@
       const cols = (e.grid && e.grid.cols) || 1;
       const name = row && row.name_ar ? ` · ${row.name_ar}` : '';
       const levels = [...new Set(e.cubes.map(c => c.level))].sort((a, b) => a - b);
+      // A component is shown as the symbol it was drawn with, never as letters: no Arabic
+      // and no Latin name, because none of these terms has been deciphered.
+      const edge = -(cols / 2) * (UNDER.cube + UNDER.gap);   // the stack's left edge
       const depthLabels = levels.map(level => {
         const cy = UNDER.top + UNDER.half + level * (UNDER.half + UNDER.side + UNDER.gap);
-        const x = -(cols / 2) * (UNDER.cube + UNDER.gap) - 6;
-        return `<text class="pe-depth" x="${x.toFixed(1)}" y="${(cy + UNDER.half / 2).toFixed(1)}">−${level + 1}</text>`;
+        const term = termAtLevel(u, e.code, level + 1);
+        const mark = term ? `<g class="pe-symbol" data-term="${term.id}" transform="translate(${(edge - 15).toFixed(1)},${(cy - 6).toFixed(1)})">`
+          + `<title>${label('underground.term_title', { not_deciphered: u.not_deciphered, depth: term.depth })}</title>`
+          + `<path d="${term.symbol}" fill="none" stroke="#bfe9d6" stroke-width="1.6"/></g>` : '';
+        const depth = `<text class="pe-depth" x="${(edge - 19).toFixed(1)}" y="${(cy + UNDER.half / 2).toFixed(1)}">−${level + 1}</text>`;
+        return mark + depth;
       }).join('');
       out += `<g class="pe-under-entity" data-code="${e.code}" data-ax="${((f.x0 + f.x1) / 2).toFixed(2)}" data-ay="${f.y1.toFixed(2)}">`
         + `<text class="pe-ut" x="0" y="12">${e.code}${name} · ${u.label}</text>`
@@ -481,6 +524,15 @@
     svg.addEventListener('pointerup', endPointer);
     svg.addEventListener('pointercancel', endPointer);
   }
+
+  document.addEventListener('click', e => {
+    const sym = e.target.closest && e.target.closest('.pe-symbol');
+    if (!sym) return;
+    const u = LAYERS && LAYERS.underground;
+    const terms = (u && u.dictionary && u.dictionary.terms) || [];
+    const term = terms.find(t => t.id === sym.dataset.term);
+    if (term) showTermTip(term);
+  });
 
   bar.addEventListener('click', e => {
     const u = e.target.closest('[data-underground]');
