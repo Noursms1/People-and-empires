@@ -66,7 +66,8 @@ class PolicyFile(unittest.TestCase):
 
         self.assertEqual(play_game.load_meta(), {})
         self.assertIsNotNone(play_game.META_ERROR["message"])
-        self.assertIn("would not parse", play_game.META_ERROR["message"])
+        self.assertIn("ماقراش", play_game.META_ERROR["message"])
+        self.assertIn("play.meta.json.corrupt-", play_game.META_ERROR["message"])
         self.assertFalse(os.path.exists(self.path), "the broken file is still in the way")
         kept = self.corrupt_files()
         self.assertEqual(len(kept), 1, "the bytes were not kept")
@@ -96,7 +97,7 @@ class PolicyFile(unittest.TestCase):
 
         state = play_game.game_state()
         self.assertIsNotNone(state["policy_error"])
-        self.assertIn("would not parse", state["policy_error"])
+        self.assertIn("ماقراش", state["policy_error"])
 
 
 if __name__ == "__main__":

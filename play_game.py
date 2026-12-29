@@ -82,13 +82,17 @@ def load_meta():
         try:
             os.replace(SIDE_PATH, keep)
             META_ERROR["quarantined"] = keep
-            detail = "the policy file would not parse (%s); it was moved to %s" % (exc, keep)
+            line = "the policy file would not parse (%s); it was moved to %s" % (exc, keep)
+            player = ("ملف السياسات ماقراش (%s). اتنسخ في %s، واللعبة بدأت من غير سياسات."
+                      % (exc, os.path.basename(keep)))
         except OSError as move_exc:
             META_ERROR["quarantined"] = None
-            detail = ("the policy file would not parse (%s) and could not be moved aside (%s); "
-                      "it is still at %s" % (exc, move_exc, SIDE_PATH))
-        META_ERROR["message"] = detail
-        sys.stdout.write("[play] %s. Starting with no policies.\n" % detail)
+            line = ("the policy file would not parse (%s) and could not be moved aside (%s); "
+                    "it is still at %s" % (exc, move_exc, SIDE_PATH))
+            player = ("ملف السياسات ماقراش (%s)، وماقدرناش ننقله (%s). هو لسه في %s، واللعبة "
+                      "بدأت من غير سياسات." % (exc, move_exc, os.path.basename(SIDE_PATH)))
+        META_ERROR["message"] = player
+        sys.stdout.write("[play] %s. Starting with no policies.\n" % line)
         return {}
     META_ERROR["message"] = None
     META_ERROR["quarantined"] = None

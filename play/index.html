@@ -8,10 +8,13 @@
     html,body{margin:0;width:100%;height:100%;background:#08101d;overflow:hidden}
     #map{position:fixed;inset:0}
     svg{width:100vw;height:100vh;display:block;background:#0a1426}
+    #policy-banner{position:fixed;top:0;inset-inline:0;z-index:10;margin:0;padding:10px 14px;background:#7a1f1f;color:#fff;font:14px/1.6 system-ui,sans-serif;text-align:start}
+    #policy-banner[hidden]{display:none}
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <p id="policy-banner" role="alert" dir="auto" hidden></p>
 <script>
 let STATE = null;
 function fmt(n,d=1){ if(n===null||n===undefined||Number.isNaN(n)) return '-'; return Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}); }
@@ -78,8 +81,21 @@ function updateDimensions(){
   g.innerHTML = out;
 }
 window.addEventListener('resize', ()=>{ if(window.__Z!==undefined) updateDimensions(); });
+function showPolicyError(message){
+  // A policy file that would not parse is the player's to know about, so the banner
+  // stays up for as long as the state carries the error. There is no close button:
+  // the error is not dismissed by a click, it clears when a readable policy file is
+  // loaded and the state stops carrying it. The text is data, never markup.
+  const banner = document.getElementById('policy-banner');
+  if(!banner) return;
+  if(!message){ banner.hidden = true; banner.textContent = ''; return; }
+  banner.textContent = message;
+  banner.hidden = false;
+}
+
 function render(){
   if(!STATE) return;
+  showPolicyError(STATE.policy_error);
   const m = bubbleChart(STATE.countries, STATE.player);
   const map = document.getElementById('map');
   map.innerHTML = `<svg id="svgmap" viewBox="0 0 ${m.w} ${m.h}" xmlns="http://www.w3.org/2000/svg" style="cursor:grab">
