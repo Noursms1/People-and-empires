@@ -1,0 +1,315 @@
+{
+ "schema": "pe.state/1",
+ "provenance": "demo",
+ "tick": 0,
+ "turn": 1,
+ "world_seed": 3061947517,
+ "banner": {
+  "show": true,
+  "text": "تجريبي، مش حالة مقررة. كل قيمة في الملف ده مكتوب مصدرها.",
+  "because": "provenance is 'demo'"
+ },
+ "provinces": [
+  {
+   "id": "EGY-SHAMAL",
+   "name": "Shamal Sina'",
+   "owner": "enemy",
+   "lon": 33.3671,
+   "lat": 30.8764
+  },
+  {
+   "id": "EGY-ASWAN",
+   "name": "Aswan",
+   "owner": "enemy",
+   "lon": 32.5048,
+   "lat": 23.2539
+  },
+  {
+   "id": "EGY-ALBAHR",
+   "name": "Al Bahr al Ahmar",
+   "owner": "enemy",
+   "lon": 33.5309,
+   "lat": 25.3455
+  },
+  {
+   "id": "EGY-MATRUH",
+   "name": "Matruh",
+   "owner": "neutral",
+   "lon": 26.7681,
+   "lat": 30.7831
+  },
+  {
+   "id": "EGY-ALWADI",
+   "name": "Al Wadi at Jadid",
+   "owner": "neutral",
+   "lon": 30.8949,
+   "lat": 23.8457
+  },
+  {
+   "id": "EGY-ASSUWA",
+   "name": "As Suways",
+   "owner": "enemy",
+   "lon": 32.4823,
+   "lat": 29.7868
+  },
+  {
+   "id": "EGY-JANUBS",
+   "name": "Janub Sina'",
+   "owner": "enemy",
+   "lon": 33.8795,
+   "lat": 28.6958
+  },
+  {
+   "id": "EGY-BURSAI",
+   "name": "Bur Sa`id",
+   "owner": "player",
+   "lon": 32.3598,
+   "lat": 31.1994
+  },
+  {
+   "id": "EGY-ADDAQA",
+   "name": "Ad Daqahliyah",
+   "owner": "player",
+   "lon": 31.6047,
+   "lat": 31.1119
+  },
+  {
+   "id": "EGY-ASHSHA",
+   "name": "Ash Sharqiyah",
+   "owner": "player",
+   "lon": 31.7882,
+   "lat": 30.8355
+  },
+  {
+   "id": "EGY-ALISMA",
+   "name": "Al Isma`iliyah",
+   "owner": "enemy",
+   "lon": 32.1733,
+   "lat": 30.6273
+  },
+  {
+   "id": "EGY-DUMYAT",
+   "name": "Dumyat",
+   "owner": "player",
+   "lon": 31.7923,
+   "lat": 31.3778
+  },
+  {
+   "id": "EGY-KAFRAS",
+   "name": "Kafr ash Shaykh",
+   "owner": "player",
+   "lon": 30.8413,
+   "lat": 31.3213
+  },
+  {
+   "id": "EGY-ALBUHA",
+   "name": "Al Buhayrah",
+   "owner": "player",
+   "lon": 30.434,
+   "lat": 31.0255
+  },
+  {
+   "id": "EGY-ALISKA",
+   "name": "Al Iskandariyah",
+   "owner": "player",
+   "lon": 29.8994,
+   "lat": 31.0667
+  },
+  {
+   "id": "EGY-ALQAHI",
+   "name": "Al Qahirah",
+   "owner": "player",
+   "lon": 31.4236,
+   "lat": 30.0697
+  },
+  {
+   "id": "EGY-ALJIZA",
+   "name": "Al Jizah",
+   "owner": "neutral",
+   "lon": 30.7119,
+   "lat": 29.5714
+  },
+  {
+   "id": "EGY-ALMINY",
+   "name": "Al Minya",
+   "owner": "neutral",
+   "lon": 30.4911,
+   "lat": 28.0145
+  },
+  {
+   "id": "EGY-ALFAYY",
+   "name": "Al Fayyum",
+   "owner": "neutral",
+   "lon": 30.7232,
+   "lat": 29.3446
+  },
+  {
+   "id": "EGY-BANISU",
+   "name": "Bani Suwayf",
+   "owner": "neutral",
+   "lon": 30.9525,
+   "lat": 29.1288
+  },
+  {
+   "id": "EGY-ALMINU",
+   "name": "Al Minufiyah",
+   "owner": "player",
+   "lon": 31.0251,
+   "lat": 30.469
+  },
+  {
+   "id": "EGY-ALQALY",
+   "name": "Al Qalyubiyah",
+   "owner": "player",
+   "lon": 31.2377,
+   "lat": 30.3583
+  },
+  {
+   "id": "EGY-ALGHAR",
+   "name": "Al Gharbiyah",
+   "owner": "player",
+   "lon": 31.0567,
+   "lat": 30.8692
+  },
+  {
+   "id": "EGY-SUHAJ",
+   "name": "Suhaj",
+   "owner": "neutral",
+   "lon": 31.8577,
+   "lat": 26.5207
+  },
+  {
+   "id": "EGY-QINA",
+   "name": "Qina",
+   "owner": "enemy",
+   "lon": 32.5385,
+   "lat": 25.8575
+  },
+  {
+   "id": "EGY-ASYUT",
+   "name": "Asyut",
+   "owner": "neutral",
+   "lon": 31.1707,
+   "lat": 27.2175
+  },
+  {
+   "id": "EGY-LUXOR",
+   "name": "Luxor",
+   "owner": "enemy",
+   "lon": 32.6511,
+   "lat": 25.706
+  }
+ ],
+ "units": [
+  {
+   "id": "u-0001",
+   "kind": "armour",
+   "owner": "player",
+   "province": "EGY-ALISKA",
+   "lon": 29.8994,
+   "lat": 31.0667,
+   "count": 12
+  },
+  {
+   "id": "u-0002",
+   "kind": "armour",
+   "owner": "player",
+   "province": "EGY-BURSAI",
+   "lon": 32.3598,
+   "lat": 31.1994,
+   "count": 5
+  },
+  {
+   "id": "u-0003",
+   "kind": "armour",
+   "owner": "player",
+   "province": "EGY-ALQAHI",
+   "lon": 31.4236,
+   "lat": 30.0697,
+   "count": 3
+  },
+  {
+   "id": "u-0004",
+   "kind": "naval",
+   "owner": "player",
+   "province": "EGY-ALISKA",
+   "lon": 29.8994,
+   "lat": 31.0667
+  },
+  {
+   "id": "u-0005",
+   "kind": "armour",
+   "owner": "enemy",
+   "province": "EGY-ALISMA",
+   "lon": 32.1733,
+   "lat": 30.6273,
+   "count": 8
+  },
+  {
+   "id": "u-0006",
+   "kind": "air",
+   "owner": "enemy",
+   "province": "EGY-ASSUWA",
+   "lon": 32.4823,
+   "lat": 29.7868,
+   "count": 6
+  }
+ ],
+ "buildings": [
+  {
+   "id": "b-0001",
+   "kind": "capital",
+   "owner": "player",
+   "province": "EGY-ALQAHI",
+   "lon": 31.4236,
+   "lat": 30.0697
+  }
+ ],
+ "creatures": [
+  {
+   "id": "c-0001",
+   "kind": "creature",
+   "province": "EGY-ASWAN",
+   "lon": 32.5048,
+   "lat": 23.2539
+  }
+ ],
+ "values": {
+  "provenance": "this file, tools/demo_state.py: the state is a demo fixture, not a decided state",
+  "tick": "demo fixture: 0, nothing has been simulated",
+  "turn": "demo fixture: 1",
+  "world_seed": "demo fixture: 3061947517, the seed the room card in the build showed",
+  "provinces[].name": "Natural Earth 1:10m admin-1, public domain (geometry/provinces.geojson)",
+  "provinces[].owner": "demo fixture: lon < 32.35 and lat > 29.6 = player, lon >= 32.35 = enemy, else neutral",
+  "units[].lon / units[].lat": "Natural Earth admin-1 centroid of the unit's province",
+  "units[].count": "demo fixture, not a rule from the design record",
+  "units[].owner": "demo fixture; a province holding a unit takes that unit's owner so the demo stays coherent",
+  "units[].kind": "demo fixture, chosen to show all three icons",
+  "buildings[]": "demo fixture: one capital at the capital province centroid",
+  "creatures[]": "demo fixture: one creature at Aswan's centroid",
+  "banner": "this file: the banner text is part of the state, the page shows it verbatim"
+ },
+ "undecided": [
+  {
+   "value": "population per province",
+   "why": "no population formula or starting figures are decided"
+  },
+  {
+   "value": "unit combat and movement values",
+   "why": "no unit rules are decided in the design record yet"
+  },
+  {
+   "value": "climate constants",
+   "why": "tick zero refuses until the constants exist"
+  },
+  {
+   "value": "turn length and tick cadence",
+   "why": "declared provisional, not decided"
+  },
+  {
+   "value": "who owns what at tick zero",
+   "why": "the starting ownership is a design decision, not a default"
+  }
+ ],
+ "written_by": "tools/demo_state.py (engine side); the page never writes this file"
+}
