@@ -44,6 +44,13 @@
     #pe-search{width:100%;box-sizing:border-box;background:#0e1e34;color:var(--pe-ink);border:1px solid var(--pe-line);border-radius:8px;padding:8px 10px;font:inherit}
     #pe-env{font-size:10px;color:var(--pe-mut);padding:2px 10px 6px;border-top:1px solid #16243d;direction:ltr;text-align:right}
     .pe-note{color:var(--pe-warn);font-size:11px;margin-top:8px}
+    .pe-llist{display:flex;flex-direction:column;gap:3px}
+    .pe-ll{display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--pe-line);border-radius:7px;background:#0e1e34;font-size:12px}
+    .pe-ll .k{flex:1;color:var(--pe-mut)}
+    .pe-ll .k small{color:#6f89aa;font-size:10px;margin-left:4px;direction:ltr;unicode-bidi:isolate}
+    .pe-ll .v{font-weight:600;direction:ltr;unicode-bidi:isolate}
+    .pe-ll .v.pe-u{font-weight:400;color:var(--pe-mut);direction:rtl;unicode-bidi:isolate}
+    .pe-ll .a{color:var(--pe-warn);font-size:10px}
   `;
   const st = document.createElement('style');
   st.textContent = css;
@@ -148,6 +155,20 @@
       <div class="pe-bar"><i style="width:${k}%;background:#3ddc97"></i><i style="width:${a}%;background:#ffcc66"></i><i style="width:${m}%;background:#6b7a90"></i></div>
       <div class="pe-legend"><span>\u0645\u0639\u0631\u0648\u0641 <b>${n(k, 1)}%</b></span><span>\u0645\u0641\u062a\u0631\u0636 <b>${n(a, 1)}%</b></span><span>\u0646\u0627\u0642\u0635 <b>${n(m, 1)}%</b></span></div>`;
   }
+  function lifeLayers(c) {
+    const L = window.PE_LAYERS;
+    if (!c || !L || !L.components || !L.countries?.[c.code]) return '';
+    const info = L.countries[c.code];
+    return `<div class="pe-sub">طبقات الحياة السبع (أوزان ${esc(L.version)})</div>
+      <div class="pe-llist">${L.components.map(comp => {
+        const v = info.parts[comp.key];
+        const missing = v === null || v === undefined;
+        const assumed = info.assumed.includes(comp.key);
+        return `<div class="pe-ll"><span class="k">${esc(comp.label)}<small>${Math.round(comp.weight * 100)}%</small></span>
+          <span class="v ${missing ? 'pe-u' : ''}">${missing ? 'مش مقاسة' : n(v, 1)}</span>
+          ${assumed ? '<span class="a">مفترض</span>' : ''}</div>`;
+      }).join('')}</div>`;
+  }
   function countryCards(c) {
     if (!c) return '<div class="pe-sub">لا توجد دولة.</div>';
     return `<div class="pe-h">${esc(c.name_ar)} <span style="color:var(--pe-mut);font-size:12px" dir="ltr">${esc(c.code)}</span>
@@ -163,7 +184,7 @@
         ${stat('الاستقرار', n(c.stab, 1))}
         ${stat('المعارضة', n(c.opp, 1))}
         ${stat('حقول ناقصة', n(c.unknown_count, 0))}
-      </div>${coverage(c)}`;
+      </div>${coverage(c)}${lifeLayers(c)}`;
   }
   function policies(c) {
     if (!c) return '';
@@ -219,6 +240,7 @@
     STATE = data;
     render();
   }
+  window.peRender = render;
   async function act(path, payload) {
     if (busy) return;
     busy = true;
@@ -251,9 +273,17 @@
     sheet.querySelector('#pe-toggle').textContent = 'إخفاء ▾';
     render();
   });
+  function inspect(code) {
+    inspected = code;
+    tab = 'country';
+    sheet.classList.remove('pe-collapsed');
+    sheet.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('pe-on', b.dataset.tab === 'country'));
+    render();
+  }
+  window.peInspect = inspect;
   body.addEventListener('click', (e) => {
     const row = e.target.closest('[data-inspect]');
-    if (row) { inspected = row.dataset.inspect; tab = 'country'; sheet.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('pe-on', b.dataset.tab === 'country')); render(); }
+    if (row) inspect(row.dataset.inspect);
   });
   body.addEventListener('input', (e) => {
     if (e.target.id === 'pe-search') { const p = e.target.selectionStart; render(); const s = document.querySelector('#pe-search'); if (s) { s.focus(); s.setSelectionRange(p, p); } return; }
@@ -291,13 +321,7 @@
       const d = (cla - lat) ** 2 + (clo - lon) ** 2;
       if (d < bd) { bd = d; best = code; }
     }
-    if (best) {
-      inspected = best;
-      tab = 'country';
-      sheet.classList.remove('pe-collapsed');
-      sheet.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('pe-on', b.dataset.tab === 'country'));
-      render();
-    }
+    if (best) inspect(best);
   });
 
   call('/api/state').then(setState).catch(() => {});

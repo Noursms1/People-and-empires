@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from engine import formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
+from engine import derive as derive_mod, formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
 
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
@@ -200,6 +200,48 @@ def game_state():
     }
 
 
+LAYER_LABELS = {
+    "food": "الأكل",
+    "jobs": "الشغل",
+    "security": "الأمن",
+    "services": "الخدمات",
+    "corruption": "الفساد",
+    "tax": "الضرائب",
+    "freedoms": "الحريات",
+}
+
+
+def layers_state():
+    """The seven satisfaction layers, from the equations the engine actually runs.
+
+    Weights come from the archived values file; component scores come from
+    Country.scores(), the same derive.satisfaction_scores path the tick uses.
+    An unmeasured component stays None: the UI says "not measured", never zero.
+    """
+    ensure_game()
+    f = GAME["formulas"]
+    weights = derive_mod.weights(f)
+    components = [
+        {"key": k, "label": LAYER_LABELS[k], "weight": weights[k]}
+        for k in derive_mod.COMPONENTS
+    ]
+    countries = {}
+    for c in GAME["world"]["countries"]:
+        parts, score, missing = c.scores()
+        countries[c.code] = {
+            "parts": parts,
+            "sat": score,
+            "assumed": list(c.sat_assumed_inputs),
+            "missing": missing,
+            "coverage": c.sat_coverage,
+        }
+    return {
+        "version": value_mod.resolve()["values"]["version"],
+        "components": components,
+        "countries": countries,
+    }
+
+
 def set_policy(code, patch):
     for c in GAME["world"]["countries"]:
         if c.code != code:
@@ -216,6 +258,7 @@ def set_policy(code, patch):
 
 
 PANEL_TAG = b'<script src="/panel.js"></script>'
+MAP_TAG = b'<script src="/map.js"></script>'
 PANEL_MISSING_NOTICE = (
     '<div id="pe-panel-missing" role="alert" dir="rtl" style="position:fixed;bottom:0;left:0;'
     'right:0;z-index:30;background:#5a1f1f;color:#ffe8e8;font:13px/1.4 system-ui,sans-serif;'
@@ -234,7 +277,7 @@ def attach_panel(html):
     if PANEL_TAG in html:
         return html, True
     if b"</body>" in html:
-        return html.replace(b"</body>", PANEL_TAG + b"</body>", 1), True
+        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + b"</body>", 1), True
     notice = PANEL_MISSING_NOTICE.encode("utf-8")
     if b"</html>" in html:
         return html.replace(b"</html>", notice + b"</html>", 1), False
@@ -282,6 +325,10 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(404, {"error": "not found"})
                 else:
                     self._json(200, row)
+            return
+        if path == "/api/layers":
+            with LOCK:
+                self._json(200, layers_state())
             return
         if path == "/api/env":
             self._json(200, {
