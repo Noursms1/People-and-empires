@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -141,6 +142,7 @@ def country_row_fast(c):
     names = name_cache().get(c.code, {"name_ar": c.code, "name_en": c.code})
     return {
         "code": c.code,
+        "entity": getattr(c, "entity", "state"),
         "name_ar": names["name_ar"],
         "name_en": names["name_en"],
         "tier": c.tier,
@@ -217,6 +219,9 @@ def layers_state():
     Weights come from the archived values file; component scores come from
     Country.scores(), the same derive.satisfaction_scores path the tick uses.
     An unmeasured component stays None: the UI says "not measured", never zero.
+
+    The entity split travels with the data: each row carries its entity type, and the
+    two denominators are counted here once so no view has to count them again.
     """
     ensure_game()
     f = GAME["formulas"]
@@ -229,16 +234,100 @@ def layers_state():
     for c in GAME["world"]["countries"]:
         parts, score, missing = c.scores()
         countries[c.code] = {
+            "entity": getattr(c, "entity", "state"),
             "parts": parts,
             "sat": score,
             "assumed": list(c.sat_assumed_inputs),
+            "assumed_weight": c.sat_assumed,
             "missing": missing,
+            "missing_weight": c.sat_missing_weight,
             "coverage": c.sat_coverage,
         }
+    subsurface = sorted(code for code, row in countries.items() if row["entity"] == "subsurface")
+    surface = sorted(code for code, row in countries.items() if row["entity"] == "state")
     return {
         "version": value_mod.resolve()["values"]["version"],
         "components": components,
         "countries": countries,
+        "entity_counts": {"state": len(surface), "subsurface": len(subsurface),
+                          "total": len(countries)},
+        "surface_count": len(surface),
+        "subsurface_count": len(subsurface),
+        "surface_codes": surface,
+        "subsurface_codes": subsurface,
+        "surface_border_codes": surface_border_codes(subsurface),
+        "underground": underground_state(subsurface),
+    }
+
+
+BORDERS_PATH = os.path.join(PLAY_DIR, "borders.json")
+_BORDERS = None
+
+# The underground layer is a view, not a measurement: the repo holds no depth data, so
+# the number of cubes and their spacing are chosen for legibility and declared as such.
+UNDERGROUND_GRID = {"cols": 4, "depth_levels": 3}
+UNDERGROUND_GRID_WHY = ("display only: the repo holds no depth data, so the number of "
+                        "cubes and their spacing are chosen for legibility, not measured")
+
+
+def borders():
+    """The geometry file the map draws, read once."""
+    global _BORDERS
+    if _BORDERS is None:
+        with open(BORDERS_PATH, "r", encoding="utf-8") as f:
+            _BORDERS = json.load(f)
+    return _BORDERS
+
+
+def surface_border_codes(subsurface_codes):
+    """The codes the surface layer draws: every ring in the geometry file except the
+
+    subsurface entities. The geometry file is kept as it is; the exclusion happens here,
+    once, so the surface path is decided in one place and can be counted in a test.
+    """
+    skip = set(subsurface_codes)
+    return sorted(code for code in borders() if code not in skip)
+
+
+def path_bbox(d):
+    """The bounding box of a ring, in the map's viewBox units."""
+    pairs = re.findall(r"[ML]\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)", d or "")
+    if not pairs:
+        return None
+    xs = [float(a) for a, _ in pairs]
+    ys = [float(b) for _, b in pairs]
+    return {"x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys)}
+
+
+def underground_state(subsurface_codes):
+    """The underground view layer: cubes under the region, not one of the seven.
+
+    Nothing in it is measured. The footprint is the bounding box of the region's ring in
+    play/borders.json, the depth is a display level (negative: below the surface), and
+    the grid is chosen for legibility. The layer is off until it is toggled on.
+    """
+    geo = borders()
+    entities = {}
+    for code in subsurface_codes:
+        box = path_bbox(geo.get(code))
+        cubes = []
+        if box:
+            for level in range(UNDERGROUND_GRID["depth_levels"]):
+                for col in range(UNDERGROUND_GRID["cols"]):
+                    cubes.append({"col": col, "level": level, "depth": -(level + 1)})
+        entities[code] = {
+            "code": code,
+            "footprint": dict(box or {}, kind="bounding box of the region's ring in play/borders.json"),
+            "grid": dict(UNDERGROUND_GRID, why=UNDERGROUND_GRID_WHY),
+            "cubes": cubes,
+        }
+    return {
+        "key": "underground",
+        "label": "\u062a\u062d\u062a \u0627\u0644\u0633\u0637\u062d",
+        "visible_by_default": False,
+        "is_satisfaction_layer": False,
+        "depth_unit": "display level below the surface, not a measurement",
+        "entities": entities,
     }
 
 

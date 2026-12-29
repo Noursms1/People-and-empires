@@ -12,7 +12,7 @@
   const W = 1920, H = 960;
   const css = `
     #dimensions{display:none}
-    #pe-map-layers{position:fixed;top:46px;left:0;right:0;z-index:18;display:flex;align-items:flex-start;justify-content:center;gap:5px;padding:6px 8px;background:rgba(8,16,29,.78);border-bottom:1px solid #243b5c;box-sizing:border-box}
+    #pe-map-layers{position:fixed;top:46px;left:0;right:0;z-index:18;display:flex;align-items:flex-start;justify-content:center;gap:5px;row-gap:2px;flex-wrap:wrap;padding:6px 8px;background:rgba(8,16,29,.78);border-bottom:1px solid #243b5c;box-sizing:border-box}
     .pe-layer{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px;background:none;border:0;color:#93aac8;font:10px/1.2 system-ui,Tahoma,Arial,sans-serif;cursor:pointer;padding:2px}
     .pe-layer.pe-on{color:#e8f1ff}
     .pe-layer .pe-cube{width:26px;height:26px;box-sizing:border-box;border:2px solid #3b567b;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#0e1e34}
@@ -32,6 +32,20 @@
     .pe-label{font-family:system-ui,Tahoma,Arial,sans-serif;fill:#e8f1ff;paint-order:stroke;stroke:rgba(8,16,29,.9);text-anchor:middle;pointer-events:none;font-weight:600}
     .pe-country{transition:fill-opacity .12s ease}
     .pe-country:hover{fill-opacity:1;stroke:#a9d4ff}
+    #pe-map-layers .pe-sep{width:1px;align-self:stretch;background:#243b5c;margin:0 4px;order:99}
+    .pe-layer.pe-under{order:100}
+    .pe-layer.pe-under .pe-cube{border-style:dashed;border-color:#4a7a63;background:#0b1a24}
+    .pe-layer.pe-under .pe-cube i{background:repeating-linear-gradient(180deg,#5fd6a8,#5fd6a8 3px,#2f6d5b 3px,#2f6d5b 6px)}
+    @media (max-width:560px){
+      .pe-layer{min-width:32px;gap:1px;padding:1px}
+      .pe-layer .pe-cube{width:22px;height:22px}
+      .pe-layer span{font-size:9px}
+      .pe-layer .pe-cube i{width:12px;height:12px}
+    }
+    .pe-layer.pe-under.pe-on .pe-cube{border-color:#5fd6a8;box-shadow:0 0 0 2px rgba(95,214,168,.22)}
+    .pe-under-entity text{font-family:system-ui,Tahoma,Arial,sans-serif;font-weight:600;paint-order:stroke;stroke:rgba(8,16,29,.85)}
+    .pe-under-entity .pe-ut{fill:#bfe9d6;font-size:11px;text-anchor:middle}
+    .pe-under-entity .pe-depth{fill:#7fc0ff;font-size:9px;text-anchor:end;direction:ltr;unicode-bidi:isolate}
   `;
   const st = document.createElement('style');
   st.textContent = css;
@@ -59,6 +73,9 @@
   let LAYERS = null;      // /api/layers payload
   let layersTick = null;  // tick the payload was read at
   let active = null;      // null = composite satisfaction, else component key
+  // The underground layer is a view, not one of the seven, and it starts closed.
+  // Opening the page with #underground starts it open, so a link can show it.
+  let underground = /underground/i.test(location.hash);
   let tipTimer = null;
   let tipCode = null;
 
@@ -78,6 +95,19 @@
   function observed(countries, code) {
     return (countries || []).find(c => c.code === code) || null;
   }
+  function isSubsurface(code) {
+    const row = observed(STATE?.countries, code);
+    if (row) return row.entity === 'subsurface';
+    return (LAYERS?.subsurface_codes || []).includes(code);
+  }
+  // The surface layer draws exactly the codes the server names: every ring in
+  // play/borders.json except the subsurface entities. Deciding it there is what makes
+  // the surface path countable (239 = 194 catalogue states + 45 regions outside the
+  // catalogue) instead of a number the script happens to produce.
+  function surfaceBorderCodes() {
+    if (LAYERS?.surface_border_codes) return LAYERS.surface_border_codes;
+    return Object.keys(BORDERS || {}).filter(code => !isSubsurface(code));
+  }
   function valueFor(code) {
     const row = observed(STATE?.countries, code);
     if (!row) return { value: null, assumed: false, coverage: null };
@@ -92,7 +122,7 @@
     return { key: 'sat', label: 'الرضا المركّب', weight: 1 };
   }
   function meanScore() {
-    const codes = Object.keys(BORDERS || {});
+    const codes = surfaceBorderCodes();
     let sum = 0, count = 0;
     for (const code of codes) {
       const v = valueFor(code).value;
@@ -104,6 +134,13 @@
   function renderBar() {
     if (!LAYERS?.components) return;
     const comps = LAYERS.components;
+    const u = LAYERS.underground;
+    const underBtn = u ? `<span class="pe-sep" aria-hidden="true"></span>
+      <button class="pe-layer pe-under${underground ? ' pe-on' : ''}" data-underground="1"
+        aria-pressed="${underground ? 'true' : 'false'}" title="${u.label} — ${u.depth_unit}">
+        <span class="pe-cube"><i></i></span>
+        <span>${u.label}</span><span class="pe-w">عرض</span>
+      </button>` : '';
     bar.innerHTML = comps.map(c => {
       const vals = Object.values(LAYERS.countries || {}).map(x => x.parts[c.key]).filter(v => v !== null && v !== undefined);
       const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
@@ -112,15 +149,28 @@
         <span class="pe-cube"><i style="background:${scoreColor(avg)}"></i></span>
         <span>${c.label}</span><span class="pe-w">${Math.round(c.weight * 100)}%</span>
       </button>`;
-    }).join('');
+    }).join('') + underBtn;
+    placeBar();
   }
+  // The layer bar sits under the top panel, and the legend under the bar: at 390px the
+  // panel wraps to two rows and the eight layer buttons wrap too, so fixed offsets collide.
+  function placeBar() {
+    const top = document.getElementById('pe-top');
+    if (top) bar.style.top = (top.getBoundingClientRect().bottom + 2) + 'px';
+    legend.style.top = (bar.getBoundingClientRect().bottom + 6) + 'px';
+    tip.style.top = (legend.getBoundingClientRect().bottom + 6) + 'px';
+  }
+  window.addEventListener('resize', () => placeBar());
   function renderLegend() {
     const meta = activeMeta();
     const avg = meanScore();
+    const u = LAYERS?.underground;
+    const underLine = underground && u ? `<div class="pe-ls" style="margin-top:4px;color:#bfe9d6">طبقة ${u.label}: ${Object.keys(u.entities || {}).join('، ')} — مكعبات تحت الأرض، العمق ${u.depth_unit}.</div>` : '';
     legend.innerHTML = `<div class="pe-lt">${active ? 'طبقة ' : ''}${meta ? meta.label : 'الرضا'} ${active ? '(' + Math.round(meta.weight * 100) + '% من الرضا)' : ''}</div>
       <div class="pe-ls">متوسط الخريطة: ${avg === null ? 'مش مقاسة' : n(avg, 1)}</div>
       <div class="pe-ramp"></div>
       <div class="pe-keys"><span>0</span><span>100</span><span><i class="pe-swatch"></i>مش مقاسة</span></div>
+      ${underLine}
       ${active ? '<button data-layer="sat">العودة للرضا المركّب</button>' : ''}`;
   }
 
@@ -136,6 +186,12 @@
     g.setAttribute('stroke-width', (2.6 / screen).toFixed(3));
     g.querySelectorAll('.pe-code').forEach(el => { el.style.display = screen >= 1.5 ? '' : 'none'; });
     g.querySelectorAll('.pe-name').forEach(el => { el.style.display = screen >= 3.0 ? '' : 'none'; });
+    // The underground cubes keep a constant screen size: they are drawn in screen units
+    // inside a group that undoes the map scale, so a 13px cube is 13px at every zoom.
+    const k = screen > 0 ? 1 / screen : 1;
+    svg.querySelectorAll('.pe-under-entity').forEach(el => {
+      el.setAttribute('transform', `translate(${el.dataset.ax} ${el.dataset.ay}) scale(${k.toFixed(4)})`);
+    });
     window.__Z = Z;
   }
   // index.html's wheel, drag, double-click and resize handlers all call the
@@ -165,11 +221,106 @@
     const value = v.value === null || v.value === undefined ? 'مش مقاسة' : n(v.value, 1);
     const tag = v.assumed ? ' · مفترض' : '';
     const cov = v.coverage === null || v.coverage === undefined ? '' : ` · تغطية ${n(v.coverage, 0)}%`;
-    tip.textContent = `${row.name_ar || code} (${code}) — ${label}: ${value}${tag}${cov}`;
+    const where = isSubsurface(code) ? 'تحت السطح · ' : '';
+    tip.textContent = `${where}${row.name_ar || code} (${code}) — ${label}: ${value}${tag}${cov}`;
     tip.style.display = 'block';
     tipCode = code;
     clearTimeout(tipTimer);
     tipTimer = setTimeout(() => { tip.style.display = 'none'; tipCode = null; }, 3500);
+  }
+
+  // --- the underground layer -----------------------------------------
+  // Cubes under the region. Nothing here is measured: the footprint is the bounding box
+  // of the region's ring in play/borders.json, the depth is a display level that the
+  // server declares, and the grid is chosen for legibility.
+  const UNDER = { cube: 13, half: 7.15, side: 7.8, gap: 2.6, top: 26, shift: 5.5 };
+  const UNDER_SHADE = [
+    ['#5fd6a8', '#2f7f66', '#256353'],
+    ['#49b58c', '#256b56', '#1b5245'],
+    ['#37956f', '#1c5545', '#154237'],
+  ];
+
+  function cubeFaces(c, cols) {
+    const w = UNDER.cube, h = UNDER.half, v = UNDER.side;
+    const cx = (c.col - (cols - 1) / 2) * (w + UNDER.gap) + c.level * UNDER.shift;
+    const cy = UNDER.top + h + c.level * (h + v + UNDER.gap);
+    const shade = UNDER_SHADE[Math.min(c.level, UNDER_SHADE.length - 1)];
+    return `<path d="M${cx.toFixed(1)} ${(cy - h).toFixed(1)}L${(cx + w / 2).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + h).toFixed(1)}L${(cx - w / 2).toFixed(1)} ${cy.toFixed(1)}Z" fill="${shade[0]}"/>`
+      + `<path d="M${(cx - w / 2).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + h).toFixed(1)}L${cx.toFixed(1)} ${(cy + h + v).toFixed(1)}L${(cx - w / 2).toFixed(1)} ${(cy + v).toFixed(1)}Z" fill="${shade[1]}"/>`
+      + `<path d="M${(cx + w / 2).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + h).toFixed(1)}L${cx.toFixed(1)} ${(cy + h + v).toFixed(1)}L${(cx + w / 2).toFixed(1)} ${(cy + v).toFixed(1)}Z" fill="${shade[2]}"/>`;
+  }
+
+  function footprintMarkup() {
+    const u = LAYERS?.underground;
+    if (!u || !u.entities) return '';
+    let out = '';
+    for (const e of Object.values(u.entities)) {
+      const d = (BORDERS || {})[e.code];
+      if (!d) continue;
+      out += `<path class="pe-under-footprint" data-code="${e.code}" d="${d}" fill="none" stroke="#5fd6a8" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+    }
+    return out;
+  }
+
+  // Opening the layer brings its region into view and moves the panel out of the way;
+  // closing it puts the map back where it was. A layer nobody can see is not a layer.
+  function focusUnderground() {
+    const u = LAYERS?.underground;
+    if (!u || !u.entities) return;
+    const e = Object.values(u.entities)[0];
+    const f = e && e.footprint;
+    if (!f || f.x0 === undefined) return;
+    const cx = (f.x0 + f.x1) / 2, cy = (f.y0 + f.y1) / 2;
+    const span = Math.max(1, f.x1 - f.x0);
+    Z.scale = clamp((W / 7) / span, 4, 60);
+    Z.x = W / 2 - cx * Z.scale;
+    Z.y = H / 2 - cy * Z.scale;
+  }
+
+  let zBefore = null;
+  function openUnderground() {
+    const sheet = document.getElementById('pe-sheet');
+    if (sheet && !sheet.classList.contains('pe-collapsed')) {
+      const t = document.getElementById('pe-toggle');
+      if (t) t.click();                      // the panel's own collapse, not a second copy
+    }
+    zBefore = { scale: Z.scale, x: Z.x, y: Z.y };
+    focusUnderground();
+  }
+  function toggleUnderground() {
+    underground = !underground;
+    if (underground) {
+      openUnderground();
+    } else if (zBefore) {
+      Z.scale = zBefore.scale; Z.x = zBefore.x; Z.y = zBefore.y;
+      zBefore = null;
+    }
+    render();
+  }
+
+  function undergroundMarkup() {
+    const u = LAYERS?.underground;
+    if (!u || !u.entities) return '';
+    let out = '';
+    for (const e of Object.values(u.entities)) {
+      const f = e.footprint || {};
+      if (f.x0 === undefined || !e.cubes || !e.cubes.length) continue;
+      const row = observed(STATE?.countries, e.code);
+      const cols = (e.grid && e.grid.cols) || 1;
+      const name = row && row.name_ar ? ` · ${row.name_ar}` : '';
+      const levels = [...new Set(e.cubes.map(c => c.level))].sort((a, b) => a - b);
+      const depthLabels = levels.map(level => {
+        const cy = UNDER.top + UNDER.half + level * (UNDER.half + UNDER.side + UNDER.gap);
+        const x = -(cols / 2) * (UNDER.cube + UNDER.gap) - 6;
+        return `<text class="pe-depth" x="${x.toFixed(1)}" y="${(cy + UNDER.half / 2).toFixed(1)}">−${level + 1}</text>`;
+      }).join('');
+      out += `<g class="pe-under-entity" data-code="${e.code}" data-ax="${((f.x0 + f.x1) / 2).toFixed(2)}" data-ay="${f.y1.toFixed(2)}">`
+        + `<text class="pe-ut" x="0" y="12">${e.code}${name} · ${u.label}</text>`
+        + e.cubes.map(c => cubeFaces(c, cols)).join('')
+        + depthLabels
+        + `</g>`;
+    }
+    return out;
   }
 
   function render() {
@@ -179,6 +330,9 @@
       fetch('/api/layers').then(r => r.json()).then(d => {
         LAYERS = d;
         window.PE_LAYERS = d;
+        // #underground opens the layer from the start, with the same focus and the same
+        // panel collapse the toggle gives it
+        if (underground && !zBefore) openUnderground();
         renderBar();
         render();
         if (window.peRender) window.peRender();
@@ -189,7 +343,9 @@
     if (typeof BORDERS === 'undefined' || !Object.keys(BORDERS).length) return;
     const player = STATE.player;
     let paths = '', labels = '', assumedPaths = '';
-    for (const [code, d] of Object.entries(BORDERS)) {
+    for (const code of surfaceBorderCodes()) {
+      const d = BORDERS[code];
+      if (!d) continue;
       const v = valueFor(code);
       const isP = code === player;
       const fill = scoreColor(v.value);
@@ -231,6 +387,7 @@
           return `<line x1="${xx}" y1="0" x2="${xx}" y2="${H}" stroke="#16243d" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`;
         }).join('')}
         <g id="pe-countries">${paths}${assumedPaths}</g>
+        <g id="pe-underground" style="display:${underground ? '' : 'none'}">${footprintMarkup()}${undergroundMarkup()}</g>
         <g id="pe-labels" class="pe-label">${labels}</g>
       </g>
       <g id="dimensions"></g>
@@ -326,6 +483,8 @@
   }
 
   bar.addEventListener('click', e => {
+    const u = e.target.closest('[data-underground]');
+    if (u) { toggleUnderground(); return; }
     const b = e.target.closest('[data-layer]');
     if (!b) return;
     active = b.dataset.layer === 'sat' ? null : b.dataset.layer;
