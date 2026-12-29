@@ -1,0 +1,42 @@
+# Low-poly shelled form with a radial spike crown, built to read at small size.
+# The camera turns; the part never does, so every angle is framed identically.
+flat()
+az = 0
+
+# --- shell: one faceted dome, the mass of the form
+_shell = icosphere(0.50, 1) | scale(1.00, 1.12, 0.60) | move(0, 0, 0.30)
+
+# --- crown spikes: placed round the shell and tilted up, so the edge is jagged from every side
+def rim(a, r0, r1, z0, z1) = tube([(r0*cos(radians(a)), r0*sin(radians(a)), z0), (r1*cos(radians(a)), r1*sin(radians(a)), z1)], [0.058, 0.006], segs=5)
+_rim = join([rim(a, 0.38, 0.58, 0.28, 0.46) for a in range(0, 360, 45)])
+
+# --- top spikes: two, to break the dome when seen from above
+_top = tube([(0, -0.10, 0.50), (0, -0.14, 0.74)], [0.055, 0.006], segs=5) | add(tube([(0, 0.16, 0.48), (0, 0.22, 0.66)], [0.045, 0.006], segs=5))
+
+# --- head: blunt wedge at the front, low, clear of the crown
+_head = cone(0.15, 0.085, 0.26, axis=y, segs=6) | rot(108, 0, 0) | move(0, -0.56, 0.20)
+
+# --- eyes: two dark dots, the only high-contrast detail
+_eye = icosphere(0.042, 0) | scale(1, 0.9, 1.15)
+
+# --- legs: four thick stubs, tucked in so the outline stays compact
+def leg(sx, sy) = tube([(sx*0.22, sy*0.20, 0.19), (sx*0.40, sy*0.36, 0.09), (sx*0.46, sy*0.44, 0.00)], [0.070, 0.056, 0.044], segs=5)
+_legs = join(leg(1,1), leg(1,-1), leg(-1,1), leg(-1,-1))
+
+# --- tail: one blunt spike, so the back is not a plain dome
+_tail = tube([(0, 0.52, 0.24), (0, 0.78, 0.26)], [0.070, 0.008], segs=5)
+
+shell  = _shell | mat("shell", color="#67725a", roughness=0.9)
+rim    = _rim   | mat("spike", color="#e2d9b4", roughness=0.72)
+top    = _top   | mat("spike", color="#e2d9b4", roughness=0.72)
+head   = _head  | mat("hide",  color="#9ba284", roughness=0.85)
+eye_l  = _eye | move( 0.082, -0.655, 0.245) | mat("eye", color="#0e110d", roughness=0.3)
+eye_r  = _eye | move(-0.082, -0.655, 0.245) | mat("eye", color="#0e110d", roughness=0.3)
+legs   = _legs  | mat("limb",  color="#8b937c", roughness=0.9)
+tail   = _tail  | mat("spike", color="#e2d9b4", roughness=0.72)
+
+# --- light and camera: fixed, so every angle is framed identically
+world(top=(0.62,0.72,0.85), horizon=(0.80,0.78,0.72), strength=0.55)
+sun(dir=(-0.40, -0.60, -1.0), strength=2.0)
+camera((10*sin(radians(az)), -10*cos(radians(az)), 3.15), (0, 0, 0.28), fov=22, ortho=true)
+render(size=(512, 512), spp=24, transparent=true)

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>review</title>
+<style>
+  html,body{margin:0;height:100%;background:#08101d;font:12px/1.4 system-ui,sans-serif;color:#9fb4cc;overflow:hidden}
+  #wrap{position:absolute;inset:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #layer{position:absolute;inset:0;pointer-events:none}
+  .ent{position:absolute;transform:translate(-50%,-88%)}
+  #tag{position:absolute;left:8px;bottom:6px;background:rgba(8,16,29,.85);border:1px solid #1d2f49;
+       padding:3px 7px;border-radius:3px;font-size:10px;color:#7f97b3}
+  #strip{position:absolute;left:0;right:0;bottom:0;height:132px;background:rgba(8,16,29,.93);
+         border-top:1px solid #1d2f49;display:none;align-items:center;gap:26px;padding:0 18px}
+  #strip.on{display:flex}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .cell span{font-size:10px;color:#8aa3bd;letter-spacing:.2px;direction:ltr}
+  .box{background:#0a1426;border:1px solid #16233a;display:flex;align-items:flex-end;justify-content:center}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="map" src="./index.html"></iframe>
+  <div id="layer"></div>
+  <div id="strip"></div>
+  <div id="tag">review harness - real map page, real /api/state, sprite drawn over it</div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const UNITS = Number(q.get("units") || 96);       // placement size, in map units (viewBox is 1920 x 960)
+const AZ = (q.get("az") || "0").padStart(2, "0");
+const SRC = "sprites/entity_a_" + AZ + ".png";
+
+function mapPoint(lat, lon) {                      // same projection as the map's bubbleChart()
+  const w = 1920, h = 960, pad = {l:10,r:10,t:10,b:10};
+  return {x: pad.l + ((lon + 180) / 360) * (w - pad.l - pad.r),
+          y: pad.t + ((90 - lat) / 180) * (h - pad.t - pad.b)};
+}
+
+const strip = document.getElementById("strip");
+if (q.get("strip") === "1") {
+  strip.classList.add("on");
+  for (const px of [24, 48, 96]) {
+    const cell = document.createElement("div"); cell.className = "cell";
+    const box = document.createElement("div"); box.className = "box";
+    box.style.width = px + "px"; box.style.height = px + "px";
+    const im = document.createElement("img");
+    im.src = SRC; im.style.width = px + "px"; im.style.height = px + "px";
+    box.appendChild(im); cell.appendChild(box);
+    const s = document.createElement("span"); s.textContent = px + " px"; cell.appendChild(s);
+    strip.appendChild(cell);
+  }
+}
+
+const frame = document.getElementById("map");
+frame.addEventListener("load", () => {
+  const doc = frame.contentDocument, win = frame.contentWindow;
+  const start = () => {
+    if (!doc.getElementById("svgmap")) return setTimeout(start, 80);
+    const C = win.eval("CENTROIDS");
+    const r = frame.getBoundingClientRect();
+    const k = Math.min(r.width / 1920, r.height / 960);
+    const ox = (r.width - 1920 * k) / 2, oy = (r.height - 960 * k) / 2;
+    const [lat, lon] = C[q.get("at") || "EGY"];
+    const p = mapPoint(lat, lon);
+    const im = document.createElement("img");
+    im.className = "ent"; im.src = SRC;
+    im.style.left = (ox + p.x * k) + "px";
+    im.style.top  = (oy + p.y * k) + "px";
+    im.style.width = (UNITS * k) + "px";
+    im.style.height = (UNITS * k) + "px";
+    document.getElementById("layer").appendChild(im);
+    const lab = document.createElement("div");
+    lab.textContent = UNITS + " map units  =  " + Math.round(UNITS * k) + " px box on this screen";
+    lab.style.cssText = "position:absolute;font-size:10px;color:#cfe0f2;text-shadow:0 1px 3px #000;direction:ltr;white-space:nowrap;" +
+      "left:" + (ox + p.x * k + 12) + "px;top:" + (oy + p.y * k - 10) + "px";
+    document.getElementById("layer").appendChild(lab);
+    window.__ready = true;
+  };
+  start();
+});
+</script>
+</body>
+</html>
