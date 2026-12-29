@@ -25,7 +25,8 @@ from engine import labels, lang, underground  # noqa: E402
 WORLD = os.path.join(ROOT, "world", "dummy-world.json")
 MAP_JS = os.path.join(ROOT, "play", "map.js")
 SEED = 20261227
-TERM_KEYS = {"id", "entity", "level", "depth", "state", "meaning", "word", "symbol"}
+TERM_KEYS = {"id", "entity", "level", "depth", "state", "meaning", "word", "symbol",
+             "symbol_salt"}
 
 
 def stored():
@@ -101,6 +102,38 @@ class TheSymbolsAreDrawn(unittest.TestCase):
         self.assertIn("term.symbol", script)
         self.assertNotIn("term.word", script)
         self.assertNotIn("SYLLABLES", script, "the view has no business generating the language")
+
+
+class TheSymbolsAreDistinctByConstruction(unittest.TestCase):
+    """Distinctness for the group, stability for a term unless it collides with an earlier one."""
+
+    def test_a_collision_is_resolved_by_a_salt_derived_from_the_term(self):
+        # T001 and T009 draw the same symbol with the empty salt: measured, not assumed
+        self.assertEqual(underground.symbol(SEED, "T001"), underground.symbol(SEED, "T009"))
+        terms = [{"id": "T001"}, {"id": "T009"}]
+        underground.assign_symbols(SEED, terms)
+        first, second = terms
+        self.assertEqual(first["symbol_salt"], "")
+        self.assertEqual(second["symbol_salt"], "retry:1")
+        self.assertNotEqual(first["symbol"], second["symbol"])
+
+    def test_no_two_terms_in_a_group_share_a_symbol(self):
+        terms = [{"id": "T%03d" % i} for i in range(120)]
+        underground.assign_symbols(SEED, terms)
+        symbols = [t["symbol"] for t in terms]
+        self.assertEqual(len(set(symbols)), len(symbols))
+
+    def test_adding_a_term_that_sorts_last_moves_no_existing_symbol(self):
+        before = underground.build(SEED, ["ISR"])
+        after = underground.build(SEED, ["ISR", "ZZZ"])
+        kept = [t for t in after if t["entity"] == "ISR"]
+        self.assertEqual([t["symbol"] for t in kept], [t["symbol"] for t in before])
+        self.assertEqual([t["symbol_salt"] for t in kept], [t["symbol_salt"] for t in before])
+
+    def test_the_order_the_terms_arrive_in_does_not_matter(self):
+        one = underground.build(SEED, ["ISR", "ZZZ"])
+        other = underground.build(SEED, ["ZZZ", "ISR"])
+        self.assertEqual(sorted(one, key=lambda t: t["id"]), sorted(other, key=lambda t: t["id"]))
 
 
 class TheLanguageIsDeterministic(unittest.TestCase):

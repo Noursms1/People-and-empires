@@ -30,7 +30,15 @@
     #pe-map-legend .pe-keys{display:flex;gap:8px;flex-wrap:wrap;color:#93aac8;font-size:10px}
     #pe-map-legend .pe-swatch{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:middle;margin-left:3px;border:1px solid #3b567b;background:repeating-linear-gradient(45deg,#243952,#243952 2px,#0e1e34 2px,#0e1e34 4px)}
     #pe-map-legend button{background:#162b49;color:#e8f1ff;border:1px solid #3b567b;border-radius:6px;padding:2px 6px;font:inherit;margin-top:5px;cursor:pointer}
-    #pe-map-zoom{position:fixed;z-index:18;right:8px;top:calc(var(--pe-top-h,46px) + var(--pe-layers-h,46px) + 8px);display:flex;flex-direction:column;gap:5px}
+    #pe-map-legend .pe-legend-head{display:flex;align-items:center;gap:6px;justify-content:space-between}
+    #pe-map-legend .pe-legend-toggle{display:none;margin:0;padding:1px 7px;font-size:10px;white-space:nowrap}
+    @media (max-width:560px){
+      #pe-map-legend{max-width:min(64vw,195px);padding:5px 7px}
+      #pe-map-legend .pe-lt{font-size:11px;margin:0}
+      #pe-map-legend .pe-legend-toggle{display:inline-block}
+      #pe-map-legend:not(.pe-open) .pe-legend-body{display:none}
+    }
+    #pe-map-zoom{position:fixed;z-index:18;right:8px;bottom:calc(var(--pe-sheet-h,40px) + 8px);display:flex;flex-direction:column;gap:5px}
     #pe-map-zoom button{width:34px;height:34px;border-radius:9px;background:rgba(16,34,58,.92);color:#e8f1ff;border:1px solid #3b567b;font:15px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
     #pe-map-tip{position:fixed;z-index:19;left:50%;top:calc(var(--pe-top-h,46px) + var(--pe-layers-h,46px) + 8px);transform:translateX(-50%);max-width:88vw;background:rgba(8,16,29,.94);border:1px solid #3b567b;border-radius:10px;padding:6px 10px;color:#e8f1ff;font:12px/1.4 system-ui,Tahoma,Arial,sans-serif;display:none;text-align:center}
     .pe-label{font-family:system-ui,Tahoma,Arial,sans-serif;fill:#e8f1ff;paint-order:stroke;stroke:rgba(8,16,29,.9);text-anchor:middle;pointer-events:none;font-weight:600}
@@ -80,6 +88,9 @@
   // The underground layer is a view, not one of the seven, and it starts closed.
   // Opening the page with #underground starts it open, so a link can show it.
   let underground = /underground/i.test(location.hash);
+  // Under 560px the legend starts folded to one title line and a toggle; above it the CSS
+  // shows the body and hides the toggle, so this flag does nothing there.
+  let legendOpen = false;
   let tipTimer = null;
   let firstFit = false;
 
@@ -247,14 +258,20 @@
     const underLine = underground && u ? `<div class="pe-ls" style="margin-top:4px;color:#bfe9d6">${label('underground.legend', {
       layer: u.label, entities: Object.keys(u.entities || {}).join('، '),
       depth_unit: u.depth_unit_label || u.depth_unit,
-    })}<br>${dictLine}</div>` : '';
-    legend.innerHTML = `<div class="pe-lt">${active ? 'طبقة ' : ''}${meta ? meta.label : 'الرضا'} ${active ? '(' + Math.round(meta.weight * 100) + '% من الرضا)' : ''}</div>
-      <div class="pe-ls">متوسط الخريطة: ${avg === null ? 'مش مقاسة' : n(avg, 1)}</div>
-      <div class="pe-ramp"></div>
-      <div class="pe-keys"><span>0</span><span>100</span><span><i class="pe-swatch"></i>مش مقاسة</span></div>
-      ${(STATE?.dummy !== false) ? '<div class="pe-dummy">عالم تجريبي (DUMMY): الأرقام تركيبية</div>' : ''}
-      ${underLine}
-      ${active ? '<button data-layer="sat">العودة للرضا المركّب</button>' : ''}`;
+    })}<br>${dictLine}<br>${label('underground.position')}</div>` : '';
+    legend.classList.toggle('pe-open', legendOpen);
+    legend.innerHTML = `<div class="pe-legend-head">
+        <span class="pe-lt">${active ? 'طبقة ' : ''}${meta ? meta.label : 'الرضا'} ${active ? '(' + Math.round(meta.weight * 100) + '% من الرضا)' : ''}</span>
+        <button class="pe-legend-toggle" data-legend-toggle="1" aria-expanded="${legendOpen ? 'true' : 'false'}">${legendOpen ? label('legend.toggle_close') : label('legend.toggle_open')}</button>
+      </div>
+      <div class="pe-legend-body">
+        <div class="pe-ls">متوسط الخريطة: ${avg === null ? 'مش مقاسة' : n(avg, 1)}</div>
+        <div class="pe-ramp"></div>
+        <div class="pe-keys"><span>0</span><span>100</span><span><i class="pe-swatch"></i>مش مقاسة</span></div>
+        ${(STATE?.dummy !== false) ? '<div class="pe-dummy">عالم تجريبي (DUMMY): الأرقام تركيبية</div>' : ''}
+        ${underLine}
+        ${active ? '<button data-layer="sat">العودة للرضا المركّب</button>' : ''}
+      </div>`;
   }
 
   function updateDimensions() {
@@ -304,17 +321,22 @@
   // Cubes under the region. Nothing here is measured: the footprint is the bounding box
   // of the region's ring in play/borders.json, the depth is a display level that the
   // server declares, and the grid is chosen for legibility.
-  const UNDER = { cube: 13, half: 7.15, side: 7.8, gap: 2.6, top: 26, shift: 5.5 };
+  // The stack is drawn in screen units, so it keeps its size at every zoom. Under 560px it
+  // is drawn smaller, or a fixed-size stack covers the neighbours of a small region.
+  function underSize() {
+    const s = window.innerWidth <= 560 ? 0.7 : 1;
+    return { cube: 13 * s, half: 7.15 * s, side: 7.8 * s, gap: 2.6 * s, top: 26, shift: 5.5 * s };
+  }
   const UNDER_SHADE = [
     ['#5fd6a8', '#2f7f66', '#256353'],
     ['#49b58c', '#256b56', '#1b5245'],
     ['#37956f', '#1c5545', '#154237'],
   ];
 
-  function cubeFaces(c, cols) {
-    const w = UNDER.cube, h = UNDER.half, v = UNDER.side;
-    const cx = (c.col - (cols - 1) / 2) * (w + UNDER.gap) + c.level * UNDER.shift;
-    const cy = UNDER.top + h + c.level * (h + v + UNDER.gap);
+  function cubeFaces(c, cols, U) {
+    const w = U.cube, h = U.half, v = U.side;
+    const cx = (c.col - (cols - 1) / 2) * (w + U.gap) + c.level * U.shift;
+    const cy = U.top + h + c.level * (h + v + U.gap);
     const shade = UNDER_SHADE[Math.min(c.level, UNDER_SHADE.length - 1)];
     return `<path d="M${cx.toFixed(1)} ${(cy - h).toFixed(1)}L${(cx + w / 2).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + h).toFixed(1)}L${(cx - w / 2).toFixed(1)} ${cy.toFixed(1)}Z" fill="${shade[0]}"/>`
       + `<path d="M${(cx - w / 2).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + h).toFixed(1)}L${cx.toFixed(1)} ${(cy + h + v).toFixed(1)}L${(cx - w / 2).toFixed(1)} ${(cy + v).toFixed(1)}Z" fill="${shade[1]}"/>`
@@ -329,6 +351,13 @@
       const d = (BORDERS || {})[e.code];
       if (!d) continue;
       out += `<path class="pe-under-footprint" data-code="${e.code}" d="${d}" fill="none" stroke="#5fd6a8" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+      // The stack sits at the centre of the footprint, and that centre can fall outside the
+      // region's own outline. A dashed line from the region's centre to the stack says which
+      // region the cubes belong to; the position is a display position either way.
+      const a = e.anchor;
+      if (a && a.connector && a.polygon_centre) {
+        out += `<line class="pe-under-connector" data-code="${e.code}" x1="${a.polygon_centre.x}" y1="${a.polygon_centre.y}" x2="${a.x}" y2="${a.y}" stroke="#5fd6a8" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+      }
     }
     return out;
   }
@@ -343,7 +372,10 @@
     if (!f || f.x0 === undefined) return;
     const cx = (f.x0 + f.x1) / 2, cy = (f.y0 + f.y1) / 2;
     const span = Math.max(1, f.x1 - f.x0);
-    Z.scale = clamp((W / 7) / span, 4, 60);
+    // On a narrow screen the region is only a few pixels wide, so it is zoomed in further:
+    // the stack is drawn at a fixed screen size and would otherwise cover its neighbours.
+    const share = window.innerWidth <= 560 ? 3.5 : 7;
+    Z.scale = clamp((W / share) / span, 4, 120);
     Z.x = W / 2 - cx * Z.scale;
     Z.y = H / 2 - cy * Z.scale;
   }
@@ -401,19 +433,21 @@
       const levels = [...new Set(e.cubes.map(c => c.level))].sort((a, b) => a - b);
       // A component is shown as the symbol it was drawn with, never as letters: no Arabic
       // and no Latin name, because none of these terms has been deciphered.
-      const edge = -(cols / 2) * (UNDER.cube + UNDER.gap);   // the stack's left edge
+      const U = underSize();
+      const edge = -(cols / 2) * (U.cube + U.gap);   // the stack's left edge
       const depthLabels = levels.map(level => {
-        const cy = UNDER.top + UNDER.half + level * (UNDER.half + UNDER.side + UNDER.gap);
+        const cy = U.top + U.half + level * (U.half + U.side + U.gap);
         const term = termAtLevel(u, e.code, level + 1);
         const mark = term ? `<g class="pe-symbol" data-term="${term.id}" transform="translate(${(edge - 15).toFixed(1)},${(cy - 6).toFixed(1)})">`
           + `<title>${label('underground.term_title', { not_deciphered: u.not_deciphered, depth: term.depth })}</title>`
           + `<path d="${term.symbol}" fill="none" stroke="#bfe9d6" stroke-width="1.6"/></g>` : '';
-        const depth = `<text class="pe-depth" x="${(edge - 19).toFixed(1)}" y="${(cy + UNDER.half / 2).toFixed(1)}">−${level + 1}</text>`;
+        const depth = `<text class="pe-depth" x="${(edge - 19).toFixed(1)}" y="${(cy + U.half / 2).toFixed(1)}">−${level + 1}</text>`;
         return mark + depth;
       }).join('');
-      out += `<g class="pe-under-entity" data-code="${e.code}" data-ax="${((f.x0 + f.x1) / 2).toFixed(2)}" data-ay="${f.y1.toFixed(2)}">`
+      const a = e.anchor || { x: (f.x0 + f.x1) / 2, y: f.y1 };
+      out += `<g class="pe-under-entity" data-code="${e.code}" data-ax="${Number(a.x).toFixed(2)}" data-ay="${Number(a.y).toFixed(2)}">`
         + `<text class="pe-ut" x="0" y="12">${e.code} · ${u.label}</text>`
-        + e.cubes.map(c => cubeFaces(c, cols)).join('')
+        + e.cubes.map(c => cubeFaces(c, cols, U)).join('')
         + depthLabels
         + `</g>`;
     }
@@ -632,6 +666,7 @@
     render();
   });
   legend.addEventListener('click', e => {
+    if (e.target.closest('[data-legend-toggle]')) { legendOpen = !legendOpen; renderLegend(); return; }
     if (e.target.closest('[data-layer="sat"]')) { active = null; render(); }
   });
   zoom.addEventListener('click', e => {

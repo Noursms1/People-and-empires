@@ -306,6 +306,34 @@ def surface_border_codes(subsurface_codes):
     return sorted(code for code in borders() if code not in skip)
 
 
+def ring_points(d):
+    """The ring's vertices, in the map's viewBox units."""
+    return [(float(a), float(b)) for a, b in
+            re.findall(r"[ML]\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)", d or "")]
+
+
+def point_in_ring(point, ring):
+    """Ray casting: is the point inside this ring? The ring is a display outline, not a border."""
+    x, y = point
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def polygon_centre(ring):
+    """The centre of the ring's vertices. A display point, like the ring itself."""
+    if not ring:
+        return None
+    return {"x": round(sum(p[0] for p in ring) / len(ring), 2),
+            "y": round(sum(p[1] for p in ring) / len(ring), 2)}
+
+
 def path_bbox(d):
     """The bounding box of a ring, in the map's viewBox units."""
     pairs = re.findall(r"[ML]\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)", d or "")
@@ -335,15 +363,30 @@ def underground_state(subsurface_codes):
     entities = {}
     for code in subsurface_codes:
         box = path_bbox(geo.get(code))
+        ring = ring_points(geo.get(code))
         cubes = []
         if box:
             for level in range(UNDERGROUND_GRID["depth_levels"]):
                 for col in range(UNDERGROUND_GRID["cols"]):
                     cubes.append({"col": col, "level": level, "depth": -(level + 1),
                                   "term": underground_mod.term_id(code, level + 1)})
+        anchor = None
+        if box:
+            # The stack is anchored at the centre of the footprint, not at its bottom edge:
+            # the bottom edge put it under the neighbours, which is not where the entity is.
+            # The point is a display position either way, and it says so.
+            anchor = {
+                "x": round((box["x0"] + box["x1"]) / 2, 2),
+                "y": round((box["y0"] + box["y1"]) / 2, 2),
+                "kind": "centre of the footprint's bounding box: a display position, not a geographic measurement",
+                "inside_ring": point_in_ring(((box["x0"] + box["x1"]) / 2, (box["y0"] + box["y1"]) / 2), ring),
+                "polygon_centre": polygon_centre(ring),
+            }
+            anchor["connector"] = bool(not anchor["inside_ring"] and anchor["polygon_centre"])
         entities[code] = {
             "code": code,
             "footprint": dict(box or {}, kind="bounding box of the region's ring in play/borders.json"),
+            "anchor": anchor,
             "grid": dict(UNDERGROUND_GRID, why=UNDERGROUND_GRID_WHY),
             "cubes": cubes,
         }

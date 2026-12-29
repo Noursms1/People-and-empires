@@ -162,6 +162,23 @@ class SurfaceAndSubsurface(unittest.TestCase):
         self.assertIn("function surfaceBorderCodes()", script)
         self.assertIn("for (const code of surfaceBorderCodes())", script)
 
+    def test_the_stack_sits_at_the_footprint_centre_and_not_under_a_neighbour(self):
+        entity = self.data["underground"]["entities"]["ISR"]
+        anchor = entity["anchor"]
+        footprint = entity["footprint"]
+        centre_x = round((footprint["x0"] + footprint["x1"]) / 2, 2)
+        centre_y = round((footprint["y0"] + footprint["y1"]) / 2, 2)
+        self.assertEqual((anchor["x"], anchor["y"]), (centre_x, centre_y))
+        self.assertLess(anchor["y"], footprint["y1"], "the stack is still anchored at the bottom edge")
+        self.assertIn("not a geographic measurement", anchor["kind"])
+        # the centre of this footprint falls outside the region's own outline, so the
+        # payload says so and the view has a line to draw back to the region
+        self.assertFalse(anchor["inside_ring"])
+        self.assertTrue(anchor["connector"])
+        self.assertIsNotNone(anchor["polygon_centre"])
+        script = open(MAP_JS, encoding="utf-8").read()
+        self.assertIn("pe-under-connector", script)
+
     def test_isr_is_in_the_underground_layer_at_negative_depth(self):
         u = self.data["underground"]
         self.assertEqual(u["key"], "underground")
@@ -219,6 +236,31 @@ def isr_catalogue_name_ar():
     raise AssertionError("ISR is not in the catalogue")
 
 
+class TheLayoutUnder560px(unittest.TestCase):
+    """The legend folds to one line under 560px, and the zoom column is anchored from the bottom."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.script = open(MAP_JS, encoding="utf-8").read()
+
+    def test_the_legend_starts_folded_under_560px(self):
+        self.assertIn("@media (max-width:560px)", self.script)
+        self.assertIn("#pe-map-legend .pe-legend-toggle{display:inline-block}", self.script)
+        self.assertIn("#pe-map-legend:not(.pe-open) .pe-legend-body{display:none}", self.script)
+        # above 560 the toggle is hidden and the body always shows
+        self.assertIn("#pe-map-legend .pe-legend-toggle{display:none;", self.script)
+        self.assertIn("pe-legend-head", self.script)
+        self.assertIn("pe-legend-body", self.script)
+
+    def test_the_zoom_column_is_anchored_above_the_sheet(self):
+        zoom_rule = next(line for line in self.script.splitlines() if line.strip().startswith("#pe-map-zoom{"))
+        self.assertIn("bottom:calc(var(--pe-sheet-h,40px) + 8px)", zoom_rule)
+        self.assertNotIn("top:", zoom_rule, "the column is still pinned to the top and gets cut off")
+
+    def test_the_zoom_column_carries_four_buttons(self):
+        self.assertEqual(self.script.count('data-zoom="'), 4)
+
+
 class SurfacePathsInTheDOM(unittest.TestCase):
     """What the browser actually builds: 239 surface paths, and the underground layer closed.
 
@@ -244,11 +286,11 @@ class SurfacePathsInTheDOM(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
-    def dom(self, fragment=""):
+    def dom(self, fragment="", width=900, height=900):
         url = "http://127.0.0.1:%d/%s" % (self.port, fragment)
         proc = subprocess.run(
             [self.chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-             "--window-size=900,900", "--virtual-time-budget=20000",
+             "--window-size=%d,%d" % (width, height), "--virtual-time-budget=20000",
              "--user-data-dir=/tmp/pe-dom-%d" % os.getpid(), "--dump-dom", url],
             capture_output=True, text=True, timeout=120)
         return proc.stdout
@@ -274,6 +316,13 @@ class SurfacePathsInTheDOM(unittest.TestCase):
         isr_name = isr_catalogue_name_ar()
         self.assertTrue(isr_name)
         self.assertNotIn(isr_name, dom, "a surface name was drawn for the subsurface entity")
+
+    def test_under_560_the_legend_is_folded_and_the_zoom_still_shows_every_button(self):
+        dom = self.dom("#underground", width=390, height=844)
+        self.assertIn('class="pe-legend-head"', dom)
+        self.assertIn("pe-legend-toggle", dom)
+        self.assertNotIn('class="pe-map-legend pe-open"', dom)
+        self.assertEqual(dom.count('data-zoom="'), 4)
 
     def test_the_drawn_symbols_stand_in_for_names_and_the_words_stay_out(self):
         dom = self.dom("#underground")

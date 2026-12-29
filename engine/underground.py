@@ -39,18 +39,49 @@ MARKS = (
 )
 
 
-def symbol(seed, term):
+def symbol(seed, term, salt=""):
     """The term's drawn symbol as SVG path data: marks chosen by the same hash as the word.
 
     The marks are drawn without replacement, so a symbol is a combination of different
-    marks rather than the same one repeated.
+    marks rather than the same one repeated. `salt` is what a collision is resolved with:
+    the empty salt is the plain draw, and "retry:k" is the k-th re-draw.
     """
+    prefix = (salt + "|") if salt else ""
     pool = list(MARKS)
     parts = []
     for i in range(MIN_MARKS_PER_SYMBOL):
-        pick = int(lang.draw(seed, term, "mark_%d" % i) * len(pool))
+        pick = int(lang.draw(seed, term, prefix + "mark_%d" % i) * len(pool))
         parts.append(pool.pop(pick))
     return "".join(parts)
+
+
+def assign_symbols(seed, terms):
+    """Give every term a distinct symbol, in a canonical order, with a salt for collisions.
+
+    The order is fixed: term id ascending, so it does not depend on how the terms were
+    collected. The first term in that order keeps the symbol the seed gives it; a term
+    whose symbol repeats one already taken is re-drawn with `salt = "retry:k"`, k = 1, 2,
+    ..., until its symbol is distinct, and the salt used is recorded on the term.
+
+    The guarantee, in full: distinctness holds for every group, because a term is never
+    accepted while its symbol is already taken. Stability holds for each term unless it
+    collides with a term that comes before it in the canonical order, since only such a
+    collision can make it re-draw. Appending a term that sorts last therefore never moves
+    a symbol that was already assigned.
+    """
+    used = {}
+    for term in sorted(terms, key=lambda t: t["id"]):
+        salt = ""
+        attempt = 0
+        drawn = symbol(seed, term["id"], salt)
+        while drawn in used:
+            attempt += 1
+            salt = "retry:%d" % attempt
+            drawn = symbol(seed, term["id"], salt)
+        used[drawn] = term["id"]
+        term["symbol"] = drawn
+        term["symbol_salt"] = salt
+    return terms
 
 
 def term_id(code, level):
@@ -71,9 +102,8 @@ def build(seed, subsurface_codes, depth_levels=DEPTH_LEVELS):
                 "state": STATE_MISSING,
                 "meaning": None,
                 "word": lang.word(seed, tid),
-                "symbol": symbol(seed, tid),
             })
-    return terms
+    return assign_symbols(seed, terms)
 
 
 def coverage(terms):

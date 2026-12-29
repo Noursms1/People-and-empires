@@ -7,7 +7,7 @@
   "values": {
    "version": "v0.4.1",
    "sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
-   "commit_sha_or_tag": "d9d94c509d5b7cf24778e85774b267e6bec1299b",
+   "commit_sha_or_tag": "85f3d4b7d044ed18896346171c03daf2da6e548f",
    "resolved_at_tick": 0
   },
   "catalogue_rows": 195,
@@ -25,7 +25,8 @@
      "state": "missing",
      "meaning": null,
      "word": "miith",
-     "symbol": "M2 8a4 4 0 0 1 8 0M2 10l4-8 4 8zM2 2h4v4"
+     "symbol": "M2 8a4 4 0 0 1 8 0M2 10l4-8 4 8zM2 2h4v4",
+     "symbol_salt": ""
     },
     {
      "id": "ISR:depth:2",
@@ -35,7 +36,8 @@
      "state": "missing",
      "meaning": null,
      "word": "ashsu",
-     "symbol": "M2 10l4-8 4 8zM6 1l5 5-5 5-5-5zM6 1v4h4"
+     "symbol": "M2 10l4-8 4 8zM6 1l5 5-5 5-5-5zM6 1v4h4",
+     "symbol_salt": ""
     },
     {
      "id": "ISR:depth:3",
@@ -45,7 +47,8 @@
      "state": "missing",
      "meaning": null,
      "word": "merrosu",
-     "symbol": "M2 6h8M3 3l6 6m0-6l-6 6M6 1l5 5-5 5-5-5z"
+     "symbol": "M2 6h8M3 3l6 6m0-6l-6 6M6 1l5 5-5 5-5-5z",
+     "symbol_salt": ""
     }
    ],
    "coverage": {

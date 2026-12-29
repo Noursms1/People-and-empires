@@ -22,7 +22,11 @@ LABELS = {
     # legend, while the layer is open
     "underground.legend": "طبقة {layer}: {entities} — مكعبات تحت الأرض، العمق {depth_unit}.",
     "underground.dictionary": "قاموس {layer}: {known} من 100 معروف ({deciphered} من {terms}) · {not_deciphered}",
+    # the legend's own open and close, under 560px where it starts folded
+    "legend.toggle_open": "إظهار",
+    "legend.toggle_close": "إخفاء",
     # one component of the layer
+    "underground.position": "موضع المكدس مركز بصمة العرض: موضع عرضي، مش قياس جغرافي",
     "underground.term": "مكوّن تحت السطح",
     "underground.term_title": "مكوّن تحت السطح · {not_deciphered} · عمق {depth}",
     "underground.term_tip": "مكوّن تحت السطح ({id}) — {not_deciphered} · عمق {depth} · قاموس {known} من 100 معروف ({deciphered} من {terms})",
