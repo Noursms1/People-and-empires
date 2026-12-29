@@ -221,15 +221,11 @@ def game_state():
     }
 
 
-LAYER_LABELS = {
-    "food": "الأكل",
-    "jobs": "الشغل",
-    "security": "الأمن",
-    "services": "الخدمات",
-    "corruption": "الفساد",
-    "tax": "الضرائب",
-    "freedoms": "الحريات",
-}
+# The seven layers' names come from the one catalog (engine/labels.py), in the default
+# language. The view asks for `layer.<key>` and gets the reader's language; this map is
+# what the payload and the older tests read, and it is the same text either way.
+LAYER_LABELS = {key: label_mod.text("layer.%s" % key, label_mod.DEFAULT_LANGUAGE)
+                for key in derive_mod.COMPONENTS}
 
 
 def layers_state():
@@ -246,7 +242,7 @@ def layers_state():
     f = GAME["formulas"]
     weights = derive_mod.weights(f)
     components = [
-        {"key": k, "label": LAYER_LABELS[k], "weight": weights[k]}
+        {"key": k, "label_key": "layer.%s" % k, "label": LAYER_LABELS[k], "weight": weights[k]}
         for k in derive_mod.COMPONENTS
     ]
     countries = {}
@@ -278,6 +274,8 @@ def layers_state():
         "underground": underground_state(subsurface),
         # every text label the underground layer uses, from the one map that holds them
         "labels": label_mod.LABELS,
+        # the same catalog in all six languages, so the view can speak any of them
+        "i18n": label_mod.payload(),
     }
 
 
@@ -480,14 +478,18 @@ def set_policy(code, patch):
     return None
 
 
+I18N_TAG = b'<script src="/i18n.js"></script>'
 PANEL_TAG = b'<script src="/panel.js"></script>'
 MAP_TAG = b'<script src="/map.js"></script>'
+# The notice a page without </body> gets instead of the panel. It is written before any
+# script runs, so it cannot follow the reader's choice: it is the catalog's default
+# language, which is what the interface spoke before there was a choice at all.
 PANEL_MISSING_NOTICE = (
     '<div id="pe-panel-missing" role="alert" dir="rtl" style="position:fixed;bottom:0;left:0;'
     'right:0;z-index:30;background:#5a1f1f;color:#ffe8e8;font:13px/1.4 system-ui,sans-serif;'
-    'padding:8px 12px;text-align:center">\u0644\u0648\u062d\u0629 \u0627\u0644\u062a\u062d\u0643\u0645 '
-    '\u0645\u0627 \u0627\u062a\u062d\u0645\u0651\u0644\u062a\u0634: \u0627\u0644\u0635\u0641\u062d\u0629 '
-    '\u0645\u0627\u0644\u0647\u0627\u0634 &lt;/body&gt;.</div>'
+    'padding:8px 12px;text-align:center">'
+    + label_mod.text("page.panel_missing", label_mod.DEFAULT_LANGUAGE).format(tag="&lt;/body&gt;")
+    + '</div>'
 )
 
 
@@ -500,7 +502,7 @@ def attach_panel(html):
     if PANEL_TAG in html:
         return html, True
     if b"</body>" in html:
-        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + b"</body>", 1), True
+        return html.replace(b"</body>", I18N_TAG + PANEL_TAG + MAP_TAG + b"</body>", 1), True
     notice = PANEL_MISSING_NOTICE.encode("utf-8")
     if b"</html>" in html:
         return html.replace(b"</html>", notice + b"</html>", 1), False
@@ -556,6 +558,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/underground":
             with LOCK:
                 self._json(200, underground_public())
+            return
+        if path == "/api/i18n":
+            # the six languages, the direction of each, and every key's text in each
+            self._json(200, label_mod.payload())
             return
         if path == "/api/env":
             self._json(200, {
