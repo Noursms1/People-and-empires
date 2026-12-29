@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from engine import derive as derive_mod, formulas as formula_mod, runner as runner_mod, store as store_mod, tick, values as value_mod  # noqa: E402
+from engine import derive as derive_mod, formulas as formula_mod, labels as label_mod, runner as runner_mod, store as store_mod, tick, underground as underground_mod, values as value_mod  # noqa: E402
 
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
@@ -261,6 +261,8 @@ def layers_state():
         "subsurface_codes": subsurface,
         "surface_border_codes": surface_border_codes(subsurface),
         "underground": underground_state(subsurface),
+        # every text label the underground layer uses, from the one map that holds them
+        "labels": label_mod.LABELS,
     }
 
 
@@ -272,6 +274,17 @@ _BORDERS = None
 UNDERGROUND_GRID = {"cols": 4, "depth_levels": 3}
 UNDERGROUND_GRID_WHY = ("display only: the repo holds no depth data, so the number of "
                         "cubes and their spacing are chosen for legibility, not measured")
+
+
+_RECORD = None
+
+
+def world_record():
+    """The world record the game is played on, read once."""
+    global _RECORD
+    if _RECORD is None:
+        _RECORD = load_record()
+    return _RECORD
 
 
 def borders():
@@ -309,8 +322,16 @@ def underground_state(subsurface_codes):
     Nothing in it is measured. The footprint is the bounding box of the region's ring in
     play/borders.json, the depth is a display level (negative: below the surface), and
     the grid is chosen for legibility. The layer is off until it is toggled on.
+
+    The components are the terms of the underground dictionary: each one carries a drawn
+    symbol and a word, and neither is a translation. Both are read from the world record,
+    which stored them at import; nothing here generates a word.
     """
     geo = borders()
+    record = world_record()
+    stored = record.get("world", {}).get("underground", {})
+    codes = set(subsurface_codes)
+    terms = [t for t in stored.get("terms", []) if t.get("entity") in codes]
     entities = {}
     for code in subsurface_codes:
         box = path_bbox(geo.get(code))
@@ -318,7 +339,8 @@ def underground_state(subsurface_codes):
         if box:
             for level in range(UNDERGROUND_GRID["depth_levels"]):
                 for col in range(UNDERGROUND_GRID["cols"]):
-                    cubes.append({"col": col, "level": level, "depth": -(level + 1)})
+                    cubes.append({"col": col, "level": level, "depth": -(level + 1),
+                                  "term": underground_mod.term_id(code, level + 1)})
         entities[code] = {
             "code": code,
             "footprint": dict(box or {}, kind="bounding box of the region's ring in play/borders.json"),
@@ -327,11 +349,14 @@ def underground_state(subsurface_codes):
         }
     return {
         "key": "underground",
-        "label": "\u062a\u062d\u062a \u0627\u0644\u0633\u0637\u062d",
+        "label": label_mod.LABELS["underground.layer"],
         "visible_by_default": False,
         "is_satisfaction_layer": False,
         "depth_unit": "display level below the surface, not a measurement",
+        "depth_unit_label": label_mod.LABELS["underground.depth_unit"],
+        "not_deciphered": label_mod.LABELS["underground.not_deciphered"],
         "entities": entities,
+        "dictionary": underground_mod.dictionary(terms),
     }
 
 

@@ -258,6 +258,16 @@ class SurfacePathsInTheDOM(unittest.TestCase):
         self.assertIn('class="pe-under-footprint" data-code="ISR"', dom)
         self.assertGreater(dom.count("pe-depth"), 0)
 
+    def test_the_drawn_symbols_stand_in_for_names_and_the_words_stay_out(self):
+        dom = self.dom("#underground")
+        terms = play_game.layers_state()["underground"]["dictionary"]["terms"]
+        self.assertEqual(dom.count('class="pe-symbol"'), len(terms))
+        for term in terms:
+            self.assertIn(term["symbol"], dom, "the term's symbol is not drawn")
+            self.assertNotIn(term["word"], dom, "an undeciphered word reached the page")
+        cov = play_game.layers_state()["underground"]["dictionary"]["coverage"]
+        self.assertIn("0.0 من 100 معروف (0 من %d)" % cov["terms"], dom)
+
 
 if __name__ == "__main__":
     unittest.main()
