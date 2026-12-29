@@ -287,6 +287,8 @@ class Handler(BaseHTTPRequestHandler):
             html = f.read()
         tag = b'<script src="/panel.js"></script>'
         if tag not in html:
+            if b"</body>" not in html:
+                raise RuntimeError("play/index.html has no </body>: cannot attach the control overlay")
             html = html.replace(b"</body>", tag + b"</body>")
         self._send(200, html, "text/html; charset=utf-8")
 
