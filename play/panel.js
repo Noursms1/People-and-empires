@@ -115,7 +115,26 @@
   }
   function coverage(c) {
     if (!c) return '';
-    const cov = c.sat_coverage || {};
+    const cov = c.sat_coverage;
+    // The engine reports coverage as one number, not as a breakdown. Printing a
+    // three-way split when there is none showed three zeros beside a claim that they
+    // sum to 100; the bar now says what the number is, and a breakdown is drawn only
+    // when the state actually carries one.
+    if (cov === null || cov === undefined) {
+      return `<div class="pe-sub">تغطية الرضا: مش مقاسة على الحالة دي</div>`;
+    }
+    if (typeof cov === 'number') {
+      const k = Math.max(0, Math.min(100, cov)), m = 100 - k;
+      return `<div class="pe-sub">تغطية الرضا: <b>${n(k, 1)}%</b> معروفة، والباقي (${n(m, 1)}%) ناقص</div>
+        <div class="pe-bar">
+          <i style="width:${k}%;background:#3ddc97"></i>
+          <i style="width:${m}%;background:#6b7a90"></i>
+        </div>
+        <div class="pe-legend">
+          <span>معروف <b>${n(k, 1)}%</b></span>
+          <span>ناقص <b>${n(m, 1)}%</b></span>
+        </div>`;
+    }
     const k = cov.known ?? 0, a = cov.assumed ?? 0, m = cov.missing ?? 0;
     return `<div class="pe-sub">تغطية الرضا: معروف + مفترض + ناقص = 100</div>
       <div class="pe-bar">
