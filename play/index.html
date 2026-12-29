@@ -3,373 +3,111 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ميزان الأمم</title>
+  <title>Map</title>
   <style>
-    :root { --bg:#0b1220; --panel:#121b2e; --panel2:#18243d; --line:#263454; --text:#e8eefc; --muted:#9fb0d0; --accent:#4ea1ff; --good:#3ddc97; --warn:#ffcc66; --bad:#ff6b6b; }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#09101d,#0f1830);color:var(--text)}
-    header{padding:18px 22px;border-bottom:1px solid var(--line);background:rgba(10,16,30,.8);position:sticky;top:0;backdrop-filter:blur(6px);z-index:2}
-    h1{margin:0;font-size:28px} header p{margin:6px 0 0;color:var(--muted)}
-    .wrap{max-width:1600px;margin:0 auto;padding:16px}
-    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-    .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    button,select,input{font:inherit;background:#0f1930;color:var(--text);border:1px solid #35507a;border-radius:10px;padding:9px 12px}
-    button{background:linear-gradient(180deg,#2d6cdf,#2457b2);border-color:#3b76de;cursor:pointer;font-weight:bold}
-    button.secondary{background:#16233a;border-color:#39527a}
-    button:hover{filter:brightness(1.08)}
-    .pill{padding:6px 10px;border-radius:999px;background:#16233a;border:1px solid #344a72;color:#d7e5ff}
-    .muted{color:var(--muted);font-size:12px}
-    .stats{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px}
-    .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
-    .stat .k{font-size:12px;color:var(--muted)} .stat .v{font-size:24px;font-weight:bold;margin-top:4px}
-    .gauges{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px}
-    .gauge{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
-    .gauge h4{margin:0 0 6px 0;font-size:14px;color:#dbe7ff}
-    .bars .barRow{margin-bottom:10px}
-    .bars .label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
-    .bars .track{height:14px;background:#0d1526;border:1px solid #2a3a5a;border-radius:999px;overflow:hidden}
-    .bars .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#4fd1ff)}
-    .bars .fill.good{background:linear-gradient(90deg,#1fb87a,#58e0a0)}
-    .bars .fill.warn{background:linear-gradient(90deg,#e0a63a,#ffd06a)}
-    .bars .fill.bad{background:linear-gradient(90deg,#d95454,#ff7b7b)}
-    .chartBox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
-    .chartBox h4{margin:0 0 8px 0;font-size:14px;color:#dbe7ff}
-    svg{width:100%;height:auto;display:block}
-    .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
-    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:5px;vertical-align:middle}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:8px 6px;border-bottom:1px solid #24314d;text-align:right;white-space:nowrap}
-    th{color:#cfe0ff;background:#152038;position:sticky;top:0}
-    .table-wrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
-    .log{background:#0a1020;border:1px solid #2a3a5a;border-radius:10px;padding:10px;min-height:90px;max-height:180px;overflow:auto;font-family:Consolas,monospace;font-size:12px;color:#bcd3ff;white-space:pre-wrap}
-    @media (max-width:1100px){.grid,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(120px,1fr))}.gauges{grid-template-columns:1fr}}
+    html,body{margin:0;width:100%;height:100%;background:#08101d;overflow:hidden}
+    #map{position:fixed;inset:0}
+    svg{width:100vw;height:100vh;display:block;background:#0a1426}
   </style>
 </head>
 <body>
-  <header>
-    <h1>ميزان الأمم</h1>
-    <p>واجهة رسومية فوق محرك المحاكاة (عالم dummy) — اختر دولة، عدّل السياسات، وشاهد أثر القرارات على المؤشرات.</p>
-  </header>
-  <div class="wrap">
-    <div class="card row">
-      <label>الدولة:
-        <select id="playerSelect"></select>
-      </label>
-      <button class="secondary" id="newGameBtn">لعبة جديدة</button>
-      <button id="tick1">+ شهر</button>
-      <button id="tick12">+ سنة</button>
-      <button class="secondary" id="tick60">+ 5 سنوات</button>
-      <span class="pill" id="tickInfo">تكة 0</span>
-      <span class="muted" id="status"></span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3 style="margin:0 0 10px 0">لوحة الدولة</h3>
-        <div class="stats" id="playerStats"></div>
-        <div class="gauges" style="margin-top:12px" id="gauges"></div>
-        <div class="grid2" style="margin-top:12px">
-          <div class="chartBox">
-            <h4>مؤشرات الاقتصاد والسياسة</h4>
-            <div class="bars" id="bars"></div>
-          </div>
-          <div class="chartBox">
-            <h4>تطور مؤشرات دولتك عبر التكات</h4>
-            <div id="historyChart"></div>
-            <div class="legend">
-              <span><span class="dot" style="background:#4ea1ff"></span>الرضا</span>
-              <span><span class="dot" style="background:#3ddc97"></span>الشرعية</span>
-              <span><span class="dot" style="background:#ffcc66"></span>الاستقرار</span>
-              <span><span class="dot" style="background:#ff6b6b"></span>الدين%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 10px 0">السياسات والقرار</h3>
-        <div class="chartBox" style="margin-bottom:12px">
-          <div class="bars">
-            <div class="barRow">
-              <div class="label"><span>الضريبة (Tax burden)</span><span id="taxVal"></span></div>
-              <input id="taxInput" type="range" min="0" max="60" step="0.5" style="width:100%">
-            </div>
-            <div class="barRow">
-              <div class="label"><span>الإنفاق العسكري (% GDP)</span><span id="milVal"></span></div>
-              <input id="milInput" type="range" min="0" max="20" step="0.1" style="width:100%">
-            </div>
-            <div class="barRow">
-              <div class="label"><span>حصة الخدمات (service_pct)</span><span id="svcVal"></span></div>
-              <input id="svcInput" type="range" min="0" max="0.6" step="0.01" style="width:100%">
-            </div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button id="applyPolicy">تطبيق السياسات</button>
-            <span class="muted">السياسات تؤثر على التكات القادمة (محاكاة حتمية).</span>
-          </div>
-        </div>
-        <div class="chartBox">
-          <h4>ملخص العالم</h4>
-          <div class="stats" id="worldStats"></div>
-          <p class="muted" id="worldMeta" style="margin:10px 0 0"></p>
-        </div>
-        <div class="chartBox" style="margin-top:12px">
-          <h4>سجل آخر أحداث الدولة</h4>
-          <div class="log" id="logBox"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="chartBox">
-        <h4>خريطة العالم (الموقع الحقيقي لكل دولة) — حجم الدائرة = السكان، اللون = الرضا</h4>
-        <div id="bubbleChart"></div>
-        <div class="legend">
-          <span><span class="dot" style="background:#ff6b6b"></span>رضا منخفض</span>
-          <span><span class="dot" style="background:#ffcc66"></span>متوسط</span>
-          <span><span class="dot" style="background:#3ddc97"></span>مرتفع</span>
-          <span><span class="dot" style="background:#4ea1ff"></span>دولتك</span>
-          <span class="muted">المواضع مبنية على إحداثيات مركز الدولة التقريبية (centroid)</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h3 style="margin:0">جدول الدول</h3>
-        <label>بحث: <input id="search" placeholder="رمز أو اسم"></label>
-      </div>
-      <div class="table-wrap" style="margin-top:10px">
-        <table>
-          <thead><tr>
-            <th>الكود</th><th>الاسم</th><th>السكان</th><th>GDP</th><th>دخل الفرد</th><th>الرضا</th><th>الشرعية</th><th>الاستقرار</th><th>الدين%</th><th>تضخم%</th><th>بطالة%</th><th>ضريبة%</th><th>عسكري%</th>
-          </tr></thead>
-          <tbody id="countriesBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
+  <div id="map"></div>
 <script>
-const $ = (id) => document.getElementById(id);
 let STATE = null;
-
-function fmt(n,d=1){ if(n===null||n===undefined||Number.isNaN(n)) return '—'; return Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}); }
-function fmtPop(n){ if(n==null) return '—'; if(Math.abs(n)>=1e9) return fmt(n/1e9,2)+'B'; if(Math.abs(n)>=1e6) return fmt(n/1e6,1)+'M'; if(Math.abs(n)>=1e3) return fmt(n/1e3,1)+'K'; return fmt(n,0); }
-function fmtMoney(n){ if(n==null) return '—'; const a=Math.abs(n); if(a>=1e12) return fmt(n/1e12,2)+'T'; if(a>=1e9) return fmt(n/1e9,2)+'B'; if(a>=1e6) return fmt(n/1e6,2)+'M'; return fmt(n,0); }
-function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function fmt(n,d=1){ if(n===null||n===undefined||Number.isNaN(n)) return '-'; return Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}); }
+function fmtPop(n){ if(n==null) return '-'; if(Math.abs(n)>=1e9) return fmt(n/1e9,2)+'B'; if(Math.abs(n)>=1e6) return fmt(n/1e6,1)+'M'; if(Math.abs(n)>=1e3) return fmt(n/1e3,1)+'K'; return fmt(n,0); }
+function fmtMoney(n){ if(n==null) return '-'; const a=Math.abs(n); if(a>=1e12) return fmt(n/1e12,2)+'T'; if(a>=1e9) return fmt(n/1e9,2)+'B'; if(a>=1e6) return fmt(n/1e6,2)+'M'; return fmt(n,0); }
 function colorForSat(v){ if(v==null) return '#6b7a90'; if(v<45) return '#ff6b6b'; if(v<60) return '#ffcc66'; return '#3ddc97'; }
+async function api(path, opts={}){ const res = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts}); return await res.json(); }
 
-async function api(path, opts={}){
-  const res = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
-  const txt = await res.text();
-  try { return JSON.parse(txt); } catch(e){ throw new Error('Bad response: '+txt.slice(0,120)); }
-}
-
-function statCard(k,v){ return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
-
-function gauge(label, value, max=100, suffix=''){
-  const v = value==null ? null : clamp(value,0,max);
-  const pct = v==null ? 0 : (v/max);
-  const r=54, c=2*Math.PI*r, half=c*0.75;
-  const offset = half*(1-pct);
-  const color = value==null ? '#55627a' : (pct<0.45 ? '#ff6b6b' : pct<0.65 ? '#ffcc66' : '#3ddc97');
-  const display = value==null ? '—' : fmt(value,1)+suffix;
-  return `<div class="gauge">
-    <h4>${label}</h4>
-    <svg viewBox="0 0 140 100">
-      <g transform="translate(70,70)">
-        <path d="M ${-r*0.707} ${r*0.707} A ${r} ${r} 0 1 1 ${r*0.707} ${r*0.707}" fill="none" stroke="#22314d" stroke-width="12" stroke-linecap="round"/>
-        <path d="M ${-r*0.707} ${r*0.707} A ${r} ${r} 0 1 1 ${r*0.707} ${r*0.707}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${half}" stroke-dashoffset="${offset}"/>
-        <text x="0" y="-6" text-anchor="middle" fill="#e8eefc" font-size="20" font-weight="bold">${display}</text>
-        <text x="0" y="14" text-anchor="middle" fill="#9fb0d0" font-size="10">من ${max}</text>
-      </g>
-    </svg>
-  </div>`;
-}
-
-function barRow(label, value, max, suffix='', kind=''){
-  const v = value==null ? 0 : clamp(value,0,max);
-  const pct = max<=0?0:(v/max*100);
-  const cls = kind || (pct<35?'bad':pct<65?'warn':'good');
-  return `<div class="barRow">
-    <div class="label"><span>${label}</span><span>${value==null?'—':fmt(value,1)+suffix}</span></div>
-    <div class="track"><div class="fill ${cls}" style="width:${pct}%"></div></div>
-  </div>`;
-}
-
-function historyChart(history){
-  const w=700,h=260,pad={l:40,r:20,t:15,b:28};
-  if(!history || history.length<2){
-    return `<svg viewBox="0 0 ${w} ${h}"><text x="${w/2}" y="${h/2}" text-anchor="middle" fill="#9fb0d0" font-size="14">شغّل عدة تكات لرؤية الرسم</text></svg>`;
-  }
-  const series = [
-    {key:'sat', color:'#4ea1ff', max:100},
-    {key:'legit', color:'#3ddc97', max:100},
-    {key:'stab', color:'#ffcc66', max:100},
-    {key:'debt', color:'#ff6b6b', max:Math.max(100,...history.map(x=>x.debt||0))*1.1}
-  ];
-  const xs = history.map(x=>x.tick);
-  const minX=Math.min(...xs), maxX=Math.max(...xs);
-  const x = t => pad.l + (maxX===minX?0:(t-minX)/(maxX-minX))*(w-pad.l-pad.r);
-  const y = (v,max) => pad.t + (1 - (clamp(v||0,0,max)/max))*(h-pad.t-pad.b);
-  let grid=''; for(let i=0;i<=4;i++){ const yy=pad.t + i*(h-pad.t-pad.b)/4; const val=Math.round(100-i*25); grid+=`<line x1="${pad.l}" y1="${yy}" x2="${w-pad.r}" y2="${yy}" stroke="#22314d"/> <text x="${pad.l-6}" y="${yy+4}" text-anchor="end" fill="#8fa1c2" font-size="10">${val}</text>`; }
-  let paths='';
-  for(const s of series){
-    const pts = history.filter(p=>p[s.key]!=null).map(p=>`${x(p.tick).toFixed(1)},${y(p[s.key],s.max).toFixed(1)}`).join(' ');
-    if(pts) paths += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" points="${pts}" />`;
-  }
-  return `<svg viewBox="0 0 ${w} ${h}">${grid}<line x1="${pad.l}" y1="${h-pad.b}" x2="${w-pad.r}" y2="${h-pad.b}" stroke="#3a4d72"/><line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h-pad.b}" stroke="#3a4d72"/>${paths}<text x="${w/2}" y="${h-4}" text-anchor="middle" fill="#8fa1c2" font-size="10">التكة</text></svg>`;
-}
-
+let BORDERS = {};
 const CENTROIDS = {"MAR": [28.688, -8.817], "DZA": [28.351, 2.656], "TUN": [34.086, 9.656], "LBY": [27.203, 17.911], "EGY": [26.605, 30.24], "SDN": [15.671, 29.951], "ISR": [31.514, 35.028], "PSE": [31.931, 35.243], "JOR": [31.387, 36.957], "LBN": [33.912, 35.897], "SYR": [35.098, 38.512], "IRQ": [33.105, 43.833], "SAU": [24.136, 44.601], "YEM": [16.001, 47.468], "OMN": [20.724, 55.841], "ARE": [24.183, 54.279], "QAT": [25.319, 51.198], "BHR": [26.048, 50.541], "KWT": [29.281, 47.563], "IRN": [32.906, 54.237], "MRT": [20.467, -10.495], "MLI": [17.168, -4.346], "NER": [17.081, 8.869], "TCD": [15.283, 18.427], "SEN": [14.229, -14.611], "GMB": [13.429, -15.383], "GNB": [11.98, -14.98], "GIN": [10.256, -10.987], "SLE": [8.561, -11.787], "LBR": [6.52, -9.259], "CIV": [7.537, -5.572], "GHA": [7.945, -1.219], "TGO": [8.661, 0.899], "BEN": [9.503, 2.306], "NGA": [9.61, 8.148], "BFA": [12.109, -1.693], "CMR": [6.294, 12.948], "CAF": [6.331, 20.521], "GNQ": [1.595, 10.425], "GAB": [-0.628, 11.839], "COG": [-0.729, 14.88], "COD": [-3.339, 23.42], "AGO": [-12.167, 17.652], "ZMB": [-13.163, 27.755], "MWI": [-13.129, 34.234], "MOZ": [-17.525, 35.209], "ZWE": [-18.927, 29.718], "BWA": [-22.237, 23.858], "NAM": [-21.909, 18.165], "ZAF": [-28.554, 24.753], "LSO": [-29.602, 28.245], "SWZ": [-26.563, 31.511], "MDG": [-19.042, 46.685], "MUS": [-20.281, 57.564], "COM": [-11.659, 43.348], "SYC": [-4.66, 55.473], "TZA": [-6.356, 34.818], "KEN": [0.69, 37.953], "UGA": [1.282, 32.344], "RWA": [-2.015, 29.919], "BDI": [-3.261, 29.885], "ETH": [8.729, 39.915], "ERI": [15.006, 39.267], "DJI": [11.75, 42.613], "SOM": [6.525, 45.4], "CPV": [15.076, -23.634], "STP": [0.227, 6.606], "SSD": [7.658, 30.385], "ALB": [41.142, 20.061], "AND": [42.549, 1.58], "AUT": [47.632, 13.798], "BLR": [53.468, 27.964], "BEL": [50.618, 4.675], "BIH": [44.144, 17.835], "BGR": [42.82, 25.252], "HRV": [44.912, 16.626], "CYP": [35.117, 33.375], "CZE": [49.749, 15.383], "DNK": [56.001, 9.379], "EST": [58.648, 25.917], "FIN": [65.016, 25.657], "FRA": [46.642, 2.194], "DEU": [51.083, 10.426], "GRC": [39.42, 23.11], "HUN": [47.225, 19.396], "ISL": [65.124, -19.057], "IRL": [53.305, -8.241], "ITA": [42.982, 12.764], "LVA": [56.814, 24.694], "LIE": [47.146, 9.548], "LTU": [55.294, 23.946], "LUX": [49.775, 6.103], "MLT": [35.891, 14.442], "MDA": [47.073, 28.391], "MCO": [43.748, 7.413], "MNE": [42.737, 19.295], "NLD": [52.134, 5.554], "MKD": [41.594, 21.71], "NOR": [64.978, 16.67], "POL": [52.068, 19.436], "PRT": [39.675, -7.934], "ROU": [45.825, 25.094], "RUS": [59.039, 98.67], "SMR": [43.943, 12.461], "SRB": [44.027, 20.857], "SVK": [48.698, 19.581], "SVN": [46.138, 14.891], "ESP": [28.298, -16.538], "SWE": [62.734, 17.062], "CHE": [46.737, 8.287], "UKR": [48.658, 31.274], "GBR": [53.978, -2.853], "VAT": [41.904, 12.451], "TUR": [38.932, 35.569], "ARM": [40.178, 45.055], "AZE": [40.392, 48.635], "GEO": [42.18, 43.379], "KAZ": [47.641, 66.376], "KGZ": [41.357, 74.175], "TJK": [38.569, 70.942], "TKM": [39.061, 58.458], "UZB": [41.488, 63.855], "AFG": [34.134, 66.592], "BGD": [23.674, 90.432], "BTN": [27.422, 90.467], "IND": [23.586, 81.173], "MDV": [-0.607, 73.101], "NPL": [28.301, 84.134], "PAK": [30.116, 69.088], "LKA": [7.697, 80.669], "CHN": [38.073, 104.691], "JPN": [36.767, 137.469], "MNG": [47.086, 103.399], "PRK": [40.192, 127.338], "KOR": [36.402, 127.762], "BRN": [4.543, 114.643], "KHM": [12.699, 105.04], "IDN": [0.156, 113.965], "LAO": [18.117, 103.764], "MYS": [3.672, 114.633], "MMR": [19.901, 97.089], "PHL": [15.587, 121.822], "SGP": [1.353, 103.81], "THA": [13.662, 101.087], "TLS": [-8.81, 125.95], "VNM": [16.517, 105.913], "ATG": [17.071, -61.785], "ARG": [-35.697, -64.532], "BHS": [24.722, -78.073], "BRB": [13.183, -59.557], "BLZ": [17.243, -88.683], "BOL": [-16.731, -64.452], "BRA": [-11.525, -54.355], "CAN": [57.55, -98.417], "CHL": [-37.829, -70.769], "COL": [4.188, -72.645], "CRI": [9.863, -84.147], "CUB": [21.476, -79.698], "DMA": [15.429, -61.36], "DOM": [18.78, -70.435], "ECU": [-1.564, -78.463], "SLV": [13.758, -88.859], "GRD": [12.113, -61.679], "GTM": [15.821, -90.312], "GUY": [4.682, -58.914], "HTI": [18.884, -72.893], "HND": [14.74, -86.493], "JAM": [18.122, -77.304], "MEX": [23.874, -101.554], "NIC": [12.894, -85.016], "PAN": [8.44, -80.144], "PRY": [-23.422, -58.389], "PER": [-8.523, -74.114], "KNA": [17.315, -62.746], "LCA": [13.896, -60.969], "VCT": [13.255, -61.194], "SUR": [4.099, -55.856], "TTO": [10.416, -61.372], "USA": [38.821, -96.332], "URY": [-32.782, -56.019], "VEN": [7.148, -66.365], "AUS": [-25.697, 134.023], "FJI": [-17.822, 177.981], "KIR": [1.868, -157.39], "MHL": [7.308, 168.72], "FSM": [6.879, 158.229], "NRU": [-0.522, 166.929], "NZL": [-43.828, 170.69], "PLW": [7.535, 134.58], "PNG": [-7.157, 144.835], "WSM": [-13.634, -172.441], "SLB": [-9.613, 160.165], "TON": [-21.159, -175.204], "TUV": [-8.515, 179.218], "VUT": [-15.189, 166.849]};
 
 function bubbleChart(countries, player){
-  const w=1200,h=560,pad={l:20,r:20,t:20,b:20};
+  const w=1920,h=960,pad={l:10,r:10,t:10,b:10};
   const items = countries.filter(c=>CENTROIDS[c.code]);
-  if(!items.length) return `<svg viewBox="0 0 ${w} ${h}"><text x="${w/2}" y="${h/2}" fill="#9fb0d0" text-anchor="middle">لا بيانات</text></svg>`;
   const maxPop = Math.max(...items.map(c=>c.pop||0),1);
   const x = lon => pad.l + ((lon + 180) / 360) * (w-pad.l-pad.r);
   const y = lat => pad.t + ((90 - lat) / 180) * (h-pad.t-pad.b);
-  const r = pop => 3 + 18*Math.sqrt((pop||0)/maxPop);
-  // graticule
+  const r = pop => 2 + 14*Math.sqrt((pop||0)/maxPop);
   let g='';
-  for(let lat=-60; lat<=60; lat+=30){ const yy=y(lat); g+=`<line x1="${pad.l}" y1="${yy}" x2="${w-pad.r}" y2="${yy}" stroke="#16243d"/>`; g+=`<text x="${pad.l+2}" y="${yy-2}" fill="#496080" font-size="9">${lat}°</text>`; }
-  for(let lon=-150; lon<=150; lon+=30){ const xx=x(lon); g+=`<line x1="${xx}" y1="${pad.t}" x2="${xx}" y2="${h-pad.b}" stroke="#16243d"/>`; g+=`<text x="${xx+2}" y="${h-pad.b-4}" fill="#496080" font-size="9">${lon}°</text>`; }
-  // equator / prime meridian
+  for(let lat=-60; lat<=60; lat+=30){ const yy=y(lat); g+=`<line x1="${pad.l}" y1="${yy}" x2="${w-pad.r}" y2="${yy}" stroke="#16243d"/>`; }
+  for(let lon=-150; lon<=150; lon+=30){ const xx=x(lon); g+=`<line x1="${xx}" y1="${pad.t}" x2="${xx}" y2="${h-pad.b}" stroke="#16243d"/>`; }
   g+=`<line x1="${pad.l}" y1="${y(0)}" x2="${w-pad.r}" y2="${y(0)}" stroke="#29415f" stroke-dasharray="4 4"/>`;
   g+=`<line x1="${x(0)}" y1="${pad.t}" x2="${x(0)}" y2="${h-pad.b}" stroke="#29415f" stroke-dasharray="4 4"/>`;
-  // simple continent hints (rough boxes/labels) for orientation
-  const labels = [['أمريكا الشمالية',-100,45],['أمريكا الجنوبية',-60,-15],['أوروبا',15,52],['أفريقيا',20,5],['آسيا',90,40],['أوقيانوسيا',135,-20]];
-  const labelsSvg = labels.map(([name,lon,lat])=>`<text x="${x(lon)}" y="${y(lat)}" text-anchor="middle" fill="#22344f" font-size="22" font-weight="bold">${name}</text>`).join('');
+  const borderPaths = Object.keys(BORDERS).map(code => {
+    const isP = code===player;
+    return `<path d="${BORDERS[code]}" fill="none" stroke="${isP?'#7fc0ff':'#2a3d5e'}" stroke-width="${isP?1.2:0.5}" />`;
+  }).join('') + items.filter(c=>!BORDERS[c.code] && CENTROIDS[c.code]).map(c=>{
+    const [lat,lon]=CENTROIDS[c.code]; const s=4; const x0=x(lon)-s, y0=y(lat)-s;
+    return `<rect x="${x0}" y="${y0}" width="${s*2}" height="${s*2}" fill="none" stroke="#2a3d5e" stroke-width="0.5" />`;
+  }).join('');
   const dots = items.map(c=>{
     const [lat,lon] = CENTROIDS[c.code];
     const isP = c.code===player;
     const fill = isP ? '#4ea1ff' : colorForSat(c.sat);
-    const op = isP ? 0.95 : 0.62;
+    const op = isP ? 0.95 : 0.75;
     const rr = r(c.pop);
-    const label = (isP || rr>10) ? `<text x="${x(lon).toFixed(1)}" y="${(y(lat)-rr-3).toFixed(1)}" text-anchor="middle" fill="${isP?'#ffffff':'#b9c9e6'}" font-size="${isP?11:8}">${c.code}</text>` : '';
-    return `<g><circle cx="${x(lon).toFixed(1)}" cy="${y(lat).toFixed(1)}" r="${rr.toFixed(1)}" fill="${fill}" fill-opacity="${op}" stroke="${isP?'#ffffff':'#0b1220'}" stroke-width="${isP?1.8:0.5}"><title>${c.code} ${c.name_ar}\nسكان: ${fmtPop(c.pop)}\nدخل الفرد: ${fmtMoney(c.gdppc)}\nرضا: ${c.sat==null?'—':fmt(c.sat,1)}\nدين%: ${c.debt==null?'—':fmt(c.debt,1)}</title></circle>${label}</g>`;
+    const size = Math.max(2, Math.round(rr*1.2));
+    const px = (x(lon)-size/2).toFixed(1);
+    const py = (y(lat)-size/2).toFixed(1);
+    return `<rect x="${px}" y="${py}" width="${size}" height="${size}" fill="${fill}" fill-opacity="${op}" />`;
   }).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" style="background:#0a1426;border-radius:10px">
-    <rect x="0" y="0" width="${w}" height="${h}" fill="#0a1426"/>
-    ${g}
-    ${labelsSvg}
-    ${dots}
-  </svg>`;
+  return {w,h,inner:`<rect x="0" y="0" width="${w}" height="${h}" fill="#0a1426"/>${g}${borderPaths}${dots}`};
 }
 
+let Z = {scale:1, x:0, y:0, dragging:false, sx:0, sy:0, ox:0, oy:0};
+function updateDimensions(){
+  const g = document.getElementById('dimensions');
+  if(!g) return;
+  const w=1920, h=960;
+  // 7 nested dimensional frames (nested squares), each level deeper
+  const levels = 7;
+  let out='';
+  for(let i=0;i<levels;i++){
+    const pad = 30 + i*55;
+    const s = Math.max(0, Math.min(w,h) - pad*2);
+    const x = (w-s)/2, y=(h-s)/2;
+    const op = 0.10 + i*0.05;
+    out += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="rgba(120,200,255,${op})" stroke-width="${1 + i*0.15}" />`;
+    // nested inner square (the "safe" container inside)
+    const inset = s*0.18;
+    out += `<rect x="${x+inset}" y="${y+inset}" width="${s-inset*2}" height="${s-inset*2}" fill="none" stroke="rgba(120,200,255,${op*0.35})" stroke-width="0.6" />`;
+  }
+  out += `<circle cx="${w/2}" cy="${h/2}" r="3" fill="rgba(120,200,255,0.45)" />`;
+  g.innerHTML = out;
+}
+window.addEventListener('resize', ()=>{ if(window.__Z!==undefined) updateDimensions(); });
 function render(){
   if(!STATE) return;
-  const s = STATE.summary;
-  const p = STATE.player_country;
-  const tick = STATE.tick || 0;
-  const month = tick===0 ? 0 : ((tick-1)%12)+1;
-  const year = tick===0 ? 0 : Math.floor((tick-1)/12)+1;
-  $('tickInfo').textContent = tick===0 ? 'قبل البدء (تكة 0)' : `تكة ${tick} — شهر ${month} / سنة ${year}`;
-  $('worldStats').innerHTML = [
-    statCard('السكان', fmt(s.pop_bn,2)+' مليار'),
-    statCard('الناتج العالمي', fmt(s.gdp_tn,2)+' تريليون'),
-    statCard('متوسط الرضا', s.sat_mean==null?'—':fmt(s.sat_mean,2)),
-    statCard('دول في أزمة', fmt(s.crisis,0)),
-  ].join('');
-  $('worldMeta').textContent = `الدول: ${STATE.countries.length} | رضا مجهول: ${s.unknown_sat} | تغطية الرضا (معروف/مفترض/ناقص): ${fmt(s.satisfaction_coverage.known_mean,1)} / ${fmt(s.satisfaction_coverage.assumed_mean,1)} / ${fmt(s.satisfaction_coverage.missing_mean,1)}`;
-
-  if(p){
-    $('playerStats').innerHTML = [
-      statCard('الدولة', `${p.name_ar} (${p.code})`),
-      statCard('السكان', fmtPop(p.pop)),
-      statCard('الناتج', fmtMoney(p.gdp)),
-      statCard('دخل الفرد', fmtMoney(p.gdppc)),
-    ].join('');
-    $('gauges').innerHTML = [
-      gauge('الرضا', p.sat, 100),
-      gauge('الشرعية', p.legit, 100),
-      gauge('الاستقرار', p.stab, 100),
-    ].join('');
-    $('bars').innerHTML = [
-      barRow('الدين / الناتج', p.debt, 250, '%', p.debt!=null && p.debt>150 ? 'bad' : (p.debt!=null && p.debt>90 ? 'warn':'good')),
-      barRow('التضخم', p.infl, 50, '%', p.infl!=null && p.infl>15 ? 'bad' : (p.infl!=null && p.infl>6 ? 'warn':'good')),
-      barRow('البطالة', p.unemp, 40, '%', p.unemp!=null && p.unemp>15 ? 'bad' : (p.unemp!=null && p.unemp>8 ? 'warn':'good')),
-      barRow('تغطية الرضا (معروف)', p.sat_coverage, 100, '%', 'good'),
-      barRow('الضريبة', p.tax, 60, '%', 'warn'),
-      barRow('الإنفاق العسكري', p.mil_share, 20, '%', 'warn'),
-    ].join('');
-    $('historyChart').innerHTML = historyChart(STATE.history || []);
-    $('taxInput').value = p.tax ?? 0; $('taxVal').textContent = fmt(p.tax ?? 0,1)+'%';
-    $('milInput').value = p.mil_share ?? 0; $('milVal').textContent = fmt(p.mil_share ?? 0,2)+'%';
-    $('svcInput').value = p.service_pct ?? 0; $('svcVal').textContent = fmt(p.service_pct ?? 0,2);
-    $('logBox').textContent = (p.log && p.log.length) ? p.log.join('\n') : 'لا يوجد سجل بعد. شغّل تكة لرؤية التطور.';
-  }
-
-  $('bubbleChart').innerHTML = bubbleChart(STATE.countries, STATE.player);
-
-  const q = $('search').value.trim().toLowerCase();
-  const rows = STATE.countries.filter(c => !q || c.code.toLowerCase().includes(q) || (c.name_ar||'').includes(q) || (c.name_en||'').toLowerCase().includes(q)).slice(0, 200);
-  $('countriesBody').innerHTML = rows.map(c => `
-    <tr style="${c.code===STATE.player?'background:#162a4a;font-weight:bold':''}">
-      <td>${c.code}</td><td>${c.name_ar}</td><td>${fmtPop(c.pop)}</td><td>${fmtMoney(c.gdp)}</td><td>${fmtMoney(c.gdppc)}</td>
-      <td style="color:${colorForSat(c.sat)}">${c.sat==null?'—':fmt(c.sat,1)}</td>
-      <td>${c.legit==null?'—':fmt(c.legit,1)}</td><td>${c.stab==null?'—':fmt(c.stab,1)}</td>
-      <td>${c.debt==null?'—':fmt(c.debt,1)}</td><td>${c.infl==null?'—':fmt(c.infl,1)}</td><td>${c.unemp==null?'—':fmt(c.unemp,1)}</td>
-      <td>${c.tax==null?'—':fmt(c.tax,1)}</td><td>${c.mil_share==null?'—':fmt(c.mil_share,2)}</td>
-    </tr>`).join('');
-
-  const sel = $('playerSelect');
-  const selected = STATE.player;
-  if (!sel.options.length) {
-    for (const c of STATE.countries) {
-      const o = document.createElement('option');
-      o.value = c.code; o.textContent = `${c.code} — ${c.name_ar}`;
-      sel.appendChild(o);
-    }
-  }
-  sel.value = selected;
+  const m = bubbleChart(STATE.countries, STATE.player);
+  const map = document.getElementById('map');
+  map.innerHTML = `<svg id="svgmap" viewBox="0 0 ${m.w} ${m.h}" xmlns="http://www.w3.org/2000/svg" style="cursor:grab">
+    <g id="viewport" transform="translate(${Z.x} ${Z.y}) scale(${Z.scale})">${m.inner}</g>
+    <g id="dimensions"></g>
+  </svg>`;
+  const svg = document.getElementById('svgmap');
+  svg.addEventListener('wheel', (e)=>{ e.preventDefault(); const r=svg.getBoundingClientRect(); const mx=(e.clientX-r.left)/r.width*m.w; const my=(e.clientY-r.top)/r.height*m.h; const k = e.deltaY < 0 ? 1.16 : 0.86; const ns = Math.max(0.5, Math.min(400, Z.scale*k)); const wx=(mx-Z.x)/Z.scale; const wy=(my-Z.y)/Z.scale; Z.scale=ns; Z.x=mx-wx*Z.scale; Z.y=my-wy*Z.scale; document.getElementById('viewport').setAttribute('transform',`translate(${Z.x} ${Z.y}) scale(${Z.scale})`); window.__Z=Z; updateDimensions(); }, {passive:false});
+  svg.addEventListener('mousedown',(e)=>{ Z.dragging=true; Z.sx=e.clientX; Z.sy=e.clientY; Z.ox=Z.x; Z.oy=Z.y; svg.style.cursor='grabbing'; });
+  window.addEventListener('mousemove',(e)=>{ if(!Z.dragging) return; const r=svg.getBoundingClientRect(); Z.x=Z.ox + (e.clientX-Z.sx)/r.width*m.w; Z.y=Z.oy + (e.clientY-Z.sy)/r.height*m.h; document.getElementById('viewport').setAttribute('transform',`translate(${Z.x} ${Z.y}) scale(${Z.scale})`); });
+  window.addEventListener('mouseup',()=>{ Z.dragging=false; const svg=document.getElementById('svgmap'); if(svg) svg.style.cursor='grab'; });
+  svg.addEventListener('dblclick',()=>{ Z={scale:1,x:0,y:0,dragging:false,sx:0,sy:0,ox:0,oy:0}; document.getElementById('viewport').setAttribute('transform','translate(0 0) scale(1)'); updateDimensions(); });
+  updateDimensions();
 }
 
-async function loadState(){
-  $('status').textContent = '...تحميل';
-  STATE = await api('/api/state');
-  render();
-  $('status').textContent = 'جاهز';
-}
-
-async function runTicks(n){
-  $('status').textContent = `...تشغيل ${n} تكة`;
+async function load(){
   try {
-    STATE = await api('/api/tick',{method:'POST', body: JSON.stringify({n})});
+    if (!Object.keys(BORDERS).length) {
+      try { BORDERS = await api('/borders.json'); } catch(e) { BORDERS = {}; }
+    }
+    STATE = await api('/api/state');
     render();
-    $('status').textContent = STATE.advanced===0 ? 'لم يتم تسجيل تكة جديدة (تمت مزامنة الحالة)' : 'تم';
   } catch(e) {
-    $('status').textContent = 'خطأ: ' + e.message;
+    document.getElementById('map').innerHTML = '';
   }
 }
-
-$('tick1').onclick = ()=>runTicks(1);
-$('tick12').onclick = ()=>runTicks(12);
-$('tick60').onclick = ()=>runTicks(60);
-$('newGameBtn').onclick = async ()=>{
-  const player = $('playerSelect').value || 'EGY';
-  if(!confirm('بدء لعبة جديدة سيمسح الحفظ المحلي الحالي. استمرار؟')) return;
-  $('status').textContent='...إنشاء لعبة جديدة';
-  STATE = await api('/api/new',{method:'POST', body: JSON.stringify({player})});
-  render(); $('status').textContent='لعبة جديدة جاهزة';
-};
-$('applyPolicy').onclick = async ()=>{
-  const body = { code: STATE.player, policy: { tax: parseFloat($('taxInput').value), mil_share: parseFloat($('milInput').value), service_pct: parseFloat($('svcInput').value) } };
-  $('status').textContent='...تطبيق';
-  const res = await api('/api/policy',{method:'POST', body: JSON.stringify(body)});
-  if (res.state) STATE = res.state;
-  render(); $('status').textContent='تم تطبيق السياسات';
-};
-$('search').oninput = render;
-$('taxInput').oninput = ()=> $('taxVal').textContent = fmt(parseFloat($('taxInput').value||0),1)+'%';
-$('milInput').oninput = ()=> $('milVal').textContent = fmt(parseFloat($('milInput').value||0),2)+'%';
-$('svcInput').oninput = ()=> $('svcVal').textContent = fmt(parseFloat($('svcInput').value||0),2);
-
-loadState().catch(e=>{ $('status').textContent = 'خطأ: ' + e.message; console.error(e); });
+load();
+setInterval(load, 15000);
 </script>
 </body>
 </html>
