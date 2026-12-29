@@ -69,7 +69,7 @@ y = y0 + ROWS * (CELL + PAD + 18) + 8
 for size, label in ((48, "at 48 px"), (24, "at 24 px")):
     d.text((PAD, y), label, font=font(11), fill=DIM)
     for i, fr in enumerate(frames):
-        cx = PAD + (i % COLS) * (CELL + PAD) + (CELL - size) // 2
+        cx = PAD + i * ((W - 2 * PAD) // 8) + (((W - 2 * PAD) // 8) - size) // 2
         cy = y + 16
         sp = Image.open(os.path.join(SRC, fr["file"])).convert("RGBA").resize((size, size), Image.LANCZOS)
         img.paste(sp, (cx, cy), sp)

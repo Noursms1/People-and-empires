@@ -1,114 +1,175 @@
-# تجربة معزولة: كائن واحد، 8 زوايا PNG بخلفية شفافة
+# entity_a - one form, eight angle sprites (round 2)
 
-فرع مراجعة، مش مدموج. الهدف منه قياس واحد بس: هل محرّك bob بيطلّع سبرايت يصلح للعبة عندنا.
-**مفيش GLB، مفيش حركات، مفيش خلفية أرضية، مفيش أي ربط بمحرك اللعبة.** الكائن اسمه هنا `entity_a` بالكود، ومش متسمّى.
+Isolated trial for a single map creature: one `.pipe` script, eight transparent
+PNG sprites, plus the measurements that decide whether it works as a map
+element. Nothing here is wired into the game.
 
-## الملفات
+Round 1 answer was "works as an asset factory, not yet as a map element".
+Round 2 changes the form, the crop, the rim, and measures the result on screen.
 
-```
-entity_a.pipe            السكربت (8 أجزاء: shell / rim / top / head / eye_l / eye_r / legs / tail)
-render_sprites.py        التصيير + المعايرة + القص الموحّد
-contact_sheet.py         ورقة المراجعة
-review.html              الهارنس اللي عمل لقطات الخريطة
-entity_a_00..07.png      8 سبرايت، 96×96، RGBA
-sprites.json             قياسات كل إطار: bbox، حجم، hash
-contact_sheet.png        الـ8 بحجمها الأصلي + 48px + 24px
-on_map.png               الكائن على الخريطة الحقيقية + شريط مقاسات 24/48/96px
-shot-390.png             لقطة على 390px
-shot-900.png             لقطة على 900px
-shot-900-map-only.png    نفس اللقطة بدون الكائن (خط أساس للمقارنة)
-```
+## What changed
 
-## التثبيت (من غير تثبيت النتيجة ما تتكررش)
+| | round 1 | round 2 |
+|---|---|---|
+| form | domed shell body | body and head are boxes with straight edges and one 0.045 bevel |
+| mean silhouette width | 69.00 px of 96 | 61.12 px of 96 |
+| silhouette as a share of the box | 71.9 % | 63.7 % |
+| rim | none | 1 px light inside 1 px dark, from alpha dilation |
+| on-screen width at 390 px, below-surface view | 14 px at 96 map units | 42 px at 309 map units |
 
-| | |
-|---|---|
-| المستودع | `github.com/Bndrwe/bob` |
-| الكوميت | `7534cf796d80b7f8e25a39d527825c07d521bb35` (2026-12-28 07:52:57 UTC) |
-| النسخة | `bob 1.3.3` |
-| البايناري | `dist/bob-linux-x86_64` |
-| sha256 | `4dddf1efefe726e28ce609f941261d51837717cc09961dfd063032f098e5d7d0` |
-| مطابقة | نفس الهاش المكتوب في `dist/SHA256SUMS` بتاع المستودع، يعني البايناري هو اللي اتبنى من الكوميت ده |
-| البذرة | **مفيش بذرة.** السكربت مابيستخدمش `rand()` ولا `terrain(seed=)`. المشهد حتمي: نفس السكربت بيدّي نفس البكسلات. |
+The cube body is the reason the box share fell: a box is narrower relative to
+its height than the old domed shell was, and the two-pixel rim takes four
+pixels of the crop budget. The numbers are in "Cube identity vs silhouette"
+below. Nothing about this was changed silently.
 
-bob **مش** داخل الريبو ومش مرفق. بيتنزّل من الريلز بتاعه ويتحقق من الهاش فوق.
+## The form
 
-## أمر التشغيل بالحرف
+`entity_a.pipe` builds every part from axis-aligned boxes, so the silhouette is
+made of straight edges rather than a dome:
 
-الثمانية إطارات، كل واحد بنداء منفصل لأن bob بيصيّر مشهد واحد في النداء:
+- `_body` `box(1.16, 0.88, 0.72, z0=0.14) | bevel(all, 0.045, segs=1)`
+- two top blocks `box(0.28, 0.28, 0.22)` at x = ±0.36, y 0.22, z 0.86
+- head `box(0.50, 0.40, 0.40, z0=0.20)` at y -0.60
+- four legs `box(0.17, 0.17, 0.16)` at x = ±0.39, y = ±0.28
+- two eyes `box(0.10, 0.03, 0.10)` at z 0.44, x = ±0.10, placed as two separate
+  parts (a `mirror()` copy merges into one piece and warns)
 
-```sh
-for az in 0 45 90 135 180 225 270 315; do
-  bob eval --json --render /tmp/trial_raw/raw_$(printf %03d $az).png --set az=$az entity_a.pipe
-done
-python3 render_sprites.py /path/to/bob .
-```
+Values: body `#98a285`, block `#b8c1a6`, head `#aab393`, leg `#7f8a70`,
+eye `#14170f`. Camera `((10 sin az), (-10 cos az), 3.70)` looking at
+`(0, 0, 0.42)`, fov 22, orthographic. Render 512 px, 24 spp, transparent,
+`world(top=(0.62,0.72,0.85), horizon=(0.80,0.78,0.72), strength=0.55)`,
+`sun(dir=(-0.40,-0.60,-1.0), strength=2.0)`.
 
-`--set az=N` هو اللي بيلف الكاميرا. الجزء نفسه مابيتحركش ولا درجة، وده اللي بيخلّي نقطة الارتكاز ثابتة.
+The build reports zero warnings and every part is watertight.
 
-## مشكلة القياس اللي اتصلحت
-
-كاميرا bob الـ orthographic بتحدد إطارها من حدود المشهد نفسه، فالإطار بيتغيّر مع الزاوية. قبل المعايرة، على الجزء ده:
+## Reproduce
 
 ```
-بكسلات/متر     249.916 .. 279.699     (فرق 12%)
-مركز السيلويت   x 245.0 .. 267.0      y 248.0 .. 262.0
+bob 7534cf796d80b7f8e25a39d527825c07d521bb35   # dist/bob-linux-x86_64
+python3 render_sprites.py /path/to/bob out
 ```
 
-لو استخدمناها زي ما هي، الكائن بيتنطّط ويصغر ويكبر وهو بيلف. `render_sprites.py` بيقيس كل إطار على ارتفاع الجزء المعروف بالمتر (0.7723 م)، ويعيد مقياسه لبكسل/متر واحد (59.639)، وبعدين بيقص الثمانية بنافذة واحدة ونفس التحويل. النتيجة: كانفس واحد، ونقطة ارتكاز واحدة.
+`render_sprites.py` shells out to bob for each of the eight azimuths (0, 45,
+90, ... 315), normalises scale, crops, applies the rim, and writes
+`sprites.json`. Same bob binary, same script, same bytes out.
 
-## نقطة الارتكاز
+## Per-angle alpha box
 
-`(48, 90)` في كل صورة: مركز عرض اتحاد السيلويتات الثمانية، في آخر صف من الكائن. يعني الصف اللي الكائن بيقف عليه، وفيه دايماً 6 بكسل شفافة تحته على الأقل.
+96 x 96 canvas. `silhouette` is the alpha box of the part itself; `with rim` is
+the alpha box after the two-pixel rim, which is what actually ships.
 
-اختبرت إن الارتكاز يبقى إسقاط نقطة في العالم، لكن طلعت غلط عملياً: الكاميرا بميل 16°، فرجل قريبة من الكاميرا بتترسم أوطى من رجل بعيدة. فالارتكاز على خط الأرض الموحّد أنضف. الفرق في ارتفاع الجسم بين الزوايا أقل من بكسل واحد في الحجم النهائي.
+| file | az | silhouette | box (x0,y0,x1,y1) | with rim | sha256 (first 16) |
+|---|---|---|---|---|---|
+| entity_a_00.png | 0 | 58 x 56 | 22, 25, 80, 81 | 62 x 60 | see sha256.txt |
+| entity_a_01.png | 45 | 62 x 56 | 13, 20, 75, 76 | 66 x 60 | |
+| entity_a_02.png | 90 | 58 x 55 | 10, 23, 68, 78 | 62 x 59 | |
+| entity_a_03.png | 135 | 65 x 56 | 15, 25, 80, 81 | 69 x 60 | |
+| entity_a_04.png | 180 | 61 x 56 | 25, 32, 86, 88 | 65 x 60 | |
+| entity_a_05.png | 225 | 64 x 55 | 17, 25, 81, 80 | 68 x 59 | |
+| entity_a_06.png | 270 | 59 x 55 | 27, 23, 86, 78 | 63 x 59 | |
+| entity_a_07.png | 315 | 62 x 56 | 15, 20, 77, 76 | 66 x 60 | |
 
-## الملفات: المقاس والحجم
+Mean silhouette 61.12 x 55.5 px. Pivot (48, 88): bottom-centre of the union
+silhouette of all eight angles, in image space, not a projected world point -
+at this camera elevation a near leg draws lower than a far one. One crop and
+one pivot for every frame, so the sprite never jumps when the angle changes.
 
-كلها 96×96، RGBA (alpha حقيقي، مش خلفية بيضا).
+bob's orthographic camera frames from scene bounds, so pixels per metre drifts
+between angles: 257.7 to 315.5 before normalisation, 22.4 % spread. The script
+renormalises against the part's known world height (0.97 m) before cropping,
+which brings every frame to 57.1 px/m.
 
-| الملف | الزاوية | البايت | sha256 (أول 16) |
-|---|---|---|---|
-| entity_a_00.png | 0° | 4196 | d46528db89c2415c |
-| entity_a_01.png | 45° | 4284 | fb688e575f4829fa |
-| entity_a_02.png | 90° | 4394 | fac4d4155fbc09da |
-| entity_a_03.png | 135° | 3698 | 219d8fb8cbf5fafd |
-| entity_a_04.png | 180° | 3844 | bd4bb0785862f609 |
-| entity_a_05.png | 225° | 3645 | 4bb4b98613d6b6dc |
-| entity_a_06.png | 270° | 4299 | eec5ba522795cded |
-| entity_a_07.png | 315° | 4273 | 35e2f55a2e8b4039 |
+## Rim
 
-باقي الملفات: `contact_sheet.png` 494×592، `on_map.png` 900×720، `shot-390.png` 390×844، `shot-900.png` 900×600، `shot-900-map-only.png` 900×600.
+bob has no outline, so the script adds one after the render, on the alpha
+channel only:
 
-## الطابع
+1. dilate alpha with a fixed 3x3 max filter -> 1 px growth
+2. dilate alpha with a fixed 5x5 max filter -> 2 px growth
+3. ring 1 = 3x3 minus original, painted `#f6f3e8` (light, inner)
+4. ring 2 = 5x5 minus 3x3, painted `#12160e` (dark, outer)
+5. composite dark, then light, then the part
 
-`flat()` (تظليل مسطّح) + `icosphere(subdiv=1)` + ألوان قليلة: جسم زيتوني، أشواك عظمي، رأس أفتح، أرجل متوسطة. مش فوتوغرافي، ومفيش أي تدرّج ناعم.
+Integer operations, fixed kernel, fixed order, no randomness. Byte-identical
+across runs; `sha256.txt` is the check.
 
-## اللي بان من التجربة (اللي اللقطات بتقوله)
+Two tones because one does not work: a light rim alone separates on the navy
+map but disappears on the country green and yellow, and a dark rim alone
+vanishes on navy.
 
-الكائن بيقرا من حوالي **45 بكسل** وفوق. تحت كده بيبقى بقعة:
+Survival when the sprite is scaled down to a 24, 32 and 40 px silhouette
+(share of lit pixels that are rim):
 
-- على شاشة 900px: 96 وحدة خريطة = صندوق 45px، الكائن جوّاه حوالي 30px. بيقرا.
-- على شاشة 390px: نفس الـ96 وحدة = صندوق 25px، الكائن حوالي 16px. مش بيقرا، وبيغرق وسط نقط الخريطة.
-- على الخلفية الكحلي بتاعة الخريطة، الجسم الغامق بيفقد حدوده. لو المطلوب كائن صغير فعلاً، محتاج قيمة أفتح أو حد خارجي.
+| silhouette | light rim | dark rim |
+|---|---|---|
+| 24 px | 0.4 % | 5.0 % |
+| 32 px | 2.2 % | 6.6 % |
+| 40 px | 3.6 % | 9.7 % |
 
-## إزاي اتعملت لقطات الخريطة
+At 24 px the light rim is essentially gone and the dark rim carries the
+separation. If a crisp light rim is wanted at that size, the rim has to be
+applied at display size or the sprite has to ship larger than 96 px.
 
-الخريطة الحقيقية، مش محاكاة: `python3 play_game.py` بيخدم `/api/state` الحقيقي (عالم dummy، 195 دولة، لاعب EGY)، والصفحة الحقيقية `play/index.html`.
+## Contrast sheet
 
-```sh
-# في مجلد مؤقت: نسخة من play/index.html و play/borders.json، ولقطة من /api/state
-python3 -m http.server 8799 --bind 127.0.0.1
-google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-  --window-size=900,600 --virtual-time-budget=12000 --screenshot=shot-900.png \
-  "http://127.0.0.1:8799/review.html?units=96&az=00&at=DZA"
-```
+`contrast_sheet.png`: the same sprite over map navy `#0a1426`, country green
+`#3ddc97`, country yellow `#ffcc66`, and over map dots, at 24, 32 and 40 px
+silhouette width. Left of each cell is the sprite at true size with a measure
+bar, right is the same pixels at about 6x so the rim can be inspected.
 
-`review.html` بيعرض `index.html` في iframe وبيحط السبرايت فوقه بإحداثيات SVG بتاعة الخريطة نفسها (viewBox 1920×960، نفس معادلة الإسقاط في `bubbleChart()`)، فالمقاس بيتحرّك مع زوم الخريطة زي أي عنصر SVG.
+## On-screen width at 390
 
-## اللي مش في الفرع
+Measured, not calculated: `review.html` draws the real map at a forced 390 x 844
+box, screenshots it with and without the sprite, and the changed-pixel box is
+the sprite's extent on screen. Below-surface view (map scrimmed to 62 %).
 
-- bob وأي بايناري منه.
-- أي موديل أو ملف بيانات بيتحمّل.
-- أي تعديل على `play/` أو `engine/` أو `main`.
-- السكربتات محتاجة Pillow بس، ومفيش أي حاجة تانية.
+| map units | box on screen | measured silhouette |
+|---|---|---|
+| 96 | 19.5 px | 14 x 12 px |
+| 186 | 37.8 px | 26 x 24 px |
+| 247 | 50.2 px | 34 x 30 px |
+| 309 | 62.8 px | 42 x 39 px |
+
+So the 40 px target is met at **309 map units**, where the sprite box is 62.8 px
+on a 390 px screen and the silhouette itself measures 42 px (the two-pixel rim
+accounts for the extra 2 px). At round 1's 96 units the same measurement is
+14 px, which is the number behind "not yet a map element".
+
+Chrome headless clamps its layout viewport to about 500 px, so a
+`--window-size=390` screenshot is a 500 px layout clipped to 390. The harness
+forces the device box with `vw`/`vh` instead; without that the sprite measures
+90 % of its box instead of 64 % and every number here is wrong.
+
+## Cube identity vs silhouette
+
+The cube body costs silhouette, and this is the cost:
+
+- round 1 domed shell: mean 69.00 px of 96 (71.9 %)
+- round 2 boxes: mean 61.12 px of 96 (63.7 %)
+- display size for a 40 px silhouette: 274 units (round 1 form) vs 309 (round 2)
+
+Widening the body from 1.16 to 1.34 recovered 0.13 px of mean width (61.12 to
+61.25), so the crop is not body-width-limited - it is height-limited, and the
+one-crop rule means the tallest angle sets the scale for all eight. A per-angle
+crop would buy at most 8 % (66 px widest against 61 px mean) and would break the
+single-pivot requirement, so it is not done here.
+
+Net: the form now reads as a box from every angle, and it costs 11.4 % of the
+silhouette's share of the box. The map element is still usable, at 309 units
+rather than 96.
+
+## Files
+
+- `entity_a.pipe` - the form
+- `render_sprites.py` - bob call, scale normalisation, crop, rim, manifest
+- `contact_sheet.py` - eight angles at 96, 48 and 24 px
+- `test_sheet.py` - the four-background, three-size contrast sheet
+- `review.html` - the map harness used for the on-screen measurement
+- `sprites.json` - per-angle boxes, pivot, px/m, checks
+- `sha256.txt` - every file in this directory
+
+## Not in the repo
+
+bob itself and its runtime dependencies are not added. The script calls a bob
+binary from outside the repo; the pinned commit above is what produced these
+bytes.

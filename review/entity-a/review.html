@@ -28,6 +28,17 @@
 </div>
 <script>
 const q = new URLSearchParams(location.search);
+// Chrome headless clamps its layout viewport to ~500px, so a --window-size=390
+// screenshot is a 500px layout clipped to 390. Force the device box explicitly.
+const VW = Number(q.get("vw") || 0), VH = Number(q.get("vh") || 0);
+if (VW > 0) {
+  document.documentElement.style.width = VW + "px";
+  document.documentElement.style.height = VH + "px";
+  document.getElementById("wrap").style.width = VW + "px";
+  document.getElementById("wrap").style.height = VH + "px";
+  document.getElementById("wrap").style.right = "auto";
+  document.getElementById("wrap").style.bottom = "auto";
+}
 const UNITS = Number(q.get("units") || 96);       // placement size, in map units (viewBox is 1920 x 960)
 const AZ = (q.get("az") || "0").padStart(2, "0");
 const SRC = "sprites/entity_a_" + AZ + ".png";
@@ -62,6 +73,16 @@ frame.addEventListener("load", () => {
     const r = frame.getBoundingClientRect();
     const k = Math.min(r.width / 1920, r.height / 960);
     const ox = (r.width - 1920 * k) / 2, oy = (r.height - 960 * k) / 2;
+    document.title = "k=" + k.toFixed(5) + " frame=" + Math.round(r.width) + "x" + Math.round(r.height) + " box=" + (UNITS * k).toFixed(1);
+    if (q.get("below") === "1") {
+      // A scrim, not a CSS filter on the SVG: filtering the SVG makes Chrome
+      // rasterise it coarsely and the map's dots turn into blocks.
+      const scrim = document.createElement("div");
+      scrim.style.cssText = "position:absolute;inset:0;background:rgba(2,7,14,.62)";
+      document.getElementById("wrap").insertBefore(scrim, document.getElementById("layer"));
+      document.body.style.background = "#050a13";
+    }
+    if (UNITS <= 0) { window.__ready = true; return; }
     const [lat, lon] = C[q.get("at") || "EGY"];
     const p = mapPoint(lat, lon);
     const im = document.createElement("img");
@@ -71,6 +92,7 @@ frame.addEventListener("load", () => {
     im.style.width = (UNITS * k) + "px";
     im.style.height = (UNITS * k) + "px";
     document.getElementById("layer").appendChild(im);
+    if (q.get("nolegend") === "1") { window.__ready = true; return; }
     const lab = document.createElement("div");
     lab.textContent = UNITS + " map units  =  " + Math.round(UNITS * k) + " px box on this screen";
     lab.style.cssText = "position:absolute;font-size:10px;color:#cfe0f2;text-shadow:0 1px 3px #000;direction:ltr;white-space:nowrap;" +

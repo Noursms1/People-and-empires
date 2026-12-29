@@ -5,112 +5,224 @@
   ],
   "pivot_px": [
     48,
-    90
+    88
   ],
   "pivot_definition": "bottom-centre of the union silhouette of all 8 angles; identical crop for every frame",
-  "world_height_m": 0.7723,
+  "world_height_m": 0.97,
   "pixels_per_metre_before_normalisation": [
-    249.916,
-    279.699
+    257.732,
+    315.464
   ],
-  "pixels_per_metre_final": 59.639,
-  "margin_px_min": 6,
+  "pixels_per_metre_final": 57.107,
+  "margin_px_min": 8,
   "frames": [
     {
       "file": "entity_a_00.png",
       "azimuth_deg": 0,
-      "alpha_bbox": [
-        18,
-        44,
-        82,
-        90
+      "silhouette_box": [
+        22,
+        25,
+        80,
+        81
       ],
-      "bytes": 4196,
-      "sha256_16": "d46528db89c2415c"
+      "silhouette_wh": [
+        58,
+        56
+      ],
+      "alpha_bbox_with_outline": [
+        20,
+        23,
+        82,
+        83
+      ],
+      "alpha_wh_with_outline": [
+        62,
+        60
+      ],
+      "bytes": 4081,
+      "sha256_16": "decf112c7de45fa4"
     },
     {
       "file": "entity_a_01.png",
       "azimuth_deg": 45,
-      "alpha_bbox": [
-        12,
-        42,
-        82,
-        88
+      "silhouette_box": [
+        13,
+        20,
+        75,
+        76
       ],
-      "bytes": 4284,
-      "sha256_16": "fb688e575f4829fa"
+      "silhouette_wh": [
+        62,
+        56
+      ],
+      "alpha_bbox_with_outline": [
+        11,
+        18,
+        77,
+        78
+      ],
+      "alpha_wh_with_outline": [
+        66,
+        60
+      ],
+      "bytes": 5454,
+      "sha256_16": "4c07d2a5cc73bf56"
     },
     {
       "file": "entity_a_02.png",
       "azimuth_deg": 90,
-      "alpha_bbox": [
-        11,
-        41,
-        90,
-        88
+      "silhouette_box": [
+        10,
+        23,
+        68,
+        78
       ],
-      "bytes": 4394,
-      "sha256_16": "fac4d4155fbc09da"
+      "silhouette_wh": [
+        58,
+        55
+      ],
+      "alpha_bbox_with_outline": [
+        8,
+        21,
+        70,
+        80
+      ],
+      "alpha_wh_with_outline": [
+        62,
+        59
+      ],
+      "bytes": 3185,
+      "sha256_16": "81b9da81bcffddb3"
     },
     {
       "file": "entity_a_03.png",
       "azimuth_deg": 135,
-      "alpha_bbox": [
-        11,
-        38,
-        76,
-        84
+      "silhouette_box": [
+        15,
+        25,
+        80,
+        81
       ],
-      "bytes": 3698,
-      "sha256_16": "219d8fb8cbf5fafd"
+      "silhouette_wh": [
+        65,
+        56
+      ],
+      "alpha_bbox_with_outline": [
+        13,
+        23,
+        82,
+        83
+      ],
+      "alpha_wh_with_outline": [
+        69,
+        60
+      ],
+      "bytes": 4432,
+      "sha256_16": "1c075f4dcd9c680a"
     },
     {
       "file": "entity_a_04.png",
       "azimuth_deg": 180,
-      "alpha_bbox": [
-        16,
-        39,
-        77,
-        85
+      "silhouette_box": [
+        25,
+        32,
+        86,
+        88
       ],
-      "bytes": 3844,
-      "sha256_16": "bd4bb0785862f609"
+      "silhouette_wh": [
+        61,
+        56
+      ],
+      "alpha_bbox_with_outline": [
+        23,
+        30,
+        88,
+        90
+      ],
+      "alpha_wh_with_outline": [
+        65,
+        60
+      ],
+      "bytes": 2413,
+      "sha256_16": "7039899d35a19ae3"
     },
     {
       "file": "entity_a_05.png",
       "azimuth_deg": 225,
-      "alpha_bbox": [
-        11,
-        38,
-        76,
-        84
+      "silhouette_box": [
+        17,
+        25,
+        81,
+        80
       ],
-      "bytes": 3645,
-      "sha256_16": "4bb4b98613d6b6dc"
+      "silhouette_wh": [
+        64,
+        55
+      ],
+      "alpha_bbox_with_outline": [
+        15,
+        23,
+        83,
+        82
+      ],
+      "alpha_wh_with_outline": [
+        68,
+        59
+      ],
+      "bytes": 4781,
+      "sha256_16": "144b8d8645c55580"
     },
     {
       "file": "entity_a_06.png",
       "azimuth_deg": 270,
-      "alpha_bbox": [
-        7,
-        41,
-        85,
-        88
+      "silhouette_box": [
+        27,
+        23,
+        86,
+        78
       ],
-      "bytes": 4299,
-      "sha256_16": "eec5ba522795cded"
+      "silhouette_wh": [
+        59,
+        55
+      ],
+      "alpha_bbox_with_outline": [
+        25,
+        21,
+        88,
+        80
+      ],
+      "alpha_wh_with_outline": [
+        63,
+        59
+      ],
+      "bytes": 3093,
+      "sha256_16": "63cf75b270691c7a"
     },
     {
       "file": "entity_a_07.png",
       "azimuth_deg": 315,
-      "alpha_bbox": [
-        12,
-        42,
-        82,
-        88
+      "silhouette_box": [
+        15,
+        20,
+        77,
+        76
       ],
-      "bytes": 4273,
-      "sha256_16": "35e2f55a2e8b4039"
+      "silhouette_wh": [
+        62,
+        56
+      ],
+      "alpha_bbox_with_outline": [
+        13,
+        18,
+        79,
+        78
+      ],
+      "alpha_wh_with_outline": [
+        66,
+        60
+      ],
+      "bytes": 5454,
+      "sha256_16": "d8d24a08bc396a70"
     }
   ],
   "checks": {
