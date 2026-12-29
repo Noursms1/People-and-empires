@@ -19,8 +19,10 @@ def build():
     resolved = value_mod.resolve()
     f = formula_mod.coefficients(resolved["values"])
     spec = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
+    world_values = resolved["values"]["world"]
     catalogue = importer.load_catalogue(os.path.join(ROOT, "data", "catalogue.csv"),
-                                       resolved["values"]["world"]["catalogue"])
+                                       world_values["catalogue"],
+                                       importer.declared_entities(world_values))
     readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
     countries = importer.import_world(catalogue, spec, readings, REFERENCE_YEAR, f)
     record = {"world": {"dummy": True, "values": value_mod.world_stamp(resolved, commit_sha=None, tick=0)},

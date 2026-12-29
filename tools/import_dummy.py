@@ -52,9 +52,11 @@ def commit_sha_for(path):
 def main():
     resolved = value_mod.resolve()
     spec = importer.load_field_spec(os.path.join(ROOT, "data", "fields.csv"))
+    world_values = resolved["values"]["world"]
     catalogue = importer.load_catalogue(
         os.path.join(ROOT, "data", "catalogue.csv"),
-        resolved["values"]["world"]["catalogue"],
+        world_values["catalogue"],
+        importer.declared_entities(world_values),
     )
     readings = make_dummy_data.build([r["code"] for r in catalogue], list(spec))
     f = formula_mod.coefficients(resolved["values"])
@@ -81,6 +83,7 @@ def main():
             "reference_year": REFERENCE_YEAR,
             "values": stamp,
             "catalogue_rows": len(countries),
+            "entities": importer.entity_counts(catalogue),
             "fields": len(spec),
         },
         "countries": countries,

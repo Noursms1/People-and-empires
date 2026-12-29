@@ -4,11 +4,22 @@ The shipped map page stays untouched; the server attaches both overlay scripts
 at serve time. The seven layers come from the equations the engine runs, and an
 unmeasured component stays None so the UI can say "not measured" instead of 0.
 """
+import csv
+import json
 import os
+import shutil
+import subprocess
+import threading
 import unittest
+from http.server import ThreadingHTTPServer
 
 import play_game
-from engine import derive
+from engine import derive, importer, values
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CATALOGUE = os.path.join(ROOT, "data", "catalogue.csv")
+BORDERS = os.path.join(ROOT, "play", "borders.json")
+MAP_JS = os.path.join(ROOT, "play", "map.js")
 
 
 class AttachedScripts(unittest.TestCase):
@@ -97,6 +108,155 @@ class SevenLifeLayers(unittest.TestCase):
         self.assertNotIn("dummyEl.hidden = !STATE.dummy", panel)
         self.assertIn("(STATE?.dummy !== false)", mapjs)
         self.assertIn('"DUMMY - not a real world, no real readings"', play_game_source())
+
+
+class SurfaceAndSubsurface(unittest.TestCase):
+    """The owner's decision of 29 Dec 2026: 194 surface states + 1 subsurface entity.
+
+    ISR is a subsurface entity. It has no surface polygon and no country colour, it is
+    not one of the seven satisfaction components, and it appears only in the underground
+    layer, which is off until it is toggled on.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = play_game.layers_state()
+        with open(CATALOGUE, encoding="utf-8") as f:
+            cls.rows = list(csv.DictReader(f))
+        cls.declared = values.resolve()["values"]["world"]
+        cls.codes = {r["code"] for r in cls.rows}
+
+    def test_the_declaration_is_the_file_counted_row_by_row(self):
+        counted = importer.entity_counts(self.rows)
+        self.assertEqual(len(self.rows), self.declared["catalogue"])
+        self.assertEqual(counted["state"], self.declared["catalogue_surface"])
+        self.assertEqual(counted["subsurface"], self.declared["catalogue_subsurface"])
+        self.assertEqual(counted, {"state": 194, "subsurface": 1})
+
+    def test_the_world_and_the_api_carry_the_same_split(self):
+        self.assertEqual(self.data["entity_counts"], {"state": 194, "subsurface": 1, "total": 195})
+        self.assertEqual((self.data["surface_count"], self.data["subsurface_count"]), (194, 1))
+        self.assertEqual(self.data["subsurface_codes"], ["ISR"])
+        self.assertEqual(len(self.data["countries"]), 195)
+        self.assertEqual(self.data["countries"]["ISR"]["entity"], "subsurface")
+
+    def test_the_surface_path_is_239_and_it_decomposes(self):
+        with open(BORDERS, encoding="utf-8") as f:
+            rings = json.load(f)
+        codes = self.data["surface_border_codes"]
+        self.assertEqual(len(rings), 240)
+        self.assertEqual(len(codes), 239)
+        states = [c for c in codes if c in self.codes]
+        outside = [c for c in codes if c not in self.codes]
+        self.assertEqual(len(states), 194)     # surface states
+        self.assertEqual(len(outside), 45)     # regions outside the catalogue
+        self.assertEqual(len(states) + len(outside), 239)
+
+    def test_isr_is_not_on_any_surface_path(self):
+        self.assertNotIn("ISR", self.data["surface_border_codes"])
+        self.assertNotIn("ISR", self.data["surface_codes"])
+        self.assertIn("PSE", self.data["surface_codes"])
+        self.assertIn("PSE", self.data["surface_border_codes"])
+        # the surface layer is drawn from the server's list, not from every ring in the file
+        script = open(MAP_JS, encoding="utf-8").read()
+        self.assertIn("function surfaceBorderCodes()", script)
+        self.assertIn("for (const code of surfaceBorderCodes())", script)
+
+    def test_isr_is_in_the_underground_layer_at_negative_depth(self):
+        u = self.data["underground"]
+        self.assertEqual(u["key"], "underground")
+        self.assertFalse(u["visible_by_default"])
+        self.assertFalse(u["is_satisfaction_layer"])
+        self.assertIn("not a measurement", u["depth_unit"])
+        isr = u["entities"]["ISR"]
+        self.assertTrue(isr["cubes"])
+        self.assertTrue(all(c["depth"] < 0 for c in isr["cubes"]))
+        self.assertEqual(len(isr["cubes"]), isr["grid"]["cols"] * isr["grid"]["depth_levels"])
+        self.assertIn("display only", isr["grid"]["why"])
+        self.assertIn("borders.json", isr["footprint"]["kind"])
+        self.assertLess(isr["footprint"]["x0"], isr["footprint"]["x1"])
+        self.assertLess(isr["footprint"]["y0"], isr["footprint"]["y1"])
+
+    def test_the_underground_layer_is_not_one_of_the_seven(self):
+        comps = self.data["components"]
+        self.assertEqual([c["key"] for c in comps], list(derive.COMPONENTS))
+        self.assertEqual(len(comps), 7)
+        self.assertAlmostEqual(sum(c["weight"] for c in comps), 1.0, places=9)
+        self.assertNotIn(self.data["underground"]["key"], [c["key"] for c in comps])
+
+    def test_services_is_missing_for_the_subsurface_entity(self):
+        isr = self.data["countries"]["ISR"]
+        self.assertIn("services", isr["missing"])
+        self.assertIsNone(isr["parts"]["services"])
+        self.assertNotIn("services", isr["assumed"])
+
+    def test_isr_coverage_stays_42_on_readings_and_the_arithmetic_adds_up(self):
+        isr = self.data["countries"]["ISR"]
+        w = derive.weights(play_game.GAME["formulas"])
+        self.assertEqual(isr["coverage"], 42.0)
+        self.assertEqual(round(100 * (w["food"] + w["corruption"] + w["tax"]), 1), 42.0)
+        self.assertEqual(isr["assumed_weight"], 0.0)
+        self.assertEqual(isr["missing_weight"], 58.0)
+        self.assertEqual(
+            round(100 * (w["jobs"] + w["security"] + w["services"] + w["freedoms"]), 1), 58.0)
+
+    def test_the_surface_states_keep_their_numbers(self):
+        pse = self.data["countries"]["PSE"]
+        self.assertEqual(pse["entity"], "state")
+        self.assertEqual(pse["coverage"], 60.0)
+        self.assertEqual(pse["missing"], ["freedoms", "security", "services"])
+        self.assertEqual(self.data["countries"]["EGY"]["coverage"], 50.0)
+
+
+class SurfacePathsInTheDOM(unittest.TestCase):
+    """What the browser actually builds: 239 surface paths, and the underground layer closed.
+
+    Skipped where there is no headless Chrome; the same numbers are locked without a
+    browser in SurfaceAndSubsurface above.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.chrome = (shutil.which("google-chrome") or shutil.which("chromium")
+                      or shutil.which("chromium-browser"))
+        if not cls.chrome:
+            raise unittest.SkipTest("no headless Chrome on this machine")
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), play_game.Handler)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        server = getattr(cls, "server", None)
+        if server is not None:
+            server.shutdown()
+            server.server_close()
+
+    def dom(self, fragment=""):
+        url = "http://127.0.0.1:%d/%s" % (self.port, fragment)
+        proc = subprocess.run(
+            [self.chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+             "--window-size=900,900", "--virtual-time-budget=20000",
+             "--user-data-dir=/tmp/pe-dom-%d" % os.getpid(), "--dump-dom", url],
+            capture_output=True, text=True, timeout=120)
+        return proc.stdout
+
+    def test_the_dom_carries_239_surface_paths_and_no_surface_isr(self):
+        dom = self.dom()
+        self.assertEqual(dom.count('class="pe-country"'), 239)
+        self.assertNotIn('class="pe-country" data-code="ISR"', dom)
+        self.assertIn('class="pe-country" data-code="PSE"', dom)
+        self.assertIn('id="pe-underground" style="display:none"', dom)
+        self.assertIn('data-underground="1"', dom)
+
+    def test_the_underground_layer_is_drawn_when_it_is_toggled_on(self):
+        dom = self.dom("#underground")
+        self.assertNotIn('id="pe-underground" style="display:none"', dom)
+        self.assertIn('aria-pressed="true"', dom)
+        self.assertIn('class="pe-under-entity" data-code="ISR"', dom)
+        self.assertIn('class="pe-under-footprint" data-code="ISR"', dom)
+        self.assertGreater(dom.count("pe-depth"), 0)
 
 
 if __name__ == "__main__":
