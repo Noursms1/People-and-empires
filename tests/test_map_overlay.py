@@ -252,10 +252,16 @@ class TheLayoutUnder560px(unittest.TestCase):
         self.assertIn("pe-legend-head", self.script)
         self.assertIn("pe-legend-body", self.script)
 
-    def test_the_zoom_column_is_anchored_above_the_sheet(self):
-        zoom_rule = next(line for line in self.script.splitlines() if line.strip().startswith("#pe-map-zoom{"))
+    def test_the_zoom_column_is_held_inside_the_map_area(self):
+        """Both edges, so the column cannot leave the map at either end, and it stacks upwards."""
+        zoom_rule = next(line for line in self.script.splitlines()
+                         if line.strip().startswith("#pe-map-zoom{position:fixed"))
+        self.assertIn("top:calc(var(--pe-top-h,46px) + var(--pe-layers-h,46px) + 8px)", zoom_rule)
         self.assertIn("bottom:calc(var(--pe-sheet-h,40px) + 8px)", zoom_rule)
-        self.assertNotIn("top:", zoom_rule, "the column is still pinned to the top and gets cut off")
+        self.assertIn("justify-content:flex-end", zoom_rule)
+        # under 560 the buttons shrink so four of them fit in the space between the bars
+        self.assertIn("#pe-map-zoom button{width:30px;height:30px", self.script)
+        self.assertIn("#pe-map-zoom{gap:4px}", self.script)
 
     def test_the_zoom_column_carries_four_buttons(self):
         self.assertEqual(self.script.count('data-zoom="'), 4)
