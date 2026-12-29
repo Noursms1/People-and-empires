@@ -15,6 +15,8 @@ Placeholders are filled with `str.format`: {layer} {entities} {depth_unit} {know
 LABELS = {
     # the layer's own name
     "underground.layer": "تحت السطح",
+    # what the entity itself is called, since its surface name is not its name here
+    "underground.entity": "كيان تحت السطح",
     # what a term's state is called until somebody deciphers it
     "underground.not_deciphered": "مش مفكوكة",
     # the depth, in words, for the view: the data field keeps the English declaration

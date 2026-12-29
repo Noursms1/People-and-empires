@@ -117,6 +117,33 @@
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  // Interface text comes from the payload's one label map, never from a copy here.
+  function label(key, vars) {
+    const text = (window.PE_LAYERS && window.PE_LAYERS.labels && window.PE_LAYERS.labels[key]) || '';
+    if (!text) return '';
+    return String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+  }
+  // A buried entity has no surface name: the catalogue's name for its region is not its
+  // name, so the card and the lists show its code and what it is instead.
+  function isSubsurface(c) {
+    return !!c && c.entity === 'subsurface';
+  }
+  function entityName(c) {
+    return `<span dir="ltr">${esc(c.code)}</span> · ${esc(label('underground.entity'))}`;
+  }
+  function rowName(c) {
+    const name = isSubsurface(c) ? esc(label('underground.entity')) : esc(c.name_ar || c.code);
+    return `<span class="n">${name} <small style="color:var(--pe-mut)" dir="ltr">${esc(c.code)}</small></span>`;
+  }
+  function dictionaryLine(c) {
+    const L = window.PE_LAYERS;
+    if (!isSubsurface(c) || !L || !L.underground || !L.underground.dictionary) return '';
+    const cov = L.underground.dictionary.coverage;
+    if (!cov) return '';
+    return `<div class="pe-sub">${esc(label('underground.dictionary', {
+      layer: label('underground.layer'), known: n(cov.known, 1), deciphered: cov.deciphered,
+      terms: cov.terms, not_deciphered: L.underground.not_deciphered }))}</div>`;
+  }
   function call(path, opts = {}) {
     return fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts }).then(r => r.json());
   }
@@ -174,7 +201,9 @@
   }
   function countryCards(c) {
     if (!c) return '<div class="pe-sub">لا توجد دولة.</div>';
-    return `<div class="pe-h">${esc(c.name_ar)} <span style="color:var(--pe-mut);font-size:12px" dir="ltr">${esc(c.code)}</span>
+    return `<div class="pe-h">${isSubsurface(c)
+        ? entityName(c)
+        : `${esc(c.name_ar)} <span style="color:var(--pe-mut);font-size:12px" dir="ltr">${esc(c.code)}</span>`}
       <span style="font-size:11px;color:var(--pe-mut)">${c.tier === 'full' ? 'محاكاة كاملة' : 'محاكاة أخف'}</span></div>
       <div class="pe-grid">
         ${stat('الرضا', n(c.sat, 1))}
@@ -187,7 +216,7 @@
         ${stat('الاستقرار', n(c.stab, 1))}
         ${stat('المعارضة', n(c.opp, 1))}
         ${stat('حقول ناقصة', n(c.unknown_count, 0))}
-      </div>${coverage(c)}${lifeLayers(c)}`;
+      </div>${coverage(c)}${dictionaryLine(c)}${lifeLayers(c)}`;
   }
   function policies(c) {
     if (!c) return '';
@@ -217,7 +246,7 @@
       </div>
       ${coverage({ sat_coverage: cov })}
       <div class="pe-sub">أعلى الرضا (اضغط لعرض الدولة)</div>
-      <div class="pe-list">${rows.map(c => `<div class="pe-row" data-inspect="${esc(c.code)}"><span class="n">${esc(c.name_ar)} <small style="color:var(--pe-mut)" dir="ltr">${esc(c.code)}</small></span><span class="v">${n(c.sat, 1)}</span></div>`).join('')}</div>`;
+      <div class="pe-list">${rows.map(c => `<div class="pe-row" data-inspect="${esc(c.code)}">${rowName(c)}<span class="v">${n(c.sat, 1)}</span></div>`).join('')}</div>`;
   }
   function renderCountry() {
     const q = (document.querySelector('#pe-search')?.value || '').trim().toLowerCase();
@@ -227,7 +256,7 @@
     const c = inspected ? (STATE?.countries || []).find(x => x.code === inspected) : null;
     return `<input id="pe-search" placeholder="ابحث بالاسم العربي أو الإنجليزي أو الكود…" value="${esc(q)}">
       ${c ? `<div style="margin-top:10px">${countryCards(c)}</div>` : '<div class="pe-sub">اضغط على دولة من الخريطة أو القائمة لعرض تفاصيلها.</div>'}
-      <div class="pe-list">${list.map(x => `<div class="pe-row" data-inspect="${esc(x.code)}"><span class="n">${esc(x.name_ar)} <small style="color:var(--pe-mut)" dir="ltr">${esc(x.code)}</small></span><span class="v">${n(x.sat, 1)}</span></div>`).join('')}</div>`;
+      <div class="pe-list">${list.map(x => `<div class="pe-row" data-inspect="${esc(x.code)}">${rowName(x)}<span class="v">${n(x.sat, 1)}</span></div>`).join('')}</div>`;
   }
   function render() {
     if (!STATE) return;

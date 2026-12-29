@@ -14,7 +14,12 @@ import unittest
 from http.server import ThreadingHTTPServer
 
 import play_game
-from engine import derive, importer, values
+from engine import derive, importer, labels, values
+
+try:                                    # the DevTools channel lives beside these tests
+    from cdp import Chrome
+except ImportError:                     # pragma: no cover - depends on how tests are run
+    from tests.cdp import Chrome
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOGUE = os.path.join(ROOT, "data", "catalogue.csv")
@@ -339,6 +344,57 @@ class SurfacePathsInTheDOM(unittest.TestCase):
             self.assertNotIn(term["word"], dom, "an undeciphered word reached the page")
         cov = play_game.layers_state()["underground"]["dictionary"]["coverage"]
         self.assertIn("0.0 من 100 معروف (0 من %d)" % cov["terms"], dom)
+
+
+class TheSubsurfaceRowInThePanel(unittest.TestCase):
+    """The panel names the buried entity by its code and what it is, never by a region name.
+
+    The card and the lists read the same label map the map reads, and the dictionary line
+    carries the coverage the payload measures: 0.0 of 100 known, 0 of 3 terms.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), play_game.Handler)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.url = "http://127.0.0.1:%d/" % cls.port
+        cls.coverage = play_game.layers_state()["underground"]["dictionary"]["coverage"]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def opened(self):
+        browser = Chrome(900, 900)
+        self.addCleanup(browser.close)
+        browser.open(self.url)
+        browser.wait_for("!!window.PE_LAYERS && !!window.peInspect")
+        return browser
+
+    def test_the_card_names_the_entity_by_its_code_and_its_dictionary(self):
+        browser = self.opened()
+        browser.eval("window.peInspect('ISR')")
+        text = browser.eval("document.querySelector('#pe-body').innerText")
+        self.assertIn(labels.LABELS["underground.entity"], text)
+        self.assertIn("ISR", text)
+        self.assertIn("قاموس %s: 0.0 من 100 معروف (%d من %d)" % (
+            labels.LABELS["underground.layer"], self.coverage["deciphered"],
+            self.coverage["terms"]), text)
+        self.assertNotIn(isr_catalogue_name_ar(), text, "a surface name reached the entity's card")
+
+    def test_the_country_list_shows_the_same_name_and_not_the_catalogue_one(self):
+        browser = self.opened()
+        browser.eval("document.querySelector('#pe-tabs button[data-tab=\"country\"]').click()")
+        browser.eval("(() => { const s = document.querySelector('#pe-search');"
+                     " s.value = 'ISR'; s.dispatchEvent(new Event('input', { bubbles: true })); })()")
+        rows = browser.eval("document.querySelector('.pe-list').innerText")
+        self.assertIn(labels.LABELS["underground.entity"], rows)
+        self.assertIn("ISR", rows)
+        self.assertNotIn(isr_catalogue_name_ar(), rows, "a surface name reached the list")
+
 
 
 if __name__ == "__main__":
