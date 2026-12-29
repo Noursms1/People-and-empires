@@ -1,0 +1,9 @@
+{
+  "case": "a game constant changed with no inventory row",
+  "file": "config/values/v0.4.json",
+  "find": "\"weight_food\": {\n        \"value\": 0.2,",
+  "replace": "\"weight_food\": {\n        \"value\": 0.21,",
+  "inventory_file": "docs/formula-constants.md",
+  "drop_row_containing": "| satisfaction | weight_food |",
+  "note": "The constant moves and its row in the printed inventory does not follow. The row is dropped rather than left stale so the case is the owner's words: a constant changed with no inventory row."
+}

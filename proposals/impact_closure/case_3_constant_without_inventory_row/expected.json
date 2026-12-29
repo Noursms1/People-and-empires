@@ -1,0 +1,7 @@
+{
+  "case": "a game constant changed with no inventory row",
+  "code": "constant_without_inventory_row",
+  "constant": "satisfaction.weight_food",
+  "why_named": "The values file is the only source of the number and docs/formula-constants.md is the row a reader checks it against. Nothing in the tree compares the two: the document is printed by tools/gen_formula_docs.py and no test reprints it, so a constant can move and leave a row that is missing, or a row that says the old number, and every check stays green. The message has to name the constant, because the constant is what has to be decided, not the file.",
+  "needs": "tools/constant_inventory.py --check --tree <dir> --json, reading every coefficient out of config/values/<CURRENT>.json and matching it to exactly one row of the printed inventory, producing code constant_without_inventory_row with the constant's name in the message. This is the portability case: the shape is the Arsenal two, and the repository it runs in has no Python constants at all."
+}
