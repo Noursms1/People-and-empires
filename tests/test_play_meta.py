@@ -147,6 +147,23 @@ class PolicyFile(unittest.TestCase):
         finally:
             os.rmdir(self.path)
 
+    def test_a_read_failure_is_not_written_over(self):
+        """The file may be good; a failed read must not let a save replace it."""
+        if os.geteuid() == 0:
+            self.skipTest("root reads a 000 file anyway")
+        body = '{"player": "EGY", "policies": {"EGY": {"tax": 22.0}}}'
+        self.write(body)
+        os.chmod(self.path, 0)
+        try:
+            self.assertEqual(play_game.load_meta(), {})
+            self.assertTrue(play_game.META_ERROR["read_failed"])
+            with self.assertRaises(play_game.MetaWriteRefused):
+                play_game.save_meta()
+        finally:
+            os.chmod(self.path, 0o600)
+        with open(self.path, encoding="utf-8") as f:
+            self.assertEqual(f.read(), body, "a file nobody read was written over")
+
 
 if __name__ == "__main__":
     unittest.main()

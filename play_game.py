@@ -25,7 +25,18 @@ SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
 # What went wrong with the policy file, if anything. It is reported to the player
 # rather than swallowed: a policy file that cannot be read is not the same thing as
 # a player who never set a policy, and only one of them is allowed to be silent.
-META_ERROR = {"message": None, "quarantined": None}
+META_ERROR = {"message": None, "quarantined": None, "read_failed": False}
+
+
+class MetaWriteRefused(Exception):
+    """The policy file could not be read, so it is not written over."""
+
+
+def _clear_meta_error():
+    """One place that says the policy file is fine again: a good read or a good write."""
+    META_ERROR["message"] = None
+    META_ERROR["quarantined"] = None
+    META_ERROR["read_failed"] = False
 PLAY_DIR = os.path.join(ROOT, "play")
 
 LOCK = threading.Lock()
@@ -46,6 +57,10 @@ def build_world(record, resolved, seed=20261227):
 
 
 def save_meta():
+    if META_ERROR["read_failed"] and os.path.exists(SIDE_PATH):
+        # The file may be perfectly good and only the read failed. Writing now would put
+        # this session's policies in place of policies nobody has read, so it is refused.
+        raise MetaWriteRefused(META_ERROR["message"] or "the policy file could not be read")
     meta = {
         "player": GAME["player"],
         "policies": {},
@@ -64,8 +79,7 @@ def save_meta():
         os.fsync(f.fileno())
     os.replace(tmp, SIDE_PATH)          # the old file or the new one, never half of either
     # The file on disk is readable again, so the warning about it is no longer true.
-    META_ERROR["message"] = None
-    META_ERROR["quarantined"] = None
+    _clear_meta_error()
 
 
 def load_meta():
@@ -85,8 +99,10 @@ def load_meta():
         # not a file is sitting there. Moving it aside would hide a working policy file,
         # so it stays where it is and the failure is reported.
         META_ERROR["quarantined"] = None
+        META_ERROR["read_failed"] = True
         META_ERROR["message"] = (
-            "ملف السياسات مااتقراش (%s). الملف سايبه في مكانه، واللعبة بدأت من غير سياسات." % exc)
+            "ملف السياسات مااتقراش (%s). الملف سايبه في مكانه، ومش هيتكتب فوقه، واللعبة "
+            "بدأت من غير سياسات." % exc)
         sys.stdout.write("[play] the policy file could not be read (%s); it was left in place. "
                          "Starting with no policies.\n" % exc)
         return {}
@@ -107,8 +123,7 @@ def load_meta():
         META_ERROR["message"] = player
         sys.stdout.write("[play] %s. Starting with no policies.\n" % line)
         return {}
-    META_ERROR["message"] = None
-    META_ERROR["quarantined"] = None
+    _clear_meta_error()
     return meta
 
 
@@ -416,7 +431,10 @@ class Handler(BaseHTTPRequestHandler):
                         state["conflict"] = str(conflict)
                         self._json(409, state)
                         return
-                save_meta()
+                try:
+                    save_meta()
+                except MetaWriteRefused:
+                    pass                   # the state already carries the reason
                 state = game_state()
                 state["advanced"] = done
                 self._json(200, state)
@@ -425,7 +443,14 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 ensure_game()               # the player is only known once the game is
                 code = (body.get("code") or GAME.get("player")).upper()
-                row = set_policy(code, body.get("policy") or {})
+                try:
+                    row = set_policy(code, body.get("policy") or {})
+                except MetaWriteRefused as exc:
+                    state = game_state()
+                    state["advanced"] = 0
+                    self._json(409, {"error": "policy_file_unreadable", "detail": str(exc),
+                                     "state": state})
+                    return
                 if row is None:
                     self._json(404, {"error": "not found"})
                 else:
