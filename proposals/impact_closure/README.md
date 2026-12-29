@@ -31,6 +31,20 @@ The case does not pass by failing. It passes when the check answers
 `check_absent`, and the runner prints that as itself, with what is needed to close it. A
 check that exists and answers something else is a red run, not a caught case.
 
+## Reading a green suite
+
+A green suite in this repository is 83 tests, 0 failed, 0 xfailed, 0 skipped - and it does
+not contain this case. The two lines belong together, every time:
+
+```
+tests/          83 passed, 0 failed, 0 xfailed, 0 skipped    (this case is not in that count)
+proposals/      the case answers check_absent, exit 1         (outside the suite)
+```
+
+A report that says "83 green" and stops has hidden the thing this directory exists to keep
+visible. The case is outside the count because the count is of tests of the tree, and this
+is a test of a check that does not exist yet.
+
 ## The check it waits for
 
 ```
