@@ -138,6 +138,10 @@
     const a = pick(cov, 'assumed', 'assumed_mean');
     const m = pick(cov, 'missing', 'missing_mean');
     if (k === null || a === null || m === null) {
+      // A shape this bar does not know is a schema change, not a missing value.
+      // Saying "not measured" on the page is honest; saying nothing in the log
+      // would leave the change to be discovered by eye.
+      console.warn('coverage: unrecognised sat_coverage shape', Object.keys(cov));
       return `<div class="pe-sub">\u062a\u063a\u0637\u064a\u0629 \u0627\u0644\u0631\u0636\u0627: \u0645\u0634 \u0645\u0642\u0627\u0633\u0629</div>`;
     }
     return `<div class="pe-sub">\u0645\u0639\u0631\u0648\u0641 + \u0645\u0641\u062a\u0631\u0636 + \u0646\u0627\u0642\u0635 = 100</div>
