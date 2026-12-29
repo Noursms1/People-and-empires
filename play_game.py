@@ -429,6 +429,13 @@ def underground_state(subsurface_codes):
             "grid": dict(UNDERGROUND_GRID, why=UNDERGROUND_GRID_WHY),
             "cubes": cubes,
         }
+    # A term's form and its salt stay on the server. The payload carries what a view
+    # needs and nothing it could read a vocabulary out of: a term that has not been
+    # deciphered reaches the page as a state and a drawn symbol, never as letters.
+    public_terms = [
+        {k: v for k, v in term.items() if k not in ("word", "symbol_salt")}
+        for term in terms
+    ]
     return {
         "key": "underground",
         "label": label_mod.LABELS["underground.layer"],
@@ -438,7 +445,7 @@ def underground_state(subsurface_codes):
         "depth_unit_label": label_mod.LABELS["underground.depth_unit"],
         "not_deciphered": label_mod.LABELS["underground.not_deciphered"],
         "entities": entities,
-        "dictionary": underground_mod.dictionary(terms),
+        "dictionary": underground_mod.dictionary(public_terms),
     }
 
 

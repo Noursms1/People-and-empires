@@ -25,8 +25,10 @@ from engine import labels, lang, underground  # noqa: E402
 WORLD = os.path.join(ROOT, "world", "dummy-world.json")
 MAP_JS = os.path.join(ROOT, "play", "map.js")
 SEED = 20261227
-TERM_KEYS = {"id", "entity", "level", "depth", "state", "meaning", "word", "symbol",
-             "symbol_salt"}
+# What a term looks like in a payload. The form and the salt stay on the server: a term
+# that has not been deciphered must reach a view as a state and a symbol, never as letters.
+TERM_KEYS = {"id", "entity", "level", "depth", "state", "meaning", "symbol"}
+STORED_KEYS = TERM_KEYS | {"word", "symbol_salt"}
 
 
 def stored():
@@ -73,6 +75,35 @@ class TheDictionaryIsEmpty(unittest.TestCase):
         dumped = json.dumps(self.layer, ensure_ascii=False)
         for label in play_game.LAYER_LABELS.values():
             self.assertNotIn(label, dumped, "a surface layer name reached the underground layer")
+
+    def test_the_form_and_the_salt_stay_on_the_server(self):
+        stored = play_game.world_record()["world"]["underground"]["terms"]
+        self.assertTrue(stored)
+        for term in stored:
+            self.assertEqual(set(term), STORED_KEYS)
+            self.assertTrue(term["word"])
+        dumped = json.dumps(self.layer, ensure_ascii=False)
+        for term in stored:
+            self.assertNotIn(term["word"], dumped, "a term's form reached the payload")
+        self.assertNotIn("symbol_salt", dumped)
+
+    def test_the_answer_key_file_is_not_served(self):
+        # The declaration holds the words; the static route must not hand it out.
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        server = ThreadingHTTPServer(("127.0.0.1", 0), play_game.Handler)
+        port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for path in ("/config/entities.json", "/world/dummy-world.json"):
+                with self.assertRaises(urllib.error.HTTPError) as caught:
+                    urllib.request.urlopen("http://127.0.0.1:%d%s" % (port, path), timeout=5)
+                self.assertEqual(caught.exception.code, 404, path)
+        finally:
+            server.shutdown()
+            server.server_close()
 
     def test_every_cube_points_at_a_stored_term(self):
         ids = {t["id"] for t in self.terms}

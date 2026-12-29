@@ -360,9 +360,11 @@ class SurfacePathsInTheDOM(unittest.TestCase):
         dom = self.dom("#underground")
         terms = play_game.layers_state()["underground"]["dictionary"]["terms"]
         self.assertEqual(dom.count('class="pe-symbol"'), len(terms))
+        stored_words = [t["word"] for t in play_game.world_record()["world"]["underground"]["terms"]]
         for term in terms:
             self.assertIn(term["symbol"], dom, "the term's symbol is not drawn")
-            self.assertNotIn(term["word"], dom, "an undeciphered word reached the page")
+        for word in stored_words:
+            self.assertNotIn(word, dom, "an undeciphered word reached the page")
         cov = play_game.layers_state()["underground"]["dictionary"]["coverage"]
         self.assertIn("0.0 من 100 معروف (0 من %d)" % cov["terms"], dom)
 
