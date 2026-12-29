@@ -1,0 +1,16 @@
+{
+  "declaration": "194 surface states and one subsurface entity; the buried entity was removed by decree, not by defeat, and remembers who buried it",
+  "surface_states": 194,
+  "subsurface_entities": 1,
+  "subsurface_codes": ["ISR"],
+  "counterpart_on_surface": {"ISR": "PSE"},
+  "display_depths": [-1, -2, -3],
+  "terms_by_depth": {
+    "-1": "فاكرين",
+    "-2": "مش لوحدنا",
+    "-3": "طالعين"
+  },
+  "dictionary_initial_known": 0.0,
+  "surface_services_for_subsurface": "unknown",
+  "answer_key_note": "server only: these words are what a term resolves to once it is deciphered. Nothing deciphers them at the start, so every term stays missing with no meaning, and no payload or page carries a word from this file."
+}

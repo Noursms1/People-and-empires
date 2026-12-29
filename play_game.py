@@ -24,6 +24,7 @@ WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
 SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
 PLAY_DIR = os.path.join(ROOT, "play")
+ENTITIES_PATH = os.path.join(ROOT, "config", "entities.json")
 
 LOCK = threading.Lock()
 GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None}
@@ -32,6 +33,20 @@ GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player"
 def load_record():
     with open(WORLD_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_declaration():
+    """The entity declaration the repo carries: 194 surface states, one buried entity."""
+    with open(ENTITIES_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+DECLARATION = load_declaration()
+# The buried entity's answers, server-side only: what a term resolves to once the game
+# deciphers it. Nothing deciphers a term at the start, so every term stays missing with no
+# meaning, and no payload or page carries a word from this key. The key is read here so the
+# server holds it; a client never does.
+ANSWER_KEY = underground_mod.answer_key(DECLARATION, DECLARATION.get("subsurface_codes") or [])
 
 
 def build_world(record, resolved, seed=20261227):
@@ -403,6 +418,22 @@ def underground_state(subsurface_codes):
     }
 
 
+def subsurface_codes():
+    """The codes the played world declares as subsurface entities."""
+    return sorted(c.code for c in GAME["world"]["countries"]
+                  if getattr(c, "entity", "state") == "subsurface")
+
+
+def underground_public():
+    """/api/underground: the underground view /api/layers carries, under its own route.
+
+    One shape, two routes: the layer and the words it does not carry are decided in
+    underground_state, so a test can read either route and see the same thing.
+    """
+    ensure_game()
+    return underground_state(subsurface_codes())
+
+
 def set_policy(code, patch):
     for c in GAME["world"]["countries"]:
         if c.code != code:
@@ -490,6 +521,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/layers":
             with LOCK:
                 self._json(200, layers_state())
+            return
+        if path == "/api/underground":
+            with LOCK:
+                self._json(200, underground_public())
             return
         if path == "/api/env":
             self._json(200, {

@@ -133,3 +133,26 @@ def dictionary(terms):
         "coverage": coverage(terms),
         "terms": terms,
     }
+
+
+def answer_key(declaration, codes):
+    """The server's stored answers, keyed by term id: what a term resolves to once deciphered.
+
+    The words are the declaration's `terms_by_depth`, one per display depth. They never leave
+    the server: a payload carries a term's state, its meaning (None until the game deciphers
+    it) and its drawn symbol, and never a word from this key. Nothing calls `decipher` at the
+    start of a game, so every term stays `missing`.
+    """
+    words = declaration.get("terms_by_depth") or {}
+    return {term_id(code, -int(depth)): word
+            for code in codes for depth, word in words.items()}
+
+
+def decipher(terms, key):
+    """Resolve the terms the key holds, and only those: the one way a term stops being missing."""
+    out = []
+    for term in terms:
+        if term["id"] in key:
+            term = dict(term, state=STATE_KNOWN, meaning=key[term["id"]])
+        out.append(term)
+    return out
