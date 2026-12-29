@@ -208,6 +208,17 @@ class SurfaceAndSubsurface(unittest.TestCase):
         self.assertEqual(self.data["countries"]["EGY"]["coverage"], 50.0)
 
 
+def isr_catalogue_name_ar():
+    """The Arabic name the catalogue carries for ISR, which the map must not draw."""
+    import csv
+    path = os.path.join(os.path.dirname(play_game.__file__), "data", "catalogue.csv")
+    with open(path, encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row["code"] == "ISR":
+                return row["name_ar"]
+    raise AssertionError("ISR is not in the catalogue")
+
+
 class SurfacePathsInTheDOM(unittest.TestCase):
     """What the browser actually builds: 239 surface paths, and the underground layer closed.
 
@@ -257,6 +268,12 @@ class SurfacePathsInTheDOM(unittest.TestCase):
         self.assertIn('class="pe-under-entity" data-code="ISR"', dom)
         self.assertIn('class="pe-under-footprint" data-code="ISR"', dom)
         self.assertGreater(dom.count("pe-depth"), 0)
+        # The subsurface entity gets its code and the layer label, never a region name:
+        # a surface name would be a borrowed label for something undeciphered.
+        self.assertIn('class="pe-ut"', dom)
+        isr_name = isr_catalogue_name_ar()
+        self.assertTrue(isr_name)
+        self.assertNotIn(isr_name, dom, "a surface name was drawn for the subsurface entity")
 
     def test_the_drawn_symbols_stand_in_for_names_and_the_words_stay_out(self):
         dom = self.dom("#underground")

@@ -393,9 +393,10 @@
     for (const e of Object.values(u.entities)) {
       const f = e.footprint || {};
       if (f.x0 === undefined || !e.cubes || !e.cubes.length) continue;
-      const row = observed(STATE?.countries, e.code);
       const cols = (e.grid && e.grid.cols) || 1;
-      const name = row && row.name_ar ? ` · ${row.name_ar}` : '';
+      // The subsurface entity carries no region name: a name would be a surface label
+      // borrowed for something that has not been deciphered. Its code and the layer
+      // label are all it gets until the terms are known.
       const levels = [...new Set(e.cubes.map(c => c.level))].sort((a, b) => a - b);
       // A component is shown as the symbol it was drawn with, never as letters: no Arabic
       // and no Latin name, because none of these terms has been deciphered.
@@ -410,7 +411,7 @@
         return mark + depth;
       }).join('');
       out += `<g class="pe-under-entity" data-code="${e.code}" data-ax="${((f.x0 + f.x1) / 2).toFixed(2)}" data-ay="${f.y1.toFixed(2)}">`
-        + `<text class="pe-ut" x="0" y="12">${e.code}${name} · ${u.label}</text>`
+        + `<text class="pe-ut" x="0" y="12">${e.code} · ${u.label}</text>`
         + e.cubes.map(c => cubeFaces(c, cols)).join('')
         + depthLabels
         + `</g>`;
