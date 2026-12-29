@@ -26,18 +26,25 @@ SEED = 20261227
 # The change is proved to be the only cause: importing the same catalogue with ISR left as
 # a surface state reproduces the previous digests byte for byte (1014bdd3 / 971b2839 / 3ace0510)
 # and the previous mean 67.87194.
+#
+# Re-pinned again on 30 Dec 2026 for one deliberate change: the three policy keys (tax,
+# mil_share, service_pct) are in the state now, so a lever that moves the world is inside
+# the record and inside the hash (engine/tick.py STATE_KEYS). Proved to be the only cause:
+# taking those three keys out of the state at ticks 1, 6 and 12 reproduces the previous
+# digests byte for byte (016fbcd0 / 17f3e94d / 6b2b1575 exact, 49abc9fa / b54ead81 /
+# d8122ba2 canonical), and the mean satisfaction is unchanged at 67.83975.
 GOLDEN = {
-    1: "016fbcd079947efb0d704975fb59f979d33ea7d73489a347d140cbe1f9319942",
-    6: "17f3e94d17c2f30460c6302a3c2ee1156d56977d18a3e34b8235d69e11e8d85a",
-    12: "6b2b15750368b667aa9c7162a31aac261d8a471cf703100aa795534bb5618afc",
+    1: "4b627b76bcd47be56f99436e2288678791698625c00204a371b92572b6bcd3f1",
+    6: "ddba7deafa6e73cf005b9525b1fbdcdb9dcbdbe29703029693951106150666c6",
+    12: "88cb38f70c3467153f3bbab0e297e9d85ce7560a23b5ef8a770b33f423af3619",
 }
 # The same three ticks through the canonical fingerprint: every float rounded to nine
 # significant digits (1e-9 relative) before hashing, so a 1-ULP difference in math.log10
 # cannot move it. This is what the engine is compared against in every environment.
 CANONICAL_GOLDEN = {
-    1: "49abc9fa74b0e8002b9817d59ea15f12594f75489e476b7f4440ad311792aec6",
-    6: "b54ead81667945517853343c54ace4a28713863a8ea545adc263e922c245c188",
-    12: "d8122ba2460d98360255e4e8506b93a7083fca27ec777bfbd1ce3761b6410fba",
+    1: "b6cbf278f748e8f243e898cbc3390e666b8677b11d9562db92754048c27fd3af",
+    6: "76dbe09f8040588715b9e5fc282a6882f708046e109df60e0945a38d3ca15e80",
+    12: "81b2455f21e5e02f25f9a8810bfc723b7ddb75cccb4c5c689ea44c5c595bd101",
 }
 
 # The environment the exact digests were measured in. math.log10 is not correctly rounded and

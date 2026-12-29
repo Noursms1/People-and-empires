@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from engine import derive as derive_mod, formulas as formula_mod, labels as label_mod, runner as runner_mod, store as store_mod, tick, underground as underground_mod, values as value_mod  # noqa: E402
+from engine import derive as derive_mod, formulas as formula_mod, labels as label_mod, runner as runner_mod, seat as seat_mod, speech as speech_mod, store as store_mod, tick, underground as underground_mod, values as value_mod, verifier as verifier_mod, worlds as worlds_mod  # noqa: E402
 
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
@@ -27,7 +27,12 @@ PLAY_DIR = os.path.join(ROOT, "play")
 ENTITIES_PATH = os.path.join(ROOT, "config", "entities.json")
 
 LOCK = threading.Lock()
-GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None}
+GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None,
+        "diplomacy": None, "seats": None}
+
+# The speech layer's parameters, resolved once, like the values file. A world keeps the
+# version it was created on: moving config/speech/CURRENT must not change a world in play.
+SPEECH = speech_mod.resolve()
 
 
 def load_record():
@@ -58,17 +63,14 @@ def build_world(record, resolved, seed=20261227):
 
 
 def save_meta():
-    meta = {
-        "player": GAME["player"],
-        "policies": {},
-    }
-    if GAME["world"]:
-        for c in GAME["world"]["countries"]:
-            meta["policies"][c.code] = {
-                "tax": c.tax,
-                "mil_share": c.mil_share,
-                "service_pct": c.service_pct,
-            }
+    """The one thing the side file still holds: who is playing.
+
+    The policy keys used to be written here, beside the world and outside the record: a
+    lever that moved the world and left no trace in the snapshot or the state hash. They
+    are in the state now (engine/tick.py STATE_KEYS), and every change goes through the
+    verifier and into the append-only ledger, so the side file carries no world number.
+    """
+    meta = {"player": GAME["player"], "player_id": GAME.get("player_id")}
     with open(SIDE_PATH, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
@@ -78,22 +80,6 @@ def load_meta():
         return {}
     with open(SIDE_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
-
-
-def apply_policies(meta):
-    policies = meta.get("policies", {})
-    if not GAME["world"]:
-        return
-    for c in GAME["world"]["countries"]:
-        p = policies.get(c.code)
-        if not p:
-            continue
-        if p.get("tax") is not None:
-            c.tax = p["tax"]
-        if p.get("mil_share") is not None:
-            c.mil_share = p["mil_share"]
-        if p.get("service_pct") is not None:
-            c.service_pct = p["service_pct"]
 
 
 def new_game(player_code):
@@ -112,9 +98,79 @@ def new_game(player_code):
         os.remove(SIDE_PATH)
     st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
     run = runner_mod.Runner(st, world)
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": player_code})
+    seats = wire_layer(st, world, record, resolved, f)
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f,
+                 "player": player_code, "seats": seats})
     save_meta()
-    return game_state()
+    state = game_state()
+    # The credential is handed out once, to the client that created the world, and stored
+    # by that client. It is never served again: a route that reissues it would make the
+    # identity gate decorative. Lose it and you start a new world.
+    state["seat_key"] = seat_key(st, player_code)
+    for row in st.seat_rows():
+        if row["code"] == player_code:
+            state["counterpart_id"] = row["counterpart_id"]
+    return state
+
+
+def wire_layer(st, world, record, resolved, formulas):
+    """Every world gets its seats, its own store, and its own verifier.
+
+    A world is the unit (the owner's correction, 30 Dec 2026): the surface world holds the
+    surface seats, and the buried entity is the root of a world of its own. Each world's
+    ledger is keyed by that world in the same database, so a message cannot be filed in a
+    world it does not belong to. The boundary is the one hook the engine calls: the layer
+    never reaches into the tick.
+    """
+    worlds = worlds_mod.Worlds(record, resolved["values"],
+                               human_codes=[GAME.get("player") or "EGY"],
+                               surface_id=st.world_id)
+    GAME["worlds"] = worlds
+    values = world["world"]["values"]
+    layers = {}
+    for world_id, seats in worlds.seats.items():
+        wstore = st if world_id == st.world_id else store_mod.Store(
+            DB_PATH, world_id, values["version"], values["sha256"], seed=world["world"]["seed"])
+        if not wstore.seat_rows():
+            player_id = GAME.get("player_id") or "player-" + seat_mod.issue_counterpart()
+            GAME["player_id"] = player_id
+            wstore.add_player(player_id, GAME.get("player") or "player")
+            rows = {}
+            for code, seat in seats.items():
+                row = dict(seat.as_row(), key=seat_mod.issue_key(SPEECH["limits"]))
+                if seat.human:
+                    row["counterpart_id"] = seat_mod.issue_counterpart()
+                    wstore.add_counterpart(row["counterpart_id"], world_id, code, player_id)
+                rows[code] = row
+            wstore.add_seats(rows)
+        rows = wstore.seat_rows()
+        seated = {row["code"]: seat_mod.Seat(row["code"], row["layer"], row["entity"],
+                                             row["human"], row["muted"],
+                                             world_id=world_id, root=row["root"])
+                  for row in rows}
+        layers[world_id] = verifier_mod.Diplomacy(wstore, world, worlds, SPEECH["limits"],
+                                                  resolved["values"], formulas)
+        layers[world_id].seats = seated
+    for world_id, layer in layers.items():
+        layer.peer_stores = {other: other_layer.store
+                             for other, other_layer in layers.items() if other != world_id}
+    GAME["layers"] = layers
+    GAME["diplomacy"] = layers[st.world_id]
+    return layers[st.world_id].seats
+
+
+def seat_key(st, code):
+    for row in st.seat_rows():
+        if row["code"] == code:
+            return row["key"]
+    return None
+
+
+def boundary_of(diplomacy):
+    """The boundary the runner calls at the start of every tick."""
+    def boundary(world, tick_no):
+        diplomacy.boundary(tick_no)
+    return boundary
 
 
 def open_game():
@@ -126,8 +182,19 @@ def open_game():
     st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
     run = runner_mod.Runner(st, world)
     meta = load_meta()
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": meta.get("player")})
-    apply_policies(meta)
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f,
+                 "player": meta.get("player"), "player_id": meta.get("player_id"),
+                 "seats": None})
+    wire_layer(st, world, record, resolved, f)
+    # A policy written after the last snapshot is not in the snapshot yet. The ledger holds
+    # it, so it is replayed here: the snapshot owns the values up to its tick, the ledger
+    # owns the ones after it, and no fact has two owners.
+    for row in GAME["diplomacy"].store.ledger_rows("policy"):
+        if int(row["tick"]) >= st.last_tick():
+            for c in world["countries"]:
+                if c.code == row["record"]["code"]:
+                    setattr(c, row["record"]["field"], row["record"]["value"])
+    run.boundary = boundary_of(GAME["diplomacy"])
     return game_state()
 
 
@@ -466,18 +533,15 @@ def underground_public():
 
 
 def set_policy(code, patch):
+    """A seat's own levers, through the verifier: bounds from config, change in the ledger."""
+    verdict = GAME["diplomacy"].apply_policy(code, patch)
+    if not verdict.get("ok"):
+        return verdict
     for c in GAME["world"]["countries"]:
-        if c.code != code:
-            continue
-        if "tax" in patch and patch["tax"] is not None:
-            c.tax = max(0.0, min(60.0, float(patch["tax"])))
-        if "mil_share" in patch and patch["mil_share"] is not None:
-            c.mil_share = max(0.0, min(30.0, float(patch["mil_share"])))
-        if "service_pct" in patch and patch["service_pct"] is not None:
-            c.service_pct = max(0.0, min(0.60, float(patch["service_pct"])))
-        save_meta()
-        return country_row_fast(c)
-    return None
+        if c.code == code:
+            verdict["country"] = country_row_fast(c)
+            break
+    return verdict
 
 
 PANEL_TAG = b'<script src="/panel.js"></script>'
@@ -509,11 +573,19 @@ def attach_panel(html):
 
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, content_type="application/json; charset=utf-8"):
+        """One response, and no cross-origin permission.
+
+        The server answered every request with Access-Control-Allow-Origin: * before this,
+        which let any page in any tab drive the game's write routes. Nothing here needs a
+        cross-origin caller: the map page is served from this origin. A page elsewhere can
+        still send a request; it cannot read the answer, and a write needs a seat key it
+        cannot have.
+        """
         data = body if isinstance(body, (bytes, bytearray)) else body.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
 
@@ -521,11 +593,31 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj, ensure_ascii=False))
 
     def do_OPTIONS(self):
+        """A preflight is answered without granting another origin anything."""
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Allow", "GET,POST,OPTIONS")
         self.end_headers()
+
+    # --- identity on the write routes ----------------------------------
+    def _seat(self):
+        """The seat whose key the caller presented, or (None, refusal)."""
+        presented = self.headers.get("X-Seat-Key") or ""
+        code = seat_mod.authenticate(GAME["store"].seat_rows(), presented)
+        if code is None:
+            return None, speech_mod.refusal(
+                "NOT_AUTHORIZED", speech_mod.GATE_IDENTITY, "credential",
+                "the key of a seat in this world",
+                "no key, or a key that belongs to no seat",
+                "a write route is written by a seat, and a seat proves itself with its key",
+                None, GAME["world"]["world"].get("tick"))
+        return code, None
+
+    def _refuse(self, verdict):
+        """A refusal keeps its closed code; only the transport status changes."""
+        code = verdict.get("code")
+        status = 403 if code in ("NOT_AUTHORIZED", "UNKNOWN_SEAT", "SEAT_MUTED") else (
+            400 if code == "SCHEMA_INVALID" else 200)
+        self._json(status, verdict)
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -556,6 +648,34 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/underground":
             with LOCK:
                 self._json(200, underground_public())
+            return
+        if path == "/api/speech":
+            world_id = (qs.get("world") or [GAME.get("worlds").surface_id if GAME.get("worlds") else "dummy"])[0]
+            with LOCK:
+                ensure_game()
+                layer = (GAME.get("layers") or {}).get(world_id)
+                if layer is None:
+                    return self._refuse(speech_mod.refusal(
+                        "WRONG_WORLD", speech_mod.GATE_IDENTITY, "world",
+                        "a world this server plays", world_id,
+                        "every world is its own world", None, None))
+                rows = layer.transcript()
+                self._json(200, {"world": world_id, "count": len(rows),
+                                 "chain_ok": layer.store.ledger_chain_ok(), "rows": rows})
+            return
+        if path == "/api/capability":
+            code = (qs.get("code") or [GAME.get("player")])[0].upper()
+            with LOCK:
+                ensure_game()
+                world_id = GAME["worlds"].world_of(code) if GAME.get("worlds") else None
+                layer = (GAME.get("layers") or {}).get(world_id)
+                if layer is None:
+                    return self._refuse(speech_mod.refusal(
+                        "UNKNOWN_SEAT", speech_mod.GATE_IDENTITY, "code",
+                        "a seat in this world", code, "a code that is a seat in no world has no sheet",
+                        None, None))
+                self._json(200, {"code": code, "world": world_id,
+                                 "lines": layer.capabilities(code)})
             return
         if path == "/api/env":
             self._json(200, {
@@ -621,6 +741,9 @@ class Handler(BaseHTTPRequestHandler):
             n = max(1, min(120, n))
             with LOCK:
                 ensure_game()
+                seat_code, bad = self._seat()
+                if bad:
+                    return self._refuse(bad)
                 done = GAME["runner"].run(n)
                 if done == 0 and n > 0:
                     # desync recovery: reload from persisted state
@@ -640,14 +763,56 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, state)
             return
         if parsed.path == "/api/policy":
-            code = (body.get("code") or GAME.get("player") or "EGY").upper()
             with LOCK:
                 ensure_game()
-                row = set_policy(code, body.get("policy") or {})
-                if row is None:
-                    self._json(404, {"error": "not found"})
-                else:
-                    self._json(200, {"ok": True, "country": row, "state": game_state()})
+                seat_code, bad = self._seat()
+                if bad:
+                    return self._refuse(bad)
+                asked = (body.get("code") or "").upper()
+                if asked and asked != seat_code:
+                    return self._refuse(speech_mod.refusal(
+                        "NOT_AUTHORIZED", speech_mod.GATE_IDENTITY, "code", seat_code, asked,
+                        "the country comes from the credential, not from the body",
+                        None, GAME["world"]["world"].get("tick")))
+                verdict = set_policy(seat_code, body.get("policy") or {})
+                if not verdict.get("ok"):
+                    return self._refuse(verdict)
+                self._json(200, {"ok": True, "country": verdict["country"],
+                                 "state": game_state()})
+            return
+        if parsed.path == "/api/speech":
+            with LOCK:
+                ensure_game()
+                raw = body.get("speech")
+                world_id = raw.get("world") if isinstance(raw, dict) else None
+                tick_now = GAME["world"]["world"].get("tick")
+                layer = (GAME.get("layers") or {}).get(world_id)
+                if layer is None:
+                    return self._refuse(speech_mod.refusal(
+                        "WRONG_WORLD", speech_mod.GATE_IDENTITY, "world",
+                        "a world this server plays", world_id,
+                        "every world is its own world; an unknown world is not spoken into",
+                        None, tick_now))
+                presented = self.headers.get("X-Seat-Key") or ""
+                holder_world = None
+                for wid, other in GAME["layers"].items():
+                    if seat_mod.authenticate(other.store.seat_rows(), presented):
+                        holder_world = wid
+                        break
+                if holder_world is None:
+                    return self._refuse(speech_mod.refusal(
+                        "NOT_AUTHORIZED", speech_mod.GATE_IDENTITY, "credential",
+                        "the key of a seat in some world", "no seat holds this key",
+                        "a message is written by a seat, and a seat is in one world",
+                        raw.get("speech_id") if isinstance(raw, dict) else None, tick_now))
+                if holder_world != world_id:
+                    return self._refuse(speech_mod.refusal(
+                        "WRONG_WORLD", speech_mod.GATE_IDENTITY, "world", holder_world,
+                        world_id,
+                        "the message is filed in the world of the seat that writes it",
+                        raw.get("speech_id") if isinstance(raw, dict) else None, tick_now))
+                verdict = layer.send(raw, presented)
+                self._refuse(verdict) if not verdict.get("ok") else self._json(200, verdict)
             return
         self._json(404, {"error": "not found"})
 

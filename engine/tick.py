@@ -225,8 +225,16 @@ class Country:
         return before, note
 
 
-def step(world, tick_no):
-    """Advance every country one month. Deterministic for a given seed and tick."""
+def step(world, tick_no, boundary=None):
+    """Advance every country one month. Deterministic for a given seed and tick.
+
+    ``boundary`` is the tick boundary, and it runs first: the speech layer's verifier
+    applies the orders due for this tick before the engine advances, so a pact accepted
+    last tick is in force for this one. The engine does not import the layer; a caller that
+    has no layer passes nothing, and the tick is exactly what it was.
+    """
+    if boundary is not None:
+        boundary(world, tick_no)
     world["world"]["tick"] = tick_no
     countries = world["countries"]
     for c in countries:
@@ -276,9 +284,13 @@ def summary(world, formulas):
             "crisis": crisis, "unknown_sat": unknown_sat, "satisfaction_coverage": coverage}
 
 
+# What a snapshot holds and a restart puts back. The policy keys are here because a seat
+# changes them through a write route: a lever that moves the world and sits outside the
+# record is a lever nobody can audit, and the state hash could not see it move.
 STATE_KEYS = ("pop", "gdp", "gdppc", "sat", "sat_coverage", "sat_assumed",
               "sat_missing_weight", "sat_assumed_inputs", "sat_missing", "debt",
-              "infl", "legit", "opp", "stab", "log")
+              "infl", "legit", "opp", "stab", "log",
+              "tax", "mil_share", "service_pct")
 
 
 def restore(world, state):
@@ -307,7 +319,9 @@ def state(world):
                                    "sat_assumed_inputs": c.sat_assumed_inputs,
                                    "sat_missing": c.sat_missing, "debt": c.debt,
                                    "infl": c.infl, "legit": c.legit, "opp": c.opp,
-                                   "stab": c.stab, "log": c.log}
+                                   "stab": c.stab, "log": c.log,
+                                   "tax": c.tax, "mil_share": c.mil_share,
+                                   "service_pct": c.service_pct}
                           for c in world["countries"]}}
 
 

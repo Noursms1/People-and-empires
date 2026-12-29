@@ -36,6 +36,61 @@ CREATE TABLE IF NOT EXISTS snapshots (
   created_at TEXT NOT NULL,
   PRIMARY KEY (world_id, tick_no)
 );
+-- The seats and their credentials, written once when the world is created.
+CREATE TABLE IF NOT EXISTS seats (
+  world_id TEXT NOT NULL,
+  code TEXT NOT NULL,
+  layer TEXT NOT NULL,
+  entity TEXT NOT NULL,
+  human INTEGER NOT NULL,
+  muted INTEGER NOT NULL,
+  key TEXT NOT NULL,
+  root INTEGER NOT NULL,
+  counterpart_id TEXT,
+  PRIMARY KEY (world_id, code)
+);
+-- Identity is two layers (the owner's fourth rule, 30 Dec 2026): a player is a person,
+-- verified once at the account level, and a counterpart is that player's representative in
+-- one world, with an id of its own. The link is a row, never a name and never an order.
+CREATE TABLE IF NOT EXISTS players (
+  player_id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  verified_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS counterparts (
+  counterpart_id TEXT PRIMARY KEY,
+  world_id TEXT NOT NULL,
+  code TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  relation TEXT NOT NULL,
+  control TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+-- The speech ledger: every message, every refusal, every order and every commitment
+-- event, in one append-only chain. Two triggers make the append-only part a property of
+-- the store rather than a promise in prose.
+CREATE TABLE IF NOT EXISTS speech_ledger (
+  world_id TEXT NOT NULL,
+  seq INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  speech_id TEXT,
+  tick INTEGER,
+  record TEXT NOT NULL,
+  prev_hash TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (world_id, seq)
+);
+CREATE TRIGGER IF NOT EXISTS speech_ledger_no_update
+BEFORE UPDATE ON speech_ledger
+BEGIN
+  SELECT RAISE(ABORT, 'the speech ledger is append-only: no row is edited');
+END;
+CREATE TRIGGER IF NOT EXISTS speech_ledger_no_delete
+BEFORE DELETE ON speech_ledger
+BEGIN
+  SELECT RAISE(ABORT, 'the speech ledger is append-only: no row is deleted');
+END;
 """
 
 
@@ -100,8 +155,13 @@ class Store:
                  commit_sha_or_tag=None, seed=0, stamp=None, crash_after_log=False):
         self.world_id = world_id
         self.crash_after_log = crash_after_log
-        self.db = sqlite3.connect(path)
+        # The play server answers on a thread per request, and the store is opened once
+        # when the world is opened. Every write route holds the server's lock, so the
+        # connection is shared between threads on purpose; without this flag sqlite
+        # refuses to use a connection outside the thread that created it.
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript(SCHEMA)
+        self._migrate()
         row = self.db.execute(
             "SELECT values_version, values_sha256 FROM worlds WHERE world_id = ?",
             (world_id,)).fetchone()
@@ -116,6 +176,21 @@ class Store:
             raise WorldMismatch(
                 "world %s was created on %s (%s), this engine carries %s (%s)"
                 % (world_id, row[0], (row[1] or "")[:16], values_version, values_sha256[:16]))
+
+    def _migrate(self):
+        """A database written by an older build is brought forward, not refused.
+
+        CREATE TABLE IF NOT EXISTS leaves an existing table alone, so a column added after
+        a world was saved has to be added here. Only additions are made: nothing is dropped
+        and no row is rewritten.
+        """
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(seats)")}
+        if columns and "root" not in columns:
+            with self.db:
+                self.db.execute("ALTER TABLE seats ADD COLUMN root INTEGER NOT NULL DEFAULT 0")
+        if columns and "counterpart_id" not in columns:
+            with self.db:
+                self.db.execute("ALTER TABLE seats ADD COLUMN counterpart_id TEXT")
 
     # --- reads ---------------------------------------------------------
     def last_tick(self):
@@ -164,6 +239,124 @@ class Store:
             self.db.execute(
                 "INSERT INTO snapshots VALUES (?,?,?,?)",
                 (self.world_id, tick_no, blob, _now()))
+        return True
+
+    # --- seats ---------------------------------------------------------
+    def add_seats(self, seats):
+        """Write the world's seats and their keys once, at world creation.
+
+        A second call leaves the existing rows alone: a seat's key is issued once, and a
+        restart must not hand out a new one.
+        """
+        with self.db:
+            for code in sorted(seats):
+                seat = seats[code]
+                self.db.execute(
+                    "INSERT OR IGNORE INTO seats VALUES (?,?,?,?,?,?,?,?,?)",
+                    (self.world_id, code, seat["layer"], seat["entity"],
+                     int(bool(seat["human"])), int(bool(seat["muted"])), seat["key"],
+                     int(bool(seat.get("root"))), seat.get("counterpart_id")))
+
+    def seat_rows(self):
+        rows = self.db.execute(
+            "SELECT code, layer, entity, human, muted, key, root, counterpart_id FROM seats "
+            "WHERE world_id = ? ORDER BY code", (self.world_id,)).fetchall()
+        return [{"code": r[0], "layer": r[1], "entity": r[2], "human": bool(r[3]),
+                 "muted": bool(r[4]), "key": r[5], "root": bool(r[6]),
+                 "counterpart_id": r[7]} for r in rows]
+
+    # --- players and counterparts --------------------------------------
+    def add_player(self, player_id, label, verified_at=None):
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO players VALUES (?,?,?)",
+                            (player_id, label, verified_at or _now()))
+
+    def add_counterpart(self, counterpart_id, world_id, code, player_id,
+                        relation="represents", control="undecided"):
+        """The explicit link: player -> counterpart -> world. Nothing derives it."""
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO counterparts VALUES (?,?,?,?,?,?,?)",
+                (counterpart_id, world_id, code, player_id, relation, control, _now()))
+
+    def counterpart_rows(self):
+        rows = self.db.execute(
+            "SELECT counterpart_id, world_id, code, player_id, relation, control "
+            "FROM counterparts ORDER BY world_id, code").fetchall()
+        return [{"counterpart_id": r[0], "world_id": r[1], "code": r[2], "player_id": r[3],
+                 "relation": r[4], "control": r[5]} for r in rows]
+
+    def player_rows(self):
+        rows = self.db.execute("SELECT player_id, label, verified_at FROM players "
+                               "ORDER BY player_id").fetchall()
+        return [{"player_id": r[0], "label": r[1], "verified_at": r[2]} for r in rows]
+
+    def player_of(self, counterpart_id):
+        """The player behind a counterpart, or None: the one link accounting follows."""
+        row = self.db.execute(
+            "SELECT p.player_id FROM counterparts c JOIN players p ON p.player_id = c.player_id "
+            "WHERE c.counterpart_id = ?", (counterpart_id,)).fetchone()
+        return row[0] if row else None
+
+    def set_muted(self, code, muted):
+        with self.db:
+            self.db.execute("UPDATE seats SET muted = ? WHERE world_id = ? AND code = ?",
+                            (int(bool(muted)), self.world_id, code))
+
+    # --- the speech ledger ---------------------------------------------
+    def append_ledger(self, kind, record, speech_id=None, tick=None):
+        """Append one row and return its sequence number and hash.
+
+        The hash chains to the row before it, so an edit anywhere in the middle breaks
+        every hash after it, and ledger_chain_ok() can say so. The append is one
+        transaction: a row is either there with its hash or not there at all.
+        """
+        import hashlib
+        blob = json.dumps(record, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        with self.db:
+            last = self.db.execute(
+                "SELECT seq, hash FROM speech_ledger WHERE world_id = ? ORDER BY seq DESC LIMIT 1",
+                (self.world_id,)).fetchone()
+            seq = (last[0] + 1) if last else 1
+            prev = last[1] if last else ""
+            digest = hashlib.sha256((prev + blob).encode("utf-8")).hexdigest()
+            self.db.execute(
+                "INSERT INTO speech_ledger VALUES (?,?,?,?,?,?,?,?,?)",
+                (self.world_id, seq, kind, speech_id, tick, blob, prev, digest, _now()))
+        return {"seq": seq, "kind": kind, "hash": digest, "prev_hash": prev}
+
+    def ledger_rows(self, kind=None):
+        """The ledger in order, parsed. A read never writes: replay generates nothing."""
+        if kind is None:
+            rows = self.db.execute(
+                "SELECT seq, kind, speech_id, tick, record, prev_hash, hash "
+                "FROM speech_ledger WHERE world_id = ? ORDER BY seq",
+                (self.world_id,)).fetchall()
+        else:
+            rows = self.db.execute(
+                "SELECT seq, kind, speech_id, tick, record, prev_hash, hash "
+                "FROM speech_ledger WHERE world_id = ? AND kind = ? ORDER BY seq",
+                (self.world_id, kind)).fetchall()
+        return [{"seq": r[0], "kind": r[1], "speech_id": r[2], "tick": r[3],
+                 "record": json.loads(r[4]), "prev_hash": r[5], "hash": r[6]}
+                for r in rows]
+
+    def ledger_count(self):
+        return self.db.execute("SELECT COUNT(*) FROM speech_ledger WHERE world_id = ?",
+                               (self.world_id,)).fetchone()[0]
+
+    def ledger_chain_ok(self):
+        """Every row's hash still follows from the row before it."""
+        import hashlib
+        prev = ""
+        for row in self.ledger_rows():
+            blob = json.dumps(row["record"], sort_keys=True, ensure_ascii=False,
+                              separators=(",", ":"))
+            if row["prev_hash"] != prev:
+                return False
+            if row["hash"] != hashlib.sha256((prev + blob).encode("utf-8")).hexdigest():
+                return False
+            prev = row["hash"]
         return True
 
     def close(self):

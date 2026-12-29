@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "status": "provisional: the first implementation slice of the speech layer",
+  "why": "every threshold the speech layer needs, in one versioned file. A number in code is a number with no owner, and the same rule that keeps the engine's coefficients in config/values keeps the layer's here. It is a separate file because v0.4.1 is signed and locked: adding keys to a signed archive would break the lock every world created on it is pinned to.",
+  "body_max_chars": 600,
+  "terms_max": 6,
+  "claims_max": 8,
+  "speech_id_width": 6,
+  "offer_lapse_ticks": 3,
+  "window_max_ticks": 12,
+  "duplicate_window_ticks": 3,
+  "messages_per_pair_per_tick": 4,
+  "seat_key_bytes": 32,
+  "intel_cap": 12,
+  "policy_bounds": {
+    "tax": [0.0, 60.0],
+    "mil_share": [0.0, 30.0],
+    "service_pct": [0.0, 0.6]
+  },
+  "policy_bounds_why": "moved here from play_game.py:468-480, where they were literals in the write route. The verifier owns the act, so the act's bounds travel with the layer's parameters."
+}
