@@ -215,6 +215,32 @@ def set_policy(code, patch):
     return None
 
 
+PANEL_TAG = b'<script src="/panel.js"></script>'
+PANEL_MISSING_NOTICE = (
+    '<div id="pe-panel-missing" role="alert" dir="rtl" style="position:fixed;bottom:0;left:0;'
+    'right:0;z-index:30;background:#5a1f1f;color:#ffe8e8;font:13px/1.4 system-ui,sans-serif;'
+    'padding:8px 12px;text-align:center">\u0644\u0648\u062d\u0629 \u0627\u0644\u062a\u062d\u0643\u0645 '
+    '\u0645\u0627 \u0627\u062a\u062d\u0645\u0651\u0644\u062a\u0634: \u0627\u0644\u0635\u0641\u062d\u0629 '
+    '\u0645\u0627\u0644\u0647\u0627\u0634 &lt;/body&gt;.</div>'
+)
+
+
+def attach_panel(html):
+    """Attach the control overlay to the map page, and never raise.
+
+    Returns (html, attached). The script tag goes before </body>; a page with no
+    </body> keeps its bytes and gets a visible notice instead of the panel.
+    """
+    if PANEL_TAG in html:
+        return html, True
+    if b"</body>" in html:
+        return html.replace(b"</body>", PANEL_TAG + b"</body>", 1), True
+    notice = PANEL_MISSING_NOTICE.encode("utf-8")
+    if b"</html>" in html:
+        return html.replace(b"</html>", notice + b"</html>", 1), False
+    return html + notice, False
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, content_type="application/json; charset=utf-8"):
         data = body if isinstance(body, (bytes, bytearray)) else body.encode("utf-8")
@@ -278,18 +304,21 @@ class Handler(BaseHTTPRequestHandler):
         self._json(404, {"error": "not found"})
 
     def _serve_index(self):
-        """Serve the map page with the control overlay attached, without editing it."""
+        """Serve the map page with the control overlay attached, without editing it.
+
+        The map is the thing that has to keep working: if the page cannot carry the
+        overlay, the page is served anyway, the panel is the part that fails, and the
+        failure is said in the log and on the page rather than in a broken response.
+        """
         path = os.path.join(PLAY_DIR, "index.html")
         if not os.path.exists(path):
             self._json(404, {"error": "missing file", "path": path})
             return
         with open(path, "rb") as f:
             html = f.read()
-        tag = b'<script src="/panel.js"></script>'
-        if tag not in html:
-            if b"</body>" not in html:
-                raise RuntimeError("play/index.html has no </body>: cannot attach the control overlay")
-            html = html.replace(b"</body>", tag + b"</body>")
+        html, attached = attach_panel(html)
+        if not attached:
+            self.log_error("the control overlay was not attached: play/index.html has no </body>")
         self._send(200, html, "text/html; charset=utf-8")
 
     def _serve_file(self, path, ctype):
