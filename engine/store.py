@@ -1,12 +1,18 @@
-"""Persistence, measured by four cases.
+"""Persistence, measured by five cases.
 
 1. Running the same tick number again changes nothing.
 2. A crash after the log write and before the snapshot returns to the same state.
 3. A restart from the snapshot produces the same digest.
 4. A world opened with a different values version or hash refuses to open.
+5. A tick number that already holds a different state is a conflict, not a repeat.
 
 The log and the snapshot are written in one transaction, so a crash between them
 leaves neither: there is no log row without the state it belongs to.
+
+The write guard is the primary key, not a read before the write. Two writers that
+both find a tick missing cannot both insert it; the loser is told which of the two
+things happened, a repeated write of the same state or a conflict over a different
+one, and never sees a bare IntegrityError and never gets a quiet False.
 """
 import json
 import sqlite3
@@ -43,6 +49,19 @@ class WorldMismatch(Exception):
     """The world was created on a different values version or hash."""
 
 
+class TickConflict(Exception):
+    """That tick number already holds a different state."""
+
+    def __init__(self, world_id, tick_no, recorded, offered):
+        super().__init__(
+            "tick %d of world %s already holds a different state (%s), this one is %s"
+            % (tick_no, world_id, (recorded or "")[:16], (offered or "")[:16]))
+        self.world_id = world_id
+        self.tick_no = tick_no
+        self.recorded = recorded
+        self.offered = offered
+
+
 def state_digest(state):
     blob = json.dumps(state, sort_keys=True, ensure_ascii=False).encode()
     import hashlib
@@ -58,7 +77,11 @@ class Store:
                  commit_sha_or_tag=None, seed=0, stamp=None, crash_after_log=False):
         self.world_id = world_id
         self.crash_after_log = crash_after_log
-        self.db = sqlite3.connect(path)
+        # timeout is the busy timeout: a second writer waits for the lock instead of
+        # failing on the spot. isolation_level IMMEDIATE takes the write lock before
+        # the reads a write depends on, so two writers cannot both read and then
+        # collide on the upgrade.
+        self.db = sqlite3.connect(path, timeout=30, isolation_level="IMMEDIATE")
         self.db.executescript(SCHEMA)
         row = self.db.execute(
             "SELECT values_version, values_sha256 FROM worlds WHERE world_id = ?",
@@ -106,22 +129,36 @@ class Store:
 
     # --- writes --------------------------------------------------------
     def record_tick(self, tick_no, state):
-        """Append one tick. False when that tick number is already recorded."""
-        exists = self.db.execute(
-            "SELECT 1 FROM tick_log WHERE world_id = ? AND tick_no = ?",
-            (self.world_id, tick_no)).fetchone()
-        if exists:
-            return False
+        """Append one tick, and say which of three things happened.
+
+        True          the tick was recorded.
+        False         that tick number already holds this exact state: a repeated
+                      write, and writing it again would change nothing.
+        TickConflict  that tick number already holds a different state. This is a
+                      conflict over which state a tick owns, and it is never
+                      reported as a quiet False.
+        """
         blob = json.dumps(state, sort_keys=True, ensure_ascii=False)
-        with self.db:                      # one transaction: log and snapshot, or neither
-            self.db.execute(
-                "INSERT INTO tick_log VALUES (?,?,?,?)",
-                (self.world_id, tick_no, state_digest(state), _now()))
-            if self.crash_after_log:
-                raise RuntimeError("simulated crash after the log write, before the snapshot")
-            self.db.execute(
-                "INSERT INTO snapshots VALUES (?,?,?,?)",
-                (self.world_id, tick_no, blob, _now()))
+        digest = state_digest(state)
+        try:
+            with self.db:                  # one transaction: log and snapshot, or neither
+                self.db.execute(
+                    "INSERT INTO tick_log VALUES (?,?,?,?)",
+                    (self.world_id, tick_no, digest, _now()))
+                if self.crash_after_log:
+                    raise RuntimeError("simulated crash after the log write, before the snapshot")
+                self.db.execute(
+                    "INSERT INTO snapshots VALUES (?,?,?,?)",
+                    (self.world_id, tick_no, blob, _now()))
+        except sqlite3.IntegrityError:
+            row = self.db.execute(
+                "SELECT state_hash FROM tick_log WHERE world_id = ? AND tick_no = ?",
+                (self.world_id, tick_no)).fetchone()
+            if row is None:                # not our primary key: not ours to explain
+                raise
+            if row[0] == digest:
+                return False               # the same state, written twice
+            raise TickConflict(self.world_id, tick_no, row[0], digest)
         return True
 
     def close(self):

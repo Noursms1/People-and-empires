@@ -5,7 +5,7 @@ type: contract
 
 # عقد التخزين
 
-التخزين مقاس بأربع حالات، مش موصوف. الكود في `engine/store.py`، والاختبارات في `tests/test_store.py` بأسماء الحالات نفسها.
+التخزين مقاس بخمس حالات، مش موصوف. الكود في `engine/store.py`، والاختبارات في `tests/test_store.py` بأسماء الحالات نفسها.
 
 ## 1. نفس رقم التكة مرتين مايغيرش حاجة
 
@@ -22,6 +22,10 @@ type: contract
 ## 4. نسخة قيم أو بصمة مختلفة بترفض الفتح
 
 `test_a_different_values_version_or_hash_refuses_to_open`. العالم بيسجل `values_version` و`values_sha256` و`commit_sha_or_tag` و`seed` وقت الإنشاء، وأي محاولة فتح بغيرهم بترمي `WorldMismatch` بدل ما تكمل بصمت.
+
+## 5. رقم تكة مسجل بحالة مختلفة تعارض، مش تكرار
+
+`test_a_different_state_for_a_recorded_tick_is_a_conflict_not_a_repeat` و`test_a_second_writer_on_the_same_file_gets_the_guard_not_an_integrity_error`. الحارس هو المفتاح الأساسي مش قراءة قبل الكتابة: اتنين كتاب لقوا التكة ناقصة مايقدروش يكتبوا الاتنين. اللي يخسر بياخد `TickConflict` فيه رقم التكة والبصمتين. نفس الحالة بالظبط بترجع `False` لأنها إعادة كتابة مكررة، والحالة المختلفة مابترجعش `False` صامت أبدًا. الاتصال بيتفتح بـ`timeout=30` (مهلة انتظار القفل) و`isolation_level="IMMEDIATE"` (قفل الكتابة قبل القراءة اللي الكتابة بتعتمد عليها).
 
 ## الرانر مربوط بالمخزن
 

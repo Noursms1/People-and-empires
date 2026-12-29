@@ -10,7 +10,7 @@ config/values/          الأرقام. CURRENT بيسمّي النسخة، وlo
 docs/FIELD-MAP.md       خريطة الحقول: 74 حقل، لكل واحد وحدة ومصدر وسنة وتعريف ونوع وتحويل.
 docs/founding-score.md  حقول المجموع التأسيسي الخمسة اللي بتحدد أول 100 مقعد.
 docs/alternatives.md    البدائل المفتوحة وأثر كل بديل.
-docs/persistence.md     عقد التخزين، مقاس بأربع حالات في tests/test_store.py.
+docs/persistence.md     عقد التخزين، مقاس بخمس حالات في tests/test_store.py.
 docs/unknown-transitions.md  الـ24 دولة اللي خرجوا من unknown، صف صف، وتصنيف كل واحد.
 docs/formula-constants.md    معاملات المعادلات، مطبوعة من ملف القيم.
 docs/freedoms-source.md      V-Dem ضد Freedom House: المقاييس والتواتر والترخيص.

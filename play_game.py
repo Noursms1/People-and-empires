@@ -1,4 +1,4 @@
-﻿"""Minimal local playable prototype on top of the existing simulation engine.
+"""Minimal local playable prototype on top of the existing simulation engine.
 
 Run:
   python play_game.py
@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -21,6 +22,21 @@ from engine import formulas as formula_mod, runner as runner_mod, store as store
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
 SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
+# What went wrong with the policy file, if anything. It is reported to the player
+# rather than swallowed: a policy file that cannot be read is not the same thing as
+# a player who never set a policy, and only one of them is allowed to be silent.
+META_ERROR = {"message": None, "quarantined": None, "read_failed": False}
+
+
+class MetaWriteRefused(Exception):
+    """The policy file could not be read, so it is not written over."""
+
+
+def _clear_meta_error():
+    """One place that says the policy file is fine again: a good read or a good write."""
+    META_ERROR["message"] = None
+    META_ERROR["quarantined"] = None
+    META_ERROR["read_failed"] = False
 PLAY_DIR = os.path.join(ROOT, "play")
 
 LOCK = threading.Lock()
@@ -41,6 +57,10 @@ def build_world(record, resolved, seed=20261227):
 
 
 def save_meta():
+    if META_ERROR["read_failed"] and os.path.exists(SIDE_PATH):
+        # The file may be perfectly good and only the read failed. Writing now would put
+        # this session's policies in place of policies nobody has read, so it is refused.
+        raise MetaWriteRefused(META_ERROR["message"] or "the policy file could not be read")
     meta = {
         "player": GAME["player"],
         "policies": {},
@@ -52,15 +72,106 @@ def save_meta():
                 "mil_share": c.mil_share,
                 "service_pct": c.service_pct,
             }
-    with open(SIDE_PATH, "w", encoding="utf-8") as f:
+    tmp = SIDE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, SIDE_PATH)          # the old file or the new one, never half of either
+    # The file on disk is readable again, so the warning about it is no longer true.
+    _clear_meta_error()
 
 
 def load_meta():
+    """The saved policies, or {} with the failure named in META_ERROR.
+
+    A file that will not parse is moved aside, not overwritten and not deleted: the
+    bytes a player may still want are kept in a .corrupt-<stamp> file, the error is
+    reported, and only then does an empty set of policies begin.
+    """
     if not os.path.exists(SIDE_PATH):
         return {}
-    with open(SIDE_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(SIDE_PATH, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+    except OSError as exc:
+        # The file may be perfectly good: the path was unreadable, or something that is
+        # not a file is sitting there. Moving it aside would hide a working policy file,
+        # so it stays where it is and the failure is reported.
+        META_ERROR["quarantined"] = None
+        META_ERROR["read_failed"] = True
+        META_ERROR["message"] = (
+            "ملف السياسات مااتقراش (%s). الملف سايبه في مكانه، ومش هيتكتب فوقه، واللعبة "
+            "بدأت من غير سياسات." % exc)
+        sys.stdout.write("[play] the policy file could not be read (%s); it was left in place. "
+                         "Starting with no policies.\n" % exc)
+        return {}
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        keep = "%s.corrupt-%s" % (SIDE_PATH, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+        try:
+            keep = _quarantine(SIDE_PATH, keep)
+            META_ERROR["quarantined"] = keep
+            line = "the policy file would not parse (%s); it was moved to %s" % (exc, keep)
+            player = ("ملف السياسات ماقراش (%s). اتنسخ في %s، واللعبة بدأت من غير سياسات."
+                      % (exc, os.path.basename(keep)))
+        except OSError as move_exc:
+            META_ERROR["quarantined"] = None
+            line = ("the policy file would not parse (%s) and could not be moved aside (%s); "
+                    "it is still at %s" % (exc, move_exc, SIDE_PATH))
+            player = ("ملف السياسات ماقراش (%s)، وماقدرناش ننقله (%s). هو لسه في %s، واللعبة "
+                      "بدأت من غير سياسات." % (exc, move_exc, os.path.basename(SIDE_PATH)))
+        META_ERROR["message"] = player
+        sys.stdout.write("[play] %s. Starting with no policies.\n" % line)
+        return {}
+    _clear_meta_error()
+    return meta
+
+
+def default_player(codes):
+    """The country a game falls back to when nothing recorded one: Egypt, else the first."""
+    return "EGY" if "EGY" in codes else codes[0]
+
+
+def reload_from_disk():
+    """Throw the in-memory world away and rebuild it from what is in the store.
+
+    Returns the state, or None when there is nothing on disk to open.
+    """
+    try:
+        if GAME.get("store"):
+            GAME["store"].close()
+    except Exception:
+        pass
+    GAME["store"] = None
+    GAME["runner"] = None
+    return open_game()
+
+
+def _quarantine(path, base):
+    """Move a file that will not parse to a name that does not exist yet.
+
+    The name is reserved with O_EXCL before the move, so a second broken file written
+    in the same second cannot overwrite the archive the first one left behind.
+    """
+    n = 0
+    while True:
+        candidate = base if n == 0 else "%s-%d" % (base, n)
+        try:
+            fd = os.open(candidate, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            n += 1
+            continue
+        os.close(fd)
+        break
+    try:
+        os.replace(path, candidate)
+    except OSError:
+        try:
+            os.unlink(candidate)           # the reservation, not an archive
+        except OSError:
+            pass
+        raise
+    return candidate
 
 
 def apply_policies(meta):
@@ -109,7 +220,13 @@ def open_game():
     st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
     run = runner_mod.Runner(st, world)
     meta = load_meta()
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": meta.get("player")})
+    codes = [c.code for c in world["countries"]]
+    player = meta.get("player")
+    if player not in codes:
+        # A policy file that could not be read leaves no player behind. The world is
+        # already recovered, so the player comes from it, and the warning stays up.
+        player = default_player(codes)
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": player})
     apply_policies(meta)
     return game_state()
 
@@ -119,9 +236,7 @@ def ensure_game():
         state = open_game()
         if state is None:
             record = load_record()
-            codes = [c["code"] for c in record["countries"]]
-            player = "EGY" if "EGY" in codes else codes[0]
-            state = new_game(player)
+            state = new_game(default_player([c["code"] for c in record["countries"]]))
         return state
     return game_state()
 
@@ -196,6 +311,7 @@ def game_state():
         "player_country": player_row,
         "countries": countries,
         "history": history,
+        "policy_error": META_ERROR["message"],
     }
 
 
@@ -243,9 +359,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, ensure_game())
             return
         if path == "/api/country":
-            code = (qs.get("code") or [GAME.get("player")])[0]
             with LOCK:
-                ensure_game()
+                ensure_game()               # the player is only known once the game is
+                code = (qs.get("code") or [GAME.get("player")])[0]
                 row = None
                 for c in GAME["world"]["countries"]:
                     if c.code == code:
@@ -294,29 +410,47 @@ class Handler(BaseHTTPRequestHandler):
             n = max(1, min(120, n))
             with LOCK:
                 ensure_game()
-                done = GAME["runner"].run(n)
-                if done == 0 and n > 0:
+                conflict = None
+                try:
+                    done = GAME["runner"].run(n)
+                except store_mod.TickConflict as exc:
+                    # Another writer owns this tick number with a different state. The
+                    # in-memory world has already moved, so it is thrown away and rebuilt
+                    # from the store, and the player is told what happened.
+                    conflict = exc
+                    done = 0
+                if conflict is not None or (done == 0 and n > 0):
                     # desync recovery: reload from persisted state
-                    try:
-                        if GAME.get("store"):
-                            GAME["store"].close()
-                    except Exception:
-                        pass
-                    GAME["store"] = None
-                    GAME["runner"] = None
-                    st = open_game()
+                    st = reload_from_disk()
                     if st is None:
-                        st = new_game(GAME.get("player") or "EGY")
-                save_meta()
+                        st = new_game(GAME.get("player") or default_player(
+                            [c["code"] for c in load_record()["countries"]]))
+                    if conflict is not None:
+                        state = game_state()
+                        state["advanced"] = 0
+                        state["conflict"] = str(conflict)
+                        self._json(409, state)
+                        return
+                try:
+                    save_meta()
+                except MetaWriteRefused:
+                    pass                   # the state already carries the reason
                 state = game_state()
                 state["advanced"] = done
                 self._json(200, state)
             return
         if parsed.path == "/api/policy":
-            code = (body.get("code") or GAME.get("player") or "EGY").upper()
             with LOCK:
-                ensure_game()
-                row = set_policy(code, body.get("policy") or {})
+                ensure_game()               # the player is only known once the game is
+                code = (body.get("code") or GAME.get("player")).upper()
+                try:
+                    row = set_policy(code, body.get("policy") or {})
+                except MetaWriteRefused as exc:
+                    state = game_state()
+                    state["advanced"] = 0
+                    self._json(409, {"error": "policy_file_unreadable", "detail": str(exc),
+                                     "state": state})
+                    return
                 if row is None:
                     self._json(404, {"error": "not found"})
                 else:
