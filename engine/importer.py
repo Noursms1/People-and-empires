@@ -5,8 +5,12 @@ from .derive import gdp_per_capita, satisfaction_scores
 
 REQUIRED_FIELD_COLUMNS = ["subsystem", "field", "unit", "source", "measured_year",
                           "definition", "kind", "missing_rule", "conversion"]
-REQUIRED_CATALOGUE_COLUMNS = ["code", "name_ar", "name_en", "region"]
+REQUIRED_CATALOGUE_COLUMNS = ["code", "name_ar", "name_en", "region", "entity"]
 KINDS = {"raw", "derived", "design"}
+# An entity is either a surface state or a subsurface one. A subsurface entity is
+# not a state with a smaller polygon: it has no surface polygon and no country colour,
+# and it is drawn only when the underground layer is opened.
+ENTITIES = ("state", "subsurface")
 
 
 class ImportRefused(Exception):
@@ -42,7 +46,13 @@ def load_field_spec(path):
     return {r["field"].strip(): r for r in rows}
 
 
-def load_catalogue(path, expected_rows):
+def load_catalogue(path, expected_rows, expected_entities=None):
+    """Read the catalogue and count it against what the values file declares.
+
+    `expected_entities` is the declared split, {"state": 194, "subsurface": 1}. The
+    file is counted, never trusted: a row whose entity is neither declared value is
+    refused, and so is a split that does not add up to the declared numbers.
+    """
     with open(path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if not rows:
@@ -65,6 +75,24 @@ def load_catalogue(path, expected_rows):
         seen.add(code)
     if dupes:
         raise ImportRefused("duplicate_code", f"duplicated codes: {', '.join(sorted(dupes))}")
+    counts = {name: 0 for name in ENTITIES}
+    for i, r in enumerate(rows, start=2):
+        entity = (r.get("entity") or "").strip()
+        if entity not in ENTITIES:
+            raise ImportRefused(
+                "catalogue_entity",
+                f"line {i} entity {entity!r}, expected one of {', '.join(ENTITIES)}",
+            )
+        counts[entity] += 1
+    if expected_entities:
+        for entity, declared in expected_entities.items():
+            if entity not in ENTITIES:
+                raise ImportRefused("catalogue_entity", f"declared entity {entity!r} is not one of {', '.join(ENTITIES)}")
+            if counts.get(entity, 0) != declared:
+                raise ImportRefused(
+                    "catalogue_entity_split",
+                    f"{counts.get(entity, 0)} rows with entity {entity!r}, the values file declares {declared}",
+                )
     return rows
 
 
@@ -88,8 +116,13 @@ def in_window(year, reference_year, window=2):
     return year is not None and (reference_year - window) <= year <= reference_year
 
 
-def derive_pass(fields, formulas):
-    """Fill the derived fields that have inputs. Anything without inputs stays unknown."""
+def derive_pass(fields, formulas, surface=True):
+    """Fill the derived fields that have inputs. Anything without inputs stays unknown.
+
+    `surface` is the entity type: a subsurface entity provides no surface services, so
+    that component stays unknown for it and no assumption stands in for a reading that
+    cannot exist.
+    """
     raw = lambda k: (fields[k]["raw"] if k in fields and "raw" in fields[k] else None)
     gdppc, why = gdp_per_capita(raw("gdp_nominal"), raw("pop_total"))
     if gdppc is None:
@@ -110,7 +143,7 @@ def derive_pass(fields, formulas):
         institutions=raw("institutions"), tax_burden=raw("tax_burden"),
         freedoms=raw("freedoms_index"), gdppc=gdppc,
         cleanliness_index=raw("cleanliness_index"), service_spend_pc=spend,
-        f=formulas, inflation=raw("inflation_cpi"))
+        f=formulas, inflation=raw("inflation_cpi"), surface=surface)
     if sat is None:
         fields["satisfaction"] = {"derived": True, "unknown": True, "coverage": 0.0,
                                   "assumed": 0.0, "missing_weight": 100.0,
@@ -172,12 +205,13 @@ def import_world(catalogue_rows, field_spec, readings, reference_year, formulas)
                 "kind": spec["kind"],
             }
         if "satisfaction" in field_spec:
-            derive_pass(fields, formulas)
+            derive_pass(fields, formulas, surface=(row.get("entity") or "state") != "subsurface")
         countries.append({
             "code": code,
             "name_ar": row["name_ar"],
             "name_en": row["name_en"],
             "region": row["region"],
+            "entity": (row.get("entity") or "state").strip(),
             "fields": fields,
         })
     return countries
@@ -203,3 +237,20 @@ def missing_report(countries, field_spec):
 
 def derived_fields(field_spec):
     return [n for n, s in field_spec.items() if s["kind"] == "derived"]
+
+
+def declared_entities(world_values):
+    """The entity split the values file declares, or None when it declares none."""
+    if "catalogue_surface" not in world_values or "catalogue_subsurface" not in world_values:
+        return None
+    return {"state": world_values["catalogue_surface"],
+            "subsurface": world_values["catalogue_subsurface"]}
+
+
+def entity_counts(rows):
+    """The split the rows actually carry, counted the same way load_catalogue counts it."""
+    counts = {name: 0 for name in ENTITIES}
+    for r in rows:
+        entity = (r.get("entity") or "").strip()
+        counts[entity] = counts.get(entity, 0) + 1
+    return counts
