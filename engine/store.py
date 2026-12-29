@@ -49,6 +49,44 @@ def state_digest(state):
     return hashlib.sha256(blob).hexdigest()
 
 
+# How much of a float the canonical fingerprint keeps. Twelve significant digits is
+# four short of the ~15.95 a double carries, so a change of one unit in the last place
+# cannot survive the rounding at any magnitude. A count of decimal places cannot do
+# this job: at six places a value near 1e12 still moves by about 2e-4 per unit in the
+# last place, which is two hundred times the step.
+CANONICAL_SIGNIFICANT_DIGITS = 12
+
+
+def canonical_number(value):
+    """A float with its last digits dropped, relative to its own size."""
+    if value != value or value in (float("inf"), float("-inf")):
+        return value
+    if value == 0.0:
+        return 0.0
+    return float("%.*g" % (CANONICAL_SIGNIFICANT_DIGITS, value))
+
+
+def canonical_state(value):
+    """A copy of the state with every float passed through canonical_number."""
+    if isinstance(value, float):
+        return canonical_number(value)
+    if isinstance(value, dict):
+        return {k: canonical_state(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [canonical_state(v) for v in value]
+    return value
+
+
+def canonical_state_digest(state):
+    """The state's fingerprint with the last digits of every float dropped.
+
+    Same encoding as state_digest (sorted keys, UTF-8, sha256), computed on a copy, so
+    the state handed in is never touched. This is the fingerprint two environments can
+    compare; state_digest stays the exact one, and nothing that used it moves.
+    """
+    return state_digest(canonical_state(state))
+
+
 def _now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
