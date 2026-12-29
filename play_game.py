@@ -165,7 +165,13 @@ def open_game():
     st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
     run = runner_mod.Runner(st, world)
     meta = load_meta()
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": meta.get("player")})
+    codes = [c.code for c in world["countries"]]
+    player = meta.get("player")
+    if player not in codes:
+        # A policy file that could not be read leaves no player behind. The world is
+        # already recovered, so the player comes from it, and the warning stays up.
+        player = default_player(codes)
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": player})
     apply_policies(meta)
     return game_state()
 
@@ -175,9 +181,7 @@ def ensure_game():
         state = open_game()
         if state is None:
             record = load_record()
-            codes = [c["code"] for c in record["countries"]]
-            player = "EGY" if "EGY" in codes else codes[0]
-            state = new_game(player)
+            state = new_game(default_player([c["code"] for c in record["countries"]]))
         return state
     return game_state()
 
@@ -300,9 +304,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, ensure_game())
             return
         if path == "/api/country":
-            code = (qs.get("code") or [GAME.get("player")])[0]
             with LOCK:
-                ensure_game()
+                ensure_game()               # the player is only known once the game is
+                code = (qs.get("code") or [GAME.get("player")])[0]
                 row = None
                 for c in GAME["world"]["countries"]:
                     if c.code == code:
@@ -378,9 +382,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, state)
             return
         if parsed.path == "/api/policy":
-            code = (body.get("code") or GAME.get("player") or "EGY").upper()
             with LOCK:
-                ensure_game()
+                ensure_game()               # the player is only known once the game is
+                code = (body.get("code") or GAME.get("player")).upper()
                 row = set_policy(code, body.get("policy") or {})
                 if row is None:
                     self._json(404, {"error": "not found"})

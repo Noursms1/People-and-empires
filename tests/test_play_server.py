@@ -106,5 +106,33 @@ class TickConflictReachesThePlayer(ServerCase):
         self.assertEqual(state["tick"], 3)
 
 
+class ABrokenPolicyFileStillHasAPlayer(ServerCase):
+    def test_open_game_chooses_a_player_from_the_world_it_recovered(self):
+        status, _ = self.post("/api/new", {"player": "EGY"})
+        self.assertEqual(status, 200)
+        with open(play_game.SIDE_PATH, "w", encoding="utf-8") as f:
+            f.write('{"player": "EGY", "policies": {"EGY": {"tax": 2')
+
+        play_game.GAME.update({"world": None, "runner": None, "store": None,
+                               "formulas": None, "player": None})
+        state = play_game.open_game()
+
+        self.assertIsNotNone(state)
+        self.assertIn(play_game.GAME["player"], self.codes())
+        self.assertEqual(state["player"], play_game.GAME["player"])
+        self.assertIsNotNone(state["policy_error"], "the corruption warning must survive the recovery")
+
+    def test_a_country_read_without_a_code_does_not_crash(self):
+        self.post("/api/new", {"player": "EGY"})
+        with open(play_game.SIDE_PATH, "w", encoding="utf-8") as f:
+            f.write("not json")
+        play_game.GAME.update({"world": None, "runner": None, "store": None,
+                               "formulas": None, "player": None})
+
+        status, row = self.get("/api/country")
+        self.assertEqual(status, 200)
+        self.assertIn(row["code"], self.codes())
+
+
 if __name__ == "__main__":
     unittest.main()
