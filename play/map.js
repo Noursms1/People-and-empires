@@ -270,6 +270,7 @@
     // The underground cubes keep a constant screen size: they are drawn in screen units
     // inside a group that undoes the map scale, so a 13px cube is 13px at every zoom.
     const k = screen > 0 ? 1 / screen : 1;
+    const svg = geomInfo.svg;
     svg.querySelectorAll('.pe-under-entity').forEach(el => {
       el.setAttribute('transform', `translate(${el.dataset.ax} ${el.dataset.ay}) scale(${k.toFixed(4)})`);
     });
