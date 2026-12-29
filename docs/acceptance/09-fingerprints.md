@@ -5,8 +5,8 @@
 | البند | القيمة |
 |---|---|
 | الملف | `config/values/v0.6.draft.json` |
-| بصمة الحمولة (بالأداء) | `6025a058c6ffd18c6276e7e9c826f7c685319aed70f256ad285c4f01be13626e` |
-| بصمة هوية العالم (بدون الأداء) | `aecc89a54951f5ef2bf9f8994ec2d896a9d87328f8a0a4d34ae9b6d84d1c94d9` |
+| بصمة الحمولة (بالأداء) | `1fa24c874e439d8dbba6ce300099de2fb43d345cb44dc159bba1ffe1e22d84be` |
+| بصمة هوية العالم (بدون الأداء) | `46ddfc612121e648770e110cecaa03d8c1405097278f545b5390acc3e653a179` |
 | المستثنى من الهوية | `tick_ms_per_country`, `parallel_cores`, `tick_budget_seconds` |
 
 ## الحالات
