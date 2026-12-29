@@ -167,14 +167,35 @@ class SurfaceAndSubsurface(unittest.TestCase):
         self.assertIn("function surfaceBorderCodes()", script)
         self.assertIn("for (const code of surfaceBorderCodes())", script)
 
-    def test_the_stack_sits_at_the_footprint_centre_and_not_under_a_neighbour(self):
+    def test_the_stack_sits_at_the_footprints_area_centre_and_not_under_a_neighbour(self):
+        """The anchor is the centre of the shape, measured on the ring the map draws.
+
+        The owner asked for the centre that lands inside the entity's footprint and away
+        from the neighbouring label. The ring is two lobes with a corridor between them, so
+        no point on that corridor's line is inside it; of the two candidates the area centre
+        is the one farther from the surface counterpart's label, and the box centre is not a
+        centre of the shape at all.
+        """
         entity = self.data["underground"]["entities"]["ISR"]
         anchor = entity["anchor"]
         footprint = entity["footprint"]
-        centre_x = round((footprint["x0"] + footprint["x1"]) / 2, 2)
-        centre_y = round((footprint["y0"] + footprint["y1"]) / 2, 2)
-        self.assertEqual((anchor["x"], anchor["y"]), (centre_x, centre_y))
+        ring = play_game.ring_points(play_game.borders()["ISR"])
+        a2 = cx = cy = 0.0
+        for i in range(len(ring)):
+            x0, y0 = ring[i]
+            x1, y1 = ring[(i + 1) % len(ring)]
+            cross = x0 * y1 - x1 * y0
+            a2 += cross
+            cx += (x0 + x1) * cross
+            cy += (y0 + y1) * cross
+        self.assertEqual((anchor["x"], anchor["y"]),
+                         (round(cx / (3 * a2), 2), round(cy / (3 * a2), 2)))
+        box_centre = (round((footprint["x0"] + footprint["x1"]) / 2, 2),
+                      round((footprint["y0"] + footprint["y1"]) / 2, 2))
+        self.assertNotEqual((anchor["x"], anchor["y"]), box_centre,
+                            "the centre of the box is not the centre of the footprint")
         self.assertLess(anchor["y"], footprint["y1"], "the stack is still anchored at the bottom edge")
+        self.assertIn("area-weighted centroid", anchor["kind"])
         self.assertIn("not a geographic measurement", anchor["kind"])
         # the centre of this footprint falls outside the region's own outline, so the
         # payload says so and the view has a line to draw back to the region

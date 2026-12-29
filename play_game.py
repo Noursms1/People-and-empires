@@ -341,6 +341,28 @@ def point_in_ring(point, ring):
     return inside
 
 
+def area_centroid(ring):
+    """The area-weighted centroid of the ring, in the map's viewBox units.
+
+    The centre of the shape's area, not of the box around it: this footprint is two lobes
+    with a corridor between them, so its box centre falls in the corridor and away from the
+    shape. A display point, like the ring itself.
+    """
+    if not ring:
+        return None
+    a2 = cx = cy = 0.0
+    for i in range(len(ring)):
+        x0, y0 = ring[i]
+        x1, y1 = ring[(i + 1) % len(ring)]
+        cross = x0 * y1 - x1 * y0
+        a2 += cross
+        cx += (x0 + x1) * cross
+        cy += (y0 + y1) * cross
+    if not a2:
+        return None
+    return {"x": round(cx / (3 * a2), 2), "y": round(cy / (3 * a2), 2)}
+
+
 def polygon_centre(ring):
     """The centre of the ring's vertices. A display point, like the ring itself."""
     if not ring:
@@ -387,13 +409,15 @@ def underground_state(subsurface_codes):
                                   "term": underground_mod.term_id(code, level + 1)})
         anchor = None
         if box:
-            # The stack is anchored at the centre of the footprint, not at its bottom edge:
-            # the bottom edge put it under the neighbours, which is not where the entity is.
+            # The stack is anchored at the centre of the footprint's area, not at its bottom
+            # edge and not at the centre of the box around it: the bottom edge put it under
+            # the neighbours, and the box centre falls in the corridor between the two lobes.
             # The point is a display position either way, and it says so.
+            centroid = area_centroid(ring)
             anchor = {
-                "x": round((box["x0"] + box["x1"]) / 2, 2),
-                "y": round((box["y0"] + box["y1"]) / 2, 2),
-                "kind": "centre of the footprint's bounding box: a display position, not a geographic measurement",
+                "x": centroid["x"],
+                "y": centroid["y"],
+                "kind": "area-weighted centroid of the footprint's ring: a display position, not a geographic measurement",
                 "inside_ring": point_in_ring(((box["x0"] + box["x1"]) / 2, (box["y0"] + box["y1"]) / 2), ring),
                 "polygon_centre": polygon_centre(ring),
             }
