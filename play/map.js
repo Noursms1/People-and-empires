@@ -68,7 +68,7 @@
   const bar = document.createElement('div');
   bar.id = 'pe-map-layers';
   bar.setAttribute('role', 'group');
-  bar.setAttribute('aria-label', 'طبقات الحياة السبع');
+  bar.setAttribute('aria-label', label('map.layers_aria'));
   document.body.appendChild(bar);
 
   const legend = document.createElement('div');
@@ -77,7 +77,10 @@
 
   const zoom = document.createElement('div');
   zoom.id = 'pe-map-zoom';
-  zoom.innerHTML = '<button data-zoom="in" aria-label="تكبير">+</button><button data-zoom="out" aria-label="تصغير">−</button><button data-zoom="focus" aria-label="تركيز على اللاعب">⌂</button><button data-zoom="world" aria-label="العالم كله">◌</button>';
+  zoom.innerHTML = `<button data-zoom="in" aria-label="${label('map.zoom_in')}">+</button>`
+    + `<button data-zoom="out" aria-label="${label('map.zoom_out')}">−</button>`
+    + `<button data-zoom="focus" aria-label="${label('map.zoom_focus')}">⌂</button>`
+    + `<button data-zoom="world" aria-label="${label('map.zoom_world')}">◌</button>`;
   document.body.appendChild(zoom);
 
   const tip = document.createElement('div');
@@ -98,7 +101,13 @@
 
   function n(v, d = 1) {
     if (v === null || v === undefined || Number.isNaN(v)) return '—';
-    return Number(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+    if (window.PE_I18N) return window.PE_I18N.num(v, d);
+    return String(v);
+  }
+  // A country's name in the reader's language, from the browser's own data by code.
+  function countryName(code) {
+    if (window.PE_I18N) return window.PE_I18N.regionName(code);
+    return code || '';
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function lerp(a, b, t) { return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
@@ -109,13 +118,14 @@
     return rgb(t < 0.5 ? lerp([255, 107, 107], [255, 204, 102], t * 2)
                        : lerp([255, 204, 102], [61, 220, 151], (t - 0.5) * 2));
   }
-  // Every text label the underground layer uses comes from the payload's `labels` map, which
-  // the server builds from engine/labels.py. The view holds no copy: the translation pull
-  // request will change that one map, not this script.
+  // Every text label this map uses comes from the payload's catalog, by key: play/i18n.js
+  // reads it in the reader's language and engine/labels.py holds the six. The payload's
+  // `labels` map (the default language) is the last resort if the catalog did not load.
   function label(key, vars) {
+    if (window.PE_I18N) return window.PE_I18N.t(key, vars);
     const map = (LAYERS && LAYERS.labels) || {};
     const text = map[key];
-    if (text === undefined) return '';
+    if (text === undefined) return key;
     return String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
   }
 
@@ -145,8 +155,12 @@
     return { value: row.sat, assumed: false, coverage: row.sat_coverage };
   }
   function activeMeta() {
-    if (active) return LAYERS?.components?.find(c => c.key === active) || null;
-    return { key: 'sat', label: 'الرضا المركّب', weight: 1 };
+    if (active) {
+      const component = LAYERS?.components?.find(c => c.key === active);
+      if (!component) return null;
+      return { key: component.key, label: label(component.label_key || 'layer.' + component.key), weight: component.weight };
+    }
+    return { key: 'sat', label: label('map.sat_label'), weight: 1 };
   }
   function meanScore() {
     let sum = 0, count = 0;
@@ -233,17 +247,18 @@
     const u = LAYERS.underground;
     const underBtn = u ? `<span class="pe-sep" aria-hidden="true"></span>
       <button class="pe-layer pe-under${underground ? ' pe-on' : ''}" data-underground="1"
-        aria-pressed="${underground ? 'true' : 'false'}" title="${u.label} — ${u.depth_unit}">
+        aria-pressed="${underground ? 'true' : 'false'}" title="${label('underground.layer')} — ${label('underground.depth_unit')}">
         <span class="pe-cube"><i></i></span>
-        <span>${u.label}</span><span class="pe-w">عرض</span>
+        <span>${label('underground.layer')}</span><span class="pe-w">${label('map.under_badge')}</span>
       </button>` : '';
     bar.innerHTML = comps.map(c => {
       const vals = Object.values(LAYERS.countries || {}).map(x => x.parts[c.key]).filter(v => v !== null && v !== undefined);
       const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
       const on = active === c.key ? ' pe-on' : '';
-      return `<button class="pe-layer${on}" data-layer="${c.key}" title="${c.label} — وزن ${Math.round(c.weight * 100)}%">
+      const name = label(c.label_key || 'layer.' + c.key);
+      return `<button class="pe-layer${on}" data-layer="${c.key}" title="${label('map.layer_title', { label: name, weight: n(c.weight * 100, 0) })}">
         <span class="pe-cube"><i style="background:${scoreColor(avg)}"></i></span>
-        <span class="pe-name">${c.label}</span><span class="pe-w">${Math.round(c.weight * 100)}%</span>
+        <span class="pe-name">${name}</span><span class="pe-w">${n(c.weight * 100, 0)}%</span>
       </button>`;
     }).join('') + underBtn;
     fitLayout();
@@ -253,26 +268,29 @@
     const avg = meanScore();
     const u = LAYERS?.underground;
     const cov = u && u.dictionary && u.dictionary.coverage;
+    const notMeasured = label('common.not_measured');
     const dictLine = cov ? label('underground.dictionary', {
-      layer: u.label, known: n(cov.known, 1), deciphered: cov.deciphered,
-      terms: cov.terms, not_deciphered: u.not_deciphered,
+      layer: label('underground.layer'), known: n(cov.known, 1), deciphered: cov.deciphered,
+      terms: cov.terms, not_deciphered: label('underground.not_deciphered'),
     }) : '';
     const underLine = underground && u ? `<div class="pe-ls" style="margin-top:4px;color:#bfe9d6">${label('underground.legend', {
-      layer: u.label, entities: Object.keys(u.entities || {}).join('، '),
-      depth_unit: u.depth_unit_label || u.depth_unit,
+      layer: label('underground.layer'), entities: Object.keys(u.entities || {}).join(', '),
+      depth_unit: label('underground.depth_unit'),
     })}<br>${dictLine}<br>${label('underground.position')}</div>` : '';
     legend.classList.toggle('pe-open', legendOpen);
     legend.innerHTML = `<div class="pe-legend-head">
-        <span class="pe-lt">${active ? 'طبقة ' : ''}${meta ? meta.label : 'الرضا'} ${active ? '(' + Math.round(meta.weight * 100) + '% من الرضا)' : ''}</span>
+        <span class="pe-lt">${meta ? (active
+          ? label('map.legend_title_layer', { label: meta.label, weight: n(meta.weight * 100, 0) })
+          : label('map.legend_title_plain', { label: meta.label })) : ''}</span>
         <button class="pe-legend-toggle" data-legend-toggle="1" aria-expanded="${legendOpen ? 'true' : 'false'}">${legendOpen ? label('legend.toggle_close') : label('legend.toggle_open')}</button>
       </div>
       <div class="pe-legend-body">
-        <div class="pe-ls">متوسط الخريطة: ${avg === null ? 'مش مقاسة' : n(avg, 1)}</div>
+        <div class="pe-ls">${label('map.legend_mean', { value: avg === null ? notMeasured : n(avg, 1) })}</div>
         <div class="pe-ramp"></div>
-        <div class="pe-keys"><span>0</span><span>100</span><span><i class="pe-swatch"></i>مش مقاسة</span></div>
-        ${(STATE?.dummy !== false) ? '<div class="pe-dummy">عالم تجريبي (DUMMY): الأرقام تركيبية</div>' : ''}
+        <div class="pe-keys"><span>${n(0, 0)}</span><span>${n(100, 0)}</span><span><i class="pe-swatch"></i>${notMeasured}</span></div>
+        ${(STATE?.dummy !== false) ? `<div class="pe-dummy">${label('map.dummy_banner')}</div>` : ''}
         ${underLine}
-        ${active ? '<button data-layer="sat">العودة للرضا المركّب</button>' : ''}
+        ${active ? `<button data-layer="sat">${label('map.back_to_sat')}</button>` : ''}
       </div>`;
   }
 
@@ -308,12 +326,13 @@
     if (!row) return;
     const v = valueFor(code);
     const meta = activeMeta();
-    const label = active ? meta.label : 'الرضا';
-    const value = v.value === null || v.value === undefined ? 'مش مقاسة' : n(v.value, 1);
-    const tag = v.assumed ? ' · مفترض' : '';
-    const cov = v.coverage === null || v.coverage === undefined ? '' : ` · تغطية ${n(v.coverage, 0)}%`;
+    const layerName = meta ? meta.label : label('map.sat_label');
+    const value = v.value === null || v.value === undefined ? label('common.not_measured') : n(v.value, 1);
+    const tag = v.assumed ? ' · ' + label('common.assumed') : '';
+    const cov = v.coverage === null || v.coverage === undefined ? '' : ' · ' + label('map.tip_coverage', { value: n(v.coverage, 0) });
     const where = isSubsurface(code) ? label('underground.layer') + ' · ' : '';
-    tip.textContent = `${where}${row.name_ar || code} (${code}) — ${label}: ${value}${tag}${cov}`;
+    const name = isSubsurface(code) ? label('underground.entity') : countryName(code);
+    tip.textContent = `${where}${name} (${code}) — ${layerName}: ${value}${tag}${cov}`;
     tip.style.display = 'block';
     clearTimeout(tipTimer);
     tipTimer = setTimeout(() => { tip.style.display = 'none'; }, 3500);
@@ -413,7 +432,7 @@
     if (!u) return;
     const cov = (u.dictionary && u.dictionary.coverage) || { known: 0, deciphered: 0, terms: 0 };
     tip.textContent = label('underground.term_tip', {
-      id: term.id, not_deciphered: u.not_deciphered, depth: term.depth,
+      id: term.id, not_deciphered: label('underground.not_deciphered'), depth: term.depth,
       known: n(cov.known, 1), deciphered: cov.deciphered, terms: cov.terms,
     });
     tip.style.display = 'block';
@@ -441,14 +460,14 @@
         const cy = U.top + U.half + level * (U.half + U.side + U.gap);
         const term = termAtLevel(u, e.code, level + 1);
         const mark = term ? `<g class="pe-symbol" data-term="${term.id}" transform="translate(${(edge - 15).toFixed(1)},${(cy - 6).toFixed(1)})">`
-          + `<title>${label('underground.term_title', { not_deciphered: u.not_deciphered, depth: term.depth })}</title>`
+          + `<title>${label('underground.term_title', { not_deciphered: label('underground.not_deciphered'), depth: term.depth })}</title>`
           + `<path d="${term.symbol}" fill="none" stroke="#bfe9d6" stroke-width="1.6"/></g>` : '';
         const depth = `<text class="pe-depth" x="${(edge - 19).toFixed(1)}" y="${(cy + U.half / 2).toFixed(1)}">−${level + 1}</text>`;
         return mark + depth;
       }).join('');
       const a = e.anchor || { x: (f.x0 + f.x1) / 2, y: f.y1 };
       out += `<g class="pe-under-entity" data-code="${e.code}" data-ax="${Number(a.x).toFixed(2)}" data-ay="${Number(a.y).toFixed(2)}">`
-        + `<text class="pe-ut" x="0" y="12">${e.code} · ${u.label}</text>`
+        + `<text class="pe-ut" x="0" y="12">${e.code} · ${label('underground.layer')}</text>`
         + e.cubes.map(c => cubeFaces(c, cols, U)).join('')
         + depthLabels
         + `</g>`;
@@ -494,7 +513,7 @@
         const [lat, lon] = center;
         const x = (lon + 180) / 360 * W, y = (90 - lat) / 180 * H;
         labels += `<text class="pe-code" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${code}</text>`
-          + `<text class="pe-name" x="${x.toFixed(1)}" y="${(y + 13).toFixed(1)}">${(row.name_ar || code).replace(/[<>&]/g, '')}</text>`;
+          + `<text class="pe-name" x="${x.toFixed(1)}" y="${(y + 13).toFixed(1)}">${countryName(code).replace(/[<>&]/g, '')}</text>`;
       }
     }
     const map = document.getElementById('map');
@@ -530,6 +549,9 @@
     if (!firstFit) { firstFit = true; focusPlayer(); }
   }
   window.render = render;
+  // A language change repaints the map, the bars and the legend in the new language.
+  window.addEventListener('pe:lang', () => render());
+  if (window.PE_I18N) window.PE_I18N.onReady(() => render());
 
   let mousePan = null;
   window.addEventListener('mousemove', e => {
