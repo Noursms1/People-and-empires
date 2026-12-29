@@ -4,6 +4,7 @@ The shipped map page stays untouched; the server attaches both overlay scripts
 at serve time. The seven layers come from the equations the engine runs, and an
 unmeasured component stays None so the UI can say "not measured" instead of 0.
 """
+import os
 import unittest
 
 import play_game
@@ -34,6 +35,10 @@ class AttachedScripts(unittest.TestCase):
         self.assertIn(play_game.PANEL_MISSING_NOTICE.encode("utf-8"), html)
 
 
+def play_game_source():
+    return open(os.path.join(os.path.dirname(play_game.__file__), "play_game.py"), encoding="utf-8").read()
+
+
 class SevenLifeLayers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -62,6 +67,36 @@ class SevenLifeLayers(unittest.TestCase):
         self.assertIsNone(egy["parts"]["freedoms"])
         self.assertIn("services", egy["assumed"])
         self.assertTrue(any(v is None for row in countries.values() for v in row["parts"].values()))
+
+    def test_pse_has_all_seven_layers_and_missing_stays_none(self):
+        pse = self.data["countries"]["PSE"]
+        self.assertEqual(set(pse["parts"]), set(derive.COMPONENTS))
+        self.assertIn("freedoms", pse["missing"])
+        self.assertIsNone(pse["parts"]["freedoms"])
+        self.assertEqual(pse["coverage"], 60.0)
+
+    def test_dummy_world_is_declared_in_state_and_overlay(self):
+        state = play_game.game_state()
+        self.assertTrue(state["dummy"])
+        self.assertIn("DUMMY", state["world_label"])
+        panel = open(os.path.join(play_game.PLAY_DIR, "panel.js"), encoding="utf-8").read()
+        mapjs = open(os.path.join(play_game.PLAY_DIR, "map.js"), encoding="utf-8").read()
+        self.assertIn("pe-dummy", panel)
+        self.assertIn("STATE.dummy", panel)
+        self.assertIn("STATE?.dummy", mapjs)
+        self.assertIn("url(#pe-unknown)", mapjs)
+
+    def test_the_dummy_banner_is_fail_closed(self):
+        # Doubt must read as dummy, never as measured: the banner is visible in
+        # the markup and only a state that says dummy === false hides it.
+        panel = open(os.path.join(play_game.PLAY_DIR, "panel.js"), encoding="utf-8").read()
+        mapjs = open(os.path.join(play_game.PLAY_DIR, "map.js"), encoding="utf-8").read()
+        self.assertIn('class="pe-dummy" id="pe-dummy">', panel)
+        self.assertNotIn('id="pe-dummy" hidden', panel)
+        self.assertIn("dummyEl.hidden = STATE.dummy === false", panel)
+        self.assertNotIn("dummyEl.hidden = !STATE.dummy", panel)
+        self.assertIn("(STATE?.dummy !== false)", mapjs)
+        self.assertIn('"DUMMY - not a real world, no real readings"', play_game_source())
 
 
 if __name__ == "__main__":

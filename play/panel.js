@@ -15,6 +15,8 @@
     #pe-top button:hover{border-color:var(--pe-acc)}
     #pe-top button:disabled{opacity:.45;cursor:default}
     #pe-top button.pe-primary{background:#1c548f;border-color:#397ec4}
+    #pe-top .pe-dummy{order:9;width:100%;text-align:center;background:#4a3212;border:1px solid #9a6b25;color:#ffdda1;border-radius:7px;padding:3px 8px;font-size:11px}
+    #pe-top .pe-dummy[hidden]{display:none}
     #pe-sheet{position:fixed;bottom:0;left:0;right:0;z-index:20;border-top:1px solid var(--pe-line);border-radius:14px 14px 0 0;max-height:62vh;display:flex;flex-direction:column;transition:transform .2s ease}
     #pe-sheet.pe-collapsed{transform:translateY(calc(100% - 40px))}
     #pe-tabs{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--pe-line);flex:0 0 auto}
@@ -64,6 +66,7 @@
     <button class="pe-primary" id="pe-step1">تكة واحدة</button>
     <button id="pe-step12">+12 تكة</button>
     <button id="pe-new">لعبة جديدة</button>
+    <div class="pe-dummy" id="pe-dummy">عالم تجريبي (DUMMY) — الأرقام تركيبية، مش قياسات حقيقية</div>
   `;
   document.body.appendChild(top);
 
@@ -229,6 +232,8 @@
   function render() {
     if (!STATE) return;
     tickEl.textContent = 'تكة ' + STATE.tick + ' · ' + (STATE.player || '—');
+    const dummyEl = top.querySelector('#pe-dummy');
+    if (dummyEl) dummyEl.hidden = STATE.dummy === false;
     if (tab === 'player') body.innerHTML = countryCards(STATE.player_country) + policies(STATE.player_country);
     else if (tab === 'world') body.innerHTML = renderWorld();
     else body.innerHTML = renderCountry();

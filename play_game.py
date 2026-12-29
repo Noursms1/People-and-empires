@@ -193,6 +193,10 @@ def game_state():
     return {
         "tick": run.tick_no,
         "player": player,
+        "dummy": bool(w["world"].get("dummy")),
+        "world_label": w["world"].get("label") or (
+            "DUMMY - not a real world, no real readings" if w["world"].get("dummy") else None
+        ),
         "summary": summary,
         "player_country": player_row,
         "countries": countries,
