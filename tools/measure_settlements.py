@@ -80,10 +80,11 @@ def main():
             height = HEIGHTS[width]
             with Chrome(width, height) as browser:
                 version = browser.send("Browser.getVersion")
+                # The window is per scenario, not per browser: both viewports run on the
+                # same build, and one window size written here would mislabel half of them.
                 browser_info = {"product": version.get("product"),
                                 "user_agent": version.get("userAgent"),
-                                "protocol": version.get("protocolVersion"),
-                                "window": "%dx%d" % (width, height)}
+                                "protocol": version.get("protocolVersion")}
                 browser.open(url, wait=3)
                 browser.wait_for("window.PE_SETTLEMENTS_META ? 1 : 0", timeout=30)
                 # The sheet takes half the page: folded, the map is the thing being looked at.
