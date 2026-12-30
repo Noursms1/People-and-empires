@@ -67,22 +67,89 @@ there is one of it, and that every perspective is a reading of it.
 
 ## ٣. Downward visibility
 
-The higher sees the lower within the limits of the law. The lower does not see the higher
-automatically, and needs an invitation, a complaint, an evidence file or a crossing permission.
+The system applies to all the upper layers, to the underground and to the earth layers, with the same
+system and different visibility rules per layer.
+
+**The rule itself is one direction.** The higher can see the lower, within the limits of the law. The
+lower does not see the higher automatically. To see upward, a reader needs one of four things, and he
+named them: an invitation, a complaint, an evidence file, or a crossing permission.
+
+The rule is not invertible. There is no state of the record in which being lower is itself a reason to
+see higher, and no reading of "the higher sees the lower" produces its converse. A model that lets a
+lower layer read a higher one without one of the four named routes has inverted the rule, and that is
+the failure this section exists to prevent.
+
+Two things are deliberately left out, because he did not say them: which law limits which downward
+sight, and what each layer's own visibility rule is. He said the rules differ per layer and did not
+write them. They are undecided in the model, with no value.
 
 ## ٤. The underground
 
-The underground (الجوف) is not a blind zone. Its army, its displaced families and its creatures have
-their perspectives, and the throne sees them, while surface dwellers do not see them except by a
-recorded event, a discovery or an invitation.
+The underground (الجوف) is not a blind zone, and it is not a gap in the record. The underground army,
+the displaced families and its creatures each have their perspectives, the solo one and the mutual one
+like any other creature, and the throne sees them.
+
+What the surface does not have is automatic sight of them. A surface dweller sees the underground only
+through one of three things he named: a recorded event, a discovery, or an invitation. Being on the
+surface is not one of them.
+
+So the underground differs from the surface in who may see it, not in whether it is recorded. A model
+that marks the underground unrecorded, or marks it invisible to the throne, has got it wrong in one of
+the two directions this section forbids.
 
 ## ٥. The crossing event
 
-Any transition between the surface and the underground, or between one layer and another, changes
-its owner's perspective and is recorded as a crossing event with its permission and its reason.
+Any transition between the surface and the underground, or between one layer and another, changes its
+owner's perspective, and is recorded as a crossing event with its permission and its reason.
+
+Two fields are his and are required without exception: **the permission** and **the reason**. A
+crossing recorded without either is not a crossing event. The event also has to say whose perspective
+it changed and which two sides it crossed between, because a transition with no owner and no sides is
+not a transition.
+
+What the crossing event does not do is grant sight by itself. It records that a reader crossed; the
+routes that let a lower reader see a higher one are the four named in section ٣, and a crossing is
+recorded with its permission, which is one of those routes and not a substitute for all of them.
 
 ## ٦. The choice sets
 
-There is no single action list for everyone. Each player's available choices are generated from
-their recorded state, and the choice list itself must be recorded or derived by a written rule from
-that state.
+There is no single action list for everyone. Each player's available choices are generated from their
+recorded state, and he named the state the list is generated from: layer, place, household and those
+it supports, resources, capabilities, knowledge, relations, the permissions held, the biography, and
+the past decisions. A choice list that does not name which of these it came from is not generated from
+state; it is a shared list with a label on it.
+
+From that, four rules:
+
+1. **A choice available to one player may be absent entirely for their counterpart.** Absence is a
+   real outcome, not a hidden row.
+2. **The same choice, where it appears for both, may differ in cost, in condition and in effect.** Two
+   lists can both carry a choice and still not offer the same thing.
+3. **What the player does not know exists does not appear.** What the player knows but lacks a
+   condition for appears unavailable, with its reason written. So an unavailable row is not silence:
+   it carries the condition that is missing.
+4. **The counterpart sees the decision and its result within their own perspective.** Not necessarily
+   the choice list, and not why the player chose. The throne, being fixed and seeing the record, sees
+   both lists: what was available to each, what each chose, and what each left.
+
+And the rule that makes the rest checkable: **the choice list itself is recorded, or derived by a
+written rule from the state.** If a player complains that a choice was not available, the moment of the
+decision is returned to and the list is seen as it actually was, rather than guessed afterwards. A list
+reconstructed from memory after the fact answers nothing, which is why the list or its rule has to be
+part of the record.
+
+## ٧. What this spec leaves open
+
+Each of these is his to settle, and each carries no value in the model rather than a guess:
+
+1. **The per-layer visibility rules.** He said they differ per layer and did not write any of them.
+2. **The law that limits downward sight.** Section ٣ bounds the higher's sight by the law and this
+   spec does not say which law, or who writes it.
+3. **The rule that turns the eleven state sources into a choice list.** He allows derivation by a
+   written rule; the rule itself is not written yet, so a derived list has no rule to name today.
+4. **Stored or derived.** He allowed either for the choice list. This spec does not choose between
+   them, because choosing would decide a storage question he left open.
+5. **The crossing event's time.** He named the permission and the reason; the clock the crossing is
+   recorded against is not named here, and this spec does not add one.
+6. **The interface.** He says each variable reader has an access point and an interface. What an
+   interface is belongs to the build, not to this spec, and this spec draws no screen.
