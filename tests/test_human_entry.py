@@ -111,11 +111,14 @@ class Displacement(unittest.TestCase):
         self.assertEqual(report["positions"]["before"], {"ai": 2, "human": 0})
         self.assertEqual(report["positions"]["after"], {"ai": 1, "human": 1})
 
-    def test_the_whole_family_including_dependents_joins_the_hollow(self):
+    def test_the_whole_family_including_the_ai_and_dependents_joins_the_hollow(self):
         report = entry().displace(slot(), positions())
-        self.assertEqual(report["family"]["size"], 7)
+        # the AI is the family's head and one of its counted members, not someone outside the count
+        self.assertEqual(report["family"]["head"], "ai-1")
+        self.assertEqual(report["family"]["size"], 8)
+        self.assertEqual(len(report["members"]), 8)
         self.assertEqual(report["family"]["dependents"], 1)
-        self.assertEqual(report["family"]["joined_hollow"], 7)
+        self.assertEqual(report["family"]["joined_hollow"], 8)
         self.assertEqual(report["displaced_ai"]["joined_with"], "family_and_dependents")
         for member in report["members"]:
             self.assertEqual(member["joined_because"], "human_displacement")
@@ -133,6 +136,7 @@ class Assignment(unittest.TestCase):
     def test_adult_males_go_to_the_army_and_male_children_wait_for_adulthood(self):
         report = entry().displace(slot(), positions())
         by_id = {member["id"]: member for member in report["members"]}
+        self.assertEqual(by_id["ai-1"]["assignment"], "army")
         self.assertEqual(by_id["m1"]["assignment"], "army")
         self.assertEqual(by_id["m3"]["assignment"], "awaiting_adulthood")
         self.assertEqual(by_id["m3"]["pending_assignment"], "army")
@@ -157,7 +161,7 @@ class Assignment(unittest.TestCase):
     def test_the_counts_carry_their_denominator_and_their_reasons(self):
         report = entry().displace(slot(), positions())
         family = report["family"]
-        self.assertEqual(family["assigned_army"], 1)
+        self.assertEqual(family["assigned_army"], 2)
         self.assertEqual(family["assigned_surface_missions"], 2)
         self.assertEqual(family["minors_without_assignment"], 2)
         self.assertEqual(family["males_awaiting_adulthood"], 1)
@@ -200,17 +204,16 @@ class HateAndMissions(unittest.TestCase):
         report = entry().displace(slot(), positions())
         by_id = {member["id"]: member for member in report["members"]}
         mission = by_id["m2"]["mission"]
-        self.assertEqual(mission["target_scope"], "humans_only")
-        self.assertEqual(mission["ai_target"], "excluded")
-        self.assertEqual(mission["aim"], "human_decision_and_biography")
-        self.assertEqual(tuple(mission["recorded_outcomes"]), ("success", "failure"))
+        self.assertEqual(mission["delegated"]["target_scope"], "humans_only")
+        self.assertEqual(mission["delegated"]["ai_target"], "excluded")
+        self.assertEqual(mission["delegated"]["aim"], "human_decision_and_biography")
+        self.assertEqual(tuple(mission["delegated"]["recorded_outcomes"]), ("success", "failure"))
         self.assertIsNone(mission["outcome"])
         self.assertEqual(mission["outcome_status"], "not_run")
 
-    def test_a_successful_mission_is_recorded_before_the_disappearance(self):
+    def test_a_successful_mission_is_recorded_then_the_member_disappears(self):
         report = entry().displace(slot(), positions())
-        by_id = {member["id"]: member for member in report["members"]}
-        record = run_seduction_mission(by_id["m2"], "success")
+        record = run_seduction_mission(report, "m2", "success")
         self.assertEqual(record["outcome"], "success")
         self.assertTrue(record["recorded_before_disappearance"])
         after = record["after_mission"]
@@ -219,20 +222,31 @@ class HateAndMissions(unittest.TestCase):
         self.assertFalse(after["dead"])
         self.assertEqual(after["place"], "under_earth_layers")
 
-    def test_a_failed_mission_ends_the_same_way(self):
+    def test_the_mission_state_moves_on_the_family_and_its_counts(self):
         report = entry().displace(slot(), positions())
-        by_id = {member["id"]: member for member in report["members"]}
-        record = run_seduction_mission(by_id["m2"], "failure")
-        self.assertEqual(record["outcome"], "failure")
-        self.assertEqual(record["after_mission"]["state"], "disappeared")
+        self.assertEqual(report["family"]["assigned_surface_missions"], 2)
+        run_seduction_mission(report, "m2", "success")
+        self.assertEqual(report["family"]["assigned_surface_missions"], 1)
+        self.assertEqual(report["family"]["disappeared_after_mission"], 1)
+        run_seduction_mission(report, "m7", "failure")
+        self.assertEqual(report["family"]["assigned_surface_missions"], 0)
+        self.assertEqual(report["family"]["disappeared_after_mission"], 2)
+        self.assertEqual(report["family"]["assigned_army"] + report["family"]["assigned_surface_missions"]
+                         + report["family"]["minors_without_assignment"] + report["family"]["unassigned"]
+                         + report["family"]["disappeared_after_mission"], report["family"]["size"])
 
     def test_a_mission_outside_success_and_failure_or_for_a_non_mission_member_is_refused(self):
         report = entry().displace(slot(), positions())
-        by_id = {member["id"]: member for member in report["members"]}
         with self.assertRaises(EntryError):
-            run_seduction_mission(by_id["m2"], "تقريبًا")
+            run_seduction_mission(report, "m2", "تقريبًا")
         with self.assertRaises(EntryError):
-            run_seduction_mission(by_id["m1"], "success")
+            run_seduction_mission(report, "m1", "success")
+
+    def test_a_member_cannot_run_a_second_mission_after_disappearing(self):
+        report = entry().displace(slot(), positions())
+        run_seduction_mission(report, "m2", "success")
+        with self.assertRaises(EntryError):
+            run_seduction_mission(report, "m2", "failure")
 
 
 class TwoEntries(unittest.TestCase):

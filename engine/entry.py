@@ -70,6 +70,7 @@ class FamilyMember:
     sex: str
     is_minor: Optional[bool] = None
     dependent: bool = False
+    head: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,20 +80,28 @@ class AiSlot:
 
 
 def _mission() -> dict:
-    """The seduction mission as the decisions define it, before any outcome is recorded."""
+    """The seduction mission, with each part under the source that decided it."""
     return {
-        "target_scope": "humans_only",
-        "ai_target": "excluded",
-        "aim": "human_decision_and_biography",
-        "recorded_outcomes": MISSION_OUTCOMES,
+        # delegated: the aim, the target and the outcomes recorded before the disappearance
+        "delegated": {
+            "target_scope": "humans_only",
+            "ai_target": "excluded",
+            "aim": "human_decision_and_biography",
+            "recorded_outcomes": MISSION_OUTCOMES,
+        },
+        # his own words: after the mission they disappear into the earth's layers whether it
+        # succeeded or failed, and the disappearance is a recorded place state, not a deletion
+        # and not a death
+        "owner": {
+            "after_mission": {
+                "place": DISAPPEARANCE_PLACE,
+                "state": "disappeared",
+                "deleted": False,
+                "dead": False,
+            },
+        },
         "outcome": None,
         "outcome_status": "not_run",
-        "after_mission": {
-            "place": DISAPPEARANCE_PLACE,
-            "state": "disappeared",
-            "deleted": False,
-            "dead": False,
-        },
     }
 
 
@@ -174,6 +183,9 @@ class HumanEntry:
                  "human": sum(1 for row in after_rows if row.get("kind") == "human")}
         displaced_after = sum(1 for row in after_rows if row.get("kind") == "ai_displaced")
 
+        heads = [member.id for member in slot.family if member.head]
+        if len(heads) != 1:
+            raise EntryError("الأسرة لازم يكون لها رأس واحد مسجل")
         members = []
         reasons: dict[str, int] = {}
         counts = {ARMY: 0, SURFACE_MISSIONS: 0, AWAITING: 0, UNASSIGNED: 0}
@@ -239,6 +251,7 @@ class HumanEntry:
                 "joined_with": "family_and_dependents",
             },
             "family": {
+                "head": heads[0],
                 "size": size,
                 "dependents": dependents,
                 "joined_hollow": size,
@@ -262,15 +275,29 @@ class HumanEntry:
         }
 
 
-def run_seduction_mission(member: dict, outcome: str) -> dict:
-    """Record a mission's outcome, then the disappearance. Neither deletes and neither kills."""
+def run_seduction_mission(report: dict, member_id: str, outcome: str) -> dict:
+    """Record a mission's outcome on the family, then the disappearance, and move the counts.
+
+    The disappearance is a place state: the member is neither deleted nor dead, and the family's
+    surface-mission count and disappeared count move together so the denominator still closes.
+    """
+    member = next((row for row in report["members"] if row["id"] == member_id), None)
+    if member is None:
+        raise EntryError(f"الفرد «{member_id}» مش في الأسرة")
     if member.get("assignment") != SURFACE_MISSIONS:
         raise EntryError("المهمة دي للإناث البالغات المسند لهن مهمات إغواء بس")
     if outcome not in MISSION_OUTCOMES:
         raise EntryError(f"نتيجة «{outcome}» مش من النتيجتين المسجلتين قبل الاختفاء")
+    if member["mission"]["outcome"] is not None:
+        raise EntryError("المهمة دي اتسجلت خلاص، والفرد اختفى بعدها")
+    member["mission"]["outcome"] = outcome
+    member["mission"]["outcome_status"] = "recorded"
+    member["state"] = "disappeared"
+    report["family"]["assigned_surface_missions"] -= 1
+    report["family"]["disappeared_after_mission"] += 1
     return {
-        "member": member["id"],
+        "member": member_id,
         "outcome": outcome,
         "recorded_before_disappearance": True,
-        "after_mission": dict(member["mission"]["after_mission"]),
+        "after_mission": dict(member["mission"]["owner"]["after_mission"]),
     }

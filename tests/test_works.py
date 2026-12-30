@@ -17,8 +17,8 @@ Fixtures first. The contract is the owner's:
   no single numeric weight for power is invented, and any unapproved numeric aggregation stays a gap;
 - the zone is dynamic: it grows and shrinks with ownership, control, construction, colonies and the
   ability to keep them;
-- it is not settled whether colonies stay inside the same layer and world or can cross into another
-  layer, so that is not decided here and the layer-crossing rules are not broken.
+- delegated: a colony across another layer needs a recorded crossing permission, so a cross-layer
+  colony stands only with one and is refused without it.
 """
 import json
 import os
@@ -222,49 +222,68 @@ class ColoniesAndZones(unittest.TestCase):
 
 
 class LayerControlTest(unittest.TestCase):
-    def test_one_city_is_not_enough_to_own_a_layer(self):
-        data = fx("layer_control_one_city.json")
-        control = LayerControl(data["layer"])
+    def control(self, name):
+        data = fx(name)
+        control = LayerControl(data["layer"], city_count=data["city_count"])
         for row in data["cities"]:
-            control.take(row["id"], row["mode"], row["source"])
+            control.take(row["id"], row["mode"], row["source"], controller=row["controller"])
+        return control
+
+    def test_one_city_is_not_enough_and_the_layer_s_denominator_is_kept(self):
+        control = self.control("layer_control_one_city.json")
         claim = control.claim("creature-01")
         self.assertEqual(claim["status"], "insufficient")
         self.assertIsNone(claim["owner"])
-        self.assertEqual(claim["minimum_cities"], 2)
-        self.assertEqual(claim["minimum_source"], "delegated")
+        self.assertEqual(claim["cities"], 1)
+        self.assertEqual(claim["city_count"], 100)
 
-    def test_control_by_unification_or_occupation_makes_the_layer_s_owner(self):
-        data = fx("layer_control.json")
-        control = LayerControl(data["layer"])
-        for row in data["cities"]:
-            control.take(row["id"], row["mode"], row["source"])
+    def test_partial_control_is_a_candidate_not_a_proven_owner(self):
+        # no threshold above "one city is not enough" is decided, so two cities out of a hundred
+        # cannot be read as ownership
+        control = self.control("layer_control_partial.json")
+        claim = control.claim("creature-01")
+        self.assertEqual(claim["status"], "candidate")
+        self.assertIsNone(claim["owner"])
+        self.assertEqual(claim["cities"], 2)
+        self.assertEqual(claim["city_count"], 100)
+
+    def test_control_of_every_known_city_makes_the_layer_s_owner(self):
+        control = self.control("layer_control.json")
         claim = control.claim("creature-01")
         self.assertEqual(claim["status"], "controlled")
         self.assertEqual(claim["owner"], "creature-01")
         self.assertEqual(claim["cities"], 2)
+        self.assertEqual(claim["city_count"], 2)
+
+    def test_a_claimant_that_does_not_control_the_cities_is_refused(self):
+        control = self.control("layer_control.json")
+        with self.assertRaises(WorksError):
+            control.claim("creature-99")
+
+    def test_a_standing_owner_is_not_replaced_by_a_claim(self):
+        control = self.control("layer_control.json")
+        control.claim("creature-01")
+        with self.assertRaises(WorksError):
+            control.claim("creature-01")
 
     def test_ownership_falls_with_the_loss_of_control(self):
-        data = fx("layer_control.json")
-        control = LayerControl(data["layer"])
-        for row in data["cities"]:
-            control.take(row["id"], row["mode"], row["source"])
+        control = self.control("layer_control.json")
         control.claim("creature-01")
         control.lose("city-b", cause="fixture:revolt")
         self.assertIsNone(control.ownership()["owner"])
         self.assertEqual(control.ownership()["status"], "lost")
 
-    def test_a_take_without_a_source_or_a_known_mode_is_refused(self):
-        control = LayerControl("layer-1")
+    def test_a_take_without_a_source_a_known_mode_or_a_controller_is_refused(self):
+        control = LayerControl("layer-1", city_count=2)
         with self.assertRaises(WorksError):
-            control.take("city-a", "unify", "")
+            control.take("city-a", "unify", "", controller="creature-01")
         with self.assertRaises(WorksError):
-            control.take("city-a", "بالسلام", "fixture:peace")
+            control.take("city-a", "بالسلام", "fixture:peace", controller="creature-01")
+        with self.assertRaises(WorksError):
+            control.take("city-a", "unify", "fixture:peace", controller="")
 
     def test_the_in_game_owner_is_not_the_inventory_row_owner(self):
-        data = fx("layer_control.json")
-        control = LayerControl(data["layer"])
-        for row in data["cities"]:
-            control.take(row["id"], row["mode"], row["source"])
+        control = self.control("layer_control.json")
         claim = control.claim("creature-01", inventory_owner="UNASSIGNED")
         self.assertEqual(claim["owner"], "creature-01")
         self.assertEqual(claim["inventory_row_owner"], "UNASSIGNED")

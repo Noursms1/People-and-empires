@@ -90,9 +90,15 @@ def shared_level(household: Household, provider_snapshot: CapabilitySnapshot) ->
     }
 
 
-def member_level(member_snapshot: CapabilitySnapshot, provider_snapshot: CapabilitySnapshot,
-                 expelled: bool = False) -> dict:
-    """A member's level: the provider's, or its own once expelled, with its biography kept."""
+def member_level(household: Household, member_id: str,
+                 member_snapshot: CapabilitySnapshot, provider_snapshot: CapabilitySnapshot,
+                 decisions: tuple = ()) -> dict:
+    """A member's level: the provider's, or its own once a recorded decision expels it.
+
+    Expulsion is read from the recorded decisions, not passed in as a flag, so nothing is applied
+    before the provider's decision is in the biography.
+    """
+    expelled = member_id in expelled_members(household, decisions)
     if expelled:
         reading = member_snapshot.power()
         return {
@@ -121,12 +127,13 @@ def exceeds(provider_snapshot: CapabilitySnapshot, member_snapshot: CapabilitySn
 
 @dataclass
 class ControlDecision:
-    """The provider's control decision: bind the family or expel them."""
+    """The provider's control decision: bind the family or expel named members."""
 
     provider: str
     household: str
     choice: str
-    state: str = "recorded"
+    targets: tuple[str, ...] = ()
+    state: str = "open"
     part: Optional[int] = None
     reaction: Optional[str] = None
 
@@ -137,6 +144,8 @@ def record_control(decision: ControlDecision, provider_biography: Biography,
     """Record the provider's decision in his own biography: he is accountable for it too."""
     if decision.choice not in CONTROL_CHOICES:
         raise HouseholdError(f"القرار «{decision.choice}» مش من الإلزام ولا الطرد")
+    if decision.choice == "expel" and not tuple(decision.targets):
+        raise HouseholdError("الطرد لازم يسمّي الفرد المطرود")
     if not str(reaction).strip():
         raise HouseholdError("قرار سيطرة بلا رد فعل مسجل مرفوض")
     entry = provider_biography.add(layer_definition, feeling=feeling, deed="قرار سيطرة",
@@ -148,9 +157,29 @@ def record_control(decision: ControlDecision, provider_biography: Biography,
 
 
 def control_outcome(decision: ControlDecision) -> dict:
-    return {"applied": decision.state == "recorded",
-            "effect": CONTROL_EFFECTS.get(decision.choice),
+    applied = decision.state == "recorded"
+    return {"applied": applied,
+            "effect": CONTROL_EFFECTS.get(decision.choice) if applied else None,
             "consent": CONSENT}
+
+
+def expelled_members(household: Household, decisions: tuple = ()) -> tuple[str, ...]:
+    """The members a recorded expulsion names, in order, and only members of this household."""
+    out: list[str] = []
+    for decision in decisions:
+        if decision.state != "recorded" or decision.choice != "expel":
+            continue
+        for target in decision.targets:
+            if target in household.members and target not in out:
+                out.append(target)
+    return tuple(out)
+
+
+def bound_members(household: Household, decisions: tuple = ()) -> tuple[str, ...]:
+    """Every member, when a recorded binding exists; nothing otherwise."""
+    if any(decision.state == "recorded" and decision.choice == "bind" for decision in decisions):
+        return tuple(household.members)
+    return ()
 
 
 @dataclass

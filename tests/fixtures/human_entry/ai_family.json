@@ -1,6 +1,7 @@
 {
   "ai": "ai-1",
   "family": [
+    {"id": "ai-1", "sex": "male", "is_minor": false, "head": true},
     {"id": "m1", "sex": "male", "is_minor": false},
     {"id": "m2", "sex": "female", "is_minor": false},
     {"id": "m3", "sex": "male", "is_minor": true},

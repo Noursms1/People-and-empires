@@ -1,1 +1,8 @@
-{"choice": "expel", "feeling": "حسم", "reaction": "اتطردت"}
+{
+"choice": "expel",
+"feeling": "حسم",
+"reaction": "اتطردت",
+"targets": [
+"creature-02"
+]
+}

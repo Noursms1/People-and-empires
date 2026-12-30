@@ -215,12 +215,19 @@ class SeventhLayerPaths:
         """
         if not biography.entries:
             raise CreatureError("سيرة فاضية مش أساس حكم")
+        # the reasons are the record's conscious decisions and the evidence is its deeds, both read
+        # from the biography in order: the basis is built, not asserted
+        reasons = tuple({"part": entry.part, "life": entry.life, "decision": entry.decision}
+                        for entry in biography.entries if entry.decision)
+        evidence = tuple({"part": entry.part, "life": entry.life, "deed": entry.deed}
+                         for entry in biography.entries)
         return {
             "creature": biography.creature_id,
             "parts": len(biography.entries),
             "lives": biography.entries[-1].life,
-            "reasons": (),
-            "evidence": (),
+            "reasons": reasons,
+            "decisions_recorded": len(reasons),
+            "evidence": evidence,
             "path": None,
             "criteria": "undecided",
             "scalar": None,

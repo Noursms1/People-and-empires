@@ -1,6 +1,7 @@
 {
   "layer": "layer-1",
+  "city_count": 100,
   "cities": [
-    {"id": "city-a", "mode": "unify", "source": "fixture:unification"}
+    {"id": "city-a", "mode": "unify", "source": "fixture:unification", "controller": "creature-01"}
   ]
 }

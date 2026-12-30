@@ -196,7 +196,7 @@ class TheThreePaths(unittest.TestCase):
             self.assertIsNone(paths.paths[path]["outcome"])
             self.assertEqual(paths.paths[path]["criteria"], "undecided")
 
-    def test_the_judgment_is_built_from_the_whole_biography_with_no_scalar(self):
+    def test_the_judgment_basis_is_built_from_the_record_s_decisions_and_deeds(self):
         # delegated: the seventh-layer judgment comes from the full biography with reasons and
         # evidence, no scalar and no thresholds. The criteria themselves stay undecided.
         _, biography = filled_biography()
@@ -205,10 +205,25 @@ class TheThreePaths(unittest.TestCase):
         self.assertEqual(record["creature"], "creature-01")
         self.assertEqual(record["parts"], 3)
         self.assertEqual(record["lives"], 2)
+        # reasons are the record's conscious decisions, in order, with the part and the life
+        self.assertEqual([reason["part"] for reason in record["reasons"]], [1, 3])
+        self.assertEqual([reason["decision"] for reason in record["reasons"]],
+                         ["يسيب البيت", "يرفض الأمر"])
+        # evidence is the record's deeds, all of them, in order
+        self.assertEqual([item["part"] for item in record["evidence"]], [1, 2, 3])
+        self.assertEqual(record["evidence"][1]["deed"], "وصل المدينة")
         self.assertIsNone(record["path"])
         self.assertEqual(record["criteria"], "undecided")
         self.assertIsNone(record["scalar"])
         self.assertEqual(record["scalar_status"], "no_scalar_by_decision")
+
+    def test_a_biography_with_no_recorded_decision_shows_that_in_its_basis(self):
+        biography = Biography("creature-01")
+        biography.add(LayerDefinition("مقرر", "صاحب اللعبة"), feeling="هدوء", deed="قعد")
+        record = SeventhLayerPaths().judge(biography)
+        self.assertEqual(record["reasons"], ())
+        self.assertEqual(record["decisions_recorded"], 0)
+        self.assertEqual(len(record["evidence"]), 1)
 
     def test_an_empty_biography_is_not_a_basis_for_a_judgment(self):
         paths = SeventhLayerPaths()

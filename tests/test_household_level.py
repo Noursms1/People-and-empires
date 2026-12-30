@@ -35,7 +35,10 @@ from engine.household import (  # noqa: E402
     Household,
     HouseholdError,
     Provider,
+    bound_members,
+    control_outcome,
     exceeds,
+    expelled_members,
     family_consent,
     member_level,
     outcome,
@@ -109,30 +112,63 @@ class ProviderControl(unittest.TestCase):
 
     def test_binding_the_family_is_recorded_in_the_provider_s_biography(self):
         biography = Biography("creature-01")
+        data = fx("control_bind.json")
         decision = ControlDecision(provider="creature-01", household="household-1",
-                                   choice=fx("control_bind.json")["choice"])
-        record_control(decision, biography, DECIDED,
-                       feeling=fx("control_bind.json")["feeling"],
-                       reaction=fx("control_bind.json")["reaction"])
+                                   choice=data["choice"], targets=tuple(data["targets"]))
+        record_control(decision, biography, DECIDED, feeling=data["feeling"],
+                       reaction=data["reaction"])
         self.assertEqual(decision.state, "recorded")
         entry = biography.entries[-1]
         self.assertEqual(entry.decision, "bind")
         self.assertEqual(entry.reaction, "التزمت")
         self.assertEqual(entry.feeling, "سيطرة")
+        self.assertEqual(bound_members(household(), (decision,)), ("creature-01", "creature-02",
+                                                                   "creature-03"))
 
-    def test_expelling_a_member_leaves_it_independent_of_the_level_and_influence(self):
+    def test_expelling_names_the_member_and_counts_it_against_the_household(self):
+        biography = Biography("creature-01")
+        data = fx("control_expel.json")
+        decision = ControlDecision(provider="creature-01", household="household-1",
+                                   choice=data["choice"], targets=tuple(data["targets"]))
+        record_control(decision, biography, DECIDED, feeling=data["feeling"],
+                       reaction=data["reaction"])
+        expelled = expelled_members(household(), (decision,))
+        self.assertEqual(expelled, ("creature-02",))
+        self.assertEqual(len(household().members), 3)
+
+    def test_expelling_without_a_named_member_is_refused(self):
         biography = Biography("creature-01")
         decision = ControlDecision(provider="creature-01", household="household-1",
-                                   choice=fx("control_expel.json")["choice"])
-        record_control(decision, biography, DECIDED,
-                       feeling=fx("control_expel.json")["feeling"],
-                       reaction=fx("control_expel.json")["reaction"])
-        level = member_level(snapshot("capabilities_member_exceeds.json"),
-                             snapshot("capabilities_owner.json"), expelled=True)
-        self.assertTrue(level["independent"])
-        self.assertEqual(level["level_source"], "creature-02")
-        self.assertEqual(level["capabilities"], ("cap-land", "cap-trade", "cap-works"))
-        self.assertTrue(level["biography_kept"])
+                                   choice="expel")
+        with self.assertRaises(HouseholdError):
+            record_control(decision, biography, DECIDED, feeling="حسم", reaction="اتطردت")
+
+    def test_nothing_is_applied_before_the_decision_is_recorded(self):
+        data = fx("control_expel.json")
+        decision = ControlDecision(provider="creature-01", household="household-1",
+                                   choice=data["choice"], targets=tuple(data["targets"]))
+        self.assertEqual(decision.state, "open")
+        self.assertFalse(control_outcome(decision)["applied"])
+        self.assertEqual(expelled_members(household(), (decision,)), ())
+
+    def test_an_expelled_member_is_independent_of_the_provider_s_level(self):
+        data = fx("control_expel.json")
+        decision = ControlDecision(provider="creature-01", household="household-1",
+                                   choice=data["choice"], targets=tuple(data["targets"]))
+        record_control(decision, Biography("creature-01"), DECIDED, feeling=data["feeling"],
+                       reaction=data["reaction"])
+        expelled_level = member_level(household(), "creature-02",
+                                      snapshot("capabilities_member_exceeds.json"),
+                                      snapshot("capabilities_owner.json"), decisions=(decision,))
+        kept_level = member_level(household(), "creature-03",
+                                  snapshot("capabilities_member_exceeds.json"),
+                                  snapshot("capabilities_owner.json"), decisions=(decision,))
+        self.assertTrue(expelled_level["independent"])
+        self.assertEqual(expelled_level["level_source"], "creature-02")
+        self.assertEqual(expelled_level["capabilities"], ("cap-land", "cap-trade", "cap-works"))
+        self.assertTrue(expelled_level["biography_kept"])
+        self.assertFalse(kept_level["independent"])
+        self.assertEqual(kept_level["level_source"], "creature-01")
 
     def test_a_choice_outside_bind_and_expel_is_refused(self):
         biography = Biography("creature-01")

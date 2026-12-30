@@ -17,8 +17,8 @@ The rules this module holds are the owner's (task of 30 December 2026):
   no single numeric weight for power is invented, and any unapproved numeric aggregation stays a gap;
 - the zone is dynamic: it grows and shrinks with ownership, control, construction, colonies and the
   ability to keep them;
-- it is not settled whether colonies stay inside the same layer and world or can cross into another
-  layer, so that is not decided here.
+- delegated: a colony across another layer needs a recorded crossing permission, so a cross-layer
+  colony stands only with one and is refused without it.
 
 So this module has no default cost, no default duration and no weight: every requirement arrives with
 its value, its source and its status, and a requirement that is not provided refuses the build by
@@ -35,12 +35,9 @@ BUILD_REFUSAL = "البناء مرفوض: ناقص "
 CROSS_LAYER_PERMISSION_REQUIRED = "المستعمرة عبر طبقة تانية محتاجة إذن عبور مسجل"
 COMPLETENESS_REFUSAL = "الاكتمال مش بيتعلن من غير مصدر وحدود زمنية"
 
-# Control modes for a layer's cities, and the floor the owner's decision states: one city is not
-# enough. Two is the smallest count that satisfies "one is not enough"; anything above it is not
-# stated, so the floor is recorded with its source instead of being widened here.
+# Control modes for a layer's cities. "One city is not enough" is delegated; no threshold above it is
+# stated, so partial control stays a candidate and only control of every known city is ownership.
 CONTROL_MODES = ("unify", "occupy")
-MINIMUM_CITIES = 2
-MINIMUM_CITIES_SOURCE = "delegated"
 
 
 class WorksError(ValueError):
@@ -222,24 +219,32 @@ class CrossingPermission:
 class LayerControl:
     """A layer's owner inside the game: actual control of its cities, which falls with control.
 
-    The owner's decision: ownership is actual control of the layer's cities by unification or
-    occupation, it falls with the loss of control, and one city is not enough. The in-game owner is
-    not the inventory row's owner, and the owner is held accountable too.
+    His decision: the layer's in-game owner is whoever unified its cities, or gained power and
+    gathered armies and occupied its cities, and he is accountable too. Delegated: ownership is
+    actual control, it falls with the loss of control, one city is not enough, and the in-game owner
+    is not the inventory row's owner.
+
+    The threshold above "one city is not enough" is not decided, so the layer's own city count is the
+    denominator: controlling every known city is ownership, and anything less is a candidate. Without
+    that denominator, two cities out of a hundred would read as ownership, which nobody decided.
     """
 
     layer: str
+    city_count: Optional[int] = None
     cities: dict[str, dict] = field(default_factory=dict)
     owner: Optional[str] = None
     _lost: bool = False
 
-    def take(self, city: str, mode: str, source: str) -> None:
+    def take(self, city: str, mode: str, source: str, controller: str) -> None:
         if mode not in CONTROL_MODES:
             raise WorksError(f"طريقة السيطرة «{mode}» مش من التوحيد ولا الاحتلال")
         if not str(source).strip():
             raise WorksError("سيطرة على مدينة بلا مصدر مسجل مرفوضة")
         if not str(city).strip():
             raise WorksError("مدينة بلا معرّف مرفوضة")
-        self.cities[city] = {"mode": mode, "source": source}
+        if not str(controller).strip():
+            raise WorksError("سيطرة على مدينة بلا مسيطر مسجل مرفوضة")
+        self.cities[city] = {"mode": mode, "source": source, "controller": controller}
 
     def lose(self, city: str, cause: str) -> None:
         if city not in self.cities:
@@ -247,36 +252,40 @@ class LayerControl:
         if not str(cause).strip():
             raise WorksError("فقد سيطرة بلا سبب مسجل مرفوض")
         del self.cities[city]
-        if self.owner is not None and len(self.cities) < MINIMUM_CITIES:
+        if self.owner is not None:
             self.owner = None
             self._lost = True
 
     def claim(self, owner: str, inventory_owner: str = "UNASSIGNED") -> dict:
         if not str(owner).strip():
             raise WorksError("ملكية طبقة بلا مالك مرفوضة")
-        if len(self.cities) < MINIMUM_CITIES:
-            return {"layer": self.layer, "owner": None, "cities": len(self.cities),
-                    "status": "insufficient", "minimum_cities": MINIMUM_CITIES,
-                    "minimum_source": MINIMUM_CITIES_SOURCE,
-                    "inventory_row_owner": inventory_owner, "accountable": True}
-        self.owner = owner
-        self._lost = False
-        return {"layer": self.layer, "owner": owner, "cities": len(self.cities),
-                "status": "controlled", "minimum_cities": MINIMUM_CITIES,
-                "minimum_source": MINIMUM_CITIES_SOURCE,
-                "inventory_row_owner": inventory_owner, "accountable": True}
+        if self.owner is not None:
+            raise WorksError("فيه مالك قائم على الطبقة: الاستبدال بيبدأ بفقد السيطرة")
+        base = {"layer": self.layer, "owner": None, "cities": len(self.cities),
+                "city_count": self.city_count, "inventory_row_owner": inventory_owner,
+                "accountable": True}
+        if any(row["controller"] != owner for row in self.cities.values()):
+            raise WorksError("الطلب مش سيطرة فعلية: فيه مدن مش تحت سيطرة الطالب")
+        if len(self.cities) <= 1:
+            return dict(base, status="insufficient")
+        if self.city_count is not None and len(self.cities) == self.city_count:
+            self.owner = owner
+            self._lost = False
+            return dict(base, owner=owner, status="controlled")
+        return dict(base, status="candidate",
+                    why="سيطرة جزئية، ومفيش عتبة فوق «مدينة واحدة لا تكفي» مقررة")
 
     def ownership(self) -> dict:
         if self.owner is not None:
             status = "controlled"
         elif self._lost:
             status = "lost"
-        elif len(self.cities) < MINIMUM_CITIES:
+        elif len(self.cities) <= 1:
             status = "insufficient"
         else:
-            status = "unclaimed"
+            status = "candidate"
         return {"layer": self.layer, "owner": self.owner, "cities": len(self.cities),
-                "status": status}
+                "city_count": self.city_count, "status": status}
 
 
 @dataclass(frozen=True)
