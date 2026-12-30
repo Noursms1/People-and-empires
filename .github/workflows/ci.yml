@@ -31,7 +31,12 @@ jobs:
     name: tests/ (the gate)
     runs-on: ubuntu-22.04
     steps:
+      # The suite reads git history: tests/test_acceptance_counts.py runs `git merge-base --is-ancestor`
+      # and compares a regenerated artefact with the committed one. The default shallow checkout
+      # (fetch-depth 1) makes two of those tests fail, so the whole history is fetched here.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10.12'
@@ -59,6 +64,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10.12'
