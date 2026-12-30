@@ -421,9 +421,8 @@ class NamedCreatures:
                                        for one in row["identity"]))
 
     def next_id(self) -> str:
-        """The identifier's form is a build decision, and it is the only place it is made."""
+        """Allocate the next number. It is written with the record that uses it, in create()."""
         number = self._counter + 1
-        self._write_store(self._creatures, number)
         self._counter = number
         return ID_FORM.replace("<world>", self.layer.world).replace("<counter>", str(number))
 
@@ -465,9 +464,9 @@ class NamedCreatures:
         number = self._number_for(ident)
         counter = self._counter
         if number is not None:
-            if number <= self._counter:
+            if number < self._counter:
                 raise NamedLayerError(
-                    f"معرّف «{ident}» عند العدّاد أو تحته: العدّاد مش بيرجع لورا")
+                    f"معرّف «{ident}» تحت العدّاد: العدّاد مش بيرجع لورا")
             counter = number
         else:
             counter = max(self._counter, 0)

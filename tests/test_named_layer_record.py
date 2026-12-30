@@ -670,10 +670,13 @@ class TheCounterPersistsAndNeverGoesBack(unittest.TestCase):
         layer = NamedLayer("named-1", "world-1", "the named layer record", 0)
         path = os.path.join(tempfile.mkdtemp(), "counter.json")
         first = NamedCreatures(layer, counter_path=path)
-        one, two = first.next_id(), first.next_id()
-        self.assertEqual((one, two), ("named:world-1:1", "named:world-1:2"))
+        one = first.enter(first.next_id(), 4, "the player entered", identity())
+        two = first.displace(first.next_id(), 4, "displaced by the entry", identity())
+        self.assertEqual((one.id, two.id), ("named:world-1:1", "named:world-1:2"))
         second = NamedCreatures(layer, counter_path=path)
         self.assertEqual(second.next_id(), "named:world-1:3")
+        third = second.enter(second.next_id(), 4, "a third creature", identity())
+        self.assertEqual(third.id, "named:world-1:4")
 
     def test_an_identifier_at_or_below_the_counter_is_refused(self):
         _, creatures = scene()
@@ -692,12 +695,13 @@ class TheCounterPersistsAndNeverGoesBack(unittest.TestCase):
         creatures.enter("named:world-1:7", 4, "the player entered", identity())
         self.assertEqual(creatures.next_id(), "named:world-1:8")
         reopened = NamedCreatures(layer, counter_path=path)
-        self.assertEqual(reopened.next_id(), "named:world-1:9")
+        self.assertEqual(reopened.next_id(), "named:world-1:8",
+                         "the raise to 7 persisted, so the next number is 8 again")
 
     def test_a_counter_store_for_another_world_is_refused(self):
         path = os.path.join(tempfile.mkdtemp(), "counter.json")
-        NamedCreatures(NamedLayer("named-1", "world-1", "a source", 0),
-                       counter_path=path).next_id()
+        first = NamedCreatures(NamedLayer("named-1", "world-1", "a source", 0), counter_path=path)
+        first.enter(first.next_id(), 4, "the player entered", identity())
         with self.assertRaises(NamedLayerError):
             NamedCreatures(NamedLayer("named-2", "world-2", "a source", 0), counter_path=path)
 

@@ -573,3 +573,30 @@ who supports whom does not answer who a household's dependents are.
 built with, so a restart continues instead of starting again, and an identifier in the layer's own form
 must be beyond the stored counter: at or below it is refused, above it raises the counter and the raise is
 saved. A counter store belonging to another world is refused rather than reused.
+
+### ١٤-٤. The first real entry
+
+His rule of 30 December 2026: **the first inhabiting of the named layer comes from a real entry that
+creates the player, the AI it displaces and that AI's family**, not from generating a population to fill a
+denominator. `engine/first_entry.py` does exactly that and stops.
+
+- The player is created through `enter`, with `entry` as its source and the entry path as its type basis.
+- The displaced AI and each member of its family are created through `displace`, with `displacement` as
+  their source and the displacement path as their basis.
+- The support inside that family is recorded as `Support` records, each side's household written as a
+  recorded reference, an explicit none, or an unknown with its reason.
+- **No pair is assigned here.** Promotion order is record, then pair, then the word or the act, and the
+  pair belongs to the access layer's own branch, so this module records the creatures and leaves that step
+  alone.
+- Every name, tick, reason and household is passed in. A missing name, a missing household or a missing
+  family is refused rather than filled in, and no place, coordinate or geometry is invented.
+
+**The denominator, said in its own tree.** After one entry of a player, one displaced AI and two family
+members, this tree records **four named creatures in the built world `world-1`**, and that is the
+named-creature denominator on this branch: **4**, not 0. The **pair coverage stays on the access layer's
+branch and is measured on its own tree**; it is not quoted here and it is not added to this number. A
+number that spans two branches is not a number measured in one tree, so the two are reported apart.
+
+The identifiers come from the persistent counter and are written in the same atomic transaction as the
+creature records: the four are `named:world-1:1` to `named:world-1:4`, the store's counter is 4 after the
+entry, a reopened store continues at 5, and a second entry reuses nothing.
