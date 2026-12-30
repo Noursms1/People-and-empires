@@ -5,7 +5,7 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "14a2655c9f4fdb35c3be5fd8146a076a9c4c35f1",
+    "head": "5f1181a421e53c7886bb3570c4c7e32e35164f44",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "the commit after it adds this table, the document and the checks only"
   },
@@ -380,11 +380,9 @@
         "created_at",
         "reason",
         "identity",
-        "role",
-        "role_source",
         "household"
       ],
-      "cells": 30,
+      "cells": 24,
       "decided_fields": 0
     },
     {
@@ -405,6 +403,22 @@
     },
     {
       "module": "engine.named_layer",
+      "record": "RoleAssignment",
+      "fields": [
+        "id",
+        "creature",
+        "role",
+        "source",
+        "criteria_source",
+        "start_tick",
+        "ended_tick",
+        "ended_status"
+      ],
+      "cells": 24,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.named_layer",
       "record": "NamedLayer",
       "fields": [
         "id",
@@ -417,12 +431,12 @@
     }
   ],
   "denominator": {
-    "fields": 116,
-    "cells": 348
+    "fields": 122,
+    "cells": 366
   },
   "counts": {
     "decided": 63,
-    "undecided": 285,
+    "undecided": 303,
     "missing_and_invalid": 0
   },
   "fields_decided": 21,
@@ -2456,44 +2470,6 @@
     },
     {
       "record": "Creature",
-      "field": "role",
-      "cells": {
-        "who": {
-          "state": "undecided",
-          "rule_source": null
-        },
-        "layer": {
-          "state": "undecided",
-          "rule_source": null
-        },
-        "when": {
-          "state": "undecided",
-          "rule_source": null
-        }
-      },
-      "decided": false
-    },
-    {
-      "record": "Creature",
-      "field": "role_source",
-      "cells": {
-        "who": {
-          "state": "undecided",
-          "rule_source": null
-        },
-        "layer": {
-          "state": "undecided",
-          "rule_source": null
-        },
-        "when": {
-          "state": "undecided",
-          "rule_source": null
-        }
-      },
-      "decided": false
-    },
-    {
-      "record": "Creature",
       "field": "household",
       "cells": {
         "who": {
@@ -2646,6 +2622,158 @@
     },
     {
       "record": "Support",
+      "field": "ended_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "creature",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "role",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "criteria_source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "start_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "ended_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
       "field": "ended_status",
       "cells": {
         "who": {
