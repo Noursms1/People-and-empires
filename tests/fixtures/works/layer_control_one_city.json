@@ -1,0 +1,6 @@
+{
+  "layer": "layer-1",
+  "cities": [
+    {"id": "city-a", "mode": "unify", "source": "fixture:unification"}
+  ]
+}

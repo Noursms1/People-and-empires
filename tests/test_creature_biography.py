@@ -90,6 +90,13 @@ class BiographyRecord(unittest.TestCase):
         with self.assertRaises(CreatureError):
             biography.add(LayerDefinition("مقرر", "صاحب اللعبة"), feeling="", deed="مشي")
 
+    def test_a_decision_and_its_reaction_are_recorded_together(self):
+        biography = Biography("creature-01")
+        entry = biography.add(LayerDefinition("مقرر", "صاحب اللعبة"), feeling="سيطرة",
+                              deed="فرض", decision="bind", reaction="التزمت", layer="layer-1")
+        self.assertEqual(entry.decision, "bind")
+        self.assertEqual(entry.reaction, "التزمت")
+
     def test_a_part_without_a_deed_is_refused(self):
         biography = Biography("creature-01")
         with self.assertRaises(CreatureError):
@@ -189,12 +196,40 @@ class TheThreePaths(unittest.TestCase):
             self.assertIsNone(paths.paths[path]["outcome"])
             self.assertEqual(paths.paths[path]["criteria"], "undecided")
 
-    def test_the_judgment_refuses_and_says_the_criteria_are_undecided(self):
+    def test_the_judgment_is_built_from_the_whole_biography_with_no_scalar(self):
+        # delegated: the seventh-layer judgment comes from the full biography with reasons and
+        # evidence, no scalar and no thresholds. The criteria themselves stay undecided.
+        _, biography = filled_biography()
+        paths = SeventhLayerPaths()
+        record = paths.judge(biography)
+        self.assertEqual(record["creature"], "creature-01")
+        self.assertEqual(record["parts"], 3)
+        self.assertEqual(record["lives"], 2)
+        self.assertIsNone(record["path"])
+        self.assertEqual(record["criteria"], "undecided")
+        self.assertIsNone(record["scalar"])
+        self.assertEqual(record["scalar_status"], "no_scalar_by_decision")
+
+    def test_an_empty_biography_is_not_a_basis_for_a_judgment(self):
+        paths = SeventhLayerPaths()
+        with self.assertRaises(CreatureError):
+            paths.judge(Biography("creature-01"))
+
+    def test_a_decision_without_criteria_refuses_and_with_them_needs_reasons_and_evidence(self):
         paths = SeventhLayerPaths()
         with self.assertRaises(CreatureError) as caught:
-            paths.judge(Biography("creature-01"))
+            paths.decide("heaven", reasons=("اجتهاد",), evidence=("سجل",), criteria_source="")
         self.assertEqual(str(caught.exception), golden("expected_judgment_refusal.txt"))
         self.assertEqual(str(caught.exception), JUDGMENT_REFUSAL)
+        with self.assertRaises(CreatureError):
+            paths.decide("heaven", reasons=(), evidence=("سجل",), criteria_source="قراره")
+        with self.assertRaises(CreatureError):
+            paths.decide("heaven", reasons=("اجتهاد",), evidence=(), criteria_source="قراره")
+        record = paths.decide("heaven", reasons=("اجتهاد",), evidence=("سجل",),
+                              criteria_source="قرار صاحب اللعبة")
+        self.assertEqual(record["path"], "heaven")
+        self.assertEqual(record["reasons"], ("اجتهاد",))
+        self.assertEqual(record["evidence"], ("سجل",))
 
     def test_an_outcome_without_a_criteria_source_is_refused(self):
         paths = SeventhLayerPaths()

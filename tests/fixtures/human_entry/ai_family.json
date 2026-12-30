@@ -4,7 +4,9 @@
     {"id": "m1", "sex": "male", "is_minor": false},
     {"id": "m2", "sex": "female", "is_minor": false},
     {"id": "m3", "sex": "male", "is_minor": true},
-    {"id": "m4", "sex": "female", "is_minor": null},
-    {"id": "m5", "sex": "unknown", "is_minor": false}
+    {"id": "m4", "sex": "female", "is_minor": true},
+    {"id": "m5", "sex": "unknown", "is_minor": false},
+    {"id": "m6", "sex": "female", "is_minor": null},
+    {"id": "m7", "sex": "female", "is_minor": false, "dependent": true}
   ]
 }

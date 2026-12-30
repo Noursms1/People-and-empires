@@ -1,28 +1,32 @@
 """A human entering the game, and the AI it displaces.
 
-Fixtures first. The contract is the owner's:
+Fixtures first. The contract is the owner's (task of 30 December 2026, ruled again on 30 December
+2026 after the first slice):
 
 - a human enters by an invitation from the game's owner or by signing in;
-- its automatic place is the third dimension of its real world;
-- the human chooses the city it is born in;
-- when a human enters an AI's place, the AI is not deleted and does not leave the game;
-- the AI takes its whole family with it and joins the hollow as earthlings;
-- the joiners' identity is that they joined because a human took their place, and their hate rises;
-- no numeric amount for the hate is invented, and it is not settled whether the hate is against the
-  human who displaced them in particular or against humans and the surface in general, nor whether
-  the rise is individual, family-wide or for the whole army: the state change and its cause are
-  recorded and the scope and amount stay open;
-- adult males join the hollow's army as earthlings; adult females get seduction missions on the
-  surface against any human;
-- no army and no seduction mission is given to a minor; children's state and the exact age are
-  undecided, so no age threshold is invented;
-- the AI was previously named as a possible target of the seduction missions, but that was not
-  confirmed after "any human": it is neither deleted nor fixed, it stays an open point;
-- the mission's own aim is undecided, so no outcome is invented.
+- its automatic place is the third dimension of its real world, and the human chooses the city it is
+  born in;
+- **every human entry is matched by the displacement of an AI and its whole family, dependents
+  included**;
+- the AI is not deleted and does not leave the game: it takes its family and joins the hollow;
+- adult males go to the hollow earth's army, and male children when they come of age;
+- adult females go to missions of seducing humans; after the mission they disappear into the earth's
+  layers whether it succeeded or failed, and the disappearance is a recorded place state, not a
+  deletion and not a death;
+- the joiners' identity is that they joined because a human took their place, and their hate rises.
 
-Counts are reported with their denominators, and the hollow is a name the owner gave (30 Dec 2026,
-11:01) that this repo has no model for: the join is recorded against that name with its status, not
-against a model invented here.
+Delegated decisions the owner activated, recorded here as delegated and not as his own:
+
+- minors stay with the family in the hollow with no assignment until they come of age, and no numeric
+  age is invented;
+- the seduction aim is to influence the human's decision and biography, the target is humans only and
+  not AI, and success and failure are both recorded before the disappearance;
+- the hate is against humans and the surface in general and rises for the displaced family, with no
+  numeric amount, and each individual's feeling is separate.
+
+Every count carries its denominator, every undecided item is reported as undecided rather than zero,
+and the hollow is a place under the earth for the joiners, their families and the army: it is not
+merged with ISR or with engine/underground.py, and no model of it is invented here.
 """
 import json
 import os
@@ -39,6 +43,7 @@ from engine.entry import (  # noqa: E402
     HOLLOW,
     HOLLOW_STATUS,
     HumanEntry,
+    run_seduction_mission,
 )
 
 FIX = os.path.join(ROOT, "tests", "fixtures", "human_entry")
@@ -78,19 +83,16 @@ class EntryPoint(unittest.TestCase):
             HumanEntry(human="h", mode="login", dimension="fourth", real_world="world-1",
                        city="city-1", displaced_ai="ai-1")
 
-    def test_a_human_can_enter_without_displacing_an_ai(self):
-        # the rule is conditional: "when a human enters an AI's place". Entering a free position is
-        # not a displacement, and the model does not force one.
-        row = HumanEntry(human="human-9", mode="login", dimension="third", real_world="world-1",
-                         city="city-9")
-        self.assertEqual(row.city, "city-9")
-        with self.assertRaises(EntryError):
-            row.displace(slot(), positions())
-
     def test_the_human_chooses_the_city_and_a_missing_city_is_refused(self):
         self.assertEqual(entry().city, "city-1")
         with self.assertRaises(EntryError):
             HumanEntry(**fx("entry_without_city.json"))
+
+    def test_every_entry_is_matched_by_a_displaced_ai(self):
+        # the owner's ruling: كل دخول بشري قصاده إزاحة AI وأسرته كلها بمن يعولهم
+        with self.assertRaises(EntryError):
+            HumanEntry(human="h", mode="login", dimension="third", real_world="world-1",
+                       city="city-1")
 
 
 class Displacement(unittest.TestCase):
@@ -109,25 +111,46 @@ class Displacement(unittest.TestCase):
         self.assertEqual(report["positions"]["before"], {"ai": 2, "human": 0})
         self.assertEqual(report["positions"]["after"], {"ai": 1, "human": 1})
 
-    def test_the_whole_family_joins_the_hollow_as_earthlings(self):
+    def test_the_whole_family_including_dependents_joins_the_hollow(self):
         report = entry().displace(slot(), positions())
-        self.assertEqual(report["family"]["size"], 5)
-        self.assertEqual(report["family"]["joined_hollow"], 5)
+        self.assertEqual(report["family"]["size"], 7)
+        self.assertEqual(report["family"]["dependents"], 1)
+        self.assertEqual(report["family"]["joined_hollow"], 7)
+        self.assertEqual(report["displaced_ai"]["joined_with"], "family_and_dependents")
         for member in report["members"]:
             self.assertEqual(member["joined_because"], "human_displacement")
-            self.assertEqual(member["joined_with"], "family")
             self.assertEqual(member["joined_place"], HOLLOW)
             self.assertEqual(member["joined_place_status"], HOLLOW_STATUS)
 
-    def test_adults_are_assigned_and_minors_and_unknown_ages_are_not(self):
+    def test_the_hollow_is_a_place_under_the_earth_not_isr_and_not_underground(self):
+        report = entry().displace(slot(), positions())
+        hollow = report["open_points"]["hollow"]
+        self.assertEqual(hollow["status"], HOLLOW_STATUS)
+        self.assertEqual(tuple(hollow["not_merged_with"]), ("ISR", "underground"))
+
+
+class Assignment(unittest.TestCase):
+    def test_adult_males_go_to_the_army_and_male_children_wait_for_adulthood(self):
         report = entry().displace(slot(), positions())
         by_id = {member["id"]: member for member in report["members"]}
         self.assertEqual(by_id["m1"]["assignment"], "army")
+        self.assertEqual(by_id["m3"]["assignment"], "awaiting_adulthood")
+        self.assertEqual(by_id["m3"]["pending_assignment"], "army")
+
+    def test_adult_females_go_to_surface_missions_and_female_children_wait(self):
+        report = entry().displace(slot(), positions())
+        by_id = {member["id"]: member for member in report["members"]}
         self.assertEqual(by_id["m2"]["assignment"], "surface_missions")
-        self.assertEqual(by_id["m3"]["assignment"], "unassigned")
-        self.assertEqual(by_id["m3"]["reason"], "minor")
-        self.assertEqual(by_id["m4"]["assignment"], "unassigned")
-        self.assertEqual(by_id["m4"]["reason"], "age_undecided")
+        self.assertEqual(by_id["m7"]["assignment"], "surface_missions")
+        self.assertEqual(by_id["m7"]["dependent"], True)
+        self.assertEqual(by_id["m4"]["assignment"], "awaiting_adulthood")
+        self.assertEqual(by_id["m4"]["pending_assignment"], "surface_missions")
+
+    def test_an_undecided_age_or_sex_is_unassigned_with_its_reason(self):
+        report = entry().displace(slot(), positions())
+        by_id = {member["id"]: member for member in report["members"]}
+        self.assertEqual(by_id["m6"]["assignment"], "unassigned")
+        self.assertEqual(by_id["m6"]["reason"], "age_undecided")
         self.assertEqual(by_id["m5"]["assignment"], "unassigned")
         self.assertEqual(by_id["m5"]["reason"], "sex_undecided")
 
@@ -135,48 +158,81 @@ class Displacement(unittest.TestCase):
         report = entry().displace(slot(), positions())
         family = report["family"]
         self.assertEqual(family["assigned_army"], 1)
-        self.assertEqual(family["assigned_surface_missions"], 1)
-        self.assertEqual(family["unassigned"], 3)
-        self.assertEqual(sum(family["reasons"].values()), family["unassigned"])
+        self.assertEqual(family["assigned_surface_missions"], 2)
+        self.assertEqual(family["minors_without_assignment"], 2)
+        self.assertEqual(family["males_awaiting_adulthood"], 1)
+        self.assertEqual(family["disappeared_after_mission"], 0)
+        self.assertEqual(family["expelled"], 0)
         self.assertEqual(family["assigned_army"] + family["assigned_surface_missions"]
-                         + family["unassigned"], family["size"])
+                         + family["minors_without_assignment"] + family["unassigned"],
+                         family["size"])
+        self.assertEqual(sum(family["reasons"].values()), family["unassigned"])
 
     def test_no_age_threshold_is_invented(self):
         report = entry().displace(slot(), positions())
         self.assertIsNone(report["open_points"]["children_age_threshold"])
         self.assertEqual(report["open_points"]["children_age_threshold_status"], "undecided")
 
-
-class HateAndMissions(unittest.TestCase):
-    def test_hate_rises_with_its_cause_recorded_and_no_invented_amount(self):
-        report = entry().displace(slot(), positions())
-        hate = report["members"][0]["hate"]
-        self.assertEqual(hate["cause"], "human_displacement")
-        self.assertIsNone(hate["amount"])
-        self.assertEqual(hate["amount_status"], "undecided")
-        self.assertIsNone(hate["target_scope"])
-        self.assertEqual(hate["target_scope_status"], "undecided")
-        self.assertIsNone(hate["spread"])
-        self.assertEqual(hate["spread_status"], "undecided")
-        self.assertEqual(report["open_points"]["hate_target_scope"], "undecided")
-        self.assertEqual(report["open_points"]["hate_spread"], "undecided")
-
-    def test_the_seduction_mission_is_against_any_human_and_its_outcome_is_undecided(self):
-        report = entry().displace(slot(), positions())
-        by_id = {member["id"]: member for member in report["members"]}
-        mission = by_id["m2"]["mission"]
-        self.assertEqual(mission["target_scope"], "any_human")
-        self.assertEqual(mission["ai_target"], "open")
-        self.assertIsNone(mission["outcome"])
-        self.assertEqual(mission["outcome_status"], "undecided")
-        self.assertEqual(report["open_points"]["seduction_ai_target"], "open")
-
-    def test_no_member_gets_an_army_or_a_seduction_mission_without_a_known_adult_state(self):
+    def test_no_member_gets_an_army_or_a_mission_without_a_known_adult_state(self):
         report = entry().displace(slot(), positions())
         for member in report["members"]:
             if member["is_minor"] is not False:
-                self.assertEqual(member["assignment"], "unassigned")
                 self.assertNotIn("mission", member)
+                self.assertNotEqual(member["assignment"], "army")
+                self.assertNotEqual(member["assignment"], "surface_missions")
+
+
+class HateAndMissions(unittest.TestCase):
+    def test_hate_is_against_humans_and_the_surface_with_no_invented_amount(self):
+        report = entry().displace(slot(), positions())
+        hate = report["members"][0]["hate"]
+        self.assertEqual(hate["cause"], "human_displacement")
+        self.assertEqual(hate["target_scope"], "humans_and_surface")
+        self.assertEqual(hate["target_scope_source"], "delegated")
+        self.assertEqual(hate["spread"], "displaced_family")
+        self.assertEqual(hate["spread_source"], "delegated")
+        self.assertIsNone(hate["amount"])
+        self.assertEqual(hate["amount_status"], "undecided")
+        self.assertIsNone(hate["feeling"])
+        self.assertEqual(hate["feeling_status"], "per_member")
+
+    def test_the_mission_targets_humans_only_and_its_aim_is_the_decision_and_biography(self):
+        report = entry().displace(slot(), positions())
+        by_id = {member["id"]: member for member in report["members"]}
+        mission = by_id["m2"]["mission"]
+        self.assertEqual(mission["target_scope"], "humans_only")
+        self.assertEqual(mission["ai_target"], "excluded")
+        self.assertEqual(mission["aim"], "human_decision_and_biography")
+        self.assertEqual(tuple(mission["recorded_outcomes"]), ("success", "failure"))
+        self.assertIsNone(mission["outcome"])
+        self.assertEqual(mission["outcome_status"], "not_run")
+
+    def test_a_successful_mission_is_recorded_before_the_disappearance(self):
+        report = entry().displace(slot(), positions())
+        by_id = {member["id"]: member for member in report["members"]}
+        record = run_seduction_mission(by_id["m2"], "success")
+        self.assertEqual(record["outcome"], "success")
+        self.assertTrue(record["recorded_before_disappearance"])
+        after = record["after_mission"]
+        self.assertEqual(after["state"], "disappeared")
+        self.assertFalse(after["deleted"])
+        self.assertFalse(after["dead"])
+        self.assertEqual(after["place"], "under_earth_layers")
+
+    def test_a_failed_mission_ends_the_same_way(self):
+        report = entry().displace(slot(), positions())
+        by_id = {member["id"]: member for member in report["members"]}
+        record = run_seduction_mission(by_id["m2"], "failure")
+        self.assertEqual(record["outcome"], "failure")
+        self.assertEqual(record["after_mission"]["state"], "disappeared")
+
+    def test_a_mission_outside_success_and_failure_or_for_a_non_mission_member_is_refused(self):
+        report = entry().displace(slot(), positions())
+        by_id = {member["id"]: member for member in report["members"]}
+        with self.assertRaises(EntryError):
+            run_seduction_mission(by_id["m2"], "تقريبًا")
+        with self.assertRaises(EntryError):
+            run_seduction_mission(by_id["m1"], "success")
 
 
 class TwoEntries(unittest.TestCase):

@@ -32,9 +32,15 @@ from typing import Optional, Sequence
 REQUIREMENTS = ("site", "resources", "labour", "expertise", "build_time", "operation")
 
 BUILD_REFUSAL = "البناء مرفوض: ناقص "
-COLONY_CROSS_LAYER = ("المستعمرة عبر طبقة تانية نقطة مفتوحة: مش مقرر إذا كانت المستعمرات داخل "
-                      "نفس الطبقة والعالم ولا تعبر، فالإقامة بتتوقف")
+CROSS_LAYER_PERMISSION_REQUIRED = "المستعمرة عبر طبقة تانية محتاجة إذن عبور مسجل"
 COMPLETENESS_REFUSAL = "الاكتمال مش بيتعلن من غير مصدر وحدود زمنية"
+
+# Control modes for a layer's cities, and the floor the owner's decision states: one city is not
+# enough. Two is the smallest count that satisfies "one is not enough"; anything above it is not
+# stated, so the floor is recorded with its source instead of being widened here.
+CONTROL_MODES = ("unify", "occupy")
+MINIMUM_CITIES = 2
+MINIMUM_CITIES_SOURCE = "delegated"
 
 
 class WorksError(ValueError):
@@ -183,18 +189,94 @@ class Colony:
     def scope(self) -> dict:
         if self.layer == self.owner_layer:
             return {"crosses_layer": False, "status": "same_layer"}
-        return {"crosses_layer": None, "status": "undecided"}
+        return {"crosses_layer": True, "status": "cross_layer"}
 
-    def stand(self, project: ConstructionProject) -> str:
+    def stand(self, project: ConstructionProject,
+              permission: "CrossingPermission" = None) -> str:
         if self.state != "declared":
             raise WorksError(f"المستعمرة مش معلنة، حالتها «{self.state}»")
-        if self.scope()["status"] == "undecided":
-            raise WorksError(COLONY_CROSS_LAYER)
+        if self.scope()["status"] == "cross_layer":
+            if permission is None or not permission.valid:
+                raise WorksError(CROSS_LAYER_PERMISSION_REQUIRED)
         if project.state != "complete":
             raise WorksError("المستعمرة مش بتقوم قبل ما مشروعها يخلص")
         self.state = "standing"
         self.zone.extend((self.site,), cause="colony_standing")
         return self.state
+
+
+@dataclass(frozen=True)
+class CrossingPermission:
+    """A recorded permission to cross into another layer; without a source and evidence it is none."""
+
+    source: str
+    scope: str = "cross_layer"
+    evidence: tuple[str, ...] = ()
+
+    @property
+    def valid(self) -> bool:
+        return bool(str(self.source).strip()) and bool(tuple(self.evidence))
+
+
+@dataclass
+class LayerControl:
+    """A layer's owner inside the game: actual control of its cities, which falls with control.
+
+    The owner's decision: ownership is actual control of the layer's cities by unification or
+    occupation, it falls with the loss of control, and one city is not enough. The in-game owner is
+    not the inventory row's owner, and the owner is held accountable too.
+    """
+
+    layer: str
+    cities: dict[str, dict] = field(default_factory=dict)
+    owner: Optional[str] = None
+    _lost: bool = False
+
+    def take(self, city: str, mode: str, source: str) -> None:
+        if mode not in CONTROL_MODES:
+            raise WorksError(f"طريقة السيطرة «{mode}» مش من التوحيد ولا الاحتلال")
+        if not str(source).strip():
+            raise WorksError("سيطرة على مدينة بلا مصدر مسجل مرفوضة")
+        if not str(city).strip():
+            raise WorksError("مدينة بلا معرّف مرفوضة")
+        self.cities[city] = {"mode": mode, "source": source}
+
+    def lose(self, city: str, cause: str) -> None:
+        if city not in self.cities:
+            raise WorksError(f"المدينة «{city}» مش تحت السيطرة")
+        if not str(cause).strip():
+            raise WorksError("فقد سيطرة بلا سبب مسجل مرفوض")
+        del self.cities[city]
+        if self.owner is not None and len(self.cities) < MINIMUM_CITIES:
+            self.owner = None
+            self._lost = True
+
+    def claim(self, owner: str, inventory_owner: str = "UNASSIGNED") -> dict:
+        if not str(owner).strip():
+            raise WorksError("ملكية طبقة بلا مالك مرفوضة")
+        if len(self.cities) < MINIMUM_CITIES:
+            return {"layer": self.layer, "owner": None, "cities": len(self.cities),
+                    "status": "insufficient", "minimum_cities": MINIMUM_CITIES,
+                    "minimum_source": MINIMUM_CITIES_SOURCE,
+                    "inventory_row_owner": inventory_owner, "accountable": True}
+        self.owner = owner
+        self._lost = False
+        return {"layer": self.layer, "owner": owner, "cities": len(self.cities),
+                "status": "controlled", "minimum_cities": MINIMUM_CITIES,
+                "minimum_source": MINIMUM_CITIES_SOURCE,
+                "inventory_row_owner": inventory_owner, "accountable": True}
+
+    def ownership(self) -> dict:
+        if self.owner is not None:
+            status = "controlled"
+        elif self._lost:
+            status = "lost"
+        elif len(self.cities) < MINIMUM_CITIES:
+            status = "insufficient"
+        else:
+            status = "unclaimed"
+        return {"layer": self.layer, "owner": self.owner, "cities": len(self.cities),
+                "status": status}
 
 
 @dataclass(frozen=True)

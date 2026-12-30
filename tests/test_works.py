@@ -30,12 +30,14 @@ sys.path.insert(0, ROOT)
 
 from engine.works import (  # noqa: E402
     BUILD_REFUSAL,
-    COLONY_CROSS_LAYER,
     COMPLETENESS_REFUSAL,
+    CROSS_LAYER_PERMISSION_REQUIRED,
     Capability,
     CapabilitySnapshot,
     Catalogue,
     Colony,
+    CrossingPermission,
+    LayerControl,
     ConstructionProject,
     InfluenceZone,
     Requirement,
@@ -185,21 +187,88 @@ class ColoniesAndZones(unittest.TestCase):
         self.assertEqual(influence.size, 1)
         self.assertEqual(influence.history[-1]["cause"], "lost_control")
 
-    def test_a_cross_layer_colony_stays_an_open_point_and_does_not_stand(self):
+    def test_a_cross_layer_colony_needs_a_recorded_crossing_permission(self):
+        # delegated: a colony across another layer needs a recorded crossing permission
         data = fx("colony_cross_layer.json")
         influence = zone()
         colony = Colony(id=data["id"], owner=data["owner"], layer=data["layer"],
                         owner_layer=data["owner_layer"], site=data["site"], zone=influence)
         colony.declare()
-        self.assertEqual(colony.scope(), {"crosses_layer": None, "status": "undecided"})
+        self.assertEqual(colony.scope(), {"crosses_layer": True, "status": "cross_layer"})
         works = project()
         works.start()
         works.complete()
         with self.assertRaises(WorksError) as caught:
             colony.stand(works)
-        self.assertEqual(str(caught.exception), COLONY_CROSS_LAYER)
+        self.assertEqual(str(caught.exception), CROSS_LAYER_PERMISSION_REQUIRED)
         self.assertEqual(colony.state, "declared")
         self.assertEqual(influence.size, 0)
+        colony.stand(works, permission=CrossingPermission(**fx("crossing_permission.json")))
+        self.assertEqual(colony.state, "standing")
+        self.assertEqual(influence.size, 1)
+
+    def test_a_crossing_permission_without_a_source_or_evidence_does_not_count(self):
+        data = fx("colony_cross_layer.json")
+        colony = Colony(id=data["id"], owner=data["owner"], layer=data["layer"],
+                        owner_layer=data["owner_layer"], site=data["site"], zone=zone())
+        colony.declare()
+        works = project()
+        works.start()
+        works.complete()
+        with self.assertRaises(WorksError):
+            colony.stand(works, permission=CrossingPermission(source="", evidence=("سجل",)))
+        with self.assertRaises(WorksError):
+            colony.stand(works, permission=CrossingPermission(source="سجل", evidence=()))
+
+
+class LayerControlTest(unittest.TestCase):
+    def test_one_city_is_not_enough_to_own_a_layer(self):
+        data = fx("layer_control_one_city.json")
+        control = LayerControl(data["layer"])
+        for row in data["cities"]:
+            control.take(row["id"], row["mode"], row["source"])
+        claim = control.claim("creature-01")
+        self.assertEqual(claim["status"], "insufficient")
+        self.assertIsNone(claim["owner"])
+        self.assertEqual(claim["minimum_cities"], 2)
+        self.assertEqual(claim["minimum_source"], "delegated")
+
+    def test_control_by_unification_or_occupation_makes_the_layer_s_owner(self):
+        data = fx("layer_control.json")
+        control = LayerControl(data["layer"])
+        for row in data["cities"]:
+            control.take(row["id"], row["mode"], row["source"])
+        claim = control.claim("creature-01")
+        self.assertEqual(claim["status"], "controlled")
+        self.assertEqual(claim["owner"], "creature-01")
+        self.assertEqual(claim["cities"], 2)
+
+    def test_ownership_falls_with_the_loss_of_control(self):
+        data = fx("layer_control.json")
+        control = LayerControl(data["layer"])
+        for row in data["cities"]:
+            control.take(row["id"], row["mode"], row["source"])
+        control.claim("creature-01")
+        control.lose("city-b", cause="fixture:revolt")
+        self.assertIsNone(control.ownership()["owner"])
+        self.assertEqual(control.ownership()["status"], "lost")
+
+    def test_a_take_without_a_source_or_a_known_mode_is_refused(self):
+        control = LayerControl("layer-1")
+        with self.assertRaises(WorksError):
+            control.take("city-a", "unify", "")
+        with self.assertRaises(WorksError):
+            control.take("city-a", "بالسلام", "fixture:peace")
+
+    def test_the_in_game_owner_is_not_the_inventory_row_owner(self):
+        data = fx("layer_control.json")
+        control = LayerControl(data["layer"])
+        for row in data["cities"]:
+            control.take(row["id"], row["mode"], row["source"])
+        claim = control.claim("creature-01", inventory_owner="UNASSIGNED")
+        self.assertEqual(claim["owner"], "creature-01")
+        self.assertEqual(claim["inventory_row_owner"], "UNASSIGNED")
+        self.assertNotEqual(claim["owner"], claim["inventory_row_owner"])
 
 
 class PowerFromCapabilities(unittest.TestCase):

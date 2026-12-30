@@ -1,27 +1,32 @@
 """A human entering the game, and the AI it displaces.
 
-The rules this module holds are the owner's (task of 30 December 2026):
+The rules this module holds are the owner's. His own words (30 December 2026):
 
 - a human enters by an invitation from the game's owner or by signing in;
 - its automatic place is the third dimension of its real world, and the human chooses the city it is
   born in;
-- when a human enters an AI's place the AI is not deleted and does not leave the game: it takes its
-  whole family with it and joins the hollow as earthlings;
-- the joiners' identity is that they joined because a human took their place, and their hate rises;
-- no numeric amount for the hate is invented, and it is not settled whether the hate is against the
-  human who displaced them in particular or against humans and the surface in general, nor whether
-  the rise is individual, family-wide or for the whole army;
-- adult males join the hollow's army as earthlings, adult females get seduction missions on the
-  surface against any human;
-- no army and no seduction mission is given to a minor; children's state and the exact age are
-  undecided, so no age threshold is invented;
-- the AI was previously named as a possible target of the seduction missions, and that was not
-  confirmed after "any human": it is neither deleted nor fixed, it stays an open point;
-- the mission's own aim is undecided, so no outcome is invented.
+- every human entry is matched by the displacement of an AI and its whole family, dependents
+  included;
+- the AI is not deleted and does not leave the game: it takes its family and joins the hollow;
+- adult males go to the hollow earth's army, and male children when they come of age;
+- adult females go to missions of seducing humans; after the mission they disappear into the earth's
+  layers whether it succeeded or failed, and the disappearance is a recorded place state, not a
+  deletion and not a death;
+- the joiners' identity is that they joined because a human took their place, and their hate rises.
 
-Every count below carries its denominator, and every undecided item is reported as undecided rather
-than as zero. The hollow is a name the owner gave on 30 December 2026; this repo has no model for it,
-so the join is recorded against that name with its status and no hollow model is invented here.
+Delegated decisions the owner activated, and recorded here as delegated, not as his own:
+
+- minors stay with the family in the hollow with no assignment until they come of age, and no numeric
+  age is invented;
+- the seduction aim is to influence the human's decision and biography, the target is humans only and
+  not AI, and success and failure are both recorded before the disappearance;
+- the hate is against humans and the surface in general and rises for the displaced family, with no
+  numeric amount, and each individual's feeling is separate.
+
+Every count below carries its denominator and every undecided item is reported as undecided rather
+than as zero. The hollow is a place under the earth for the joiners, their families and the army, and
+it is not merged with ISR or with engine/underground.py: the join is recorded against that place with
+its status and no hollow model is invented here.
 """
 from __future__ import annotations
 
@@ -30,10 +35,23 @@ from typing import Optional, Sequence
 
 ENTRY_MODES = ("invitation", "login")
 THIRD_DIMENSION = "third"
+
 HOLLOW = "hollow_earth"
-HOLLOW_STATUS = "named_not_modelled"
+HOLLOW_STATUS = "place_under_earth_defined_not_modelled"
+HOLLOW_NOT_MERGED_WITH = ("ISR", "underground")
 
 JOINED_BECAUSE = "human_displacement"
+
+# Delegated decisions, named so the record never presents them as the owner's own words.
+DELEGATED = "delegated"
+
+ARMY = "army"
+SURFACE_MISSIONS = "surface_missions"
+AWAITING = "awaiting_adulthood"
+UNASSIGNED = "unassigned"
+
+MISSION_OUTCOMES = ("success", "failure")
+DISAPPEARANCE_PLACE = "under_earth_layers"
 
 
 class EntryError(ValueError):
@@ -45,11 +63,13 @@ class FamilyMember:
     """One member of the displaced AI's family.
 
     is_minor is True, False, or None when the age is undecided; None is not "not a minor".
+    dependent marks someone the provider supports, and dependents are part of the family.
     """
 
     id: str
     sex: str
     is_minor: Optional[bool] = None
+    dependent: bool = False
 
 
 @dataclass(frozen=True)
@@ -58,30 +78,53 @@ class AiSlot:
     family: tuple[FamilyMember, ...]
 
 
-def _assignment(member: FamilyMember) -> tuple[str, Optional[str], Optional[dict]]:
-    """One bucket per member, and the reason when the bucket is unassigned."""
+def _mission() -> dict:
+    """The seduction mission as the decisions define it, before any outcome is recorded."""
+    return {
+        "target_scope": "humans_only",
+        "ai_target": "excluded",
+        "aim": "human_decision_and_biography",
+        "recorded_outcomes": MISSION_OUTCOMES,
+        "outcome": None,
+        "outcome_status": "not_run",
+        "after_mission": {
+            "place": DISAPPEARANCE_PLACE,
+            "state": "disappeared",
+            "deleted": False,
+            "dead": False,
+        },
+    }
+
+
+def _assignment(member: FamilyMember) -> tuple[str, Optional[str], Optional[str], Optional[dict]]:
+    """One bucket per member, the reason when there is none, and what it waits for."""
     if member.is_minor is True:
-        return "unassigned", "minor", None
+        pending = None
+        if member.sex == "male":
+            pending = ARMY
+        elif member.sex == "female":
+            pending = SURFACE_MISSIONS
+        return AWAITING, None, pending, None
     if member.is_minor is None:
-        return "unassigned", "age_undecided", None
+        return UNASSIGNED, "age_undecided", None, None
     if member.sex == "male":
-        return "army", None, None
+        return ARMY, None, None, None
     if member.sex == "female":
-        mission = {"target_scope": "any_human", "ai_target": "open",
-                   "outcome": None, "outcome_status": "undecided"}
-        return "surface_missions", None, mission
-    return "unassigned", "sex_undecided", None
+        return SURFACE_MISSIONS, None, None, _mission()
+    return UNASSIGNED, "sex_undecided", None, None
 
 
-def _hate() -> dict:
+def _hate(member: FamilyMember) -> dict:
     return {
         "cause": JOINED_BECAUSE,
+        "target_scope": "humans_and_surface",
+        "target_scope_source": DELEGATED,
+        "spread": "displaced_family",
+        "spread_source": DELEGATED,
         "amount": None,
         "amount_status": "undecided",
-        "target_scope": None,
-        "target_scope_status": "undecided",
-        "spread": None,
-        "spread_status": "undecided",
+        "feeling": None,
+        "feeling_status": "per_member",
     }
 
 
@@ -105,13 +148,11 @@ class HumanEntry:
             raise EntryError("دخول بلا عالم حقيقي مرفوض")
         if not str(self.city).strip():
             raise EntryError("البشري بيختار مدينته: دخول بلا مدينة مرفوض")
-        # Displacement is conditional: it is the case of a human entering an AI's place, not the
-        # only way in. displace() is the method that requires a displaced AI.
+        if not str(self.displaced_ai).strip():
+            raise EntryError("كل دخول بشري قصاده إزاحة AI وأسرته: دخول بلا AI مزاح مرفوض")
 
     def displace(self, slot: AiSlot, positions: Sequence[dict]) -> dict:
-        """Take the AI's place: the AI stays in the game with its whole family in the hollow."""
-        if not str(self.displaced_ai).strip():
-            raise EntryError("إزاحة بلا AI مزاح مرفوضة: الإزاحة بتتطلب AI في الموضع")
+        """Take the AI's place: the AI stays in the game with its family in the hollow."""
         if slot.id != self.displaced_ai:
             raise EntryError("الـAI المزاح مش هو الـAI اللي في الموضع")
         before_rows = [dict(row) for row in positions]
@@ -135,30 +176,42 @@ class HumanEntry:
 
         members = []
         reasons: dict[str, int] = {}
-        counts = {"army": 0, "surface_missions": 0, "unassigned": 0}
+        counts = {ARMY: 0, SURFACE_MISSIONS: 0, AWAITING: 0, UNASSIGNED: 0}
+        minors_without_assignment = 0
+        males_awaiting = 0
+        dependents = 0
         for member in slot.family:
-            bucket, reason, mission = _assignment(member)
+            bucket, reason, pending, mission = _assignment(member)
             counts[bucket] += 1
+            if member.dependent:
+                dependents += 1
+            if bucket == AWAITING:
+                minors_without_assignment += 1
+                if member.sex == "male":
+                    males_awaiting += 1
             if reason:
                 reasons[reason] = reasons.get(reason, 0) + 1
             row = {
                 "id": member.id,
                 "sex": member.sex,
                 "is_minor": member.is_minor,
+                "dependent": member.dependent,
                 "assignment": bucket,
                 "reason": reason,
+                "pending_assignment": pending,
                 "joined_because": JOINED_BECAUSE,
-                "joined_with": "family",
+                "joined_with": "family_and_dependents",
                 "joined_place": HOLLOW,
                 "joined_place_status": HOLLOW_STATUS,
-                "hate": _hate(),
+                "hate": _hate(member),
             }
             if mission is not None:
                 row["mission"] = mission
             members.append(row)
 
         size = len(slot.family)
-        if counts["army"] + counts["surface_missions"] + counts["unassigned"] != size:
+        if (counts[ARMY] + counts[SURFACE_MISSIONS] + counts[AWAITING]
+                + counts[UNASSIGNED] != size):
             raise EntryError("عدّ الإسناد مش مطابق لعدد الأسرة")
 
         return {
@@ -183,24 +236,41 @@ class HumanEntry:
                 "slot": "taken_by_human",
                 "joined": HOLLOW,
                 "joined_status": HOLLOW_STATUS,
-                "joined_with": "family",
+                "joined_with": "family_and_dependents",
             },
             "family": {
                 "size": size,
+                "dependents": dependents,
                 "joined_hollow": size,
-                "assigned_army": counts["army"],
-                "assigned_surface_missions": counts["surface_missions"],
-                "unassigned": counts["unassigned"],
+                "assigned_army": counts[ARMY],
+                "assigned_surface_missions": counts[SURFACE_MISSIONS],
+                "males_awaiting_adulthood": males_awaiting,
+                "minors_without_assignment": minors_without_assignment,
+                "disappeared_after_mission": 0,
+                "unassigned": counts[UNASSIGNED],
+                "expelled": 0,
                 "reasons": reasons,
             },
             "members": members,
             "open_points": {
-                "hate_target_scope": "undecided",
-                "hate_spread": "undecided",
+                "hate_amount": "undecided",
                 "children_age_threshold": None,
                 "children_age_threshold_status": "undecided",
-                "seduction_ai_target": "open",
-                "seduction_outcome": "undecided",
-                "hollow_definition": HOLLOW_STATUS,
+                "hollow": {"status": HOLLOW_STATUS,
+                           "not_merged_with": HOLLOW_NOT_MERGED_WITH},
             },
         }
+
+
+def run_seduction_mission(member: dict, outcome: str) -> dict:
+    """Record a mission's outcome, then the disappearance. Neither deletes and neither kills."""
+    if member.get("assignment") != SURFACE_MISSIONS:
+        raise EntryError("المهمة دي للإناث البالغات المسند لهن مهمات إغواء بس")
+    if outcome not in MISSION_OUTCOMES:
+        raise EntryError(f"نتيجة «{outcome}» مش من النتيجتين المسجلتين قبل الاختفاء")
+    return {
+        "member": member["id"],
+        "outcome": outcome,
+        "recorded_before_disappearance": True,
+        "after_mission": dict(member["mission"]["after_mission"]),
+    }

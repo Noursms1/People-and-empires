@@ -1,22 +1,26 @@
-"""The household's shared level, and a member's accountability for its own decision.
+"""The household's shared level, the provider's control, and the member's accountability.
 
-The rules this module holds are the owner's (task of 30 December 2026):
+The rules this module holds are the owner's (ruled 30 December 2026):
 
 - when a creature owns capabilities, its whole household lives at the same level, like humans;
 - what is shared is the living level and the influence, not the biography, the power or the path;
-- every member of the household has its own life, decisions, experiences and feeling, and its power
-  and path follow its own life;
+- every member has its own life, decisions, experiences and feeling, and its power and path follow
+  its own life;
 - if a member owns more capabilities than the household's original owner, the matter is its decision:
   it either raises the household with it or runs an independent level and branch;
 - its decision enters its biography in order and with its feeling, and it is held accountable for the
   decision and its consequences;
-- it is not settled whether the household's members accept the elevation or the separation by their
-  own decision or are bound by its decision and held accountable for their reaction, so that stays
-  an open point and is not decided here.
+- the family's consent follows the decision and personality of their provider: if he imposes control
+  he binds them or expels them;
+- every creature is held accountable for its decision, just or unjust, and the decision, the
+  reaction, the feeling and the order are recorded in the biography.
 
-So the level is derived from the owner's capability snapshot and never written onto a member: the
-member's own biography, power and path are read from the member. The accountability event records the
-decision and its consequence, and a decision that was not recorded applies nothing.
+Delegated decision the owner activated, recorded here as delegated and not as his own: the expelled
+one becomes independent of the provider's level and influence and keeps only its biography.
+
+So the level is derived from the provider's capability snapshot and never written onto a member: the
+member's own biography, power and path are read from the member. A decision that was not recorded
+applies nothing, and consent is the provider's, not a member vote.
 """
 from __future__ import annotations
 
@@ -28,7 +32,13 @@ from engine.works import CapabilitySnapshot
 
 DECISIONS = ("raise_family", "separate")
 EFFECTS = {"raise_family": "family_raised", "separate": "independent_branch"}
-CONSENT = "undecided"
+
+CONTROL_CHOICES = ("bind", "expel")
+CONTROL_EFFECTS = {"bind": "family_bound", "expel": "member_expelled"}
+
+CONSENT = "provider_decision"
+CONSENT_SOURCE = "owner"
+DELEGATED = "delegated"
 
 
 class HouseholdError(ValueError):
@@ -48,11 +58,29 @@ class Household:
             raise HouseholdError("صاحب الإمكانيات لازم يكون فرد في أسرته")
 
 
-def shared_level(household: Household, owner_snapshot: CapabilitySnapshot) -> dict:
-    """The level the whole household lives at, derived from the owner's capabilities."""
-    if owner_snapshot.creature_id != household.owner:
+@dataclass(frozen=True)
+class Provider:
+    """The one who provides for the family: his decision and his personality carry the consent."""
+
+    id: str
+    personality: Optional[str] = None
+
+
+def family_consent(provider: Provider) -> dict:
+    return {
+        "consent": CONSENT,
+        "source": CONSENT_SOURCE,
+        "provider": provider.id,
+        "personality": provider.personality,
+        "personality_status": "recorded" if provider.personality else "undecided",
+    }
+
+
+def shared_level(household: Household, provider_snapshot: CapabilitySnapshot) -> dict:
+    """The level the whole household lives at, derived from the provider's capabilities."""
+    if provider_snapshot.creature_id != household.owner:
         raise HouseholdError("اللقطة مش لصاحب الإمكانيات في الأسرة دي")
-    reading = owner_snapshot.power()
+    reading = provider_snapshot.power()
     return {
         "household": household.id,
         "level_owner": reading.creature_id,
@@ -62,9 +90,67 @@ def shared_level(household: Household, owner_snapshot: CapabilitySnapshot) -> di
     }
 
 
-def exceeds(owner_snapshot: CapabilitySnapshot, member_snapshot: CapabilitySnapshot) -> bool:
-    """True when the member holds capabilities the owner does not: the member exceeds the owner."""
-    return member_snapshot.power().dominates(owner_snapshot.power())
+def member_level(member_snapshot: CapabilitySnapshot, provider_snapshot: CapabilitySnapshot,
+                 expelled: bool = False) -> dict:
+    """A member's level: the provider's, or its own once expelled, with its biography kept."""
+    if expelled:
+        reading = member_snapshot.power()
+        return {
+            "level_source": reading.creature_id,
+            "capabilities": reading.capabilities,
+            "scalar": reading.scalar,
+            "scalar_status": reading.scalar_status,
+            "independent": True,
+            "biography_kept": True,
+        }
+    reading = provider_snapshot.power()
+    return {
+        "level_source": reading.creature_id,
+        "capabilities": reading.capabilities,
+        "scalar": reading.scalar,
+        "scalar_status": reading.scalar_status,
+        "independent": False,
+        "biography_kept": True,
+    }
+
+
+def exceeds(provider_snapshot: CapabilitySnapshot, member_snapshot: CapabilitySnapshot) -> bool:
+    """True when the member holds capabilities the provider does not."""
+    return member_snapshot.power().dominates(provider_snapshot.power())
+
+
+@dataclass
+class ControlDecision:
+    """The provider's control decision: bind the family or expel them."""
+
+    provider: str
+    household: str
+    choice: str
+    state: str = "recorded"
+    part: Optional[int] = None
+    reaction: Optional[str] = None
+
+
+def record_control(decision: ControlDecision, provider_biography: Biography,
+                   layer_definition: LayerDefinition, feeling: str, reaction: str,
+                   layer: Optional[str] = None) -> ControlDecision:
+    """Record the provider's decision in his own biography: he is accountable for it too."""
+    if decision.choice not in CONTROL_CHOICES:
+        raise HouseholdError(f"القرار «{decision.choice}» مش من الإلزام ولا الطرد")
+    if not str(reaction).strip():
+        raise HouseholdError("قرار سيطرة بلا رد فعل مسجل مرفوض")
+    entry = provider_biography.add(layer_definition, feeling=feeling, deed="قرار سيطرة",
+                                  decision=decision.choice, reaction=reaction, layer=layer)
+    decision.part = entry.part
+    decision.reaction = reaction
+    decision.state = "recorded"
+    return decision
+
+
+def control_outcome(decision: ControlDecision) -> dict:
+    return {"applied": decision.state == "recorded",
+            "effect": CONTROL_EFFECTS.get(decision.choice),
+            "consent": CONSENT}
 
 
 @dataclass
@@ -76,13 +162,15 @@ class AccountabilityEvent:
     decision: Optional[str] = None
     part: Optional[int] = None
     feeling: Optional[str] = None
+    reaction: Optional[str] = None
 
 
 def record_decision(event: AccountabilityEvent, member_snapshot: CapabilitySnapshot,
                     owner_snapshot: CapabilitySnapshot, biography: Biography,
                     layer_definition: LayerDefinition, decision: Optional[str],
-                    feeling: str, layer: Optional[str] = None) -> AccountabilityEvent:
-    """Record the member's decision in its own biography, with its feeling and its order."""
+                    feeling: str, reaction: Optional[str] = None,
+                    layer: Optional[str] = None) -> AccountabilityEvent:
+    """Record the member's decision in its own biography, with its feeling, reaction and order."""
     if member_snapshot.creature_id != event.member:
         raise HouseholdError("اللقطة مش للفرد صاحب القرار")
     if owner_snapshot.creature_id != event.owner:
@@ -92,9 +180,10 @@ def record_decision(event: AccountabilityEvent, member_snapshot: CapabilitySnaps
     if decision is not None and not exceeds(owner_snapshot, member_snapshot):
         raise HouseholdError("مفيش تجاوز للإمكانيات، فمفيش حدث محاسبة")
     entry = biography.add(layer_definition, feeling=feeling, deed="قرار محاسبة",
-                          decision=decision, layer=layer)
+                          decision=decision, reaction=reaction, layer=layer)
     event.decision = decision
     event.feeling = feeling
+    event.reaction = reaction
     event.part = entry.part
     event.state = "recorded" if decision is not None else "open"
     return event

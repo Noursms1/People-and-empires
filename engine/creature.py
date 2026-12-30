@@ -74,6 +74,7 @@ class BiographyEntry:
     feeling: str
     deed: str
     decision: Optional[str]
+    reaction: Optional[str]
     layer: Optional[str]
     layer_status: str
     layer_reason: Optional[str]
@@ -103,7 +104,8 @@ class Biography:
         return self._life
 
     def add(self, layer_definition: LayerDefinition, feeling: str, deed: str,
-            decision: Optional[str] = None, layer: Optional[str] = None) -> BiographyEntry:
+            decision: Optional[str] = None, reaction: Optional[str] = None,
+            layer: Optional[str] = None) -> BiographyEntry:
         if not str(feeling).strip():
             raise CreatureError("الجزء من غير شعور مالوش مكان في السيرة")
         if not str(deed).strip():
@@ -116,7 +118,7 @@ class Biography:
         else:
             recorded, status, reason = None, "unknown", LAYER_ROW_REASON
         entry = BiographyEntry(part=len(self._entries) + 1, life=self._life, feeling=feeling,
-                               deed=deed, decision=decision, layer=recorded,
+                               deed=deed, decision=decision, reaction=reaction, layer=recorded,
                                layer_status=status, layer_reason=reason)
         self._entries.append(entry)
         return entry
@@ -204,5 +206,39 @@ class SeventhLayerPaths:
         self.paths[path] = {"outcome": outcome, "criteria": criteria_source}
         return self.paths[path]
 
-    def judge(self, biography: Biography) -> str:
-        raise CreatureError(JUDGMENT_REFUSAL)
+    def judge(self, biography: Biography) -> dict:
+        """The judgment's basis: the whole biography, with reasons and evidence, and no scalar.
+
+        Delegated decision: the seventh-layer judgment comes from the full biography with reasons and
+        evidence, with no scalar and no thresholds. So this returns the basis and leaves the path
+        undecided, because the criteria themselves are the owner's and are still undecided.
+        """
+        if not biography.entries:
+            raise CreatureError("سيرة فاضية مش أساس حكم")
+        return {
+            "creature": biography.creature_id,
+            "parts": len(biography.entries),
+            "lives": biography.entries[-1].life,
+            "reasons": (),
+            "evidence": (),
+            "path": None,
+            "criteria": "undecided",
+            "scalar": None,
+            "scalar_status": "no_scalar_by_decision",
+        }
+
+    def decide(self, path: str, reasons: Sequence[str], evidence: Sequence[str],
+               criteria_source: str) -> dict:
+        """Apply a path. Without a criteria source, or without reasons and evidence, it refuses."""
+        if path not in PATHS:
+            raise CreatureError(f"المسار «{path}» مش من التلاتة المعلنة")
+        if not str(criteria_source).strip():
+            raise CreatureError(JUDGMENT_REFUSAL)
+        if not tuple(reasons):
+            raise CreatureError("حكم بلا أسباب مرفوض")
+        if not tuple(evidence):
+            raise CreatureError("حكم بلا دليل مرفوض")
+        self.paths[path] = {"outcome": path, "criteria": criteria_source}
+        return {"path": path, "reasons": tuple(reasons), "evidence": tuple(evidence),
+                "criteria": criteria_source, "scalar": None,
+                "scalar_status": "no_scalar_by_decision"}
