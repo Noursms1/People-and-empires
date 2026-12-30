@@ -175,6 +175,19 @@ scene and its movement. That layer is a separate change, cited here and not rest
 reader reads from, and the moment of the read. The earlier count was six, and the two that moved are
 named in the model rather than silently recounted.
 
+**The two movers, and the four bindings.** The two fields that moved are **event** and
+**position_current**, and no other row moved, so the net increase is two. Rule A2 is cited four times
+and each citation is bound by name to what it covers: the pair holding the creature's scene and
+movement binds to `position_current`; the pair fixing its actions, decisions and choices binds to
+`event` (the action) and `decisions` (the decision and the choice list); the speaker's pair reading the
+speech event whole binds to `event` and specifically to its speech fields, of which the addressee, the
+word as issued and its language do not exist yet and are new fields being added on the records branch;
+and the hearer's pair recording its own creature's hearing and the word's effect binds to the event's
+effect on the hearer, not to the hearer's own record, which is why it does not settle the creature row.
+The limit sits beside them as a **condition rather than a grant**: an event that does not concern the
+creature does not enter merely because it happened in the world, and the pair sees its assigned
+creature and not the world.
+
 **Thirteen stay undecided, with no value.** Four are units of the record he names no reader for (the
 world, a state, a city, a building). Five are fields that hang on an event or on the file (who the
 parties are, who acted, the time, the reason, what changed afterwards) and one is the evidence, which

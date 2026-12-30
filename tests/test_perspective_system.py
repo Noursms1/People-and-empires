@@ -371,5 +371,67 @@ class TheCreatureWithinItsLimits(unittest.TestCase):
         self.assertEqual(cancel, ["the perspective", "the visibility", "the differing choice lists"])
 
 
+class TheFourBindingsOfRuleA2(unittest.TestCase):
+    """Rule A2 is cited four times, and each citation is bound by name to the field it covers."""
+
+    def bindings(self):
+        return model()["field_visibility"]["a2_bindings"]
+
+    def test_all_four_bindings_are_in_the_file(self):
+        bindings = self.bindings()["bindings"]
+        self.assertEqual(len(bindings), 4)
+        self.assertEqual([b["id"] for b in bindings],
+                         ["binding_1", "binding_2", "binding_3", "binding_4"])
+        for binding in bindings:
+            self.assertEqual(binding["rule"], "A2")
+            self.assertEqual(binding["rule_doc"], "docs/access-layer.md")
+            self.assertTrue(binding["binds_to"].strip(), binding["id"])
+            self.assertTrue(binding["covers"], binding["id"])
+
+    def test_every_binding_names_a_row_that_exists(self):
+        rows = {row["id"] for row in model()["field_visibility"]["rows"]}
+        for binding in self.bindings()["bindings"]:
+            for field in binding["covers"]:
+                self.assertIn(field, rows, binding["id"])
+
+    def test_the_two_movers_are_event_and_position_current(self):
+        self.assertEqual(self.bindings()["movers"], ["event", "position_current"])
+        self.assertEqual(self.bindings()["net_increase"], 2)
+        settled = [row["id"] for row in model()["field_visibility"]["rows"] if row["status"] == "settled"]
+        self.assertEqual(len(settled), 8)
+        self.assertEqual(len(settled) - 6, self.bindings()["net_increase"])
+
+    def test_the_speaker_s_pair_reads_the_speech_event_whole(self):
+        speech = [b for b in self.bindings()["bindings"] if b["id"] == "binding_3"][0]
+        self.assertEqual(speech["covers"], ["event"])
+        for field in ("speaker", "parties", "addressee", "tick", "the word as issued",
+                      "its language", "the recorded reason", "what changed"):
+            self.assertIn(field, speech["speech_fields"])
+        self.assertEqual(speech["fields_that_do_not_exist_yet"],
+                         ["addressee", "the word as issued", "its language"])
+
+    def test_the_hearer_s_pair_does_not_settle_the_creature_row(self):
+        hearing = [b for b in self.bindings()["bindings"] if b["id"] == "binding_4"][0]
+        self.assertEqual(hearing["covers"], ["event"])
+        self.assertIn("creature", hearing["does_not_cover"])
+        self.assertIn("not a grant over the hearer's own record", hearing["why_it_does_not_settle_creature"])
+
+    def test_the_limit_is_a_condition_and_not_a_grant(self):
+        condition = model()["field_visibility"]["a2_condition"]
+        self.assertEqual(condition["is"], "a condition, not a grant")
+        self.assertIn("does not concern the creature", condition["text"])
+        self.assertIn("not the world", condition["text"])
+        self.assertEqual(condition["applies_to"], ["event", "decisions", "position_current"])
+        for row in model()["field_visibility"]["rows"]:
+            if row["id"] in condition["applies_to"]:
+                self.assertEqual(row["condition"], "a2_condition", row["id"])
+                self.assertTrue(row["bound_by"], row["id"])
+
+    def test_the_binding_is_named_in_the_document(self):
+        text = " ".join(doc().split())
+        self.assertIn("A2", text)
+        self.assertIn("docs/access-layer.md", text)
+
+
 if __name__ == "__main__":
     unittest.main()

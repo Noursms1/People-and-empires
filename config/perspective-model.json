@@ -667,7 +667,13 @@
           }
         ],
         "undecided": [],
-        "note": "the pair fixes the creature's actions in the record, and an event is that record"
+        "note": "the pair fixes the creature's actions in the record, and an event is that record",
+        "bound_by": [
+          "binding_2",
+          "binding_3",
+          "binding_4"
+        ],
+        "condition": "a2_condition"
       },
       {
         "id": "household",
@@ -760,7 +766,11 @@
             "rule_doc": "docs/access-layer.md"
           }
         ],
-        "undecided": []
+        "undecided": [],
+        "bound_by": [
+          "binding_2"
+        ],
+        "condition": "a2_condition"
       },
       {
         "id": "current_state",
@@ -987,9 +997,102 @@
           }
         ],
         "undecided": [],
-        "note": "the pair holds the creature's scene and its movement, which is what a position records"
+        "note": "the pair holds the creature's scene and its movement, which is what a position records",
+        "bound_by": [
+          "binding_1"
+        ],
+        "condition": "a2_condition"
       }
-    ]
+    ],
+    "a2_bindings": {
+      "note": "each grant of rule A2 is bound by name to the field it covers, and the number of settled fields is not read as accepted until all four bindings are here",
+      "bindings": [
+        {
+          "id": "binding_1",
+          "rule": "A2",
+          "rule_doc": "docs/access-layer.md",
+          "pair_holds": "the creature's scene and its movement",
+          "binds_to": "position_current",
+          "covers": [
+            "position_current"
+          ],
+          "does_not_cover": []
+        },
+        {
+          "id": "binding_2",
+          "rule": "A2",
+          "rule_doc": "docs/access-layer.md",
+          "pair_holds": "the creature's actions, decisions and choices in the record",
+          "binds_to": "event and decisions",
+          "covers": [
+            "event",
+            "decisions"
+          ],
+          "detail": "the action is the event; the decision and the choice list are the decision record",
+          "does_not_cover": []
+        },
+        {
+          "id": "binding_3",
+          "rule": "A2",
+          "rule_doc": "docs/access-layer.md",
+          "pair_holds": "the speaker's pair reads the speech event whole",
+          "binds_to": "event, and specifically its speech fields",
+          "covers": [
+            "event"
+          ],
+          "speech_fields": [
+            "speaker",
+            "parties",
+            "addressee",
+            "tick",
+            "the word as issued",
+            "its language",
+            "the recorded reason",
+            "what changed"
+          ],
+          "fields_that_do_not_exist_yet": [
+            "addressee",
+            "the word as issued",
+            "its language"
+          ],
+          "note": "the three missing speech fields are new fields being added on the records branch, and they enter that branch's own denominator there; nothing here invents them",
+          "does_not_cover": []
+        },
+        {
+          "id": "binding_4",
+          "rule": "A2",
+          "rule_doc": "docs/access-layer.md",
+          "pair_holds": "the hearer's pair records its own creature's hearing and the word's effect on it",
+          "binds_to": "the event's effect on the hearer",
+          "covers": [
+            "event"
+          ],
+          "does_not_cover": [
+            "creature"
+          ],
+          "why_it_does_not_settle_creature": "it is a grant over the event's effect on the hearer, not a grant over the hearer's own record, so the creature row stays where it is"
+        }
+      ],
+      "movers": [
+        "event",
+        "position_current"
+      ],
+      "net_increase": 2,
+      "movers_note": "the two fields that moved from 6 settled to 8 are event and position_current, and no other row moved"
+    },
+    "a2_condition": {
+      "id": "a2_condition",
+      "is": "a condition, not a grant",
+      "text": "an event that does not concern the creature does not enter merely because it happened in the world, and the pair sees its assigned creature and not the world",
+      "applies_to": [
+        "event",
+        "decisions",
+        "position_current"
+      ],
+      "rule": "A2",
+      "rule_doc": "docs/access-layer.md",
+      "why_a_condition": "a grant says what a reader may see; this says what is outside the reader's sight even where the rule applies, so it narrows the three rows rather than settling any other row"
+    }
   },
   "creature_within_limits": {
     "is_not": "a capability",
