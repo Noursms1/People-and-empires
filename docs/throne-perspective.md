@@ -4,7 +4,7 @@ type: spec
 status: spec only, not code and not an implemented interface
 measured_against: the engine tree at 520475bbe3087e346c00fb638efef249b0f0d143
 coverage: config/throne-coverage.json
-visibility_table: config/throne-visibility.json (measured at d64a03eaf0a72364600f7da6a544811f079ec493)
+visibility_table: config/throne-visibility.json (measured at 9dbc37057599b1c31235da1f20376da0ce766662)
 decision_record: engine/decisions.py
 checks: tests/test_throne_coverage.py, tests/test_visibility.py, tests/test_visibility_table.py
 visibility: undecided

@@ -5,9 +5,9 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "d64a03eaf0a72364600f7da6a544811f079ec493",
+    "head": "9dbc37057599b1c31235da1f20376da0ce766662",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "the commit after it carries the speech fields and the states this table lists, and re-points this head"
+    "note": "the commit after it adds this table, the document and the checks only"
   },
   "what_it_measures": "who may see each field of the seven record types, from which layer and when: one cell is one dimension of one field",
   "not_its_comparator": "config/throne-coverage.json is NOT this table's comparator and this table is not its comparator: that table's 21 rows are the spec's units and fields, while this denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
