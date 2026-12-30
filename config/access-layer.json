@@ -59,6 +59,12 @@
       "id_name": "the_unnamed_do_not_enter",
       "text": "an unnamed human has a computational existence inside its generation with no individual identifier and no individual word or decision, and does not enter this denominator",
       "source": "section 12"
+    },
+    {
+      "id": "A10",
+      "id_name": "coverage_is_measured_in_one_tree",
+      "text": "this layer's coverage is measured on this branch's own tree; a number from the records branch is never adopted here, and a number spanning two branches is never stated as if it were measured in one tree",
+      "source": "section 13"
     }
   ],
   "layer": {
@@ -316,7 +322,18 @@
       "population figures",
       "the weighted generations"
     ],
-    "why_never": "the creature record exists for the named layer only, and the rest of humanity exists inside weighted generations with no individual records"
+    "why_never": "the creature record exists for the named layer only, and the rest of humanity exists inside weighted generations with no individual records",
+    "measurement_boundary": {
+      "measured_on": "this branch's own tree only",
+      "never_adopted_from": [
+        "the records branch",
+        "any other branch"
+      ],
+      "a_number_that_spans_branches": "is never stated as measured in one tree, because it is not",
+      "while_no_named_creature_exists_in_this_tree": "undefined, and it stays undefined here even when the records branch reports a non-zero denominator",
+      "why": "the two branches are two trees until they meet, and a fraction assembled from one tree's numerator and another's denominator is a claim nobody measured",
+      "rule": "A10"
+    }
   },
   "directions": {
     "note": "two directions, named separately and never merged into one: the chain says where access runs, the escalation says where a grievance goes when the recorder is a party",

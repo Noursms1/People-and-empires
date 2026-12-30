@@ -326,5 +326,29 @@ class TheUnnamedDoNotEnter(unittest.TestCase):
         self.assertIn("never cover", model()["unnamed"]["why_not"])
 
 
+class CoverageIsMeasuredInOneTree(unittest.TestCase):
+    def boundary(self):
+        return model()["coverage"]["measurement_boundary"]
+
+    def test_the_measurement_is_this_branch_s_own_tree(self):
+        self.assertEqual(self.boundary()["measured_on"], "this branch's own tree only")
+
+    def test_a_number_from_the_records_branch_is_never_adopted(self):
+        self.assertIn("the records branch", self.boundary()["never_adopted_from"])
+
+    def test_a_spanning_number_is_not_stated_as_one_tree(self):
+        self.assertIn("never stated as measured in one tree", self.boundary()["a_number_that_spans_branches"])
+        text = " ".join(doc().split())
+        self.assertIn("never stated as if it were measured in one tree", text)
+
+    def test_the_fraction_stays_undefined_here(self):
+        self.assertIn("stays undefined here", self.boundary()["while_no_named_creature_exists_in_this_tree"])
+        self.assertIsNone(model()["coverage"]["measured"]["fraction"])
+
+    def test_the_rule_is_named(self):
+        self.assertEqual(self.boundary()["rule"], "A10")
+        self.assertIn("A10", rules())
+
+
 if __name__ == "__main__":
     unittest.main()

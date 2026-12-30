@@ -141,3 +141,13 @@ An unnamed human does not enter this denominator at all. It has a computational 
 generation, with no individual identifier and no individual word or decision attributed to it. Counting
 the generations here would report a denominator this layer can never cover, and pairing them would
 assign witnesses to creatures that have no record.
+
+## ١٣. Coverage is measured in one tree (A10)
+
+This layer's coverage is measured on this branch's own tree, and nowhere else. When the records branch
+lands its first real entry, the named-creature denominator there becomes non-zero; **that number is not
+adopted here**, and this layer's fraction stays undefined until named creatures exist in the tree this
+branch measures. A coverage number that spans two branches is never stated as if it were measured in one
+tree, because it was not: a fraction assembled from one tree's numerator and another's denominator is a
+claim nobody measured. When the two branches meet in one tree, the fraction is measured again there, at
+that head, and reported as a new measurement rather than as a correction of this one.
