@@ -28,7 +28,8 @@ from engine.places import Building, City, Places, Position, Positions  # noqa: E
 from engine.events import Speech  # noqa: E402
 from engine.resources import Holding, Holdings, ResourceKind  # noqa: E402
 from engine.named_layer import (Creature, HouseholdRef, IdentityField, NamedCreatures,  # noqa: E402
-                                NamedLayer, RoleAssignment, Support, declare_role_criteria)
+                                NamedLayer, ROLE_CRITERIA, RoleAssignment, Support,
+                                declare_role_criteria)
 from engine.speech import PAIR, SpeechState, SpeechStates  # noqa: E402
 
 TABLE = os.path.join(ROOT, "config", "throne-visibility.json")
@@ -91,7 +92,8 @@ def built_records():
                   IdentityField("birth_tick", status="unknown", reason="undecided"),
                   IdentityField("world_of_birth", status="unknown", reason="undecided"),
                   IdentityField("layer_of_birth", status="unknown", reason="undecided")))
-    declare_role_criteria("council", "the council selection rule")
+    if "council" not in ROLE_CRITERIA:
+        declare_role_criteria("council", "the council selection rule")
     assignment = named.assign_role("named-1:1", "council", "the throne's letter", 5)
     support = named.support("named-1:1", "named-1:2", "the household record", 5,
                             HouseholdRef("household-1", "recorded"),
