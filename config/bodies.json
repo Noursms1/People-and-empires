@@ -1,0 +1,130 @@
+{
+  "id": "bodies",
+  "kind": "state register, not a payload",
+  "source": "the owner's ruling of 30 December 2026 in the app chat, on who holds a seat in each of the two councils",
+  "doc": "docs/governance-bodies.md",
+  "rule": "The engine reads nothing from this file; config/values/<version>.json stays the only read source. This file states the decided structure of the two bodies and names the owner of every number. An undecided item carries no value here, so a question still with the owner cannot read as a forgotten field. A decided number with no signed version says so, and enters a new complete values version before any code reads it.",
+  "separateness": {
+    "distinct_in": ["standing", "seat_holder", "selection_rule"],
+    "merged_into_one_body": false,
+    "note": "each council keeps its own seat holder and its own selection rule, and neither is the other bent to fit"
+  },
+  "bodies": [
+    {
+      "id": "influence_council",
+      "name_ar": "مجلس النفوذ",
+      "also_called": {
+        "مجلس الأمن": "the tree's existing name for the same body: docs/life-and-politics-brief.md line 51, docs/life-plan-design.md section 8, page/src/data.ts"
+      },
+      "seat_holder": "entity",
+      "seat_holder_note": "a state or an empire; influence is a state measure, so an entity is what gets ranked, not a person",
+      "seats": {
+        "owner": "config/values/v0.4.1.json#bodies.council_seats",
+        "note": "the number is not repeated here; the signed payload owns it"
+      },
+      "ranking": {
+        "basis": "influence",
+        "owner": "config/values/v0.4.1.json#influence and #terms.evaluation",
+        "note": "average influence across the term, over the components the payload carries"
+      },
+      "gate": "none beyond holding a rankable entity",
+      "standing": "from the first tick of the game",
+      "does_not_wait_for": ["the sixth world", "any eligibility gate"],
+      "founding_stall": false,
+      "runs_from_the_first_tick": ["the assembly", "the war gate", "sanctions"],
+      "seat_tie_rule": {
+        "state": "undecided",
+        "ref": "influence_council_seat_tie"
+      },
+      "vote_tie": {
+        "value": "motion fails",
+        "owner": "config/values/v0.4.1.json#bodies.council_tie",
+        "note": "a tie in a vote, not a tie for a seat; the ruling does not touch it"
+      },
+      "throne_entry": {
+        "is_tie_break": false,
+        "is": ["throne imposition", "declared and recorded administrative act"],
+        "reason": "the influence council is not the throne's own council"
+      }
+    },
+    {
+      "id": "council_of_the_sixth",
+      "name_ar": "مجلس السادس",
+      "seat_holder": "player",
+      "seat_holder_note": "a player, human or AI; the seat is the player's own, not their state's",
+      "seats": {
+        "value": 12,
+        "owner": "the owner's ruling of 30 December 2026",
+        "in_a_signed_version": false,
+        "before_code_reads_it": "enters a new complete values version that inherits and adds, signed before any code reads it"
+      },
+      "ranking": {
+        "state": "undefined",
+        "ref": "player_strength"
+      },
+      "gate": "reaching the sixth world",
+      "standing": "from the first tick, with the gate holding every seat until a player reaches the sixth world",
+      "empty_seats": "stay empty",
+      "seat_tie_rule": {
+        "value": "the throne above the council, on the tie-and-deadlock trigger",
+        "owner": "the owner's ruling of 30 December 2026"
+      },
+      "quorum": {
+        "state": "undecided",
+        "ref": "throne_quorum"
+      }
+    }
+  ],
+  "throne": {
+    "id": "throne",
+    "name_ar": "العرش",
+    "sits_above": "council_of_the_sixth",
+    "trigger": "tie and deadlock",
+    "fills_empty_seats": false,
+    "empty_seat_rule": "an empty seat stays empty and the throne does not fill it",
+    "entry_into_influence_council": {
+      "is_tie_break": false,
+      "is": ["throne imposition", "declared and recorded administrative act"],
+      "reason": "the influence council is not its own council, so entering it is not an ordinary tie-break"
+    },
+    "quorum": {
+      "state": "undecided",
+      "ref": "throne_quorum"
+    }
+  },
+  "player_strength": {
+    "id": "player_strength",
+    "state": "undefined",
+    "known": ["eligibility: reaching the sixth world"],
+    "unknown": ["the ranking of players by strength", "therefore the order of the seats in the council of the sixth"],
+    "influence_is_not_it": "influence is a state measure; player strength is a personal measure",
+    "components_named_by_the_owner": ["capabilities", "biography", "layers passed"],
+    "formula_is_written": false,
+    "may_not": "no formula may be invented to fill seats, and no order may be borrowed from an entity's influence",
+    "until_decided": "the eligible seats are known and their order is unknown, and the body does not claim an order"
+  },
+  "undecided": [
+    {
+      "id": "influence_council_seat_tie",
+      "name_ar": "كسر تعادل الكرسي في مجلس النفوذ",
+      "owner": "the owner",
+      "question": "when two entities are level on influence at the line, which one takes the seat",
+      "blocks": "the seat tie in the influence council",
+      "conflicts_with": {
+        "path": "config/values/v0.4.1.json#terms.tie_break",
+        "line": 112,
+        "signed_value": ["reputation", "population", "tenure"],
+        "handling": "the signed file is untouched and the value stands as signed; the conflict is recorded and the decision is the owner's"
+      },
+      "raised_but_not_decided": "the highest on the component being measured, and if still level the seat stays empty until the next cycle"
+    },
+    {
+      "id": "throne_quorum",
+      "name_ar": "نصاب زناد العرش في مجلس السادس",
+      "owner": "the owner",
+      "question": "the fewest filled seats at which the council convenes, so the throne's trigger is not vacuous",
+      "blocks": "the throne's tie-and-deadlock trigger in the council of the sixth, which does nothing at zero filled seats",
+      "raised_but_not_decided": "three seats, as most councils convene, or only a full twelve"
+    }
+  ]
+}
