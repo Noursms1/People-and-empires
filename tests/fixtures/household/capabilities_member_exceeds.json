@@ -1,0 +1,1 @@
+{"creature": "creature-02", "capabilities": [{"id": "cap-land", "kind": "أرض", "source": "fixture:ownership"}, {"id": "cap-trade", "kind": "تجارة", "source": "fixture:market"}, {"id": "cap-works", "kind": "مصنع", "source": "fixture:projects"}]}

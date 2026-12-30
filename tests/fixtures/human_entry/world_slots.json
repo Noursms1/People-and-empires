@@ -1,0 +1,8 @@
+{
+  "world": "world-1",
+  "dimension": "third",
+  "positions": [
+    {"id": "pos-1", "occupant": "ai-1", "kind": "ai"},
+    {"id": "pos-2", "occupant": "ai-2", "kind": "ai"}
+  ]
+}
