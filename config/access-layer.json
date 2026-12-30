@@ -154,5 +154,117 @@
     "rule": "A2",
     "for": "the pair one cube larger is the reader that settles the event and the current position in that document's twenty-one-field table",
     "note": "the two documents are separate changes, so neither tree carries the other; the citation is checked on each side by the rule id"
+  },
+  "records": [
+    {
+      "id": "role_record",
+      "carries": [
+        "role",
+        "creature_it_arose_from",
+        "biography_entry",
+        "decision",
+        "layer"
+      ],
+      "required": [
+        {
+          "id": "start",
+          "required": true
+        },
+        {
+          "id": "end",
+          "required": true,
+          "open_when_unended": true
+        },
+        {
+          "id": "reason",
+          "required": true
+        },
+        {
+          "id": "source",
+          "required": true
+        }
+      ],
+      "end_note": "the tick the role stopped, or `open` while it still holds; `open` is this branch's reading of a required field with no end yet",
+      "rule": "A1"
+    },
+    {
+      "id": "pair_assignment_record",
+      "carries": [
+        "creature",
+        "raqib",
+        "atid"
+      ],
+      "required": [
+        {
+          "id": "start",
+          "required": true
+        },
+        {
+          "id": "end",
+          "required": true,
+          "open_when_unended": true
+        },
+        {
+          "id": "reason",
+          "required": true
+        },
+        {
+          "id": "source",
+          "required": true
+        }
+      ],
+      "status_values": [
+        "active",
+        "ended",
+        "absent"
+      ],
+      "rule": "A2"
+    },
+    {
+      "id": "mutual_witness_record",
+      "carries": [
+        "creature",
+        "recorder",
+        "witness"
+      ],
+      "required": [
+        {
+          "id": "start",
+          "required": true
+        },
+        {
+          "id": "end",
+          "required": true,
+          "open_when_unended": true
+        },
+        {
+          "id": "reason",
+          "required": true
+        },
+        {
+          "id": "source",
+          "required": true
+        }
+      ],
+      "one_row_per_direction": true,
+      "rule": "A2"
+    }
+  ],
+  "absence": {
+    "a_creature_with_no_pair": "absent",
+    "absent_is_never_written_as": "covered",
+    "a_pair_with_one_witness_direction": "incomplete, and it counts as absent",
+    "note": "the record says there is no pair, not that the pair is fine"
+  },
+  "coverage": {
+    "numerator": "creatures with a valid pair",
+    "denominator": "all recorded creatures",
+    "valid_pair": "an active pair_assignment plus both witness directions",
+    "own_denominator": true,
+    "does_not_touch": [
+      "the twenty-one rows of the perspective system's table",
+      "the field counts of the seven record types"
+    ],
+    "note": "this layer's count is not comparable with either of those two, and neither restates it"
   }
 }

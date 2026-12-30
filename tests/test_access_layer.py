@@ -105,5 +105,50 @@ class TheModelIsNotRead(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class TheRecords(unittest.TestCase):
+    def records(self):
+        return {record["id"]: record for record in model()["records"]}
+
+    def test_the_three_records_exist(self):
+        self.assertEqual(sorted(self.records()), ["mutual_witness_record", "pair_assignment_record", "role_record"])
+
+    def test_every_record_carries_a_start_an_end_a_reason_and_a_source(self):
+        for record in model()["records"]:
+            ids = [field["id"] for field in record["required"]]
+            self.assertEqual(ids, ["start", "end", "reason", "source"], record["id"])
+            for field in record["required"]:
+                self.assertTrue(field["required"], (record["id"], field["id"]))
+
+    def test_an_end_with_no_end_yet_says_open_and_is_not_a_blank(self):
+        for record in model()["records"]:
+            ends = [field for field in record["required"] if field["id"] == "end"][0]
+            self.assertTrue(ends["open_when_unended"], record["id"])
+        self.assertIn("`open`", doc())
+
+    def test_a_creature_with_no_pair_is_absent_and_never_covered(self):
+        absence = model()["absence"]
+        self.assertEqual(absence["a_creature_with_no_pair"], "absent")
+        self.assertEqual(absence["absent_is_never_written_as"], "covered")
+        self.assertIn("incomplete", absence["a_pair_with_one_witness_direction"])
+
+    def test_a_pair_with_one_direction_is_not_mutual(self):
+        record = self.records()["mutual_witness_record"]
+        self.assertTrue(record["one_row_per_direction"])
+        self.assertIn("absent", model()["absence"]["a_pair_with_one_witness_direction"])
+
+    def test_the_denominator_is_this_layer_s_own(self):
+        coverage = model()["coverage"]
+        self.assertEqual(coverage["numerator"], "creatures with a valid pair")
+        self.assertEqual(coverage["denominator"], "all recorded creatures")
+        self.assertTrue(coverage["own_denominator"])
+        self.assertEqual(coverage["does_not_touch"],
+                         ["the twenty-one rows of the perspective system's table",
+                          "the field counts of the seven record types"])
+
+    def test_the_document_states_the_same_denominator(self):
+        text = " ".join(doc().split())
+        self.assertIn("number of creatures with a valid pair over the number of recorded creatures", text)
+
+
 if __name__ == "__main__":
     unittest.main()

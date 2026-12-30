@@ -65,3 +65,26 @@ value, and a criterion that arrives with a value or with a source it does not ha
 It does not decide the per-layer visibility rules, the content of the law that limits downward sight,
 or the rule that turns state into a choice list. Those belong to the perspective system and to him, and
 this document leaves them where they are.
+
+## ٩. The records this layer needs
+
+Three records, and each one carries four things that are never optional: **a start, an end, a reason and
+a source.** A record missing any of them is not this layer's record.
+
+**٩-١. The role record.** Who carries and who records: the role, the creature it arose from, and the
+biography entry, decision and layer it arose through. Its end is the tick the role stopped, or the word
+`open` while it still holds; `open` is this branch's reading of a required field that has no end yet,
+and it is named here so it can be reversed rather than read as a blank.
+
+**٩-٢. The pair-assignment record.** Which creature, which Raqib, which Atid, with the four required
+things. A creature with no pair-assignment is recorded **absent**, and absent is never written as
+covered: the record says there is no pair, not that the pair is fine.
+
+**٩-٣. The mutual-witness record.** One row per direction: which recorder, which witness, with the four
+required things. A pair is mutual only when both directions exist, so a pair with one direction is an
+incomplete assignment and counts as absent.
+
+**٩-٤. The denominator of this layer.** It is the number of creatures with a valid pair over the number
+of recorded creatures. A valid pair is an active pair-assignment plus both witness directions. This is
+this layer's own denominator: it does not touch the twenty-one rows, and it does not touch the field
+counts of the seven record types.
