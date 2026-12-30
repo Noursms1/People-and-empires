@@ -21,16 +21,95 @@
       "reason_status",
       "changes_status"
     ],
-    "SpeechState": [
-      "id",
-      "event",
-      "state",
-      "creature",
-      "tick",
-      "witness",
-      "status",
-      "source"
-    ]
+    "SpeechState": {
+      "id": {
+        "condition": "read only as part of the state record it identifies, by the creature whose state it is, that creature's pair, and the throne, in each of the five states",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      },
+      "event": {
+        "condition": "read with the state record by the creature whose state it is, that creature's pair, and the throne, and it grants no reading of the event itself beyond the pair's event scope",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      },
+      "state": {
+        "condition": "read by the creature whose state it is, that creature's pair, and the throne in all five states; it names which of issuance, hearing, understanding, acceptance or effect this record is",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      },
+      "creature": {
+        "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the creature whose state this is, and in an issuance that creature is the speaker and the addressee is not a reader of the issuance",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      },
+      "tick": {
+        "condition": "read by the creature whose state it is, that creature's pair, and the throne, and it is the tick the state was established at",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      },
+      "witness": {
+        "condition": "read per state and never as one grant: in an issuance the witness is the speaker's pair and it is a reader of it; in the other four states the witness is written none, no pair witnesses them, and the creature whose state it is, its pair and the throne are readers and recorders once the source establishes the state",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ],
+        "by_state": {
+          "issuance": "the witness is the speaker's pair, and the speaker's pair is a reader of the issuance",
+          "hearing": "no witness: the speaker's pair is not a witness, and the hearer, the hearer's pair and the throne read the hearing",
+          "understanding": "no witness: the speaker's pair is not a witness, and the creature that understood, its pair and the throne read it",
+          "acceptance": "no witness: the speaker's pair is not a witness, and the creature that accepted, its pair and the throne read it; whether the speaker may read the acceptance is NOT settled here",
+          "effect": "no witness: the speaker's pair is not a witness, and the creature the word fell on, its pair and the throne read the effect"
+        }
+      },
+      "status": {
+        "condition": "read by the creature whose state it is, that creature's pair, and the throne; it writes recorded, none or unknown, and an ambiguous blank is refused",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      },
+      "source": {
+        "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the source that established the state, and a state with no source is refused",
+        "applies_to": [
+          "issuance",
+          "hearing",
+          "understanding",
+          "acceptance",
+          "effect"
+        ]
+      }
+    }
   },
   "why_these": "the rule names the speaker, the parties, the addressee, the tick, the word as issued, its language, the recorded reason and what changed, and the markers that write their absence follow their field: without the marker the pair cannot tell an absence from an unknown, so a field read without its marker is not read",
   "proves": "issuance only",
@@ -134,5 +213,27 @@
   "witness_is_not_reader": {
     "state": "decided",
     "rule": "the speaker's pair is a witness to issuance and a reader of its record; the hearer's pair is not a witness to hearing, understanding, acceptance or effect, and it is a reader and recorder of its own creature's state once the state is established by its source"
-  }
+  },
+  "settled_cells_note": "Event is settled as a field list because his rule names those fields for the pair outright. SpeechState is NOT a field list: every field carries its own explicit condition, because his limit of 30 December 2026 says a SpeechState cell is decided only when the condition is written in the config, and a flat list would be a general field grant that closes questions the rule did not answer",
+  "not_closed_by_implication": [
+    {
+      "question": "the addressee reading what reached it",
+      "record": "Event",
+      "field": "word",
+      "reader": "the addressee",
+      "status": "undecided",
+      "where": "the general visibility table, not this file",
+      "why": "the pair-scope statements are not general prohibitions: that the addressee is not a reader of the issuance says nothing about the addressee reading the hearing, and no cell here answers it"
+    },
+    {
+      "question": "the speaker reading acceptance",
+      "record": "SpeechState",
+      "field": "state",
+      "state": "acceptance",
+      "reader": "the speaker",
+      "status": "undecided",
+      "where": "the general visibility table, not this file",
+      "why": "that the speaker's pair is not a witness to acceptance says nothing about the speaker reading the acceptance, and this file must not be read as forbidding it"
+    }
+  ]
 }

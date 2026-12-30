@@ -278,5 +278,108 @@ class TheTableAndTheRecords(unittest.TestCase):
         self.assertIn("fails a check", rule)
 
 
+class TheConditionalScope(unittest.TestCase):
+    """A per-state record is settled by a written condition per field, never by a field list."""
+
+    def generator(self):
+        import importlib.util
+        path = os.path.join(ROOT, "tools", "make_visibility_table.py")
+        spec = importlib.util.spec_from_file_location("make_visibility_table", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def scope(self):
+        with open(os.path.join(ROOT, "config", "pair-scope.json"), encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def written(self):
+        return {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
+
+    def test_the_speech_state_is_settled_field_by_field_and_not_as_a_list(self):
+        settled = self.scope()["settled_cells"]["SpeechState"]
+        self.assertIsInstance(settled, dict, "the speech state is settled as a field list")
+        self.assertEqual(sorted(settled), ["creature", "event", "id", "source", "state", "status",
+                                           "tick", "witness"])
+        for field, spec in settled.items():
+            self.assertTrue(str(spec.get("condition", "")).strip(), field)
+
+    def test_every_decided_speech_state_cell_carries_its_condition(self):
+        settled = self.scope()["settled_cells"]["SpeechState"]
+        for field, spec in settled.items():
+            for dimension in DIMENSIONS:
+                cell = self.written()[("SpeechState", field)]["cells"][dimension]
+                self.assertEqual(cell["state"], "decided", field)
+                self.assertEqual(cell["condition"], spec["condition"], field)
+
+    def test_the_witness_is_conditioned_per_state(self):
+        cell = self.written()[("SpeechState", "witness")]["cells"]["who"]
+        by_state = cell["by_state"]
+        self.assertEqual(sorted(by_state), ["acceptance", "effect", "hearing", "issuance",
+                                            "understanding"])
+        self.assertIn("the speaker's pair", by_state["issuance"])
+        for state in ("hearing", "understanding", "acceptance", "effect"):
+            self.assertIn("no witness", by_state[state], state)
+        self.assertIn("NOT settled", by_state["acceptance"])
+
+    def test_a_flat_field_list_is_refused_for_a_per_state_record(self):
+        generator = self.generator()
+        with self.assertRaises(ValueError):
+            generator.conditions_for("SpeechState", ["id", "witness"])
+        with self.assertRaises(ValueError):
+            generator.conditions_for("SpeechState", {"id": {}})
+        self.assertEqual(generator.conditions_for("SpeechState", {"id": {"condition": "x"}}),
+                         {"id": {"condition": "x"}})
+
+    def test_the_two_open_questions_are_not_closed_by_the_pair_scope(self):
+        scope = self.scope()
+        items = {item["question"]: item for item in scope["not_closed_by_implication"]}
+        self.assertEqual(sorted(items), ["the addressee reading what reached it",
+                                         "the speaker reading acceptance"])
+        for question, item in items.items():
+            self.assertEqual(item["status"], "undecided", question)
+            self.assertIn("general visibility table", item["where"], question)
+        for state, spec in scope["speech_read_scope"]["states"].items():
+            self.assertNotIn("the speaker", spec["not_a_reader"], state)
+        self.assertIn("the addressee", scope["speech_read_scope"]["states"]["issuance"]["not_a_reader"])
+        for entry in table()["fields"]:
+            for dimension in DIMENSIONS:
+                cell = entry["cells"][dimension]
+                text = json.dumps(cell, ensure_ascii=False)
+                self.assertNotIn("may not read", text, entry["field"])
+
+    def test_the_document_records_both_open_questions(self):
+        text = open(DOC, encoding="utf-8").read()
+        self.assertIn("the addressee reading what reached it", text)
+        self.assertIn("the speaker reading acceptance", text)
+        self.assertIn("not general prohibitions", text)
+
+
+class TheNamedLayerFieldsAreNamed(unittest.TestCase):
+    """The twenty-one fields are listed with their record, and the list and the table agree both ways."""
+
+    RECORDS = ("IdentityField", "Creature", "Support", "NamedLayer")
+
+    def listed(self):
+        text = open(DOC, encoding="utf-8").read()
+        start = text.index("<!-- named-layer-fields -->")
+        end = text.index("<!-- /named-layer-fields -->")
+        rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|$", text[start:end], re.M)
+        return rows
+
+    def test_the_list_is_the_four_records_and_twenty_one_fields(self):
+        rows = self.listed()
+        self.assertEqual(len(rows), 21)
+        self.assertEqual([record for record, _ in rows], sorted(
+            [record for record, _ in rows],
+            key=self.RECORDS.index))
+
+    def test_the_list_and_the_table_agree_in_both_directions(self):
+        listed = set(self.listed())
+        generated = {(entry["record"], entry["field"]) for entry in table()["fields"]
+                     if entry["record"] in self.RECORDS}
+        self.assertEqual(listed, generated)
+
+
 if __name__ == "__main__":
     unittest.main()

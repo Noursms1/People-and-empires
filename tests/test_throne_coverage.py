@@ -75,10 +75,22 @@ def source_exists(where):
 
 
 def doc_table():
-    """The document's own table: id, status label, in the order written."""
+    """The document's own table: id, status label, in the order written.
+
+    The document carries a second, narrower table: the named layer's twenty-one fields with the record
+    each belongs to (section 14-1). It is not this table's rows and it is held by its own check, so it is
+    skipped here rather than read as a coverage row with a missing status.
+    """
     out = []
+    inside_named_layer_fields = False
     for line in doc().splitlines():
-        if not line.startswith("| `"):
+        if "<!-- named-layer-fields -->" in line:
+            inside_named_layer_fields = True
+            continue
+        if "<!-- /named-layer-fields -->" in line:
+            inside_named_layer_fields = False
+            continue
+        if inside_named_layer_fields or not line.startswith("| `"):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         ident = cells[0].strip("`")

@@ -64,15 +64,50 @@ def pair_scope():
     return loaded.get("settled_cells", {}), loaded
 
 
-def cell(place, dimension, settled_by=None):
+PER_STATE_RECORDS = ("SpeechState",)
+
+
+def conditions_for(record_name, entry):
+    """The explicit condition of every settled field; a flat list is refused where a condition is owed.
+
+    His limit of 30 December 2026: a SpeechState cell is decided only if the config carries the condition
+    explicitly, so a per-state record is settled field by field with its own condition, and a flat field
+    list for one is a general grant and is refused rather than read.
+    """
+    if entry is None:
+        return {}
+    if isinstance(entry, dict):
+        settled = {}
+        for name, spec in entry.items():
+            condition = str((spec or {}).get("condition") or "").strip()
+            if not condition:
+                raise ValueError(
+                    "الحقل «%s» في «%s» مسوّى بلا شرط صريح: الخلية مش متقررة" % (name, record_name))
+            settled[name] = spec
+        return settled
+    if isinstance(entry, list):
+        if record_name in PER_STATE_RECORDS:
+            raise ValueError(
+                "«%s» مسوّى كقائمة حقول، وده منح عام: كل حقل لازم يحمل شرطه" % record_name)
+        return {name: None for name in entry}
+    raise ValueError("«%s» مسوّى بشكل مش معروف" % record_name)
+
+
+def cell(place, dimension, settled_by=None, condition=None):
     """One cell: decided with the rule's source when that dimension has an answer, else undecided.
 
     A cell the pair's rule settles is decided with that rule and its scope, because the rule is what
-    answers the question; the place itself stays undecided, since the record cannot answer it.
+    answers the question; the place itself stays undecided, since the record cannot answer it. Where the
+    rule settles a field by a condition rather than by a grant, the condition travels in the cell.
     """
     if settled_by is not None:
-        return {"state": "decided", "rule_source": settled_by["rule_source"],
-                "scope": settled_by["scope"]}
+        decided = {"state": "decided", "rule_source": settled_by["rule_source"],
+                   "scope": settled_by["scope"]}
+        if condition is not None:
+            decided["condition"] = condition["condition"]
+            if condition.get("by_state"):
+                decided["by_state"] = condition["by_state"]
+        return decided
     if getattr(place, dimension) is None:
         return {"state": UNDECIDED, "rule_source": None}
     return {"state": "decided", "rule_source": place.rule_source}
@@ -85,13 +120,15 @@ def build(head):
     settled_cells, scope = pair_scope()
     for module, record in RECORDS:
         names = [f.name for f in dataclasses.fields(record) if f.name != "visibility"]
-        settled_here = set(settled_cells.get(record.__name__, ()))
+        settled_here = conditions_for(record.__name__, settled_cells.get(record.__name__))
         type_cells = 0
         type_decided = 0
         for name in names:
             place = undecided()
             settled_by = scope if name in settled_here else None
-            cells = {dimension: cell(place, dimension, settled_by) for dimension in DIMENSIONS}
+            condition = settled_here.get(name)
+            cells = {dimension: cell(place, dimension, settled_by, condition)
+                     for dimension in DIMENSIONS}
             for one in cells.values():
                 counts[one["state"]] += 1
                 type_cells += 1
@@ -122,8 +159,15 @@ def build(head):
             "file": "config/pair-scope.json",
             "rule_source": scope.get("rule_source"),
             "scope": scope.get("scope"),
-            "fields": ["%s.%s" % (record, field) for record, fields in settled_cells.items()
-                       for field in fields],
+            "fields": ["%s.%s" % (record, field) for record in settled_cells
+                       for field in conditions_for(record, settled_cells[record])],
+            "conditions": {
+                "what": "a per-state record is settled by a condition per field, not by a field list",
+                "SpeechState": {field: spec["condition"]
+                                for field, spec in conditions_for(
+                                    "SpeechState", settled_cells.get("SpeechState")).items()},
+                "why": "his limit of 30 December 2026: a SpeechState cell is decided only if the config carries the condition explicitly, and a flat list would be a general field grant"},
+            "not_closed_by_implication": scope.get("not_closed_by_implication", []),
             "markers_follow_their_field": scope.get("markers_follow_their_field"),
             "speech_read_scope": scope.get("speech_read_scope"),
             "witness_is_not_reader": scope.get("witness_is_not_reader"),

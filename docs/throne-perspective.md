@@ -2,9 +2,9 @@
 id: throne-perspective
 type: spec
 status: spec only, not code and not an implemented interface
-measured_against: the engine tree at 520475bbe3087e346c00fb638efef249b0f0d143
+measured_against: the engine tree at 041117ffedaf2b46f19dcb231e84b597923804ba
 coverage: config/throne-coverage.json
-visibility_table: config/throne-visibility.json (measured at 9dbc37057599b1c31235da1f20376da0ce766662)
+visibility_table: config/throne-visibility.json (measured at 041117ffedaf2b46f19dcb231e84b597923804ba)
 decision_record: engine/decisions.py
 checks: tests/test_throne_coverage.py, tests/test_visibility.py, tests/test_visibility_table.py
 visibility: undecided
@@ -288,6 +288,13 @@ markers that write an absence, `word_status`, `language_status`, `addressee_stat
 without its marker cannot tell an absence from an unknown, so the pair that reads the field reads its
 marker, and a check holds each of the five to the same rule and scope as the field it belongs to.
 
+**The condition is written, not granted.** A SpeechState field is not settled by appearing in a list of
+fields. His limit of 30 December 2026: **a SpeechState cell is decided only if the config carries the
+condition explicitly**, so `config/pair-scope.json` holds one written condition per field, the condition
+travels into every cell it decides, and `tools/make_visibility_table.py` refuses a flat field list for a
+per-state record instead of reading it as a grant. The event's fields stay a list, because his rule names
+those fields for the pair outright; the speech state's eight do not.
+
 **Witness is not reader.** Each of the five states of a word has its own read scope rather than one scope
 for the pair in general. The eight fields of a speech state are `id`, `event`, `state`, `creature`, `tick`,
 `witness`, `status` and `source`. For an **issuance** the speaker's pair is a witness and a reader, and the
@@ -367,6 +374,14 @@ happened in the world.
 five fields: parties, actor, tick, reason and changes. Those five are settled for the pair within that
 scope only, not for all events and not for all readers.
 
+**These statements are not general prohibitions.** Two questions stay open in the general visibility table
+and are not closed by anything written here: **the addressee reading what reached it**, since the
+addressee not being a reader of the issuance says nothing about its reading of the hearing, and
+**the speaker reading acceptance**, since the speaker's pair not being a witness to acceptance says
+nothing about the speaker reading it. Both are recorded as open, with their own status, in `config/pair-scope.json` under
+`not_closed_by_implication`, and a check holds them open: nothing in this file may be read as forbidding
+either.
+
 **The original witness.** The pair present at the time of the word is the original witness. A later
 reading of a grievance goes through a valid access chain at reading time and **does not transfer the
 original testimony to a later pair as if it had been present**. That is a build reading, recorded in
@@ -425,3 +440,37 @@ section 10-1 measures before and after.
 Twenty-one checks in `tests/test_named_layer_record.py`, and the check in
 `tests/test_creature_inventory.py` that was written to fail the day a creature record appeared is inverted
 by name rather than deleted.
+
+### ١٤-١. The twenty-one fields, each with the record it belongs to
+
+The named layer's twenty-one fields, named with their record, because a field without its record is a name
+with no home and a denominator that cannot be checked:
+
+<!-- named-layer-fields -->
+| record | field |
+|---|---|
+| `IdentityField` | `name` |
+| `IdentityField` | `value` |
+| `IdentityField` | `status` |
+| `IdentityField` | `reason` |
+| `Creature` | `id` |
+| `Creature` | `type` |
+| `Creature` | `creation_source` |
+| `Creature` | `created_at` |
+| `Creature` | `reason` |
+| `Creature` | `identity` |
+| `Creature` | `role` |
+| `Creature` | `role_source` |
+| `Creature` | `household` |
+| `Support` | `provider` |
+| `Support` | `dependent` |
+| `Support` | `source` |
+| `Support` | `since_tick` |
+| `NamedLayer` | `id` |
+| `NamedLayer` | `world` |
+| `NamedLayer` | `source` |
+| `NamedLayer` | `created_at` |
+<!-- /named-layer-fields -->
+
+That is 4 + 9 + 4 + 4 = 21, and a check compares this list against the generated table in both directions,
+so a field added to a record without a line here fails, and a line here without a field fails.
