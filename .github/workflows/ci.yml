@@ -2,7 +2,8 @@ name: CI
 
 # Two jobs, on purpose: one gate, and one named allowance that is checked by name.
 #
-# `tests` is the gate. It runs everything under tests/ and the run fails when it fails.
+# `tests` is the gate. It runs everything under tests/ and the run fails when it fails. A skipped
+# test is not a passing test: the runner records skips by name and the job fails if there is one.
 #
 # `proposals` is not a gate. It runs the proposals under proposals/, which are designs the world
 # does not implement yet, and holds the result to exactly one allowance:
@@ -16,6 +17,10 @@ name: CI
 # Python 3.10.12 on ubuntu-22.04 (x86_64, glibc 2.35) is the environment the exact digests in
 # docs/fingerprint-scope.md and tests/test_formulas_move.py were measured in, so there is one
 # pinned version here and not a matrix.
+#
+# websocket-client is a CI-only dependency of the DOM tests (they drive headless Chrome over the
+# DevTools protocol). The game does not import it and the repository has no runtime requirements
+# file, so it is installed here, pinned by version and hash, and nowhere else.
 
 on:
   push:
@@ -40,6 +45,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10.12'
+      - name: Install the DOM test dependency (CI only, not a game dependency)
+        run: |
+          cat > "$RUNNER_TEMP/ci-requirements.txt" <<'REQ'
+          websocket-client==1.9.2 --hash=sha256:e1a673830a9c7bfa47b1cd3d5e4178f4c9651d80a4eab02c9c23a1c3ec6250ce --hash=sha256:0fcb57545848be86992e128218fd96dd87a6769ffdb1a968dff79632b85604d0
+          REQ
+          python -m pip install --disable-pip-version-check --require-hashes -r "$RUNNER_TEMP/ci-requirements.txt"
       - name: Count what the tree holds under tests/
         run: |
           python - <<'PY'
@@ -51,13 +62,106 @@ jobs:
           suite = unittest.defaultTestLoader.discover("tests")
           print("discovered %d tests under tests/" % count(suite))
           PY
-      - name: Run tests/ (this step is the gate)
+      - name: Run tests/ (this step is the gate; a skip is not a pass)
         run: |
-          set -o pipefail
-          python -m unittest discover -s tests 2>&1 | tee tests.log
+          python - <<'PY'
+          import inspect
+          import json
+          import os
+          import unittest
+
+
+          def canonical(test):
+              method = getattr(test, "_testMethodName", None)
+              if method is None:
+                  return str(test)
+              source = inspect.getsourcefile(type(test)) or ""
+              path = os.path.relpath(source, os.getcwd()).replace(os.sep, "/")
+              return "%s::%s::%s" % (path, test.__class__.__name__, method)
+
+
+          class Recorder(unittest.TextTestResult):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, **kwargs)
+                  self.outcomes = {}
+
+              def addSuccess(self, test):
+                  super().addSuccess(test)
+                  self.outcomes[canonical(test)] = "pass"
+
+              def addFailure(self, test, err):
+                  super().addFailure(test, err)
+                  self.outcomes[canonical(test)] = "fail"
+
+              def addError(self, test, err):
+                  super().addError(test, err)
+                  self.outcomes[canonical(test)] = "error"
+
+              def addSkip(self, test, reason):
+                  super().addSkip(test, reason)
+                  self.outcomes[canonical(test)] = "skip"
+
+              def addExpectedFailure(self, test, err):
+                  super().addExpectedFailure(test, err)
+                  self.outcomes[canonical(test)] = "expected_failure"
+
+              def addUnexpectedSuccess(self, test):
+                  super().addUnexpectedSuccess(test)
+                  self.outcomes[canonical(test)] = "unexpected_success"
+
+
+          suite = unittest.defaultTestLoader.discover("tests")
+          result = unittest.TextTestRunner(resultclass=Recorder, verbosity=2).run(suite)
+          report = {"outcomes": result.outcomes, "total": result.testsRun}
+          with open("tests-results.json", "w", encoding="utf-8") as handle:
+              json.dump(report, handle, indent=2, sort_keys=True)
+
+          skipped = sorted(name for name, verdict in result.outcomes.items() if verdict == "skip")
+          broken = sorted(name for name, verdict in result.outcomes.items()
+                          if verdict in ("fail", "error", "unexpected_success"))
+          print("ran %d tests" % result.testsRun)
+          if skipped:
+              print("::error::%d test(s) skipped; a skipped test is not a passing test" % len(skipped))
+              for name in skipped:
+                  print("  skipped: %s" % name)
+          if broken:
+              print("::error::%d test(s) did not pass" % len(broken))
+              for name in broken:
+                  print("  not passing: %s" % name)
+          raise SystemExit(1 if (skipped or broken) else 0)
+          PY
       - name: The count this run collected
         if: always()
-        run: grep -E '^(Ran |OK|FAILED)' tests.log >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          with open("tests-results.json", encoding="utf-8") as handle:
+              report = json.load(handle)
+          outcomes = report["outcomes"]
+          skipped = sorted(name for name, verdict in outcomes.items() if verdict == "skip")
+          broken = sorted(name for name, verdict in outcomes.items()
+                          if verdict in ("fail", "error", "unexpected_success"))
+
+          lines = ["Ran %d tests" % report["total"]]
+          if broken or skipped:
+              lines.append("FAILED — %d not passing, %d skipped" % (len(broken), len(skipped)))
+          else:
+              lines.append("OK (skipped=0)")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("\n".join(lines) + "\n")
+              if skipped:
+                  summary.write("\nskipped:\n")
+                  for name in skipped:
+                      summary.write("- `%s`\n" % name)
+              if broken:
+                  summary.write("\nnot passing:\n")
+                  for name in broken:
+                      summary.write("- `%s`\n" % name)
+          print("\n".join(lines))
+          PY
 
   proposals:
     name: proposals/ (one named unmet target, nothing else may fail)
