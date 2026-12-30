@@ -326,5 +326,78 @@ class TheTwentyOneFields(unittest.TestCase):
         self.assertEqual(settled, sorted(SETTLED_BY_HIS_RULES))
 
 
+class TheCreatureWithinItsLimits(unittest.TestCase):
+    def limits(self):
+        return model()["creature_within_limits"]
+
+    def test_graphics_change_with_decisions_and_movement(self):
+        self.assertEqual(self.limits()["graphics"]["changes_with"], ["its decisions", "its movement"])
+        self.assertIn("what it is permitted to see from the records", self.limits()["graphics"]["shows"])
+
+    def test_every_effective_speech_is_recorded(self):
+        self.assertEqual(self.limits()["speech"]["every_effective_speech"],
+                         "recorded as an event or as a decision")
+        self.assertIn("R24", model()["choice_sets"]["rules"] + ["R24"])
+
+    def test_translation_is_an_act_and_not_automatic(self):
+        languages = self.limits()["languages"]
+        self.assertFalse(languages["automatic_understanding"])
+        self.assertTrue(languages["not_from_nothing"])
+        self.assertIn("limits", languages["translation"])
+
+    def test_what_is_not_recorded_is_not_drawn(self):
+        rule = self.limits()["rule_over_all"]
+        self.assertEqual(rule["not_recorded"], "not drawn")
+        self.assertEqual(rule["not_permitted"], "not understood")
+        self.assertEqual(rule["unknown_language"], "not translated from nothing")
+
+    def test_the_additions_do_not_cancel_the_perspective(self):
+        cancel = self.limits()["rule_over_all"]["does_not_cancel"]
+        self.assertEqual(cancel, ["the perspective", "the visibility", "the differing choice lists"])
+
+
+class TheAccessAndRecordingLayer(unittest.TestCase):
+    def layer(self):
+        return model()["access_and_recording"]
+
+    def test_messengers_and_angels_are_roles_not_a_second_species(self):
+        for role in self.layer()["roles"]:
+            self.assertFalse(role["is_a_creature_without_a_record"], role["id"])
+            self.assertEqual(role["arises_from"], ["biography", "decisions", "layer"])
+
+    def test_the_pair_is_one_cube_larger_and_witnesses_each_other(self):
+        pair = self.layer()["pair"]
+        self.assertEqual(pair["name"], ["Raqib", "Atid"])
+        self.assertIn("one layer higher", pair["one_cube_larger_than"])
+        self.assertEqual(pair["each_is_a_witness_to_the_other"], "settled")
+
+    def test_the_chain_is_the_four_in_order_and_is_access_not_sight(self):
+        self.assertEqual(self.layer()["access_chain"],
+                         ["the throne", "the larger layer", "Raqib and Atid", "the player"])
+        self.assertTrue(self.layer()["chain_is_access_not_sight"]["value"])
+
+    def test_the_grievance_is_rebuilt_from_the_records(self):
+        grievance = self.layer()["grievance"]
+        self.assertFalse(grievance["read_from_text_alone"])
+        self.assertIn("the timeline before the incident and after it", grievance["from"])
+
+    def test_the_pair_sees_the_assigned_creature_and_not_the_world(self):
+        self.assertIn("not the whole world", self.layer()["limits"]["pair_sees"])
+        self.assertFalse(self.layer()["limits"]["lower_sees_them_automatically"])
+
+    def test_if_raqib_is_a_party_the_one_above_him_holds_it(self):
+        self.assertIn("a cube larger than him", self.layer()["limits"]["if_raqib_is_a_party"])
+
+    def test_the_throne_stays_fixed_above_the_chain(self):
+        self.assertIn("fixed above", self.layer()["limits"]["throne"])
+
+    def test_the_selection_rule_is_unwritten_and_must_not_be_invented(self):
+        rule = self.layer()["selection_rule"]
+        self.assertEqual(rule["status"], "undecided")
+        self.assertIsNone(rule["value"])
+        self.assertTrue(rule["must_not_be_invented"])
+        self.assertEqual(rule["to_be_written_from"], ["biography", "layer", "decisions"])
+
+
 if __name__ == "__main__":
     unittest.main()
