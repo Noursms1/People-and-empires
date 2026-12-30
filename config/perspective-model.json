@@ -534,9 +534,24 @@
   "field_visibility": {
     "denominator": {
       "rows": 21,
-      "settled": 6,
-      "undecided": 15,
-      "rule": "one row per field, the same 21 rows the coverage table uses, so this table and that one share a denominator and are still two different questions"
+      "settled": 8,
+      "undecided": 13,
+      "rule": "one row per field, the same 21 rows the coverage table uses, so this table and that one share a denominator and are still two different questions",
+      "remeasured": {
+        "at": "the access and recording block (section 10)",
+        "was_settled": 6,
+        "now_settled": 8,
+        "moved": [
+          {
+            "id": "event",
+            "because": "R28, the pair fixes the creature's actions in the record"
+          },
+          {
+            "id": "position_current",
+            "because": "R28, the pair holds the creature's scene and movement"
+          }
+        ]
+      }
     },
     "provenance": {
       "rows_taken_from": "the 21 rows of the coverage table kept on the throne's own change (config/throne-coverage.json on branch docs/throne-perspective)",
@@ -648,6 +663,12 @@
             "from_layer": "the reader's own layer",
             "when": "at the reader's read, changed by the reader's place, decisions and relations",
             "rule": "R4"
+          },
+          {
+            "reader": "Raqib and Atid, the pair one cube larger",
+            "from_layer": "one layer higher than the creature",
+            "when": "at the recording, and each witnesses the other's recording",
+            "rule": "R28"
           }
         ],
         "restrictions": [
@@ -663,21 +684,23 @@
       {
         "id": "event",
         "record": "event_record",
-        "status": "undecided",
-        "value": null,
-        "because": "the mutual rule names the decision and its result, not the event that records the action",
+        "status": "settled",
         "settled_grants": [
           {
             "reader": "throne",
             "from_layer": "any layer",
             "when": "always",
             "rule": "R1"
+          },
+          {
+            "reader": "Raqib and Atid, the pair one cube larger",
+            "from_layer": "one layer higher than the creature",
+            "when": "at the recording, and each witnesses the other's recording",
+            "rule": "R28"
           }
         ],
-        "undecided": [
-          "whether a party to an event may read the event, and from where, and when"
-        ],
-        "near_miss": "a counterpart reads the decision and its result (R17); an event is the record of the action, and he did not say a party reads it"
+        "undecided": [],
+        "note": "the pair fixes the creature's actions in the record, and an event is that record"
       },
       {
         "id": "household",
@@ -761,6 +784,12 @@
             "from_layer": "the counterpart's own layer",
             "when": "at the counterpart's read, and the list and the reason are not part of it",
             "rule": "R17"
+          },
+          {
+            "reader": "Raqib and Atid, the pair one cube larger",
+            "from_layer": "one layer higher than the creature",
+            "when": "at the recording, and each witnesses the other's recording",
+            "rule": "R28"
           }
         ],
         "undecided": []
@@ -803,7 +832,8 @@
           "who may see it other than the throne",
           "from which layer that reader sees it",
           "when that reader sees it"
-        ]
+        ],
+        "near_miss": "the pair fixes the action in the record (R28), and whether that reads every field inside the event is not stated, so it is not filled here"
       },
       {
         "id": "relation",
@@ -843,7 +873,8 @@
           "who may see it other than the throne",
           "from which layer that reader sees it",
           "when that reader sees it"
-        ]
+        ],
+        "near_miss": "the pair fixes the action in the record (R28), and whether that reads every field inside the event is not stated, so it is not filled here"
       },
       {
         "id": "time",
@@ -863,7 +894,8 @@
           "who may see it other than the throne",
           "from which layer that reader sees it",
           "when that reader sees it"
-        ]
+        ],
+        "near_miss": "the pair fixes the action in the record (R28), and whether that reads every field inside the event is not stated, so it is not filled here"
       },
       {
         "id": "reason",
@@ -883,7 +915,8 @@
           "who may see it other than the throne",
           "from which layer that reader sees it",
           "when that reader sees it"
-        ]
+        ],
+        "near_miss": "the pair fixes the action in the record (R28), and whether that reads every field inside the event is not stated, so it is not filled here"
       },
       {
         "id": "evidence",
@@ -963,27 +996,29 @@
           "who may see it other than the throne",
           "from which layer that reader sees it",
           "when that reader sees it"
-        ]
+        ],
+        "near_miss": "the pair fixes the action in the record (R28), and whether that reads every field inside the event is not stated, so it is not filled here"
       },
       {
         "id": "position_current",
         "record": "position_record",
-        "status": "undecided",
-        "value": null,
-        "because": "the current position is a place field, and the bound by place is not a grant",
+        "status": "settled",
         "settled_grants": [
           {
             "reader": "throne",
             "from_layer": "any layer",
             "when": "always",
             "rule": "R1"
+          },
+          {
+            "reader": "Raqib and Atid, the pair one cube larger",
+            "from_layer": "one layer higher than the creature",
+            "when": "at the recording, and each witnesses the other's recording",
+            "rule": "R28"
           }
         ],
-        "undecided": [
-          "who may see it other than the throne",
-          "from which layer that reader sees it",
-          "when that reader sees it"
-        ]
+        "undecided": [],
+        "note": "the pair holds the creature's scene and its movement, which is what a position records"
       }
     ]
   },

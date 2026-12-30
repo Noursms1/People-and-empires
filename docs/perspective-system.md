@@ -166,16 +166,20 @@ The throne's coverage table asks of twenty-one fields whether the engine records
 the same twenty-one a different question, and the model answers it field by field in
 `field_visibility`, on the same twenty-one rows so the two counts can be read side by side.
 
-**Six are settled.** The creature, its household, those it supports, its resources, its decisions and
-its state are the six his solo rule names from inside, and the creature and the decision carry a
-second reader from the mutual rule. For each of the six the model names the reader, the layer the
-reader reads from, and the moment of the read.
+**Eight are settled.** The creature, its household, those it supports, its resources, its decisions
+and its state are the six his solo rule names from inside, and the creature and the decision carry a
+second reader from the mutual rule. The event and the current position join them once the pair one
+cube larger is written: R28 fixes the creature's actions, decisions and choices in the record and
+holds its scene and its movement. For each of the eight the model names the reader, the layer the
+reader reads from, and the moment of the read. The earlier count was six, and the two that moved are
+named in the model rather than silently recounted.
 
-**Fifteen stay undecided, with no value.** Five are units of the record he names no reader for (the
-world, a state, a city, a building, an event). Six are fields that hang on an event or on the file
-(who the parties are, who acted, the time, the reason, the evidence, what changed afterwards). Two are
-place fields, where the bound by place limits a reader's sight without granting it. One is a relation.
-One is the class or layer field, which cannot be settled before the per-layer rules are.
+**Thirteen stay undecided, with no value.** Four are units of the record he names no reader for (the
+world, a state, a city, a building). Five are fields that hang on an event or on the file (who the
+parties are, who acted, the time, the reason, what changed afterwards) and one is the evidence, which
+he names as a route upward rather than as a field with a reader. One is a place field, where the bound
+by place limits a reader's sight without granting it. One is a relation. One is the class or layer
+field, which cannot be settled before the per-layer rules are.
 
 **And the throne alone never settles a field.** He said the throne sees everything recorded, and that
 is a rule and it is recorded as one. He did not say it is the only reader, so a field whose only named

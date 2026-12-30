@@ -271,7 +271,7 @@ TWENTY_ONE = ["world", "state", "city", "building", "creature", "event", "househ
               "resources", "decisions", "current_state", "parties", "relation", "actor", "time",
               "reason", "evidence", "class_or_layer", "place", "what_changed", "position_current"]
 SETTLED_BY_HIS_RULES = ["creature", "household", "dependents", "resources", "decisions",
-                        "current_state"]
+                        "current_state", "event", "position_current"]
 
 
 class TheTwentyOneFields(unittest.TestCase):
