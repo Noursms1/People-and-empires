@@ -1,7 +1,7 @@
 {
   "id": "bodies",
   "kind": "state register, not a payload",
-  "source": "the owner's rulings of 30 December 2026 in the app chat: who holds a seat in each of the two councils, the seat tie in the influence council, the quorum of the council of the sixth, the throne, and what the throne does not do",
+  "source": "the owner's rulings of 30 December 2026 in the app chat: who holds a seat in each of the two councils, the seat tie in the influence council, the binding threshold of the influence council, the quorum of the council of the sixth, the throne, and what the throne does not do",
   "doc": "docs/governance-bodies.md",
   "rule": "The engine reads nothing from this file; config/values/<version>.json stays the only read source. This file states the decided structure of the two bodies and names the owner of every number. An undecided item carries no value here, so a question still with the owner cannot read as a forgotten field. A decided number with no signed version says so, and enters a new complete values version before any code reads it.",
   "supersedes": {
@@ -94,9 +94,35 @@
         "is_part_of_the_membership_rule": false,
         "reason": "the influence council is not the throne's own council, and selection is by influence alone"
       },
-      "quorum": {
-        "state": "undecided",
-        "ref": "influence_council_convening_quorum"
+      "decision_rule": {
+        "threshold": {
+          "value": 7,
+          "of": 12,
+          "owner": "the owner's ruling of 30 December 2026",
+          "in_a_signed_version": false,
+          "is": "affirmative votes",
+          "not": "valid votes",
+          "fixed": true,
+          "empty_seats_do_not_lower_it": true
+        },
+        "binds_when": "seven or more affirmative votes, even if the rest are opposing, abstaining, absent, or the seats are empty",
+        "below": "fewer than seven affirmative votes: the council meets, consults and records positions, with no war or sanctions authorisation",
+        "why_not_a_share_of_votes_cast": "with seven present and four yes against three no the decision would pass on four, which is what the rule must prevent; the majority is of the full body, so the yes votes themselves reach seven of twelve",
+        "non_yes_states": {
+          "opposing": "recorded as opposing",
+          "abstaining": "recorded as abstaining",
+          "absent": "recorded as absent",
+          "empty_seat": "recorded as an empty seat",
+          "collapsed_into_one_state": false,
+          "note": "all four are not-yes for the threshold, and none of them is recorded as another"
+        },
+        "vote_tie_at_six_six": "fails, unchanged",
+        "not_inherited_from": {
+          "body": "council_of_the_sixth",
+          "their_condition": "seven filled seats is a convening condition",
+          "our_condition": "seven affirmative votes from a body of twelve is the condition for bindingness",
+          "same_number_different_subject": true
+        }
       }
     },
     {
@@ -231,23 +257,12 @@
     {
       "id": "one_throne_or_two",
       "closed_by": "there is one throne: his seat is the seventh world's throne that sees and knows, one standing, with no deputy and no second throne for the designer"
-    }
-  ],
-  "undecided": [
+    },
     {
       "id": "influence_council_convening_quorum",
-      "name_ar": "نصاب انعقاد مجلس النفوذ",
-      "owner": "the owner",
-      "question": "how many of the twelve entity seats must be filled for the influence council to convene and decide",
-      "why_it_is_open": "a near mechanic in a council that runs from the first day of the game, so it cannot be left as an absence",
-      "written": "no value: no default, no count and no placeholder",
-      "until_answered": {
-        "unambiguous_case": "full attendance of the twelve is the only case whose convening is not in doubt",
-        "below_twelve": "any lower number cannot be called a binding decision without a rule",
-        "is_not_a_default_value": true,
-        "names_full_attendance_not_a_quorum": true,
-        "not_inherited_from": "the council of the sixth's seven is not inherited by the influence council"
-      }
+      "closed_by": "the threshold is seven affirmative votes of twelve for any binding decision, fixed, with empty seats not lowering it",
+      "interim_statement_superseded": "superseded by the answer: before it, full attendance of the twelve was the only case whose convening was not in doubt, and the answer replaces that with seven affirmative votes as the condition for bindingness"
     }
-  ]
+  ],
+  "undecided": []
 }

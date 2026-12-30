@@ -250,39 +250,52 @@ class StrengthIsUndefinedAndSaysSo(unittest.TestCase):
         self.assertNotIn("formula", strength, "a formula key is the invention the ruling forbids")
 
 
-class TheOpenQuestionAndTheAbsence(unittest.TestCase):
-    """One of the two gaps is a question and one is not, and they are not interchangeable."""
+class TheThresholdAndTheAbsence(unittest.TestCase):
+    """The binding condition is affirmative votes, and the strength gap is an absence, not a question."""
 
-    def test_the_open_list_holds_the_quorum_question_alone(self):
-        self.assertEqual([item["id"] for item in bodies()["undecided"]],
-                         ["influence_council_convening_quorum"])
+    def test_nothing_is_left_open(self):
+        self.assertEqual(bodies()["undecided"], [])
 
-    def test_the_quorum_carries_no_value_anywhere(self):
-        item = bodies()["undecided"][0]
-        for forbidden in ("value", "count", "default", "decided", "chosen"):
-            self.assertNotIn(forbidden, item, "the quorum carries %s" % forbidden)
-        self.assertIn("no value", item["written"])
-        quorum = body("influence_council")["quorum"]
-        self.assertEqual(quorum["state"], "undecided")
-        self.assertEqual(quorum["ref"], item["id"])
-        self.assertNotIn("value", quorum)
+    def test_the_threshold_is_affirmative_votes_and_never_valid_votes(self):
+        threshold = body("influence_council")["decision_rule"]["threshold"]
+        self.assertEqual(threshold["is"], "affirmative votes")
+        self.assertEqual(threshold["not"], "valid votes")
+        self.assertNotIn("valid", threshold["is"])
+        self.assertEqual((threshold["value"], threshold["of"]), (7, 12))
 
-    def test_the_quorum_is_stated_as_a_question_and_not_borrowed_from_the_other_council(self):
-        item = bodies()["undecided"][0]
-        self.assertTrue(item["question"])
-        self.assertIn("near mechanic", item["why_it_is_open"])
-        self.assertIn("ينعقد", doc())
-        self.assertNotIn("نصاب مجلس النفوذ ٧", doc())
+    def test_empty_seats_do_not_lower_the_threshold(self):
+        rule = body("influence_council")["decision_rule"]
+        self.assertTrue(rule["threshold"]["empty_seats_do_not_lower_it"])
+        self.assertTrue(rule["threshold"]["fixed"])
+        self.assertIn("seats are empty", rule["binds_when"])
 
-    def test_the_quorum_limit_is_written_as_ambiguity_and_not_as_a_default(self):
-        limit = bodies()["undecided"][0]["until_answered"]
-        self.assertIn("full attendance", limit["unambiguous_case"])
-        self.assertIn("not in doubt", limit["unambiguous_case"])
-        self.assertIn("cannot be called a binding decision", limit["below_twelve"])
-        self.assertTrue(limit["is_not_a_default_value"])
-        self.assertTrue(limit["names_full_attendance_not_a_quorum"])
-        self.assertIn("seven", limit["not_inherited_from"])
-        self.assertIn("ما بتتورثش", doc())
+    def test_fewer_than_seven_affirmative_votes_authorise_nothing(self):
+        rule = body("influence_council")["decision_rule"]
+        self.assertIn("fewer than seven affirmative votes", rule["below"])
+        self.assertIn("no war or sanctions authorisation", rule["below"])
+        self.assertIn("four yes against three no", rule["why_not_a_share_of_votes_cast"])
+
+    def test_the_four_non_yes_states_are_recorded_under_their_own_names(self):
+        states = body("influence_council")["decision_rule"]["non_yes_states"]
+        for name in ("opposing", "abstaining", "absent", "empty_seat"):
+            self.assertIn(name, states, name)
+        self.assertFalse(states["collapsed_into_one_state"])
+        values = [states[n] for n in ("opposing", "abstaining", "absent", "empty_seat")]
+        self.assertEqual(len(set(values)), 4, "two non-yes states are recorded as the same thing")
+
+    def test_binding_and_convening_are_kept_apart_with_their_own_subjects(self):
+        apart = body("influence_council")["decision_rule"]["not_inherited_from"]
+        self.assertTrue(apart["same_number_different_subject"])
+        self.assertIn("convening", apart["their_condition"])
+        self.assertIn("bindingness", apart["our_condition"])
+        self.assertEqual(apart["body"], "council_of_the_sixth")
+        sixth = body("council_of_the_sixth")["quorum"]
+        self.assertEqual((sixth["value"], sixth["of"]), (7, 12))
+        self.assertIn("binding decision", sixth["below"])
+
+    def test_six_six_still_fails(self):
+        self.assertIn("fails", body("influence_council")["decision_rule"]["vote_tie_at_six_six"])
+        self.assertEqual(body("influence_council")["vote_tie"]["value"], "motion fails")
 
     def test_the_strength_absence_is_not_an_open_question_and_names_what_it_blocks(self):
         strength = bodies()["player_strength"]
@@ -299,16 +312,20 @@ class TheOpenQuestionAndTheAbsence(unittest.TestCase):
         self.assertIn("the sixth-world gate", boundary["does_not_block"])
         self.assertEqual(body("council_of_the_sixth")["quorum"]["value"], 7)
 
-    def test_both_closures_are_recorded_with_their_new_rule(self):
+    def test_all_three_closures_are_recorded_with_their_new_rule(self):
         closed = {item["id"]: item for item in bodies()["closed"]}
-        self.assertEqual(sorted(closed), ["one_throne_or_two", "which_twelve_the_throne_chooses"])
+        self.assertEqual(sorted(closed), ["influence_council_convening_quorum", "one_throne_or_two",
+                                          "which_twelve_the_throne_chooses"])
         self.assertIn("does not choose", closed["which_twelve_the_throne_chooses"]["closed_by"])
         self.assertIn("one throne", closed["one_throne_or_two"]["closed_by"])
+        self.assertIn("seven affirmative votes", closed["influence_council_convening_quorum"]["closed_by"])
+        self.assertIn("superseded", closed["influence_council_convening_quorum"]["interim_statement_superseded"])
 
-    def test_the_document_says_what_closed(self):
+    def test_the_document_says_what_closed_and_carries_the_threshold_in_his_terms(self):
         text = doc()
-        for needle in ("العرش مايختارش الـ١٢", "عرش واحد", "اتقفل"):
+        for needle in ("العرش مايختارش الـ١٢", "عرش واحد", "اتقفل", "٧ أصوات مؤيدة", "مفيش بند مفتوح"):
             self.assertIn(needle, text)
+        self.assertIn("مش «أصوات صحيحة»", text)
 
 
 class TheDocumentSaysWhatTheFileSays(unittest.TestCase):
