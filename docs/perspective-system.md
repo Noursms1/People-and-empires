@@ -145,7 +145,7 @@ Each of these is his to settle, and each carries no value in the model rather th
 1. **The per-layer visibility rules.** He said they differ per layer and did not write any of them.
 2. **The law that limits downward sight.** Section ٣ bounds the higher's sight by the law and this
    spec does not say which law, or who writes it.
-3. **The rule that turns the eleven state sources into a choice list.** He allows derivation by a
+3. **The rule that turns the state sources he named into a choice list.** He allows derivation by a
    written rule; the rule itself is not written yet, so a derived list has no rule to name today.
 4. **Stored or derived.** He allowed either for the choice list. This spec does not choose between
    them, because choosing would decide a storage question he left open.

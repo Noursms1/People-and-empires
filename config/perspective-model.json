@@ -19,7 +19,8 @@
       "sees": "everything recorded, within the engine's coverage limits",
       "coverage_limits": "named by the throne's own spec and coverage table, not by this model",
       "rule": "R1",
-      "source": "docs/perspective-system.md section 1-1"
+      "source": "section 1-1",
+      "subject": "everything recorded"
     },
     {
       "id": "variable",
@@ -42,7 +43,7 @@
       ],
       "decides_from": "its own perspective, never the throne's",
       "rule": "R2",
-      "source": "docs/perspective-system.md section 1-2"
+      "source": "section 1-2"
     },
     {
       "id": "solo",
@@ -58,7 +59,7 @@
       ],
       "angle": "from inside",
       "rule": "R3",
-      "source": "docs/perspective-system.md section 1-3"
+      "source": "section 1-3"
     },
     {
       "id": "mutual",
@@ -73,7 +74,7 @@
         "relations"
       ],
       "rule": "R4",
-      "source": "docs/perspective-system.md section 1-4"
+      "source": "section 1-4"
     }
   ],
   "decision_changes_perspective": {
@@ -88,7 +89,7 @@
     "because": "every decision changes state, so what its owner sees and what others see about them changes with it",
     "consequence": "a perspective is a reading of a state the last decision already moved, not a setting a player keeps",
     "rule": "R5",
-    "source": "docs/perspective-system.md section 1-5"
+    "source": "section 1-5"
   },
   "one_record": {
     "underneath": "one record of events and state",
@@ -99,7 +100,7 @@
       "R6",
       "R7"
     ],
-    "source": "docs/perspective-system.md section 2"
+    "source": "section 2"
   },
   "visibility_dimensions": {
     "who": {
@@ -127,7 +128,7 @@
       ]
     },
     "rule": "R8",
-    "source": "docs/perspective-system.md sections 3 and 7"
+    "source": "sections 3 and 7"
   },
   "rules": [
     {
@@ -253,7 +254,7 @@
       "owner": "the owner"
     },
     "rule": "R8",
-    "source": "docs/perspective-system.md section 3"
+    "source": "section 3"
   },
   "crossing_event": {
     "required_fields": [
@@ -294,7 +295,7 @@
     "grants_sight_by_itself": false,
     "note": "a crossing is recorded with its permission, which is one of the four upward routes and not a substitute for all of them",
     "rule": "R12",
-    "source": "docs/perspective-system.md section 5"
+    "source": "section 5"
   },
   "choice_sets": {
     "single_shared_list": false,
@@ -369,7 +370,7 @@
       "source": "section 7 item 4"
     },
     "rule": "R13",
-    "source": "docs/perspective-system.md section 6"
+    "source": "section 6"
   },
   "downward_visibility": {
     "direction": "down",
@@ -402,7 +403,7 @@
       "R8",
       "R9"
     ],
-    "source": "docs/perspective-system.md section 3"
+    "source": "section 3"
   },
   "underground": {
     "blind_zone": false,
@@ -422,6 +423,6 @@
       "R10",
       "R11"
     ],
-    "source": "docs/perspective-system.md section 4"
+    "source": "section 4"
   }
 }
