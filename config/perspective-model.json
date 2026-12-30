@@ -1,0 +1,374 @@
+{
+  "id": "perspective_model",
+  "kind": "model of perspectives and visibility, not a payload",
+  "source": "the owner's spec of 30 December 2026 in the app chat (message ingressevent-01MB474YWJCAJSPGQ2HWCKBQ2H), restated in docs/perspective-system.md",
+  "doc": "docs/perspective-system.md",
+  "rule": "The engine reads nothing from this file. Every rule below names the section of his spec it comes from, and nothing is added that he did not say. A field or dimension he left open carries no value: it is marked undecided with the reason written, and null is never a stand-in for a choice. A grant of visibility is a rule; the absence of a grant is not a denial, and this model never turns one into the other.",
+  "coverage_is_not_visibility": {
+    "note": "whether a field is recorded at all is the coverage table's question, kept on the throne's own change; this model answers only who may see a field, from which layer and when, and answers nothing about whether the record exists yet",
+    "does_not_restate": "config/throne-coverage.json"
+  },
+  "perspective_kinds": [
+    {
+      "id": "throne",
+      "name_ar": "العرش",
+      "fixed": true,
+      "access_point": "top",
+      "changes_with_place": false,
+      "changes_with_decision": false,
+      "sees": "everything recorded, within the engine's coverage limits",
+      "coverage_limits": "named by the throne's own spec and coverage table, not by this model",
+      "rule": "R1",
+      "source": "docs/perspective-system.md section 1-1"
+    },
+    {
+      "id": "variable",
+      "name_ar": "اللاعب و AI",
+      "fixed": false,
+      "applies_to": [
+        "player",
+        "ai"
+      ],
+      "has": [
+        "access_point",
+        "interface"
+      ],
+      "bound": [
+        "place",
+        "layer",
+        "knowledge",
+        "relations",
+        "resources"
+      ],
+      "decides_from": "its own perspective, never the throne's",
+      "rule": "R2",
+      "source": "docs/perspective-system.md section 1-2"
+    },
+    {
+      "id": "solo",
+      "name_ar": "منفرد",
+      "fixed": false,
+      "subject": "the reader itself",
+      "sees": [
+        "itself",
+        "its household",
+        "those it supports",
+        "its decisions",
+        "its state"
+      ],
+      "angle": "from inside",
+      "rule": "R3",
+      "source": "docs/perspective-system.md section 1-3"
+    },
+    {
+      "id": "mutual",
+      "name_ar": "متبادل",
+      "fixed": false,
+      "subject": "a counterpart",
+      "symmetry": "A's image at B need not equal B's image at A",
+      "is_the_throne_image": false,
+      "changes_with": [
+        "place",
+        "decisions",
+        "relations"
+      ],
+      "rule": "R4",
+      "source": "docs/perspective-system.md section 1-4"
+    }
+  ],
+  "decision_changes_perspective": {
+    "decisions_named": [
+      "movement",
+      "layer_ascent",
+      "building",
+      "alliance",
+      "complaint",
+      "invitation"
+    ],
+    "because": "every decision changes state, so what its owner sees and what others see about them changes with it",
+    "consequence": "a perspective is a reading of a state the last decision already moved, not a setting a player keeps",
+    "rule": "R5",
+    "source": "docs/perspective-system.md section 1-5"
+  },
+  "one_record": {
+    "underneath": "one record of events and state",
+    "decision_recorded": "once",
+    "perspective_is": "a read, not a copy",
+    "partial_read": "a filter with a named rule and a source",
+    "rules": [
+      "R6",
+      "R7"
+    ],
+    "source": "docs/perspective-system.md section 2"
+  },
+  "visibility_dimensions": {
+    "who": {
+      "question": "which reader",
+      "values": [
+        "throne",
+        "the creature itself",
+        "a counterpart creature",
+        "a reader in a higher layer",
+        "a reader in a lower layer",
+        "a surface dweller",
+        "an underground dweller"
+      ],
+      "note": "the values are the readers his spec names; no other reader is added here"
+    },
+    "which_layer": {
+      "question": "the reader's layer and the subject's layer",
+      "note": "the two are separate, and the downward rule is about the pair, not about one of them"
+    },
+    "when": {
+      "question": "at which moment of the record the read happens",
+      "values": [
+        "always (the throne's fixed view)",
+        "at the reader's read, after the last recorded decision"
+      ]
+    },
+    "rule": "R8",
+    "source": "docs/perspective-system.md sections 3 and 7"
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "id_name": "throne_fixed",
+      "text": "the throne is a top access point; its view does not change with place or decision; it sees everything recorded within the engine's coverage limits",
+      "source": "section 1-1"
+    },
+    {
+      "id": "R2",
+      "id_name": "variable_bound",
+      "text": "a player and an AI each have an access point and an interface, and a perspective bounded by place, layer, knowledge, relations and resources",
+      "source": "section 1-2"
+    },
+    {
+      "id": "R3",
+      "id_name": "solo_inside",
+      "text": "every creature sees itself, its household and those it supports, its decisions and its state, from the inside",
+      "source": "section 1-3"
+    },
+    {
+      "id": "R4",
+      "id_name": "mutual_asymmetric",
+      "text": "creatures see one another from their positions; A's image at B need not equal B's at A, and neither is the throne's image",
+      "source": "section 1-4"
+    },
+    {
+      "id": "R5",
+      "id_name": "decision_moves_perspective",
+      "text": "movement, layer ascent, building, alliance, complaint and invitation each change state, so what the owner sees and what others see about them changes",
+      "source": "section 1-5"
+    },
+    {
+      "id": "R6",
+      "id_name": "one_record_one_write",
+      "text": "a decision is recorded once and each perspective reads the part it is allowed, at its own angle",
+      "source": "section 2"
+    },
+    {
+      "id": "R7",
+      "id_name": "partial_read_needs_rule",
+      "text": "a read that is not the whole record is a filter, and a filter is a named rule with a source",
+      "source": "section 2"
+    },
+    {
+      "id": "R8",
+      "id_name": "downward_not_invertible",
+      "text": "the higher sees the lower within the limits of the law; the lower does not see the higher automatically, and there is no state in which being lower is itself a reason to see higher",
+      "source": "section 3"
+    },
+    {
+      "id": "R9",
+      "id_name": "upward_routes",
+      "text": "to see upward a reader needs one of four things: an invitation, a complaint, an evidence file, or a crossing permission",
+      "source": "section 3"
+    },
+    {
+      "id": "R10",
+      "id_name": "underground_not_blind",
+      "text": "the underground army, the displaced families and its creatures have their perspectives, and the throne sees them",
+      "source": "section 4"
+    },
+    {
+      "id": "R11",
+      "id_name": "surface_sees_underground",
+      "text": "a surface dweller sees the underground only by a recorded event, a discovery, or an invitation",
+      "source": "section 4"
+    },
+    {
+      "id": "R12",
+      "id_name": "crossing_event",
+      "text": "any transition between surface and underground, or layer and layer, changes its owner's perspective and is recorded as a crossing event with its permission and its reason",
+      "source": "section 5"
+    },
+    {
+      "id": "R13",
+      "id_name": "choice_list_from_state",
+      "text": "each player's available choices are generated from their recorded state, and the list or its derivation rule is part of the record",
+      "source": "section 6"
+    },
+    {
+      "id": "R14",
+      "id_name": "no_shared_list",
+      "text": "there is no single action list for everyone, and a choice available to one player may be absent entirely for their counterpart",
+      "source": "section 6"
+    },
+    {
+      "id": "R15",
+      "id_name": "unknown_not_shown",
+      "text": "what the player does not know exists does not appear in their choices",
+      "source": "section 6"
+    },
+    {
+      "id": "R16",
+      "id_name": "unavailable_with_reason",
+      "text": "what the player knows but lacks a condition for appears unavailable, with its reason written",
+      "source": "section 6"
+    },
+    {
+      "id": "R17",
+      "id_name": "counterpart_sees_decision",
+      "text": "the counterpart sees the decision and its result within their own perspective, not necessarily the list and not why the player chose",
+      "source": "section 6"
+    },
+    {
+      "id": "R18",
+      "id_name": "throne_sees_both_lists",
+      "text": "the throne sees both lists: what was available to each, what each chose, and what each left",
+      "source": "section 6"
+    }
+  ],
+  "layer_scope": {
+    "applies_to": [
+      "upper_layers",
+      "underground",
+      "earth_layers"
+    ],
+    "same_system": true,
+    "per_layer_visibility_rules": {
+      "status": "undecided",
+      "value": null,
+      "because": "he said the rules differ per layer and wrote none of them",
+      "owner": "the owner"
+    },
+    "rule": "R8",
+    "source": "docs/perspective-system.md section 3"
+  },
+  "crossing_event": {
+    "required_fields": [
+      {
+        "id": "permission",
+        "status": "settled",
+        "source": "section 5",
+        "rule": "R12"
+      },
+      {
+        "id": "reason",
+        "status": "settled",
+        "source": "section 5",
+        "rule": "R12"
+      },
+      {
+        "id": "owner",
+        "status": "settled",
+        "because": "a transition whose owner's perspective changes has an owner",
+        "source": "section 5",
+        "rule": "R12"
+      },
+      {
+        "id": "sides",
+        "status": "settled",
+        "because": "it crosses between two named sides: surface and underground, or one layer and another",
+        "source": "section 5",
+        "rule": "R12"
+      },
+      {
+        "id": "time",
+        "status": "undecided",
+        "value": null,
+        "because": "he named the permission and the reason and not the clock",
+        "source": "section 7 item 5"
+      }
+    ],
+    "grants_sight_by_itself": false,
+    "note": "a crossing is recorded with its permission, which is one of the four upward routes and not a substitute for all of them",
+    "rule": "R12",
+    "source": "docs/perspective-system.md section 5"
+  },
+  "choice_sets": {
+    "single_shared_list": false,
+    "derivation_sources": [
+      {
+        "id": "layer",
+        "status": "settled"
+      },
+      {
+        "id": "place",
+        "status": "settled"
+      },
+      {
+        "id": "household_and_dependents",
+        "status": "settled"
+      },
+      {
+        "id": "resources",
+        "status": "settled"
+      },
+      {
+        "id": "capabilities",
+        "status": "settled"
+      },
+      {
+        "id": "knowledge",
+        "status": "settled"
+      },
+      {
+        "id": "relations",
+        "status": "settled"
+      },
+      {
+        "id": "permissions_held",
+        "status": "settled"
+      },
+      {
+        "id": "biography",
+        "status": "settled"
+      },
+      {
+        "id": "past_decisions",
+        "status": "settled"
+      }
+    ],
+    "rules": [
+      "R13",
+      "R14",
+      "R15",
+      "R16",
+      "R17",
+      "R18"
+    ],
+    "may_be_absent_for_the_counterpart": "settled",
+    "same_choice_may_differ_in": [
+      "cost",
+      "condition",
+      "effect"
+    ],
+    "unavailable_row_carries": "the missing condition, written",
+    "list_must_be": "recorded, or derived by a written rule from the state",
+    "derivation_rule": {
+      "status": "undecided",
+      "value": null,
+      "because": "he allowed a written rule and did not write it, so a derived list has no rule to name today",
+      "source": "section 7 item 3"
+    },
+    "stored_or_derived": {
+      "status": "undecided",
+      "value": null,
+      "because": "he allowed either and this model does not choose a storage question he left open",
+      "source": "section 7 item 4"
+    },
+    "rule": "R13",
+    "source": "docs/perspective-system.md section 6"
+  }
+}
