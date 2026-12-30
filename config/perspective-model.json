@@ -265,6 +265,36 @@
       "id_name": "interface_is_an_access_surface",
       "text": "an interface is an access surface, not necessarily a screen: a permitted read, receiving a complaint or an invitation, and choosing an act from the available list",
       "source": "section 1-2"
+    },
+    {
+      "id": "R22",
+      "id_name": "graphics_from_records",
+      "text": "graphics show a creature its place, its layer and what it is permitted to see from the records, and change with its decisions and its movement",
+      "source": "section 9-1"
+    },
+    {
+      "id": "R23",
+      "id_name": "understanding_within_permission",
+      "text": "it reads its state, its choice list and what reached it, and decides from its own perspective, not the throne's",
+      "source": "section 9-2"
+    },
+    {
+      "id": "R24",
+      "id_name": "effective_speech_is_recorded",
+      "text": "every effective speech is recorded as an event or as a decision; text first, voice when its conditions close",
+      "source": "section 9-3"
+    },
+    {
+      "id": "R25",
+      "id_name": "translation_is_an_act",
+      "text": "a creature speaks and understands the languages recorded for it, and translation is an act with a source and limits, not automatic understanding of every language",
+      "source": "section 9-4"
+    },
+    {
+      "id": "R26",
+      "id_name": "not_recorded_not_drawn",
+      "text": "what is not recorded is not drawn, what is not permitted is not understood, and an unknown language is not translated from nothing",
+      "source": "section 9-5"
     }
   ],
   "layer_scope": {
@@ -920,5 +950,61 @@
         ]
       }
     ]
+  },
+  "creature_within_limits": {
+    "is_not": "a capability",
+    "graphics": {
+      "shows": [
+        "its place",
+        "its layer",
+        "what it is permitted to see from the records"
+      ],
+      "changes_with": [
+        "its decisions",
+        "its movement"
+      ],
+      "rule": "R22"
+    },
+    "understanding": {
+      "reads": [
+        "its state",
+        "its choice list",
+        "the complaints, invitations and evidence that reached it"
+      ],
+      "decides_from": "its own perspective, never the throne's",
+      "rule": "R23"
+    },
+    "speech": {
+      "acts": [
+        "address",
+        "negotiate",
+        "complain",
+        "invite"
+      ],
+      "every_effective_speech": "recorded as an event or as a decision",
+      "ineffective_speech": "not speech in this sense",
+      "text_first": true,
+      "voice": "enters when its conditions close",
+      "rule": "R24"
+    },
+    "languages": {
+      "speaks_and_understands": "the languages recorded for it",
+      "translation": "an act with a source and limits",
+      "automatic_understanding": false,
+      "not_from_nothing": true,
+      "rule": "R25"
+    },
+    "rule_over_all": {
+      "not_recorded": "not drawn",
+      "not_permitted": "not understood",
+      "unknown_language": "not translated from nothing",
+      "does_not_cancel": [
+        "the perspective",
+        "the visibility",
+        "the differing choice lists"
+      ],
+      "rule": "R26"
+    },
+    "source": "docs/perspective-system.md section 9"
   }
 }

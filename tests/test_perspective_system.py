@@ -175,12 +175,12 @@ class DownwardVisibility(unittest.TestCase):
         for rule in model()["rules"]:
             number = re.search(r"section (\d)", rule["source"])
             self.assertIsNotNone(number, rule["id"])
-            self.assertIn("## " + "١٢٣٤٥٦٧"[int(number.group(1)) - 1], doc(),
+            self.assertIn("## " + "١٢٣٤٥٦٧٨٩"[int(number.group(1)) - 1], doc(),
                           "%s points at a section the document does not have" % rule["id"])
         for kind in model()["perspective_kinds"]:
             number = re.search(r"section (\d)-(\d)", kind["source"])
             self.assertIsNotNone(number, kind["id"])
-            digits = "١٢٣٤٥٦٧"
+            digits = "١٢٣٤٥٦٧٨٩"
             marker = "%s-%s" % (digits[int(number.group(1)) - 1], digits[int(number.group(2)) - 1])
             self.assertIn(marker, text, "%s points at a subsection the document does not have" % kind["id"])
 

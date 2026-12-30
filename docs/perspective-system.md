@@ -181,3 +181,29 @@ One is the class or layer field, which cannot be settled before the per-layer ru
 is a rule and it is recorded as one. He did not say it is the only reader, so a field whose only named
 reader is the throne is undecided, not settled. Turning "no rule grants it" into "no one else may see
 it" would be inventing a policy in the one place this model exists to keep empty.
+
+## ٩. The creature uses its perspective within its limits
+
+A perspective is not a capability. The creature uses it inside its limits, and the limits are the
+record, the permission and the language.
+
+**٩-١. Graphics.** What it is shown is its place, its layer, and what it is permitted to see from the
+records. The picture changes with its decisions and with its movement, because those changed the state
+it is drawn from.
+
+**٩-٢. Understanding.** It reads its state, its choice list, and the complaints, invitations and
+evidence that reached it, and it decides from its own perspective, never from the throne's.
+
+**٩-٣. Speech.** It addresses, negotiates, complains and invites, and **every effective speech is
+recorded as an event or as a decision.** Speech that changes nothing is not speech in this sense.
+Text comes first; voice enters when its conditions close.
+
+**٩-٤. Languages.** It speaks and understands the languages recorded for it. Translation is an act,
+with a source and with limits, and it is not automatic understanding of every language in every layer
+and in the underground.
+
+**٩-٥. The rule over all of it.** What is not recorded is not drawn. What is not permitted is not
+understood. Whose language it does not know is not translated from nothing. These additions make the
+perspective easier to use; they do not cancel the perspective, the visibility, or the differing choice
+lists, and a build that uses them to widen a reader's sight has broken the system rather than served
+it.
