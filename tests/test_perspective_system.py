@@ -67,9 +67,9 @@ class TheDocumentIsASpec(unittest.TestCase):
 
     def test_the_document_has_one_section_for_each_topic_he_named(self):
         headings = [line for line in doc().splitlines() if line.startswith("## ")]
-        self.assertEqual(len(headings), 7, headings)
+        self.assertEqual(len(headings), 8, headings)
         wanted = ["perspective kinds", "One record", "Downward", "underground", "crossing event",
-                  "choice sets", "leaves open"]
+                  "choice sets", "leaves open", "twenty-one fields"]
         for phrase, heading in zip(wanted, headings):
             self.assertIn(phrase, heading)
 
