@@ -216,9 +216,20 @@ class TheBoundaryCarriesSpeech(unittest.TestCase):
         verdict = self.env.child_dip.send(raw, self.env.child_keys["SUB"])
         self.assertEqual((verdict["code"], verdict["field"]), ("NOT_AUTHORIZED", "manifestation"))
 
-    def test_the_surface_cannot_arrive_as_a_ghost(self):
-        raw = fx.envelope(self.env, "AAA", "SUB", "inform", [], manifestation="ghost")
-        verdict = self.env.dip.send(raw, self.env.keys["AAA"])
+    def test_the_third_dimension_tolerates_any_image(self):
+        """«التسامح في البعد الثالث فقط»: a reptile in a human's skin is the rule, not a hole."""
+        for shape, topic in (("ghost", "other"), ("embodied", "money"), ("direct", "food")):
+            raw = fx.envelope(self.env, "AAA", "SUB", "inform", [], manifestation=shape,
+                              topic=topic)
+            verdict = self.env.dip.send(raw, self.env.keys["AAA"])
+            self.assertTrue(verdict["ok"], (shape, verdict))
+            record = self.env.store.ledger_rows("speech")[-1]["record"]
+            self.assertEqual(record["sender"], "AAA")          # the sender is never the claim
+            self.assertEqual(record["manifestation"], shape)   # and the image is on the record
+
+    def test_the_fourth_dimension_shows_no_image_but_its_own(self):
+        raw = fx.envelope(self.env, "SUB", "AAA", "inform", [], manifestation="direct")
+        verdict = self.env.child_dip.send(raw, self.env.child_keys["SUB"])
         self.assertEqual((verdict["code"], verdict["field"]), ("NOT_AUTHORIZED", "manifestation"))
 
     def test_a_reply_goes_to_the_real_sender_not_to_the_shape(self):

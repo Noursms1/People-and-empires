@@ -56,6 +56,15 @@ MECHANISMS = {
 # refused because this slice does not build the mechanism that would carry it, and a
 # harmful offer is refused because it is not backed by the seat's own resources (gate 5),
 # not because the world forbids it.
+# Tolerance is a property of the dimension, not of the sender (the owner's ruling, 30 Dec
+# 2026: «التسامح في البعد الثالث فقط»). The third dimension allows any image and the record
+# carries what was really there; the fourth allows only its own image. A closed list, keyed
+# by dimension, and the decision reads the dimension from the record.
+MANIFESTATIONS_BY_DIMENSION = {
+    "third": ("direct", "ghost", "embodied"),
+    "fourth": ("ghost", "embodied"),
+}
+
 UNSUPPORTED_RULES = {
     "transfer": "no transfer mechanism is built in this slice: no code moves money, food, energy, people or equipment",
     "loan": "no transfer mechanism is built in this slice, so nothing can be lent or repaid",
@@ -471,18 +480,24 @@ class Diplomacy:
         return None
 
     def _manifestations(self, from_world, to_world):
-        """What the receiving side is allowed to see, by which side is sending.
+        """What a sender may appear as, keyed by the dimension it speaks from.
 
-        Asymmetric on purpose (the owner's third rule): a buried world may reach the
-        surface as a ghost or embodied, and the surface reaches the buried world directly,
-        because the fourth dimension sees the third. Inside one world, direct.
+        The owner's ruling, 30 Dec 2026: «التسامح في البعد الثالث فقط.» The key is not who
+        the sender is and not what it claims; it is the dimension the sender speaks from, and
+        the dimension is read from the record (which world the seat is in), never from the
+        claim.
+
+        The third dimension tolerates: a surface seat may appear as anything, because a
+        reptile wearing a human on the surface is the rule of the world and the record is
+        what exposes it later. The fourth dimension does not: a buried seat may appear only
+        as itself, ghost or embodied, and never as a surface being. Inside one world a seat
+        appears as itself: direct.
         """
         if from_world == to_world:
             return ("direct",)
         sender = self.worlds.worlds.get(from_world)
-        if sender is not None and sender.kind == "subsurface":
-            return ("ghost", "embodied")
-        return ("direct",)
+        dimension = "fourth" if sender is not None and sender.kind == "subsurface" else "third"
+        return MANIFESTATIONS_BY_DIMENSION[dimension]
 
     def _legality(self, envelope, original, seat, st):
         act = envelope["act"]
