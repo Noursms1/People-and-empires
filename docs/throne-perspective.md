@@ -245,10 +245,11 @@ A second table, `config/throne-visibility.json`, kept separate from the 21 rows 
 measure of whether a value **exists** across heads. The visibility denominator is every field of every
 record type the build order names times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **14a2655c9f4fdb35c3be5fd8146a076a9c4c35f1**: **116 fields, 348 cells**.
+Measured on the engine tree at **14a2655c9f4fdb35c3be5fd8146a076a9c4c35f1**: **122 fields, 366 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 10, Support 8, NamedLayer 4. On those
-348 cells: **decided 63, undecided 285, missing and invalid 0**, so **21 of 116 fields** are decided, each
+5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 8, Support 8, RoleAssignment 8,
+NamedLayer 4. On those 366 cells: **decided 63, undecided 303, missing and invalid 0**, so **21 of 122
+fields** are decided, each
 of them for the pair within the previous scope only (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
@@ -272,9 +273,10 @@ eleven fields of `Decision` plus the five of `StateInput` and the four of `Choic
 fields and 165 cells to 75 and 225. The speech state added fifteen, seven on the event and the eight of
 `SpeechState`, and at `dca5dba2a9ca5c56fdc599b71a222229bf83d948` it was 90 fields and 270 cells with 63
 decided. The named layer adds twenty-one more, `IdentityField` 4, `Creature` 9, `Support` 4 and
-`NamedLayer` 4, taking the denominator to 111 fields and 333 cells, and `Support` then adds its household
-and its closure, `household`, `ended_tick` and `ended_status`, taking it to 114 fields and 342 cells. Those
-three entered undecided as well, so the decided count is still 63 and the share is now 21 of 114 fields.
+`NamedLayer` 4, taking the denominator to 111 fields and 333 cells; `Support` then adds its household and
+its closure, taking it to 114 fields and 342 cells; `type_basis` on the creature takes it to 116 and 348;
+and the role-assignment record moves it to 122 fields and 366 cells, because two fields left `Creature` and
+eight arrived on `RoleAssignment`. Every one of those entered undecided, so the decided count is still 63.
 
 **Before and after the named layer.** Every one of those twenty-one fields entered **undecided**: they
 have their place from their first line and nothing answers it, because no rule with a source has said who
@@ -419,7 +421,6 @@ built world** and still reads **0 of 0**: no world has been built, so no creatur
 | created_at | the tick of the creation, required |
 | reason | why it was created, and a creation without one is refused |
 | identity | five `IdentityField`s: name, sex, birth tick, world of birth, layer of birth |
-| role, role_source | what the creature does, apart from what it is, with the source that says so |
 | household | the household it belongs to, or nothing |
 
 **Identity is written as unknown, not left blank.** Each of the five identity fields carries its own
@@ -467,9 +468,15 @@ with no home and a denominator that cannot be checked:
 | `Creature` | `created_at` |
 | `Creature` | `reason` |
 | `Creature` | `identity` |
-| `Creature` | `role` |
-| `Creature` | `role_source` |
 | `Creature` | `household` |
+| `RoleAssignment` | `id` |
+| `RoleAssignment` | `creature` |
+| `RoleAssignment` | `role` |
+| `RoleAssignment` | `source` |
+| `RoleAssignment` | `criteria_source` |
+| `RoleAssignment` | `start_tick` |
+| `RoleAssignment` | `ended_tick` |
+| `RoleAssignment` | `ended_status` |
 | `Support` | `provider` |
 | `Support` | `dependent` |
 | `Support` | `source` |
@@ -484,7 +491,7 @@ with no home and a denominator that cannot be checked:
 | `NamedLayer` | `created_at` |
 <!-- /named-layer-fields -->
 
-That is 4 + 10 + 8 + 4 = 26, and a check compares this list against the generated table in both directions,
+That is 4 + 8 + 8 + 8 + 4 = 32, and a check compares this list against the generated table in both directions,
 so a field added to a record without a line here fails, and a line here without a field fails.
 
 ### ١٤-٢. The one factory, and the three creation paths measured
@@ -524,10 +531,19 @@ leaves no creature behind. The entry and displacement paths record their own bas
 cannot produce, with the reason named, so the pairing is a rule in the tree rather than a habit of the
 three paths. It is a build reading and it says so: `TYPE_BY_SOURCE_IS_A_BUILD_READING` is true.
 
-**The role is assigned, not invented.** A role is assigned to a creature the layer already holds, it
-carries its source, and it is never the type: `assign_role` refuses a creature the layer does not hold, a
-role with no source, a role that is one of the two types, and a second role over an assigned one, because
-changing a role needs its own record and must not happen in silence.
+**A role is an assignment record, not a field on the creature.** One role per creature was narrower than
+the design: a creature can hold council and building, army and another, so `RoleAssignment` is a record of
+its own, with the creature, the role, its source, the criteria that allowed it, a start and an end.
+**Several roles are held at once**, a repeat of the same role while the first is still open is refused, and
+a role that has ended can be held again as a new assignment; the ended one is closed, not deleted. The
+creature's `role` and `role_source` fields are **removed**, and a creature's roles at a tick are derived by
+`roles_of(creature, tick)` from the assignments rather than stored on it.
+
+**A role's criteria are written before any assignment.** `ROLE_CRITERIA` starts empty, so a role with no
+written criteria is refused and its name is not invented; a messenger or an angel does not pass on a
+general source while the selection criteria are still open, and `ROLE_CRITERIA_NOT_WRITTEN` names those two
+so the refusal says which kind of gap it is. `declare_role_criteria` writes a role's criteria by name with
+the source that says so, once.
 
 **Support is a relation, and its households are attribution.** His ruling of 30 December 2026 cancelled
 the same-household condition this build had put in: a dependent may be in another household, and either

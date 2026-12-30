@@ -25,7 +25,8 @@ sys.path.insert(0, ROOT)
 
 from engine.complaints import Complaint  # noqa: E402
 from engine.decisions import Choice, Decision, StateInput  # noqa: E402
-from engine.named_layer import Creature, IdentityField, NamedLayer, Support  # noqa: E402
+from engine.named_layer import (Creature, IdentityField, NamedLayer, RoleAssignment,  # noqa: E402
+                                Support)
 from engine.speech import SpeechState  # noqa: E402
 from engine.events import Change, Event  # noqa: E402
 from engine.places import Building, City, Position  # noqa: E402
@@ -47,6 +48,7 @@ RECORDS = (
     ("engine.named_layer", IdentityField),
     ("engine.named_layer", Creature),
     ("engine.named_layer", Support),
+    ("engine.named_layer", RoleAssignment),
     ("engine.named_layer", NamedLayer),
 )
 DIMENSIONS = ("who", "layer", "when")

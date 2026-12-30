@@ -36,6 +36,9 @@ from engine.named_layer import (  # noqa: E402
     TYPE_BASIS_SOURCES,
     TYPE_BY_SOURCE,
     TYPE_BY_SOURCE_IS_A_BUILD_READING,
+    ROLE_CRITERIA,
+    ROLE_CRITERIA_NOT_WRITTEN,
+    declare_role_criteria,
     declare_type_basis,
     static_factory_measurement,
 )
@@ -57,6 +60,12 @@ def identity(name="a name", sex="unknown"):
         IdentityField("world_of_birth", status="unknown", reason="the birth rule is undecided"),
         IdentityField("layer_of_birth", status="unknown", reason="the layer row is undecided"),
     )
+
+
+def ensure_criteria(role, source="the selection rule for this role"):
+    """Write a role's criteria once; the module holds them, so a second declaration is a real refusal."""
+    if role not in ROLE_CRITERIA:
+        declare_role_criteria(role, source)
 
 
 HOUSE = HouseholdRef("household-1", "recorded")
@@ -108,16 +117,11 @@ class TheTwoTypesAndTheRole(unittest.TestCase):
             with self.assertRaises(NamedLayerError):
                 create(creatures, ident="named-1:x", type=other)
 
-    def test_a_role_is_separate_from_the_type_and_makes_no_second_creature(self):
-        _, creatures = scene()
-        creature = create(creatures, role="messenger", role_source="the selection rule")
-        self.assertEqual((creature.type, creature.role), ("human", "messenger"))
-        self.assertEqual(len(creatures.all()), 1)
-
-    def test_a_role_without_a_source_is_refused(self):
-        _, creatures = scene()
-        with self.assertRaises(NamedLayerError):
-            create(creatures, role="angel", role_source="")
+    def test_the_creature_record_no_longer_carries_a_role(self):
+        """A role is an assignment, so the record has no role field to be overwritten in silence."""
+        fields = {one.name for one in dataclasses.fields(Creature)}
+        self.assertNotIn("role", fields)
+        self.assertNotIn("role_source", fields)
 
 
 class TheCreationSources(unittest.TestCase):
@@ -511,31 +515,88 @@ class TheSupportClosesAndBelongsToAHousehold(unittest.TestCase):
         self.assertNotIn("household", fields, "the single household field is still there")
 
 
-class TheRoleIsAssignedNotInvented(unittest.TestCase):
-    """A role is assigned to a named creature with its source, and it is never the type."""
+class TheRoleAssignmentRecord(unittest.TestCase):
+    """A role is an assignment with a start, an end and a source; several at once, never the same twice."""
 
-    def test_a_role_cannot_be_assigned_to_a_creature_the_layer_does_not_hold(self):
-        _, creatures = scene()
-        with self.assertRaises(NamedLayerError):
-            creatures.assign_role("named-1:9", "messenger", "the selection rule")
-
-    def test_a_role_needs_its_source_and_cannot_be_a_type(self):
+    def test_several_roles_are_held_at_once(self):
         _, creatures = scene()
         create(creatures, ident="named-1:1")
-        with self.assertRaises(NamedLayerError):
-            creatures.assign_role("named-1:1", "messenger", "")
-        with self.assertRaises(NamedLayerError):
-            creatures.assign_role("named-1:1", "human", "the selection rule")
+        ensure_criteria("council")
+        ensure_criteria("building")
+        one = creatures.assign_role("named-1:1", "council", "the throne's letter", 5)
+        two = creatures.assign_role("named-1:1", "building", "the works record", 6)
+        self.assertEqual((one.role, two.role), ("council", "building"))
+        self.assertEqual(creatures.roles_of("named-1:1", 7), ("council", "building"))
 
-    def test_a_role_is_assigned_once_and_not_replaced_in_silence(self):
+    def test_a_repeat_of_the_same_active_role_is_refused(self):
         _, creatures = scene()
         create(creatures, ident="named-1:1")
-        assigned = creatures.assign_role("named-1:1", "messenger", "the selection rule")
-        self.assertEqual((assigned.role, assigned.role_source),
-                         ("messenger", "the selection rule"))
-        self.assertEqual(creatures.creature("named-1:1").role, "messenger")
+        ensure_criteria("council")
+        creatures.assign_role("named-1:1", "council", "the throne's letter", 5)
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.assign_role("named-1:1", "council", "a second letter", 6)
+        self.assertIn("التكرار مرفوض", str(caught.exception))
+
+    def test_the_same_role_can_be_held_again_after_the_first_ends(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        ensure_criteria("council")
+        first = creatures.assign_role("named-1:1", "council", "the throne's letter", 5)
+        creatures.end_role(first.id, 9)
+        second = creatures.assign_role("named-1:1", "council", "a later letter", 10)
+        self.assertEqual(second.start_tick, 10)
+        held = creatures.assignments("named-1:1")
+        self.assertEqual(len(held), 2, "the ended assignment is not deleted, it is closed")
+        self.assertEqual(creatures.roles_of("named-1:1", 6), ("council",),
+                         "the first assignment was active at tick 6")
+        self.assertEqual(creatures.roles_of("named-1:1", 11), ("council",),
+                         "only the second assignment is active at tick 11")
+        self.assertEqual([one.is_active(11) for one in held], [False, True])
+
+    def test_an_assignment_needs_its_source_its_start_and_its_end(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        ensure_criteria("council")
         with self.assertRaises(NamedLayerError):
-            creatures.assign_role("named-1:1", "angel", "another rule")
+            creatures.assign_role("named-1:1", "council", "", 5)
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "council", "a source", "5")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "council", "a source", 5, ended_tick=4,
+                                  ended_status="closed")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "council", "a source", 5, ended_status="closed")
+
+    def test_a_messenger_or_an_angel_does_not_pass_on_a_general_source(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        for role in ROLE_CRITERIA_NOT_WRITTEN:
+            with self.assertRaises(NamedLayerError) as caught:
+                creatures.assign_role("named-1:1", role, "a general source", 5)
+            self.assertIn("مش مكتوبة", str(caught.exception))
+        self.assertEqual(creatures.assignments(), ())
+
+    def test_a_role_that_is_a_type_is_refused(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        ensure_criteria("human", "a rule that should never be written")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "human", "a source", 5)
+
+    def test_an_assignment_needs_a_creature_the_layer_holds(self):
+        _, creatures = scene()
+        ensure_criteria("council")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:9", "council", "a source", 5)
+
+    def test_criteria_are_declared_by_name_with_a_source(self):
+        with self.assertRaises(NamedLayerError):
+            declare_role_criteria("", "a source")
+        with self.assertRaises(NamedLayerError):
+            declare_role_criteria("a_role", "")
+        declare_role_criteria("a_role", "a source")
+        with self.assertRaises(NamedLayerError):
+            declare_role_criteria("a_role", "another source")
 
 
 class TheCounterPersistsAndNeverGoesBack(unittest.TestCase):

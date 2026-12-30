@@ -28,7 +28,7 @@ from engine.places import Building, City, Places, Position, Positions  # noqa: E
 from engine.events import Speech  # noqa: E402
 from engine.resources import Holding, Holdings, ResourceKind  # noqa: E402
 from engine.named_layer import (Creature, HouseholdRef, IdentityField, NamedCreatures,  # noqa: E402
-                                NamedLayer, Support)
+                                NamedLayer, RoleAssignment, Support, declare_role_criteria)
 from engine.speech import PAIR, SpeechState, SpeechStates  # noqa: E402
 
 TABLE = os.path.join(ROOT, "config", "throne-visibility.json")
@@ -39,7 +39,7 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 UNDECIDED_LAYER = LayerDefinition("غير مقرر", "UNASSIGNED")
 RECORDS = (City, Building, Position, Change, Event, Holding, Complaint,
            StateInput, Choice, Decision, SpeechState,
-           IdentityField, Creature, Support, NamedLayer)
+           IdentityField, Creature, Support, RoleAssignment, NamedLayer)
 
 
 def table():
@@ -91,6 +91,8 @@ def built_records():
                   IdentityField("birth_tick", status="unknown", reason="undecided"),
                   IdentityField("world_of_birth", status="unknown", reason="undecided"),
                   IdentityField("layer_of_birth", status="unknown", reason="undecided")))
+    declare_role_criteria("council", "the council selection rule")
+    assignment = named.assign_role("named-1:1", "council", "the throne's letter", 5)
     support = named.support("named-1:1", "named-1:2", "the household record", 5,
                             HouseholdRef("household-1", "recorded"),
                             HouseholdRef("household-1", "recorded"))
@@ -101,7 +103,8 @@ def built_records():
             "Event": event, "Holding": holding, "Complaint": complaint,
             "StateInput": one_input, "Choice": choice, "Decision": decision,
             "SpeechState": speech_state, "IdentityField": identity_field,
-            "Creature": named.creature("named-1:1"), "Support": support, "NamedLayer": layer}
+            "Creature": named.creature("named-1:1"), "Support": support, "NamedLayer": layer,
+            "RoleAssignment": assignment}
 
 
 class TheDenominator(unittest.TestCase):

@@ -133,8 +133,6 @@ class Creature:
     created_at: int
     reason: str
     identity: tuple[IdentityField, ...]
-    role: Optional[str] = None
-    role_source: Optional[str] = None
     household: Optional[str] = None
     visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
 
@@ -157,8 +155,6 @@ class Creature:
             raise NamedLayerError(str(error))
         if not str(self.reason).strip():
             raise NamedLayerError("خلق بلا سبب مسجل مرفوض")
-        if self.role is not None and not str(self.role_source or "").strip():
-            raise NamedLayerError("دور بلا مصدر مرفوض: الدور مش بيدخل النوع")
         names = [one.name for one in self.identity]
         if sorted(names) != sorted(IDENTITY_FIELDS):
             raise NamedLayerError("الهوية لازم تكتب كل حقل: مقروء، أو مجهول بسبب")
@@ -166,6 +162,74 @@ class Creature:
 
 
 SUPPORT_STATES = ("open", "closed", "unknown")
+
+# A role is not a property of a creature: it is an assignment with a start, an end and a source, and a
+# creature can hold several at once. The selection criteria for a role have to be written before an
+# assignment can be made, and a role whose criteria are still open does not pass on a general source.
+ROLE_CRITERIA = {}
+ROLE_CRITERIA_NOT_WRITTEN = ("messenger", "angel")
+ROLE_CRITERIA_RULE = "a role's selection criteria are written before any assignment; a role with no written criteria is refused, and its name is not invented"
+
+
+def declare_role_criteria(role: str, source: str) -> str:
+    """Write a role's selection criteria, by name and with the source that says so."""
+    if not str(role).strip() or not str(source).strip():
+        raise NamedLayerError("معايير دور بلا اسم أو بلا مصدر مرفوضة")
+    if role in ROLE_CRITERIA:
+        raise NamedLayerError(f"معايير الدور «{role}» مكتوبة بالفعل")
+    ROLE_CRITERIA[role] = source
+    return role
+
+
+@dataclass(frozen=True)
+class RoleAssignment:
+    """One role held by one creature: with a start, an end, a source, and the criteria that allowed it."""
+
+    id: str
+    creature: str
+    role: str
+    source: str
+    criteria_source: str
+    start_tick: int
+    ended_tick: Optional[int] = None
+    ended_status: str = "open"
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        for name, value in (("id", self.id), ("creature", self.creature), ("role", self.role),
+                            ("source", self.source),
+                            ("criteria_source", self.criteria_source)):
+            if not str(value).strip():
+                raise NamedLayerError(f"تكليف دور بلا «{name}» مرفوض")
+        if self.role in TYPES:
+            raise NamedLayerError(f"«{self.role}» نوع مش دور: النوع مش بيتعاد تسميته دور")
+        try:
+            tick_number(self.start_tick, "بداية التكليف")
+        except PlaceError as error:
+            raise NamedLayerError(str(error))
+        if self.ended_status not in SUPPORT_STATES:
+            raise NamedLayerError(f"حالة انتهاء التكليف «{self.ended_status}» مش من الثلاث")
+        if self.ended_status == "closed":
+            if self.ended_tick is None:
+                raise NamedLayerError("تكليف مقفول بلا وقت انتهاء مرفوض")
+            try:
+                tick_number(self.ended_tick, "نهاية التكليف")
+            except PlaceError as error:
+                raise NamedLayerError(str(error))
+            if self.ended_tick < self.start_tick:
+                raise NamedLayerError("تكليف بينتهي قبل ما يبدأ مرفوض")
+        elif self.ended_tick is not None:
+            raise NamedLayerError("تكليف مفتوح بوقت انتهاء: التناقض مرفوض")
+        object.__setattr__(self, "visibility", undecided_for(self))
+
+    def is_active(self, tick: int) -> bool:
+        if self.start_tick > tick:
+            return False
+        if self.ended_status == "open":
+            return True
+        if self.ended_status == "closed":
+            return self.ended_tick >= tick
+        return False
 
 HOUSEHOLD_REF_STATUS = ("recorded", "none", "unknown")
 
@@ -280,6 +344,7 @@ class NamedCreatures:
         self.layer = layer
         self._creatures: dict[str, Creature] = {}
         self._support: list[Support] = []
+        self._roles: list[RoleAssignment] = []
         self.counter_path = counter_path
         self._counter = self._load_counter()
 
@@ -334,7 +399,6 @@ class NamedCreatures:
 
     def create(self, ident: str, type: str, creation_source: str, created_at: int,
                reason: str, identity: tuple[IdentityField, ...],
-               role: Optional[str] = None, role_source: Optional[str] = None,
                household: Optional[str] = None,
                type_basis: Optional[str] = None) -> Creature:
         if ident in self._creatures:
@@ -357,54 +421,79 @@ class NamedCreatures:
                 f"أساس النوع «{basis}» مش من المصادر المعلنة: محتاج إعلان صريح")
         creature = Creature(id=ident, type=type, creation_source=creation_source,
                             type_basis=basis, created_at=created_at, reason=reason,
-                            identity=tuple(identity),
-                            role=role, role_source=role_source, household=household)
+                            identity=tuple(identity), household=household)
         self._advance_to(ident)
         self._creatures[ident] = creature
         return creature
 
-    def assign_role(self, ident: str, role: str, role_source: str) -> Creature:
-        """A role is assigned to a named creature, with its source, and it is never the type."""
-        import dataclasses as _dataclasses
-        creature = self.creature(ident)
-        if not str(role).strip():
-            raise NamedLayerError("دور فاضي مرفوض")
-        if not str(role_source).strip():
-            raise NamedLayerError("دور بلا مصدر مرفوض: الدور مش بيدخل النوع")
-        if role in TYPES:
-            raise NamedLayerError(f"«{role}» نوع مش دور: النوع مش بيتعاد تسميته دور")
-        if creature.role is not None and creature.role != role:
-            raise NamedLayerError(
-                f"للمخلوق دور «{creature.role}» بالفعل: تغييره محتاج سجله ومش بيتبدل بالسكوت")
-        changed = _dataclasses.replace(creature, role=role, role_source=role_source)
-        self._creatures[ident] = changed
-        return changed
-
     def enter(self, ident: str, created_at: int, reason: str,
-              identity: tuple[IdentityField, ...], role: Optional[str] = None,
-              role_source: Optional[str] = None, household: Optional[str] = None) -> Creature:
+              identity: tuple[IdentityField, ...],
+              household: Optional[str] = None) -> Creature:
         """A human enters: the first of the three creation paths, and it goes through the factory."""
         return self.create(ident=ident, type="human", creation_source="entry",
                            created_at=created_at, reason=reason, identity=identity,
-                           role=role, role_source=role_source, household=household)
+                           household=household)
 
     def displace(self, ident: str, created_at: int, reason: str,
-                 identity: tuple[IdentityField, ...], role: Optional[str] = None,
-                 role_source: Optional[str] = None, household: Optional[str] = None) -> Creature:
+                 identity: tuple[IdentityField, ...],
+                 household: Optional[str] = None) -> Creature:
         """The AI a human entry displaces: the second path, and it goes through the same factory."""
         return self.create(ident=ident, type="ai", creation_source="displacement",
                            created_at=created_at, reason=reason, identity=identity,
-                           role=role, role_source=role_source, household=household)
+                           household=household)
 
     def promote(self, ident: str, type: str, created_at: int, reason: str,
                 identity: tuple[IdentityField, ...], type_basis: Optional[str] = None,
-                role: Optional[str] = None, role_source: Optional[str] = None,
                 household: Optional[str] = None) -> Creature:
         """A creature becomes named: the third path, and its type's basis must be named, not assumed."""
         return self.create(ident=ident, type=type, creation_source="promotion",
                            created_at=created_at, reason=reason, identity=identity,
-                           type_basis=type_basis, role=role, role_source=role_source,
-                           household=household)
+                           type_basis=type_basis, household=household)
+
+    def assign_role(self, ident: str, role: str, source: str, start_tick: int,
+                    assignment_id: Optional[str] = None, ended_tick: Optional[int] = None,
+                    ended_status: str = "open") -> RoleAssignment:
+        """A role is an assignment, not a property: several at once, never the same one twice while active."""
+        creature = self.creature(ident)
+        if role in ROLE_CRITERIA_NOT_WRITTEN or role not in ROLE_CRITERIA:
+            raise NamedLayerError(
+                f"معايير اختيار الدور «{role}» مش مكتوبة: التكليف مش بيمر بمصدر عام")
+        for held in self._roles:
+            if held.creature == creature.id and held.role == role and held.ended_status == "open":
+                raise NamedLayerError(
+                    f"الدور «{role}» مكلف بيه بالفعل وشغال: التكرار مرفوض")
+        if not str(assignment_id or "").strip():
+            assignment_id = "role:%s:%s:%s" % (creature.id, role, start_tick)
+        if any(held.id == assignment_id for held in self._roles):
+            raise NamedLayerError(f"تكليف «{assignment_id}» مسجل بالفعل")
+        assignment = RoleAssignment(id=assignment_id, creature=creature.id, role=role,
+                                    source=source, criteria_source=ROLE_CRITERIA[role],
+                                    start_tick=start_tick, ended_tick=ended_tick,
+                                    ended_status=ended_status)
+        self._roles.append(assignment)
+        return assignment
+
+    def end_role(self, assignment_id: str, tick: int) -> RoleAssignment:
+        import dataclasses as _dataclasses
+        for index, held in enumerate(self._roles):
+            if held.id == assignment_id:
+                if held.ended_status != "open":
+                    raise NamedLayerError("تكليف منتهي بالفعل: مش بيقفل مرتين")
+                closed = _dataclasses.replace(held, ended_tick=tick, ended_status="closed")
+                self._roles[index] = closed
+                return closed
+        raise NamedLayerError(f"تكليف «{assignment_id}» مش موجود")
+
+    def roles_of(self, ident: str, tick: int) -> tuple[str, ...]:
+        """The roles a creature holds at a tick: derived from the assignments, never stored on it."""
+        self.creature(ident)
+        return tuple(held.role for held in self._roles
+                     if held.creature == ident and held.is_active(tick))
+
+    def assignments(self, ident: Optional[str] = None) -> tuple[RoleAssignment, ...]:
+        if ident is None:
+            return tuple(self._roles)
+        return tuple(held for held in self._roles if held.creature == ident)
 
     def support(self, provider: str, dependent: str, source: str, since_tick: int,
                 provider_household: HouseholdRef, dependent_household: HouseholdRef,
