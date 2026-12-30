@@ -4,7 +4,8 @@ type: spec
 status: spec only, not code and not an implemented interface
 measured_against: the engine tree at 520475bbe3087e346c00fb638efef249b0f0d143
 coverage: config/throne-coverage.json
-checks: tests/test_throne_coverage.py
+checks: tests/test_throne_coverage.py, tests/test_visibility.py
+visibility: undecided
 ---
 
 # منظور العرش: the throne's perspective
@@ -186,3 +187,23 @@ they can be reversed by name.
    that would record a look.
 9. **No geometry.** A place is an identifier and the unit that contains it: no coordinate, no polygon
    and no distance, because none is decided.
+
+## ١٠. Visibility: who may see each field, from which layer and when
+
+Every field answers three questions, not two: whether it is recorded, **who may see it**, and **from
+which layer and when**. A field existing in the engine does not mean every player or AI may see it, and
+an AI has to decide from its own perspective rather than the throne's, or it knows what it should not
+know.
+
+So every record the build order names carries a place for each of its fields, and that place is
+**undecided**: there is no default, no guessed policy, and neither "everyone" nor "owner only" is
+invented here. A place that answers who, layer or when without the source of the rule that answered it
+is refused, so an answer cannot arrive before the rule that owns it. The model itself is being
+specified separately and will fill the place; until then every entry is undecided with its rule owner
+`UNASSIGNED`.
+
+The place is part of the record from the start, not attached later: `engine/visibility.py` builds one
+entry per field when the record is built, the mapping is read-only, and `tests/test_visibility.py`
+checks that every field of every record has its entry and that none of them answers anything. A row of
+the coverage table that reads recorded therefore says the value exists, and says nothing about who may
+see it.

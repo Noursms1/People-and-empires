@@ -19,11 +19,12 @@ refused rather than recorded by name alone.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Mapping, Optional
 
 from engine.creature import LayerDefinition
 from engine.places import PlaceError, Places, Positions, resolve_layer, tick_number
+from engine.visibility import undecided_for
 
 
 class EventError(ValueError):
@@ -38,6 +39,7 @@ class Change:
     field_name: str
     before: object
     after: object
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if not str(self.record).strip():
@@ -46,6 +48,7 @@ class Change:
             raise EventError("تغيير بلا حقل مرفوض")
         if self.before == self.after:
             raise EventError("تغيير من غير تغيير مرفوض: القيمة قبل وبعد واحدة")
+        object.__setattr__(self, "visibility", undecided_for(self))
 
 
 @dataclass(frozen=True)
@@ -64,6 +67,10 @@ class Event:
     reason: str
     changes: tuple[Change, ...]
     changes_status: str
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "visibility", undecided_for(self))
 
 
 class EventLog:

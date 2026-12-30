@@ -19,10 +19,11 @@ apart, so a flow is never read as a stock.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Mapping, Optional
 
 from engine.places import PlaceError, Places, Positions, tick_number
+from engine.visibility import undecided_for
 
 
 class ResourceError(ValueError):
@@ -56,6 +57,10 @@ class Holding:
     place: str
     since_tick: int
     source: str
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "visibility", undecided_for(self))
 
 
 class Holdings:

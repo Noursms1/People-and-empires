@@ -7,7 +7,8 @@
     "ref": "docs/throne-perspective",
     "head": "520475bbe3087e346c00fb638efef249b0f0d143",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "that commit carries the four records and their checks; the commit after it adds this table, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carries"
+    "note": "that commit carries the four records and their checks; the commit after it adds this table, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carried",
+    "re_checked_at": "the commit that adds the visibility place to every record, where every source below still resolves in the tree and no row moved"
   },
   "rule": "The engine reads nothing from this file. One row is one unit or one field, and no two rows share an underlying record, so the coverage number and the absence number sit on the same denominator. Every row is exactly one of three states: recorded directly in the tree with its source; derived from something recorded by a written rule named in the row; absent. A derived row is never called recorded. A row that is only partly recorded does not count as coverage: it is absent, and its partial nature is written in the row. Every field of the complaint file is absent as a file while no complaint object exists in the engine, whatever parts of it exist elsewhere. A source is a file plus a symbol, and the checks resolve both, so a field cannot be described as available without one.",
   "statuses": {
@@ -19,6 +20,26 @@
     "partial": "a part of the field's data exists in the tree, but not the record the spec needs; every part is named in the row and none of them makes the row covered",
     "as_a_file": "the field belongs to the complaint file, which does not exist as a record in the engine; every field of it is absent as a file, even where the creature or the place exists elsewhere",
     "none": "nothing in the tree records or holds any part of it"
+  },
+  "visibility": {
+    "status": "undecided",
+    "rule_owner": "UNASSIGNED",
+    "rule": "no default, no guessed policy: there is no \"everyone\" and no \"owner only\" here, and a visibility that answers who, layer or when without the source of the rule that answered it is refused",
+    "why": "his expansion of 30 December 2026: every field answers three questions, not two, and a field existing in the engine does not mean every player or AI may see it, because an AI that reads from the throne's perspective knows what it should not know",
+    "where": "engine/visibility.py, one undecided visibility per field of every record the build order names",
+    "carried_by": [
+      "engine/places.py City",
+      "engine/places.py Building",
+      "engine/places.py Position",
+      "engine/events.py Change",
+      "engine/events.py Event",
+      "engine/resources.py Holding",
+      "engine/complaints.py Complaint"
+    ],
+    "checks": "tests/test_visibility.py",
+    "moves_no_row": true,
+    "not_measured_here": "this block changes no row's status: a row that reads recorded says the value exists, not that anyone may see it",
+    "note": "the model is being specified separately and will fill the place; until then every entry is undecided with its rule owner UNASSIGNED"
   },
   "rows": [
     {

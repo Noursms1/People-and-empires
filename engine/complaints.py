@@ -19,11 +19,12 @@ use, it returns where the complainant is now and where the incident was, and it 
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Mapping, Optional
 
 from engine.events import EventError, EventLog
 from engine.places import PlaceError, Places, Positions, tick_number
+from engine.visibility import undecided_for
 
 KINDS = ("grievance", "invocation")
 
@@ -48,6 +49,10 @@ class Complaint:
     reason: str
     evidence: tuple[str, ...]
     event: str
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "visibility", undecided_for(self))
 
 
 class ThroneInbox:

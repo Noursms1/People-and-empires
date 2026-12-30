@@ -21,10 +21,11 @@ recorded position cannot be found, and that is a refusal rather than a default.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Mapping, Optional
 
 from engine.creature import LAYER_ROW_REASON, LayerDefinition
+from engine.visibility import undecided_for
 
 NO_LAYER_RECORDED = "مفيش طبقة مسجلة للموضع"
 
@@ -57,12 +58,14 @@ class City:
     id: str
     state: str
     name: Optional[str] = None
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if not str(self.id).strip():
             raise PlaceError("مدينة بلا معرّف مرفوضة")
         if not str(self.state).strip():
             raise PlaceError("مدينة بلا دولة مرفوضة")
+        object.__setattr__(self, "visibility", undecided_for(self))
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,7 @@ class Building:
     city: str
     kind: str
     kind_source: str
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if not str(self.id).strip():
@@ -83,6 +87,7 @@ class Building:
             raise PlaceError("مبنى بلا نوع مرفوض")
         if not str(self.kind_source).strip():
             raise PlaceError("نوع المبنى بلا مصدر مرفوض")
+        object.__setattr__(self, "visibility", undecided_for(self))
 
 
 class Places:
@@ -140,6 +145,10 @@ class Position:
     layer_reason: Optional[str]
     updated_at: int
     source: str
+    visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "visibility", undecided_for(self))
 
     @property
     def place(self) -> str:
