@@ -5,10 +5,14 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "041117ffedaf2b46f19dcb231e84b597923804ba",
+    "head": "160e15d602d3774ad7cc4c44a2b0240d72740204",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "that commit carries the four records, the decision record, the speech state and the named layer's creature record; the commit after it adds the tables, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carries",
-    "re_checked_at": "re-pointed at 041117ffedaf2b46f19dcb231e84b597923804ba, the commit that adds engine/named_layer.py: every source below still resolves there and no row changed status, because the named layer records a creature and a support relation, not the two rows still absent"
+    "note": "re-measured at this head, not carried from 041117f: of the fourteen files this table cites, thirteen are byte-identical between the two heads (git diff --stat over them is empty) and the fourteenth is engine/named_layer.py, whose cited symbol class Creature: still resolves; tests/test_throne_coverage.py re-resolves every source at this head",
+    "re_checked_at": "160e15d602d3774ad7cc4c44a2b0240d72740204: every source resolves, and no row changed status — 18 recorded, 0 derived, 3 absent",
+    "changed_files_between_heads": [
+      "engine/named_layer.py"
+    ],
+    "unchanged_cited_files": 13
   },
   "rule": "The engine reads nothing from this file. One row is one unit or one field, and no two rows share an underlying record, so the coverage number and the absence number sit on the same denominator. Every row is exactly one of three states: recorded directly in the tree with its source; derived from something recorded by a written rule named in the row; absent. A derived row is never called recorded. A row that is only partly recorded does not count as coverage: it is absent, and its partial nature is written in the row. Every field of the complaint file is absent as a file while no complaint object exists in the engine, whatever parts of it exist elsewhere. A source is a file plus a symbol, and the checks resolve both, so a field cannot be described as available without one.",
   "statuses": {

@@ -84,7 +84,11 @@ that implies the thing exists.
 
 ## ٨. Coverage: what the engine records today
 
-Measured on the engine tree at **041117ffedaf2b46f19dcb231e84b597923804ba**, not on this document.
+Measured on the engine tree at **160e15d602d3774ad7cc4c44a2b0240d72740204**, not on this document, and
+re-measured there rather than carried forward: of the fourteen files this table cites, thirteen are
+byte-identical to the commit it was first measured at and the fourteenth is `engine/named_layer.py`, whose
+cited symbol still resolves, and `tests/test_throne_coverage.py` re-resolves every source at this head. No
+row changed status.
 That commit carries every record this document describes: the four the build order named first, the
 decision record, the speech state, and the named layer's creature record. The commit after it adds these
 tables, this document and the coverage checks only, so the engine tree it measured is the engine tree the
