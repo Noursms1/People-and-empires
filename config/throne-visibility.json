@@ -1,0 +1,2871 @@
+{
+  "id": "throne_visibility",
+  "kind": "coverage table, not a payload",
+  "source": "his ruling of 30 December 2026 on the visibility table: a separate table with its own denominator, every field of the seven record types times three dimensions, each cell decided with a rule source, undecided, or missing and invalid, and a field decided only when all three cells are",
+  "doc": "docs/throne-perspective.md",
+  "measured_at": {
+    "ref": "docs/throne-perspective",
+    "head": "bf251ad5ce65a9e1851c64c6e29388f3efa2a859",
+    "what_is_measured": "the engine tree at that commit, not the perspective document",
+    "note": "the commit after it adds this table, the document and the checks only"
+  },
+  "what_it_measures": "who may see each field of the seven record types, from which layer and when: one cell is one dimension of one field",
+  "not_its_comparator": "config/throne-coverage.json is NOT this table's comparator and this table is not its comparator: that table's 21 rows are the spec's units and fields, while this denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
+  "not_the_same_as_recorded": "a field whose visibility is settled does not mean its value is recorded: dependents, resources, decisions and current_state can have settled visibility in the perspective model while their value coverage is still partial",
+  "rule": "The engine reads nothing from this file. One row is one field of one record type, and one cell is one of the three dimensions of that field, so the denominator is the fields times three. A field counts as decided only when all three cells are decided: a field whose who is decided while its when is open is not decided. A cell that answers a question without the rule source that answered it is not decided either, it is missing and invalid. Every field added after this enters the denominator, and a record type that grows a field without a cell fails a check rather than passing.",
+  "settled_scope": {
+    "what": "the cells the pair's rule settles, named with the rule and its scope",
+    "file": "config/pair-scope.json",
+    "rule_source": "docs/throne-perspective.md#PAIR-R1",
+    "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+    "fields": [
+      "Event.actor",
+      "Event.parties",
+      "Event.tick",
+      "Event.reason",
+      "Event.changes",
+      "Event.word",
+      "Event.language",
+      "Event.addressee",
+      "Event.word_status",
+      "Event.language_status",
+      "Event.addressee_status",
+      "Event.reason_status",
+      "Event.changes_status",
+      "SpeechState.id",
+      "SpeechState.event",
+      "SpeechState.state",
+      "SpeechState.creature",
+      "SpeechState.tick",
+      "SpeechState.witness",
+      "SpeechState.status",
+      "SpeechState.source"
+    ],
+    "conditions": {
+      "what": "a per-state record is settled by a condition per field, not by a field list",
+      "SpeechState": {
+        "id": "read only as part of the state record it identifies, by the creature whose state it is, that creature's pair, and the throne, in each of the five states",
+        "event": "read with the state record by the creature whose state it is, that creature's pair, and the throne, and it grants no reading of the event itself beyond the pair's event scope",
+        "state": "read by the creature whose state it is, that creature's pair, and the throne in all five states; it names which of issuance, hearing, understanding, acceptance or effect this record is",
+        "creature": "read by the creature whose state it is, that creature's pair, and the throne; it is the creature whose state this is, and in an issuance that creature is the speaker and the addressee is not a reader of the issuance",
+        "tick": "read by the creature whose state it is, that creature's pair, and the throne, and it is the tick the state was established at",
+        "witness": "read per state and never as one grant: in an issuance the witness is the speaker's pair and it is a reader of it; in the other four states the witness is written none, no pair witnesses them, and the creature whose state it is, its pair and the throne are readers and recorders once the source establishes the state",
+        "status": "read by the creature whose state it is, that creature's pair, and the throne; it writes recorded, none or unknown, and an ambiguous blank is refused",
+        "source": "read by the creature whose state it is, that creature's pair, and the throne; it is the source that established the state, and a state with no source is refused"
+      },
+      "why": "his limit of 30 December 2026: a SpeechState cell is decided only if the config carries the condition explicitly, and a flat list would be a general field grant"
+    },
+    "not_closed_by_implication": [
+      {
+        "question": "the addressee reading what reached it",
+        "record": "Event",
+        "field": "word",
+        "reader": "the addressee",
+        "status": "undecided",
+        "where": "the general visibility table, not this file",
+        "why": "the pair-scope statements are not general prohibitions: that the addressee is not a reader of the issuance says nothing about the addressee reading the hearing, and no cell here answers it"
+      },
+      {
+        "question": "the speaker reading acceptance",
+        "record": "SpeechState",
+        "field": "state",
+        "state": "acceptance",
+        "reader": "the speaker",
+        "status": "undecided",
+        "where": "the general visibility table, not this file",
+        "why": "that the speaker's pair is not a witness to acceptance says nothing about the speaker reading the acceptance, and this file must not be read as forbidding it"
+      }
+    ],
+    "markers_follow_their_field": {
+      "state": "decided",
+      "why": "his measurement condition of 30 December 2026: the pair that reads addressee, language, reason and change inside the scope also reads their absence-or-unknown marker, otherwise absence cannot be distinguished from unknown",
+      "markers": [
+        "word_status",
+        "language_status",
+        "addressee_status",
+        "reason_status",
+        "changes_status"
+      ]
+    },
+    "speech_read_scope": {
+      "why": "his measurement condition of 30 December 2026: witness is not reader, so each of the five states has its own read scope and the cells are decided from it rather than from the pair in general",
+      "fields": [
+        "id",
+        "event",
+        "state",
+        "creature",
+        "tick",
+        "witness",
+        "status",
+        "source"
+      ],
+      "states": {
+        "issuance": {
+          "witness": "the speaker's pair",
+          "readers": [
+            "the speaker",
+            "the speaker's pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the addressee"
+          ],
+          "why": "the pair's presence proves the issuance; the addressee gets a hearing, not the issuance"
+        },
+        "hearing": {
+          "witness": null,
+          "readers": [
+            "the hearer",
+            "the hearer's pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "the hearer's pair records its own creature's state once the state is established by its source, and it witnesses nothing"
+        },
+        "understanding": {
+          "witness": null,
+          "readers": [
+            "the creature that understood",
+            "its pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "same as hearing: a state of the hearer's creature, established by its source"
+        },
+        "acceptance": {
+          "witness": null,
+          "readers": [
+            "the creature that accepted",
+            "its pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "same as hearing: a state of the hearer's creature, established by its source"
+        },
+        "effect": {
+          "witness": null,
+          "readers": [
+            "the creature the word had its effect on",
+            "its pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "same as hearing: a state of the creature it fell on, established by its source"
+        }
+      },
+      "uniform": "the reader is the creature whose state it is, that creature's pair, and the throne, in every one of the five states; the pair differs in what it is, a witness to an issuance and a reader and recorder of the rest, and that difference is written per state rather than assumed"
+    },
+    "witness_is_not_reader": {
+      "state": "decided",
+      "rule": "the speaker's pair is a witness to issuance and a reader of its record; the hearer's pair is not a witness to hearing, understanding, acceptance or effect, and it is a reader and recorder of its own creature's state once the state is established by its source"
+    }
+  },
+  "dimensions": [
+    "who",
+    "layer",
+    "when"
+  ],
+  "states": {
+    "decided": "the dimension has an answer, and the rule that gave it has a source",
+    "undecided": "the dimension has no answer yet, and the model that owns it is being specified separately",
+    "missing_and_invalid": "the field has no cell for this dimension, or the cell answers without a rule source"
+  },
+  "record_types": [
+    {
+      "module": "engine.places",
+      "record": "City",
+      "fields": [
+        "id",
+        "state",
+        "name"
+      ],
+      "cells": 9,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.places",
+      "record": "Building",
+      "fields": [
+        "id",
+        "city",
+        "kind",
+        "kind_source"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.places",
+      "record": "Position",
+      "fields": [
+        "creature",
+        "city",
+        "building",
+        "layer",
+        "layer_status",
+        "layer_reason",
+        "updated_at",
+        "source"
+      ],
+      "cells": 24,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.events",
+      "record": "Change",
+      "fields": [
+        "record",
+        "field_name",
+        "before",
+        "after"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.events",
+      "record": "Event",
+      "fields": [
+        "id",
+        "tick",
+        "actor",
+        "action",
+        "parties",
+        "place",
+        "layer",
+        "layer_status",
+        "layer_reason",
+        "reason",
+        "changes",
+        "changes_status",
+        "word",
+        "word_status",
+        "language",
+        "language_status",
+        "addressee",
+        "addressee_status",
+        "reason_status"
+      ],
+      "cells": 57,
+      "decided_fields": 13
+    },
+    {
+      "module": "engine.resources",
+      "record": "Holding",
+      "fields": [
+        "id",
+        "holder",
+        "kind",
+        "amount",
+        "flow",
+        "flow_unit",
+        "place",
+        "since_tick",
+        "source"
+      ],
+      "cells": 27,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.complaints",
+      "record": "Complaint",
+      "fields": [
+        "id",
+        "kind",
+        "owner",
+        "parties",
+        "place",
+        "file_layer",
+        "file_layer_status",
+        "file_layer_reason",
+        "incident_layer",
+        "incident_layer_status",
+        "incident_layer_reason",
+        "tick",
+        "reason",
+        "evidence",
+        "event"
+      ],
+      "cells": 45,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.decisions",
+      "record": "StateInput",
+      "fields": [
+        "kind",
+        "record",
+        "source",
+        "value",
+        "value_status"
+      ],
+      "cells": 15,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.decisions",
+      "record": "Choice",
+      "fields": [
+        "key",
+        "available",
+        "condition",
+        "reason"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.decisions",
+      "record": "Decision",
+      "fields": [
+        "id",
+        "actor",
+        "tick",
+        "state_inputs",
+        "choice_snapshot",
+        "chosen",
+        "left",
+        "reason",
+        "effect_event",
+        "snapshot_rule",
+        "snapshot_rule_status"
+      ],
+      "cells": 33,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.speech",
+      "record": "SpeechState",
+      "fields": [
+        "id",
+        "event",
+        "state",
+        "creature",
+        "tick",
+        "witness",
+        "status",
+        "source"
+      ],
+      "cells": 24,
+      "decided_fields": 8
+    },
+    {
+      "module": "engine.named_layer",
+      "record": "IdentityField",
+      "fields": [
+        "name",
+        "value",
+        "status",
+        "reason"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.named_layer",
+      "record": "Creature",
+      "fields": [
+        "id",
+        "type",
+        "creation_source",
+        "type_basis",
+        "created_at",
+        "reason",
+        "identity",
+        "household"
+      ],
+      "cells": 24,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.named_layer",
+      "record": "Support",
+      "fields": [
+        "provider",
+        "dependent",
+        "source",
+        "since_tick",
+        "provider_household",
+        "dependent_household",
+        "ended_tick",
+        "ended_status"
+      ],
+      "cells": 24,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.named_layer",
+      "record": "RoleAssignment",
+      "fields": [
+        "id",
+        "creature",
+        "role",
+        "source",
+        "criteria_source",
+        "start_tick",
+        "ended_tick",
+        "ended_status"
+      ],
+      "cells": 24,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.named_layer",
+      "record": "NamedLayer",
+      "fields": [
+        "id",
+        "world",
+        "source",
+        "created_at"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    }
+  ],
+  "denominator": {
+    "fields": 122,
+    "cells": 366
+  },
+  "counts": {
+    "decided": 63,
+    "undecided": 303,
+    "missing_and_invalid": 0
+  },
+  "fields_decided": 21,
+  "fields": [
+    {
+      "record": "City",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "City",
+      "field": "state",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "City",
+      "field": "name",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "city",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "kind_source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "creature",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "city",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "building",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "updated_at",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "record",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "field_name",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "before",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "after",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "actor",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "action",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "parties",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "place",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "changes",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "changes_status",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "word",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "word_status",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "language",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "language_status",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "addressee",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "addressee_status",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Event",
+      "field": "reason_status",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "Holding",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "holder",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "amount",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "flow",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "flow_unit",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "place",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "since_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "owner",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "parties",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "place",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "file_layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "file_layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "file_layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "incident_layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "incident_layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "incident_layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "evidence",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "event",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "record",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "value",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "value_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "key",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "available",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "condition",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "actor",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "state_inputs",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "choice_snapshot",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "chosen",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "left",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "effect_event",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "snapshot_rule",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "snapshot_rule_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "SpeechState",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read only as part of the state record it identifies, by the creature whose state it is, that creature's pair, and the throne, in each of the five states"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read only as part of the state record it identifies, by the creature whose state it is, that creature's pair, and the throne, in each of the five states"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read only as part of the state record it identifies, by the creature whose state it is, that creature's pair, and the throne, in each of the five states"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "event",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read with the state record by the creature whose state it is, that creature's pair, and the throne, and it grants no reading of the event itself beyond the pair's event scope"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read with the state record by the creature whose state it is, that creature's pair, and the throne, and it grants no reading of the event itself beyond the pair's event scope"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read with the state record by the creature whose state it is, that creature's pair, and the throne, and it grants no reading of the event itself beyond the pair's event scope"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "state",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne in all five states; it names which of issuance, hearing, understanding, acceptance or effect this record is"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne in all five states; it names which of issuance, hearing, understanding, acceptance or effect this record is"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne in all five states; it names which of issuance, hearing, understanding, acceptance or effect this record is"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "creature",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the creature whose state this is, and in an issuance that creature is the speaker and the addressee is not a reader of the issuance"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the creature whose state this is, and in an issuance that creature is the speaker and the addressee is not a reader of the issuance"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the creature whose state this is, and in an issuance that creature is the speaker and the addressee is not a reader of the issuance"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne, and it is the tick the state was established at"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne, and it is the tick the state was established at"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne, and it is the tick the state was established at"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "witness",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read per state and never as one grant: in an issuance the witness is the speaker's pair and it is a reader of it; in the other four states the witness is written none, no pair witnesses them, and the creature whose state it is, its pair and the throne are readers and recorders once the source establishes the state",
+          "by_state": {
+            "issuance": "the witness is the speaker's pair, and the speaker's pair is a reader of the issuance",
+            "hearing": "no witness: the speaker's pair is not a witness, and the hearer, the hearer's pair and the throne read the hearing",
+            "understanding": "no witness: the speaker's pair is not a witness, and the creature that understood, its pair and the throne read it",
+            "acceptance": "no witness: the speaker's pair is not a witness, and the creature that accepted, its pair and the throne read it; whether the speaker may read the acceptance is NOT settled here",
+            "effect": "no witness: the speaker's pair is not a witness, and the creature the word fell on, its pair and the throne read the effect"
+          }
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read per state and never as one grant: in an issuance the witness is the speaker's pair and it is a reader of it; in the other four states the witness is written none, no pair witnesses them, and the creature whose state it is, its pair and the throne are readers and recorders once the source establishes the state",
+          "by_state": {
+            "issuance": "the witness is the speaker's pair, and the speaker's pair is a reader of the issuance",
+            "hearing": "no witness: the speaker's pair is not a witness, and the hearer, the hearer's pair and the throne read the hearing",
+            "understanding": "no witness: the speaker's pair is not a witness, and the creature that understood, its pair and the throne read it",
+            "acceptance": "no witness: the speaker's pair is not a witness, and the creature that accepted, its pair and the throne read it; whether the speaker may read the acceptance is NOT settled here",
+            "effect": "no witness: the speaker's pair is not a witness, and the creature the word fell on, its pair and the throne read the effect"
+          }
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read per state and never as one grant: in an issuance the witness is the speaker's pair and it is a reader of it; in the other four states the witness is written none, no pair witnesses them, and the creature whose state it is, its pair and the throne are readers and recorders once the source establishes the state",
+          "by_state": {
+            "issuance": "the witness is the speaker's pair, and the speaker's pair is a reader of the issuance",
+            "hearing": "no witness: the speaker's pair is not a witness, and the hearer, the hearer's pair and the throne read the hearing",
+            "understanding": "no witness: the speaker's pair is not a witness, and the creature that understood, its pair and the throne read it",
+            "acceptance": "no witness: the speaker's pair is not a witness, and the creature that accepted, its pair and the throne read it; whether the speaker may read the acceptance is NOT settled here",
+            "effect": "no witness: the speaker's pair is not a witness, and the creature the word fell on, its pair and the throne read the effect"
+          }
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "status",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it writes recorded, none or unknown, and an ambiguous blank is refused"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it writes recorded, none or unknown, and an ambiguous blank is refused"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it writes recorded, none or unknown, and an ambiguous blank is refused"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "SpeechState",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the source that established the state, and a state with no source is refused"
+        },
+        "layer": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the source that established the state, and a state with no source is refused"
+        },
+        "when": {
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+          "condition": "read by the creature whose state it is, that creature's pair, and the throne; it is the source that established the state, and a state with no source is refused"
+        }
+      },
+      "decided": true
+    },
+    {
+      "record": "IdentityField",
+      "field": "name",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "IdentityField",
+      "field": "value",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "IdentityField",
+      "field": "status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "IdentityField",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "type",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "creation_source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "type_basis",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "created_at",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "identity",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "household",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "provider",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "dependent",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "since_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "provider_household",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "dependent_household",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "ended_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "ended_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "creature",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "role",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "criteria_source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "start_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "ended_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "RoleAssignment",
+      "field": "ended_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "NamedLayer",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "NamedLayer",
+      "field": "world",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "NamedLayer",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "NamedLayer",
+      "field": "created_at",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    }
+  ]
+}
