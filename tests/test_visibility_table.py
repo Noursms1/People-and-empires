@@ -26,6 +26,7 @@ from engine.events import Change, Event, EventLog  # noqa: E402
 from engine.places import Building, City, Places, Position, Positions  # noqa: E402
 from engine.events import Speech  # noqa: E402
 from engine.resources import Holding, Holdings, ResourceKind  # noqa: E402
+from engine.named_layer import Creature, IdentityField, NamedCreatures, NamedLayer, Support  # noqa: E402
 from engine.speech import PAIR, SpeechState, SpeechStates  # noqa: E402
 
 TABLE = os.path.join(ROOT, "config", "throne-visibility.json")
@@ -35,7 +36,8 @@ STATES = ("decided", "undecided", "missing_and_invalid")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 UNDECIDED_LAYER = LayerDefinition("غير مقرر", "UNASSIGNED")
 RECORDS = (City, Building, Position, Change, Event, Holding, Complaint,
-           StateInput, Choice, Decision, SpeechState)
+           StateInput, Choice, Decision, SpeechState,
+           IdentityField, Creature, Support, NamedLayer)
 
 
 def table():
@@ -70,13 +72,30 @@ def built_records():
     choice = Choice("move", True)
     decision = decisions.record("d-1", "creature-1", 3, (one_input,), (choice,), "move",
                                 "the road was open", effect_event="ev-1")
+    layer = NamedLayer("named-1", "world-1", "the named layer record", 0)
+    named = NamedCreatures(layer)
+    identity_field = IdentityField("name", value="a name", status="recorded")
+    named.create("named-1:1", "human", "entry", 4, "the player entered",
+                 (identity_field,
+                  IdentityField("sex", status="unknown", reason="undecided"),
+                  IdentityField("birth_tick", status="unknown", reason="undecided"),
+                  IdentityField("world_of_birth", status="unknown", reason="undecided"),
+                  IdentityField("layer_of_birth", status="unknown", reason="undecided")))
+    named.create("named-1:2", "ai", "displacement", 4, "displaced by the entry",
+                 (IdentityField("name", value="an ai", status="recorded"),
+                  IdentityField("sex", status="unknown", reason="undecided"),
+                  IdentityField("birth_tick", status="unknown", reason="undecided"),
+                  IdentityField("world_of_birth", status="unknown", reason="undecided"),
+                  IdentityField("layer_of_birth", status="unknown", reason="undecided")))
+    support = named.support("named-1:1", "named-1:2", "the household record", 5)
     inbox = ThroneInbox(places, positions, events)
     complaint = inbox.file("c-1", "grievance", "creature-1", ("creature-1",), "cairo", 3,
                            "reason", ("h-1",), "ev-1")
     return {"City": city, "Building": building, "Position": position, "Change": change,
             "Event": event, "Holding": holding, "Complaint": complaint,
             "StateInput": one_input, "Choice": choice, "Decision": decision,
-            "SpeechState": speech_state}
+            "SpeechState": speech_state, "IdentityField": identity_field,
+            "Creature": named.creature("named-1:1"), "Support": support, "NamedLayer": layer}
 
 
 class TheDenominator(unittest.TestCase):

@@ -84,10 +84,11 @@ that implies the thing exists.
 
 ## ٨. Coverage: what the engine records today
 
-Measured on the engine tree at **520475bbe3087e346c00fb638efef249b0f0d143**, not on this document.
-That commit carries the four records and their checks; the commit after it adds this table, this
-document and the coverage checks only, so the engine tree it measured is the engine tree the branch
-carries. The machine-readable table is `config/throne-coverage.json`, and
+Measured on the engine tree at **041117ffedaf2b46f19dcb231e84b597923804ba**, not on this document.
+That commit carries every record this document describes: the four the build order named first, the
+decision record, the speech state, and the named layer's creature record. The commit after it adds these
+tables, this document and the coverage checks only, so the engine tree it measured is the engine tree the
+branch carries. The machine-readable table is `config/throne-coverage.json`, and
 `tests/test_throne_coverage.py` resolves every source it names.
 
 **What this table measures, and what it is not.** It measures whether a value **exists**, one row per
@@ -116,13 +117,13 @@ underlying record, so the covered and the not-covered numbers sit on the same 21
 | `state` | a state, second zoom level | recorded | `engine/tick.py` `class Country:` and `data/fields.csv` `pop_total` |
 | `city` | a city, third zoom level | recorded | `engine/places.py` `class City:` and `def in_city(self, city_id: str) -> tuple[str, ...]:` |
 | `building` | a building, fourth zoom level | recorded | `engine/places.py` `class Building:` |
-| `creature` | the creature itself, fifth zoom level and first arrival field | recorded | `engine/creature.py` `class Biography:` and `engine/works.py` `class CapabilitySnapshot:` |
+| `creature` | the creature itself, fifth zoom level and first arrival field | recorded | `engine/creature.py` `class Biography:` and `engine/works.py` `class CapabilitySnapshot:`, and the named layer's own creature record, `engine/named_layer.py` `class Creature:` |
 | `event` | the event, sixth zoom level | recorded | `engine/events.py` `class Event:` and `class EventLog:` |
 | `household` | its household | recorded | `engine/household.py` `class Household:` |
-| `dependents` | those it supports | absent · partial | no dependent flag on a household; one path only, `engine/entry.py` `dependent: bool = False` |
+| `dependents` | those it supports | absent · partial | the support relation is a record of its own for named creatures, `engine/named_layer.py` `class Support:`, but the row asks what a household supports and a household still records members with no dependent |
 | `resources` | its resources, and a resource as an atom | recorded | `engine/resources.py` `class Holding:` and `class Holdings:` |
 | `decisions` | its decisions, and a decision as an atom | recorded | `engine/decisions.py` `class Decision:`, with the list it was taken on stored beside it |
-| `current_state` | its current state | absent · partial | the ascent state and the place only, `engine/creature.py` `STATES = ("not_eligible", "eligible", "requested", "granted", "refused")` and `engine/places.py` `class Position:` |
+| `current_state` | its current state | absent · partial | the ascent state and the place only, `engine/creature.py` `STATES = ("not_eligible", "eligible", "requested", "granted", "refused")` and `engine/places.py` `class Position:`, and the named layer records no current state at all |
 | `parties` | who the parties to the complaint are | recorded | `engine/complaints.py` `parties: tuple[str, ...]` |
 | `relation` | a relation, as an atom | recorded | `engine/household.py` `class Household:` (membership) and `engine/works.py` `class CrossingPermission:` (a recorded crossing) |
 | `actor` | who raised it, and who did what | recorded | `engine/events.py` `actor: str` and `engine/complaints.py` `owner: str` |
@@ -237,14 +238,14 @@ see it.
 ### ١٠-١. The visibility table, on its own denominator
 
 A second table, `config/throne-visibility.json`, kept separate from the 21 rows so that table stays the
-measure of whether a value **exists** across heads. The visibility denominator is every field of the
-seven record types times the three dimensions, so one cell is one dimension of one field.
+measure of whether a value **exists** across heads. The visibility denominator is every field of every
+record type the build order names times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **d64a03eaf0a72364600f7da6a544811f079ec493**: **90 fields, 270 cells**.
+Measured on the engine tree at **041117ffedaf2b46f19dcb231e84b597923804ba**: **111 fields, 333 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8. On those 270 cells: **decided 63, undecided 207, missing and
-invalid 0**, so **21 of 90 fields** are decided, each of them for the pair within the previous scope only
-(section 13).
+5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 9, Support 4, NamedLayer 4. On those
+333 cells: **decided 63, undecided 270, missing and invalid 0**, so **21 of 111 fields** are decided, each
+of them for the pair within the previous scope only (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
 when is open is not decided. A cell that answers a question without the rule source that answered it is
@@ -260,12 +261,22 @@ visibility is settled does not mean its value is recorded: dependents, decisions
 settled visibility in the perspective model while their value coverage in the 21-row table is still
 partial, and a row can read recorded while its own visibility is undecided.
 
-For the record, the same denominator before the incident's layer fields existed: at
-`a3a85f084f125a35a16279ee26e78cdfdba46563` it was 52 fields and 156 cells, all undecided. The three new
-fields are `incident_layer`, `incident_layer_status` and `incident_layer_reason`, and they entered the
-denominator by existing, not by being asked for. The decision record added twenty more, the eleven fields of
-`Decision` plus the five of `StateInput` and the four of `Choice`, taking the denominator from 55 fields and
-165 cells to 75 and 225.
+For the record, the same denominator at every head it has been measured on. At
+`a3a85f084f125a35a16279ee26e78cdfdba46563` it was 52 fields and 156 cells, all undecided; the three
+`incident_layer` fields entered by existing, not by being asked for. The decision record added twenty, the
+eleven fields of `Decision` plus the five of `StateInput` and the four of `Choice`, taking it from 55
+fields and 165 cells to 75 and 225. The speech state added fifteen, seven on the event and the eight of
+`SpeechState`, and at `dca5dba2a9ca5c56fdc599b71a222229bf83d948` it was 90 fields and 270 cells with 63
+decided. The named layer adds twenty-one more, `IdentityField` 4, `Creature` 9, `Support` 4 and
+`NamedLayer` 4, taking the denominator to 111 fields and 333 cells.
+
+**Before and after the named layer.** Every one of those twenty-one fields entered **undecided**: they
+have their place from their first line and nothing answers it, because no rule with a source has said who
+may see a creature's creation source or the identity field that is still unknown. So the denominator grew
+by 21 fields and 63 cells and the decided count did not move: **63 decided of 270 undecided before, 63
+decided of 270 undecided after**, which reads as 23% of the fields before and 19% of them after. That drop
+is the measurement working: a record that arrives enters the denominator by existing, and a share that
+looks worse because the tree grew is the honest number.
 
 **What his speech rule settles, and how far.** He reversed the narrowing and gave the rule that answers it
 (section 13). The cells it settles are named in `config/pair-scope.json` and generated into the table: the
@@ -361,3 +372,56 @@ reading of a grievance goes through a valid access chain at reading time and **d
 original testimony to a later pair as if it had been present**. That is a build reading, recorded in
 `engine/speech.py` as reversible: `ORIGINAL_WITNESS_IS_A_BUILD_READING` is true, and the constants name
 both the original witness and the later reading, so reversing it means changing a named thing.
+
+## ١٤. The named layer's creature record
+
+His answer to the question the inventory ended on: **the creature record is for the named layer only**.
+The reconciliation with the design's line that there is no object per human is not a compromise between
+the two readings. Being in the world is not a record; an unnamed human has a computational existence
+inside its generation and no individual identifier, no word or decision attributed to it, and it does not
+enter the pair coverage denominator. So **no record per human, a record per named creature**, and
+`engine/named_layer.py` holds it.
+
+**The layer is not a creature.** `NamedLayer` is a container record and an index, with its own id, world,
+source and tick, and `NamedCreatures` builds creatures inside it. States and the inner entity are
+political entities and stay outside this denominator, which is why it is **named creatures recorded in a
+built world** and still reads **0 of 0**: no world has been built, so no creature has been recorded.
+
+**What a creature record holds.**
+
+| field | what it holds |
+|---|---|
+| id | `named:<world>:<counter>`, the identifier's form fixed at the record's own edge because every record in the tree keys on an identifier and nothing said what it looks like |
+| type | `human` or `ai`, from the entry path only, refused outside it |
+| creation_source | one of a declared set: `entry`, `displacement`, `promotion`, refused as free text |
+| created_at | the tick of the creation, required |
+| reason | why it was created, and a creation without one is refused |
+| identity | five `IdentityField`s: name, sex, birth tick, world of birth, layer of birth |
+| role, role_source | what the creature does, apart from what it is, with the source that says so |
+| household | the household it belongs to, or nothing |
+
+**Identity is written as unknown, not left blank.** Each of the five identity fields carries its own
+status and, where nothing says the value, its reason. The four that nothing decides yet are `sex`,
+`birth_tick`, `world_of_birth` and `layer_of_birth`, each written `unknown` with the reason it is unknown,
+so an unfilled field is never read as zero and never read as a negation. Only `name` arrives with the
+entry.
+
+**Support is its own record.** `Support` holds a provider, a dependent, the source that says so and the
+tick it started, so a household's dependents are a relation between creatures rather than a flag on a
+member. It is a part of the `dependents` row of section 8 and does not cover it: the row asks what a
+household supports, and a household still records members with no dependent.
+
+**The order is held by a check.** Promotion happens before the event: the light creature record is created,
+then its pair is assigned, then the word or the act is recorded. `PROMOTION_ORDER` names the three steps
+and a check refuses any record that claims an earlier one, and `every_event_actor_is_named` refuses an
+event whose actor has no creature record to attribute it to.
+
+**In both tables.** The 21-row table does not move: `creature` stays recorded and gains the named layer as
+a second source, `dependents` stays absent with the support record named as a part, and `current_state`
+stays absent because the named layer records who a creature is, how it was created and what role it holds,
+and no current state. The visibility table grows by the twenty-one fields above, all undecided, as
+section 10-1 measures before and after.
+
+Twenty-one checks in `tests/test_named_layer_record.py`, and the check in
+`tests/test_creature_inventory.py` that was written to fail the day a creature record appeared is inverted
+by name rather than deleted.

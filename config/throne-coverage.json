@@ -5,10 +5,10 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "520475bbe3087e346c00fb638efef249b0f0d143",
+    "head": "041117ffedaf2b46f19dcb231e84b597923804ba",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "that commit carries the four records and their checks; the commit after it adds this table, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carried",
-    "re_checked_at": "the engine tree at d64a03eaf0a72364600f7da6a544811f079ec493, where every source below still resolves and the only row that moved is decisions, which moved to recorded"
+    "note": "that commit carries the four records, the decision record, the speech state and the named layer's creature record; the commit after it adds the tables, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carries",
+    "re_checked_at": "re-pointed at 041117ffedaf2b46f19dcb231e84b597923804ba, the commit that adds engine/named_layer.py: every source below still resolves there and no row changed status, because the named layer records a creature and a support relation, not the two rows still absent"
   },
   "rule": "The engine reads nothing from this file. One row is one unit or one field, and no two rows share an underlying record, so the coverage number and the absence number sit on the same denominator. Every row is exactly one of three states: recorded directly in the tree with its source; derived from something recorded by a written rule named in the row; absent. A derived row is never called recorded. A row that is only partly recorded does not count as coverage: it is absent, and its partial nature is written in the row. Every field of the complaint file is absent as a file while no complaint object exists in the engine, whatever parts of it exist elsewhere. A source is a file plus a symbol, and the checks resolve both, so a field cannot be described as available without one.",
   "statuses": {
@@ -177,6 +177,11 @@
           "file": "engine/household.py",
           "symbol": "class Household:",
           "detail": "membership, as the relation row below records"
+        },
+        {
+          "file": "engine/named_layer.py",
+          "symbol": "class Creature:",
+          "detail": "the named layer's creature record, built 30 December 2026: the type from the entry path, the creation source and its reason, five identity fields written as unknown with their reasons, the role apart from the type, and the household. A record per named creature, not a record per human"
         }
       ],
       "note": "identity, biography, capabilities and household membership are recorded. What a creature holds is the resources row, and where it is is the position row"
@@ -227,13 +232,13 @@
       "spec_asks": "and those it supports",
       "status": "absent",
       "absent_scope": "partial",
-      "note": "a household records members and no dependent flag, so the general case has no record. A dependent flag exists on one path only, the family displaced by a human entry, and the build order did not reach this row",
+      "note": "the support relation now has a record of its own, but not on this row's subject: engine/named_layer.py class Support: records a provider, a dependent, the source that says so and the tick it started, for named creatures only. The row asks what a household supports, a household still records members with no dependent, so the support record is a part and the row is not covered",
       "parts": [
         {
           "role": "part",
-          "file": "engine/entry.py",
-          "symbol": "dependent: bool = False",
-          "detail": "one member of a displaced AI family, and the report counts them"
+          "file": "engine/named_layer.py",
+          "symbol": "class Support:",
+          "detail": "the support relation between two named creatures, from 30 December 2026"
         }
       ]
     },
@@ -292,7 +297,7 @@
       "spec_asks": "its current state",
       "status": "absent",
       "absent_scope": "partial",
-      "note": "the ascent state is recorded, and the position now records where the creature is. Health, wealth, mood, employment and household standing are held nowhere, so the state the arrival screen would show is not a record",
+      "note": "the ascent state is recorded, and the position now records where the creature is. Health, wealth, mood, employment and household standing are held nowhere, so the state the arrival screen would show is not a record. The named layer does not change this: it records who a creature is, how it was created and what role it holds, and no current state",
       "parts": [
         {
           "role": "part",
