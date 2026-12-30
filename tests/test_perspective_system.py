@@ -266,5 +266,64 @@ class WhatIsLeftOpen(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+TWENTY_ONE = ["world", "state", "city", "building", "creature", "event", "household", "dependents",
+              "resources", "decisions", "current_state", "parties", "relation", "actor", "time",
+              "reason", "evidence", "class_or_layer", "place", "what_changed", "position_current"]
+SETTLED_BY_HIS_RULES = ["creature", "household", "dependents", "resources", "decisions",
+                        "current_state"]
+
+
+class TheTwentyOneFields(unittest.TestCase):
+    """The same 21 rows the coverage table counts, asked a different question: who may see them."""
+
+    def rows(self):
+        return {row["id"]: row for row in model()["field_visibility"]["rows"]}
+
+    def test_the_table_covers_the_twenty_one_fields(self):
+        self.assertEqual(sorted(self.rows()), sorted(TWENTY_ONE))
+        self.assertEqual(len(model()["field_visibility"]["rows"]), 21)
+
+    def test_the_counts_match_the_rows(self):
+        stated = model()["field_visibility"]["denominator"]
+        rows = model()["field_visibility"]["rows"]
+        settled = [row for row in rows if row["status"] == "settled"]
+        self.assertEqual(stated["rows"], len(rows))
+        self.assertEqual(stated["settled"], len(settled))
+        self.assertEqual(stated["undecided"], len(rows) - len(settled))
+        self.assertEqual(stated["rows"], stated["settled"] + stated["undecided"])
+
+    def test_every_settled_field_names_its_readers_their_layer_and_their_moment(self):
+        for row in model()["field_visibility"]["rows"]:
+            if row["status"] != "settled":
+                continue
+            self.assertEqual(row["undecided"], [], row["id"])
+            for grant in row["settled_grants"]:
+                for key in ("reader", "from_layer", "when", "rule"):
+                    self.assertTrue(str(grant.get(key, "")).strip(), (row["id"], key))
+
+    def test_an_undecided_field_carries_no_reader_of_its_own(self):
+        for row in model()["field_visibility"]["rows"]:
+            if row["status"] != "undecided":
+                continue
+            self.assertIsNone(row["value"], row["id"])
+            self.assertTrue(row["because"].strip(), row["id"])
+            self.assertNotIn("who", row, row["id"])
+            self.assertNotIn("from_layer", row, row["id"])
+            self.assertNotIn("when", row, row["id"])
+
+    def test_the_throne_alone_does_not_settle_a_field(self):
+        for row in model()["field_visibility"]["rows"]:
+            if row["status"] != "settled":
+                continue
+            readers = {grant["reader"] for grant in row["settled_grants"]}
+            self.assertGreater(len(readers), 1,
+                               "%s is settled on the throne's sight alone" % row["id"])
+
+    def test_the_settled_fields_are_the_ones_his_solo_and_mutual_rules_cover(self):
+        settled = sorted(row["id"] for row in model()["field_visibility"]["rows"]
+                         if row["status"] == "settled")
+        self.assertEqual(settled, sorted(SETTLED_BY_HIS_RULES))
+
+
 if __name__ == "__main__":
     unittest.main()

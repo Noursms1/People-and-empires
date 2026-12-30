@@ -424,5 +424,461 @@
       "R11"
     ],
     "source": "section 4"
+  },
+  "field_visibility": {
+    "denominator": {
+      "rows": 21,
+      "settled": 6,
+      "undecided": 15,
+      "rule": "one row per field, the same 21 rows the coverage table uses, so this table and that one share a denominator and are still two different questions"
+    },
+    "provenance": {
+      "rows_taken_from": "the 21 rows of the coverage table kept on the throne's own change (config/throne-coverage.json on branch docs/throne-perspective)",
+      "read": "for reference only",
+      "modified": false,
+      "note": "that table asks whether a field is recorded; this one asks who may see it, from which layer and when"
+    },
+    "settled_rule": "a field is settled only when every reader of it, every layer and every moment is named by a rule he gave; the throne's sight alone does not settle a field, because his spec never says only the throne may see it",
+    "rows": [
+      {
+        "id": "world",
+        "record": "world_record",
+        "status": "undecided",
+        "value": null,
+        "because": "he names no reader for the world; the throne's sight of it is his rule, and nothing else is",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer",
+          "when"
+        ]
+      },
+      {
+        "id": "state",
+        "record": "country_record",
+        "status": "undecided",
+        "value": null,
+        "because": "a state is a unit of the record, and he names no reader for it",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer",
+          "when"
+        ]
+      },
+      {
+        "id": "city",
+        "record": "city_record",
+        "status": "undecided",
+        "value": null,
+        "because": "a city is a place unit, and his spec bounds a perspective by place without saying a reader may read another's place",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer",
+          "when"
+        ]
+      },
+      {
+        "id": "building",
+        "record": "building_record",
+        "status": "undecided",
+        "value": null,
+        "because": "a building is a place unit, and a bound is not a grant",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer",
+          "when"
+        ]
+      },
+      {
+        "id": "creature",
+        "record": "creature_record",
+        "status": "settled",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          },
+          {
+            "reader": "the creature itself",
+            "from_layer": "its own layer",
+            "when": "at its own read, after the last recorded decision",
+            "rule": "R3"
+          },
+          {
+            "reader": "a counterpart creature",
+            "from_layer": "the reader's own layer",
+            "when": "at the reader's read, changed by the reader's place, decisions and relations",
+            "rule": "R4"
+          }
+        ],
+        "restrictions": [
+          {
+            "reader": "a surface dweller",
+            "applies_when": "the creature's layer is the underground",
+            "sees": "only by a recorded event, a discovery, or an invitation",
+            "rule": "R11"
+          }
+        ],
+        "undecided": []
+      },
+      {
+        "id": "event",
+        "record": "event_record",
+        "status": "undecided",
+        "value": null,
+        "because": "the mutual rule names the decision and its result, not the event that records the action",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "whether a party to an event may read the event, and from where, and when"
+        ],
+        "near_miss": "a counterpart reads the decision and its result (R17); an event is the record of the action, and he did not say a party reads it"
+      },
+      {
+        "id": "household",
+        "record": "household_record",
+        "status": "settled",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          },
+          {
+            "reader": "the creature",
+            "from_layer": "its own layer",
+            "when": "at its solo read",
+            "rule": "R3"
+          }
+        ],
+        "undecided": []
+      },
+      {
+        "id": "dependents",
+        "record": "dependents_record",
+        "status": "settled",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          },
+          {
+            "reader": "the creature",
+            "from_layer": "its own layer",
+            "when": "at its solo read",
+            "rule": "R3"
+          }
+        ],
+        "undecided": []
+      },
+      {
+        "id": "resources",
+        "record": "resource_holding",
+        "status": "settled",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          },
+          {
+            "reader": "the creature",
+            "from_layer": "its own layer",
+            "when": "at its solo read",
+            "rule": "R3"
+          }
+        ],
+        "undecided": []
+      },
+      {
+        "id": "decisions",
+        "record": "decision_record",
+        "status": "settled",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          },
+          {
+            "reader": "the creature",
+            "from_layer": "its own layer",
+            "when": "at its solo read",
+            "rule": "R3"
+          },
+          {
+            "reader": "the counterpart",
+            "from_layer": "the counterpart's own layer",
+            "when": "at the counterpart's read, and the list and the reason are not part of it",
+            "rule": "R17"
+          }
+        ],
+        "undecided": []
+      },
+      {
+        "id": "current_state",
+        "record": "creature_state",
+        "status": "settled",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          },
+          {
+            "reader": "the creature",
+            "from_layer": "its own layer",
+            "when": "at its solo read",
+            "rule": "R3"
+          }
+        ],
+        "undecided": []
+      },
+      {
+        "id": "parties",
+        "record": "complaint_parties",
+        "status": "undecided",
+        "value": null,
+        "because": "a complaint's parties are creatures, and he names no reader for the file or for who is on it",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "relation",
+        "record": "relation_record",
+        "status": "undecided",
+        "value": null,
+        "because": "a relation is an atom of the record, and he names no reader for it",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "actor",
+        "record": "actor_field",
+        "status": "undecided",
+        "value": null,
+        "because": "who did what is on the event, and he names no reader for the event",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "time",
+        "record": "time_field",
+        "status": "undecided",
+        "value": null,
+        "because": "the time is a field of the record, and he names no reader for it",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "reason",
+        "record": "reason_field",
+        "status": "undecided",
+        "value": null,
+        "because": "the reason is a field of the record, and he names no reader for it",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "evidence",
+        "record": "evidence_field",
+        "status": "undecided",
+        "value": null,
+        "because": "the evidence is a field of the file, and he names it as a route upward, not as a field with a reader",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "class_or_layer",
+        "record": "class_layer_field",
+        "status": "undecided",
+        "value": null,
+        "because": "the layer is on several records, and the per-layer visibility rules are undecided, so a layer field cannot be settled before them",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "place",
+        "record": "place_field",
+        "status": "undecided",
+        "value": null,
+        "because": "a perspective is bounded by place, and a bound is not a grant: it limits what a reader sees, it does not say a reader sees another's place",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "what_changed",
+        "record": "change_field",
+        "status": "undecided",
+        "value": null,
+        "because": "what changed afterwards is on the event, and he names no reader for the event",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      },
+      {
+        "id": "position_current",
+        "record": "position_record",
+        "status": "undecided",
+        "value": null,
+        "because": "the current position is a place field, and the bound by place is not a grant",
+        "settled_grants": [
+          {
+            "reader": "throne",
+            "from_layer": "any layer",
+            "when": "always",
+            "rule": "R1"
+          }
+        ],
+        "undecided": [
+          "who may see it other than the throne",
+          "from which layer that reader sees it",
+          "when that reader sees it"
+        ]
+      }
+    ]
   }
 }

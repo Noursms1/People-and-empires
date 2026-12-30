@@ -153,3 +153,25 @@ Each of these is his to settle, and each carries no value in the model rather th
    recorded against is not named here, and this spec does not add one.
 6. **The interface.** He says each variable reader has an access point and an interface. What an
    interface is belongs to the build, not to this spec, and this spec draws no screen.
+
+## ٨. The twenty-one fields, asked who may see them
+
+The throne's coverage table asks of twenty-one fields whether the engine records them. This spec asks
+the same twenty-one a different question, and the model answers it field by field in
+`field_visibility`, on the same twenty-one rows so the two counts can be read side by side.
+
+**Six are settled.** The creature, its household, those it supports, its resources, its decisions and
+its state are the six his solo rule names from inside, and the creature and the decision carry a
+second reader from the mutual rule. For each of the six the model names the reader, the layer the
+reader reads from, and the moment of the read.
+
+**Fifteen stay undecided, with no value.** Five are units of the record he names no reader for (the
+world, a state, a city, a building, an event). Six are fields that hang on an event or on the file
+(who the parties are, who acted, the time, the reason, the evidence, what changed afterwards). Two are
+place fields, where the bound by place limits a reader's sight without granting it. One is a relation.
+One is the class or layer field, which cannot be settled before the per-layer rules are.
+
+**And the throne alone never settles a field.** He said the throne sees everything recorded, and that
+is a rule and it is recorded as one. He did not say it is the only reader, so a field whose only named
+reader is the throne is undecided, not settled. Turning "no rule grants it" into "no one else may see
+it" would be inventing a policy in the one place this model exists to keep empty.
