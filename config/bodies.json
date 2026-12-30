@@ -1,7 +1,7 @@
 {
   "id": "bodies",
   "kind": "state register, not a payload",
-  "source": "the owner's ruling of 30 December 2026 in the app chat, on who holds a seat in each of the two councils",
+  "source": "the owner's rulings of 30 December 2026 in the app chat: who holds a seat in each of the two councils, the seat tie in the influence council, the quorum of the council of the sixth, and the throne",
   "doc": "docs/governance-bodies.md",
   "rule": "The engine reads nothing from this file; config/values/<version>.json stays the only read source. This file states the decided structure of the two bodies and names the owner of every number. An undecided item carries no value here, so a question still with the owner cannot read as a forgotten field. A decided number with no signed version says so, and enters a new complete values version before any code reads it.",
   "separateness": {
@@ -33,13 +33,26 @@
       "founding_stall": false,
       "runs_from_the_first_tick": ["the assembly", "the war gate", "sanctions"],
       "seat_tie_rule": {
-        "state": "undecided",
-        "ref": "influence_council_seat_tie"
+        "state": "decided",
+        "order": ["reputation", "population", "tenure"],
+        "confirms": "config/values/v0.4.1.json#terms.tie_break",
+        "confirms_line": 112,
+        "terminal": "a tie that is still complete after all three leaves the seat empty until the next evaluation cycle",
+        "in_a_signed_version": "the order is signed at terms.tie_break; the empty-seat terminal is not, and enters a new complete values version before any code reads it",
+        "withdrawn": "the highest on the component being measured is withdrawn and is not a rule; it was never a defined rule",
+        "reputation_step": {
+          "reading_source_incomplete": true,
+          "both_read": "compare",
+          "neither_read": "skip to population",
+          "one_read_one_unknown": "do not compare an unknown as zero: skip to the next criterion and record that the reputation step was not applied",
+          "record_is_part_of_the_rule": true
+        }
       },
       "vote_tie": {
         "value": "motion fails",
         "owner": "config/values/v0.4.1.json#bodies.council_tie",
-        "note": "a tie in a vote, not a tie for a seat; the ruling does not touch it"
+        "at_six_six": "the motion fails, no war or sanctions authorisation is issued, and the status quo stands",
+        "note": "a tie in a vote, not a tie for a seat; the throne enters only as a throne imposition or a declared, recorded administrative act"
       },
       "throne_entry": {
         "is_tie_break": false,
@@ -70,26 +83,37 @@
         "owner": "the owner's ruling of 30 December 2026"
       },
       "quorum": {
-        "state": "undecided",
-        "ref": "throne_quorum"
+        "value": 7,
+        "of": 12,
+        "owner": "the owner's ruling of 30 December 2026",
+        "in_a_signed_version": false,
+        "below": "the council may meet, consult and record positions, but issues no binding decision and the throne trigger does not fire",
+        "at_or_above": "the council convenes, and a tie among valid votes with the quorum complete is what opens the throne trigger",
+        "neither_three_nor_twelve": "the quorum is not three and not a full twelve"
       }
     }
   ],
   "throne": {
     "id": "throne",
     "name_ar": "العرش",
+    "seat_holder": "human",
+    "occupant": "the owner himself: he is the decision-maker on the throne seat",
     "sits_above": "council_of_the_sixth",
-    "trigger": "tie and deadlock",
+    "trigger": "tie and deadlock, opened by a tie among valid votes with the quorum complete",
     "fills_empty_seats": false,
     "empty_seat_rule": "an empty seat stays empty and the throne does not fill it",
+    "decides_over": "all creatures",
+    "a_tie_is_presented_to_the_throne": true,
+    "intervention": "recorded: the throne's act is declared and recorded, which is what the declared-and-recorded form is for",
     "entry_into_influence_council": {
       "is_tie_break": false,
       "is": ["throne imposition", "declared and recorded administrative act"],
       "reason": "the influence council is not its own council, so entering it is not an ordinary tie-break"
     },
-    "quorum": {
+    "chooses_the_twelve": {
       "state": "undecided",
-      "ref": "throne_quorum"
+      "ref": "which_twelve_the_throne_chooses",
+      "decided_so_far": "the twelve are his to choose, and which twelve is not written"
     }
   },
   "player_strength": {
@@ -105,26 +129,32 @@
   },
   "undecided": [
     {
-      "id": "influence_council_seat_tie",
-      "name_ar": "كسر تعادل الكرسي في مجلس النفوذ",
+      "id": "which_twelve_the_throne_chooses",
+      "name_ar": "الـ١٢ اللي بيختارهم العرش",
       "owner": "the owner",
-      "question": "when two entities are level on influence at the line, which one takes the seat",
-      "blocks": "the seat tie in the influence council",
-      "conflicts_with": {
-        "path": "config/values/v0.4.1.json#terms.tie_break",
-        "line": 112,
-        "signed_value": ["reputation", "population", "tenure"],
-        "handling": "the signed file is untouched and the value stands as signed; the conflict is recorded and the decision is the owner's"
-      },
-      "raised_but_not_decided": "the highest on the component being measured, and if still level the seat stays empty until the next cycle"
+      "question": "which twelve the throne chooses, given that the twelve are his to choose",
+      "not_written": "no name, no list and no rule of choice is written here",
+      "readings": [
+        {
+          "body": "council_of_the_sixth",
+          "question": "does the sixth-world gate still bind his choice, or does his choice replace the gate"
+        },
+        {
+          "body": "influence_council",
+          "question": "does the ranking by influence become a proposal he decides on"
+        }
+      ]
     },
     {
-      "id": "throne_quorum",
-      "name_ar": "نصاب زناد العرش في مجلس السادس",
+      "id": "one_throne_or_two",
+      "name_ar": "العرش واحد ولا اتنين",
       "owner": "the owner",
-      "question": "the fewest filled seats at which the council convenes, so the throne's trigger is not vacuous",
-      "blocks": "the throne's tie-and-deadlock trigger in the council of the sixth, which does nothing at zero filled seats",
-      "raised_but_not_decided": "three seats, as most councils convene, or only a full twelve"
+      "question": "is the throne above the council of the sixth the same seat as the seventh world's throne, or a second one",
+      "the_other_throne": {
+        "seat": "the seventh world's throne, the seat that sees and knows",
+        "where": "engine/creature.py line 34, docs/seventh-layer-slice.md section 5-1"
+      },
+      "blocks": "whether the two uses of the word are one seat or two, so the term is written one way or the other"
     }
   ]
 }

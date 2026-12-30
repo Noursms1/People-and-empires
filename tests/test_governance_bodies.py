@@ -1,10 +1,9 @@
-"""The two bodies, and the two questions the ruling left with the owner.
+"""The two bodies, and the questions the rulings left with the owner.
 
 config/bodies.json states the decided structure and config/values/<version>.json stays the only
 read source for a number. So this module holds three things together that can drift apart in
 silence: the declaration, the signed payload it points at, and the document the owner reads.
-It also refuses a value on either open item: an open question that quietly acquires a value is
-a decision nobody made.
+It also refuses a value on an open item, and keeps a withdrawn proposal from reading as a rule.
 """
 import json
 import os
@@ -21,10 +20,6 @@ def bodies():
     return json.load(open(BODIES, encoding="utf-8"))
 
 
-def values():
-    return json.load(open(VALUES, encoding="utf-8"))
-
-
 def resolve(pointer):
     """Resolve `<path>#a.b.c` inside the repo, so a pointer is checked rather than trusted."""
     path, _, keys = pointer.partition("#")
@@ -39,6 +34,10 @@ def body(ident):
         if item["id"] == ident:
             return item
     raise AssertionError("no body named %s" % ident)
+
+
+def doc():
+    return open(DOC, encoding="utf-8").read()
 
 
 class TwoBodiesAndNotOne(unittest.TestCase):
@@ -63,10 +62,54 @@ class TheInfluenceCouncilDoesNotWait(unittest.TestCase):
         self.assertEqual(council["runs_from_the_first_tick"], ["the assembly", "the war gate", "sanctions"])
         self.assertNotIn("sixth", council["gate"])
 
-    def test_a_vote_tie_is_not_the_seat_tie(self):
+
+class TheSeatTieIsTheSignedOne(unittest.TestCase):
+    def test_the_decided_order_is_the_order_the_payload_already_signs(self):
+        tie = body("influence_council")["seat_tie_rule"]
+        self.assertEqual(tie["state"], "decided")
+        self.assertEqual(tie["order"], resolve(tie["confirms"]))
+        self.assertEqual(tie["order"], ["reputation", "population", "tenure"])
+
+    def test_a_complete_tie_empties_the_seat_and_says_the_terminal_is_not_signed(self):
+        tie = body("influence_council")["seat_tie_rule"]
+        self.assertIn("empty", tie["terminal"])
+        self.assertIn("next evaluation cycle", tie["terminal"])
+        self.assertIn("not", tie["in_a_signed_version"])
+
+    def test_the_withdrawn_proposal_is_named_as_withdrawn(self):
+        tie = body("influence_council")["seat_tie_rule"]
+        self.assertIn("withdrawn", tie["withdrawn"])
+        self.assertIn("مسحوب", doc(), "the document has to say the old proposal was withdrawn, not just drop it")
+
+
+class TheReputationStepHasThreeCases(unittest.TestCase):
+    def test_an_unknown_is_never_read_as_zero_and_the_skip_is_recorded(self):
+        step = body("influence_council")["seat_tie_rule"]["reputation_step"]
+        self.assertTrue(step["reading_source_incomplete"])
+        self.assertEqual(step["both_read"], "compare")
+        self.assertEqual(step["neither_read"], "skip to population")
+        self.assertIn("do not compare an unknown as zero", step["one_read_one_unknown"])
+        self.assertIn("record", step["one_read_one_unknown"])
+        self.assertTrue(step["record_is_part_of_the_rule"])
+
+    def test_the_document_carries_the_three_cases_as_a_table(self):
+        text = doc()
+        for needle in ("مفيش قراءة لأي طرف", "واحد مقروء والتاني غير معروف", "ما اتطبقتش"):
+            self.assertIn(needle, text)
+
+
+class TheVoteTieIsADifferentThing(unittest.TestCase):
+    def test_six_six_fails_the_motion_and_leaves_the_status_quo(self):
+        vote = body("influence_council")["vote_tie"]
+        self.assertEqual(vote["value"], "motion fails")
+        self.assertIn("no war or sanctions authorisation", vote["at_six_six"])
+        self.assertIn("status quo", vote["at_six_six"])
+
+    def test_the_throne_enters_by_imposition_and_not_as_a_vote(self):
         council = body("influence_council")
-        self.assertEqual(council["vote_tie"]["value"], "motion fails")
-        self.assertEqual(council["seat_tie_rule"]["state"], "undecided")
+        self.assertFalse(council["throne_entry"]["is_tie_break"])
+        self.assertEqual(sorted(council["throne_entry"]["is"]),
+                         ["declared and recorded administrative act", "throne imposition"])
 
 
 class TheCouncilOfTheSixth(unittest.TestCase):
@@ -80,20 +123,30 @@ class TheCouncilOfTheSixth(unittest.TestCase):
         seats = body("council_of_the_sixth")["seats"]
         self.assertEqual(seats["value"], 12)
         self.assertFalse(seats["in_a_signed_version"])
-        self.assertTrue(seats["before_code_reads_it"])
+
+    def test_the_quorum_is_seven_of_twelve_and_below_it_nothing_binds(self):
+        quorum = body("council_of_the_sixth")["quorum"]
+        self.assertEqual((quorum["value"], quorum["of"]), (7, 12))
+        self.assertFalse(quorum["in_a_signed_version"])
+        self.assertIn("no binding decision", quorum["below"])
+        self.assertIn("does not fire", quorum["below"])
+        self.assertIn("tie among valid votes", quorum["at_or_above"])
 
 
 class TheThrone(unittest.TestCase):
-    def test_it_sits_above_the_sixth_council_and_fills_nothing(self):
+    def test_it_is_a_human_seat_held_by_the_owner_and_it_fills_nothing(self):
         throne = bodies()["throne"]
+        self.assertEqual(throne["seat_holder"], "human")
+        self.assertIn("owner", throne["occupant"])
         self.assertEqual(throne["sits_above"], "council_of_the_sixth")
-        self.assertEqual(throne["trigger"], "tie and deadlock")
         self.assertFalse(throne["fills_empty_seats"])
+        self.assertEqual(throne["decides_over"], "all creatures")
 
-    def test_entering_the_influence_council_is_not_a_tie_break(self):
-        entry = bodies()["throne"]["entry_into_influence_council"]
-        self.assertFalse(entry["is_tie_break"])
-        self.assertEqual(sorted(entry["is"]), ["declared and recorded administrative act", "throne imposition"])
+    def test_its_intervention_is_recorded_and_a_tie_is_presented_to_it(self):
+        throne = bodies()["throne"]
+        self.assertTrue(throne["a_tie_is_presented_to_the_throne"])
+        self.assertIn("recorded", throne["intervention"])
+        self.assertFalse(throne["entry_into_influence_council"]["is_tie_break"])
 
 
 class StrengthIsUndefinedAndSaysSo(unittest.TestCase):
@@ -106,41 +159,44 @@ class StrengthIsUndefinedAndSaysSo(unittest.TestCase):
 
 
 class OpenQuestionsCarryNoValue(unittest.TestCase):
-    def test_both_open_items_are_open_and_neither_has_a_value(self):
-        open_items = bodies()["undecided"]
-        self.assertEqual(sorted(item["id"] for item in open_items),
-                         ["influence_council_seat_tie", "throne_quorum"])
-        for item in open_items:
-            for forbidden in ("value", "count", "decided", "chosen"):
+    def test_the_two_open_items_are_the_two_the_owner_holds(self):
+        self.assertEqual(sorted(item["id"] for item in bodies()["undecided"]),
+                         ["one_throne_or_two", "which_twelve_the_throne_chooses"])
+
+    def test_neither_open_item_carries_a_value_or_a_choice(self):
+        for item in bodies()["undecided"]:
+            for forbidden in ("value", "count", "decided", "chosen", "list"):
                 self.assertNotIn(forbidden, item, "%s carries %s" % (item["id"], forbidden))
 
-    def test_every_undecided_reference_points_at_an_open_item(self):
-        ids = {item["id"] for item in bodies()["undecided"]}
-        refs = [body("influence_council")["seat_tie_rule"]["ref"],
-                body("council_of_the_sixth")["quorum"]["ref"],
-                bodies()["throne"]["quorum"]["ref"]]
-        for ref in refs:
-            self.assertIn(ref, ids)
+    def test_the_twelve_question_carries_both_readings_and_no_name(self):
+        item = [i for i in bodies()["undecided"] if i["id"] == "which_twelve_the_throne_chooses"][0]
+        self.assertEqual(sorted(r["body"] for r in item["readings"]),
+                         ["council_of_the_sixth", "influence_council"])
+        self.assertIn("no name", item["not_written"])
+        self.assertTrue(item["readings"][0]["question"])
 
-    def test_the_signed_tie_break_conflict_is_recorded_and_not_resolved(self):
-        item = [i for i in bodies()["undecided"] if i["id"] == "influence_council_seat_tie"][0]
-        conflict = item["conflicts_with"]
-        self.assertEqual(resolve(conflict["path"]), conflict["signed_value"])
-        self.assertIn("untouched", conflict["handling"])
+    def test_every_reference_to_an_open_item_points_at_one(self):
+        ids = {item["id"] for item in bodies()["undecided"]}
+        self.assertIn(bodies()["throne"]["chooses_the_twelve"]["ref"], ids)
 
 
 class TheDocumentSaysWhatTheFileSays(unittest.TestCase):
     def test_the_doc_exists_with_its_front_matter(self):
-        text = open(DOC, encoding="utf-8").read()
+        text = doc()
         self.assertIn("id: governance-bodies", text)
         self.assertIn("type: design", text)
 
     def test_every_body_and_every_open_item_is_named_in_the_doc(self):
-        text = open(DOC, encoding="utf-8").read()
+        text = doc()
         for item in bodies()["bodies"]:
             self.assertIn(item["name_ar"], text)
         for item in bodies()["undecided"]:
             self.assertIn(item["name_ar"], text)
+
+    def test_the_doc_carries_the_quorum_and_the_vote_tie_it_was_ruled_with(self):
+        text = doc()
+        for needle in ("٧ من ١٢", "٦ مقابل ٦"):
+            self.assertIn(needle, text)
 
 
 if __name__ == "__main__":
