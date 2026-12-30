@@ -12,7 +12,11 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-SCANNED = ("engine/derive.py", "engine/tick.py")
+# The speech layer's numbers live in config/speech/<version>.json, on the same rule: the
+# paper says so, and a threshold in code is a threshold with no owner. These four modules
+# are scanned for the same reason the engine's two are.
+SCANNED = ("engine/derive.py", "engine/tick.py", "engine/speech.py", "engine/seat.py",
+           "engine/capability.py", "engine/verifier.py")
 
 ALLOWED = {
     "0": "the origin of a scale",
@@ -22,6 +26,7 @@ ALLOWED = {
     "0.5": "square root",
     "12": "months per year",
     "16": "hex digits in a hash slice",
+    "8": "bytes in a generated identifier, not a design coefficient",
     "100": "percent",
     "100.0": "percent",
     "99.9": "float tolerance when comparing coverage to full",

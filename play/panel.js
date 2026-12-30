@@ -144,8 +144,13 @@
       layer: label('underground.layer'), known: n(cov.known, 1), deciphered: cov.deciphered,
       terms: cov.terms, not_deciphered: L.underground.not_deciphered }))}</div>`;
   }
+  // The write routes need the seat's key. It is issued once, when the world is created,
+  // and kept here: it is never served again, so losing it means starting a new world.
+  const SEAT = { key: localStorage.getItem('pe.seat') || '' };
   function call(path, opts = {}) {
-    return fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts }).then(r => r.json());
+    const headers = { 'Content-Type': 'application/json' };
+    if (SEAT.key) headers['X-Seat-Key'] = SEAT.key;
+    return fetch(path, { headers, ...opts }).then(r => r.json());
   }
   function stat(k, v) {
     return `<div class="pe-stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`;
@@ -271,6 +276,10 @@
   function setState(s) {
     const data = s?.state || s;
     if (!data || !data.countries) return;
+    if (data.seat_key) {                 // handed out once, by /api/new
+      SEAT.key = data.seat_key;
+      try { localStorage.setItem('pe.seat', data.seat_key); } catch (e) {}
+    }
     STATE = data;
     render();
   }
