@@ -5,7 +5,7 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "5f1181a421e53c7886bb3570c4c7e32e35164f44",
+    "head": "860770533845bd06c3f01247e3df17d8c7a1a7e8",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "the commit after it adds this table, the document and the checks only"
   },
