@@ -8,8 +8,13 @@
     "line": "the twelve are his to choose",
     "status": "reversed, not amended",
     "source": {
-      "old_line_written_in": "config/bodies.json at 1546039 (throne.chooses_the_twelve) and docs/governance-bodies.md section 4 at that commit, from the owner's ruling of 30 December 2026 at 20:44",
-      "reversed_by": "the owner's ruling of 30 December 2026 at 20:56 in the app chat: the throne does not choose the twelve in any council, the rule chooses membership, and the throne breaks a tie in a decision, never in membership",
+      "old_line_written_in": "config/bodies.json at commit 1546039 (throne.chooses_the_twelve) and docs/governance-bodies.md section 4 at that commit, from the owner's ruling of 30 December 2026, 20:44 EET",
+      "reversed_by": "the owner's ruling of 30 December 2026, 20:49 EET (Africa/Cairo), message chatevent-01MB44DVC80000000000000000: the throne does not choose the twelve in any council, the rule chooses membership, and the throne breaks a tie in a decision, never in membership",
+      "not_this_one": {
+        "what": "the owner's ruling of 30 December 2026, 20:56 EET (Africa/Cairo), message chatevent-01MB44V8NT0000000000000000",
+        "what_it_was": "the ruling on the two gaps, the influence council's quorum as an open question and the player-strength absence; it did not make the reversal",
+        "why_it_is_named": "a bare clock was cited for the reversal once and it pointed at this ruling instead; naming it keeps the two apart"
+      },
       "recorded_here_and_in": "docs/governance-bodies.md section 4"
     }
   },
@@ -203,7 +208,16 @@
       "a decision pending",
       "a value waiting to be chosen"
     ],
-    "blocks": "the ranking of the council of the sixth's seats when the eligible exceed twelve: with no measure the seats stay short, so the absence is the thing that stops the ranking"
+    "blocks": "the ranking of the council of the sixth's seats when the eligible exceed twelve: with no measure the seats stay short, so the absence is the thing that stops the ranking, and only that",
+    "blocking_boundary": {
+      "only_when": "the eligible exceed twelve",
+      "when_the_eligible_are_twelve_or_fewer": "no ranking is required at all, and the council of the sixth's quorum stays seven",
+      "does_not_block": [
+        "the sixth-world gate",
+        "the council of the sixth's quorum of seven",
+        "anything in the influence council"
+      ]
+    }
   },
   "closed": [
     {
@@ -226,7 +240,14 @@
       "owner": "the owner",
       "question": "how many of the twelve entity seats must be filled for the influence council to convene and decide",
       "why_it_is_open": "a near mechanic in a council that runs from the first day of the game, so it cannot be left as an absence",
-      "written": "no value: no default, no count and no placeholder"
+      "written": "no value: no default, no count and no placeholder",
+      "until_answered": {
+        "unambiguous_case": "full attendance of the twelve is the only case whose convening is not in doubt",
+        "below_twelve": "any lower number cannot be called a binding decision without a rule",
+        "is_not_a_default_value": true,
+        "names_full_attendance_not_a_quorum": true,
+        "not_inherited_from": "the council of the sixth's seven is not inherited by the influence council"
+      }
     }
   ]
 }

@@ -205,10 +205,24 @@ class TheThrone(unittest.TestCase):
         self.assertIn("reversed", superseded["status"])
         source = superseded["source"]
         self.assertIn("1546039", source["old_line_written_in"])
-        self.assertIn("20:44", source["old_line_written_in"])
-        self.assertIn("the owner's ruling of 30 December 2026", source["reversed_by"])
         self.assertIn("does not choose the twelve", source["reversed_by"])
         self.assertIn("section 4", source["recorded_here_and_in"])
+
+    def test_the_reversal_cites_the_ruling_that_made_it_and_not_the_next_one(self):
+        source = bodies()["supersedes"]["source"]
+        self.assertIn("20:49", source["reversed_by"])
+        self.assertIn("chatevent-01MB44DVC80000000000000000", source["reversed_by"])
+        self.assertNotIn("20:56", source["reversed_by"],
+                         "the 20:56 ruling was the absences, not the reversal")
+        self.assertIn("20:56", source["not_this_one"]["what"])
+        self.assertIn("chatevent-01MB44V8NT0000000000000000", source["not_this_one"]["what"])
+
+    def test_every_time_in_the_record_carries_its_date(self):
+        source = bodies()["supersedes"]["source"]
+        for field in ("old_line_written_in", "reversed_by", "not_this_one"):
+            value = source[field] if field != "not_this_one" else source[field]["what"]
+            self.assertIn("30 December 2026", value, field)
+            self.assertIn("EET", value, field)
 
     def test_there_is_one_throne_and_no_deputy(self):
         one = bodies()["throne"]["one_seat"]
@@ -260,12 +274,30 @@ class TheOpenQuestionAndTheAbsence(unittest.TestCase):
         self.assertIn("ينعقد", doc())
         self.assertNotIn("نصاب مجلس النفوذ ٧", doc())
 
+    def test_the_quorum_limit_is_written_as_ambiguity_and_not_as_a_default(self):
+        limit = bodies()["undecided"][0]["until_answered"]
+        self.assertIn("full attendance", limit["unambiguous_case"])
+        self.assertIn("not in doubt", limit["unambiguous_case"])
+        self.assertIn("cannot be called a binding decision", limit["below_twelve"])
+        self.assertTrue(limit["is_not_a_default_value"])
+        self.assertTrue(limit["names_full_attendance_not_a_quorum"])
+        self.assertIn("seven", limit["not_inherited_from"])
+        self.assertIn("ما بتتورثش", doc())
+
     def test_the_strength_absence_is_not_an_open_question_and_names_what_it_blocks(self):
         strength = bodies()["player_strength"]
         self.assertNotIn("player_strength", [i["id"] for i in bodies()["undecided"]])
         self.assertIn("exceed twelve", strength["blocks"])
         self.assertIn("a decision pending", strength["is_not"])
         self.assertIn("الغياب ده هو اللي بيوقف الترتيب", doc())
+
+    def test_the_strength_absence_stops_the_ranking_and_nothing_else(self):
+        boundary = bodies()["player_strength"]["blocking_boundary"]
+        self.assertIn("exceed twelve", boundary["only_when"])
+        self.assertIn("no ranking is required at all", boundary["when_the_eligible_are_twelve_or_fewer"])
+        self.assertIn("seven", boundary["when_the_eligible_are_twelve_or_fewer"])
+        self.assertIn("the sixth-world gate", boundary["does_not_block"])
+        self.assertEqual(body("council_of_the_sixth")["quorum"]["value"], 7)
 
     def test_both_closures_are_recorded_with_their_new_rule(self):
         closed = {item["id"]: item for item in bodies()["closed"]}
