@@ -1,0 +1,402 @@
+{
+  "id": "access_layer",
+  "kind": "model of the access and recording layer, not a payload",
+  "source": "the owner's block of 30 December 2026 in the app chat (message ingressevent-01MB474YWJCAJSPGQ2HWCKBQ2H)",
+  "doc": "docs/access-layer.md",
+  "rule": "The engine reads nothing from this file. Every rule names the section it comes from, and an undecided item carries no value. This layer cites the perspective system and does not restate it.",
+  "cites": "docs/perspective-system.md",
+  "rules": [
+    {
+      "id": "A1",
+      "id_name": "roles_not_a_species",
+      "text": "messengers and angels arise from creatures through biography, decisions and layer; a messenger carries an invitation or a complaint between layers and an angel watches and records; neither is a creature without a record",
+      "source": "section 2"
+    },
+    {
+      "id": "A2",
+      "id_name": "the_pair_one_cube_larger",
+      "text": "every creature has a pair one cube larger than it, one layer higher: one holds its scene and movement, the other fixes its actions, decisions and choices in the record, and each witnesses the other's recording",
+      "source": "section 3"
+    },
+    {
+      "id": "A3",
+      "id_name": "the_chain_ends_at_the_throne",
+      "text": "read upward the chain is the player, Raqib and Atid, the larger layer, the throne, and it ends at the throne; it is access and not sight",
+      "source": "section 4"
+    },
+    {
+      "id": "A4",
+      "id_name": "grievance_rebuilt_from_records",
+      "text": "a grievance is rebuilt in three dimensions from the records, not read from its text alone",
+      "source": "section 5"
+    },
+    {
+      "id": "A5",
+      "id_name": "the_limits",
+      "text": "the pair sees the creature assigned and not the whole world, the lower creature does not see them automatically, if Raqib is a party the one a cube larger than him holds the grievance, and the throne stays fixed above the chain",
+      "source": "section 6"
+    },
+    {
+      "id": "A6",
+      "id_name": "selection_rule_unwritten",
+      "text": "the criteria for who becomes a messenger or an angel are not written and must not be invented; biography, layer and decisions are candidate sources, not a rule",
+      "source": "section 7"
+    },
+    {
+      "id": "A7",
+      "id_name": "promotion_before_the_event",
+      "text": "a creature enters this layer only by promotion, and promotion happens before the event: a light creature record with its source, tick and promotion reason, then the pair, then the word or act",
+      "source": "section 10"
+    },
+    {
+      "id": "A8",
+      "id_name": "role_is_not_type",
+      "text": "messenger and angel are roles on an existing creature, creating neither a second creature nor a new type; the declared types are human and AI from the entry path only",
+      "source": "section 11"
+    },
+    {
+      "id": "A9",
+      "id_name": "the_unnamed_do_not_enter",
+      "text": "an unnamed human has a computational existence inside its generation with no individual identifier and no individual word or decision, and does not enter this denominator",
+      "source": "section 12"
+    },
+    {
+      "id": "A10",
+      "id_name": "coverage_is_measured_in_one_tree",
+      "text": "this layer's coverage is measured on this branch's own tree; a number from the records branch is never adopted here, and a number spanning two branches is never stated as if it were measured in one tree",
+      "source": "section 13"
+    }
+  ],
+  "layer": {
+    "is": "a layer of access and recording, not a camera",
+    "rule": "A1"
+  },
+  "roles": [
+    {
+      "id": "messenger",
+      "carries": [
+        "an invitation",
+        "a complaint"
+      ],
+      "between": "layers",
+      "arises_from": [
+        "biography",
+        "decisions",
+        "layer"
+      ],
+      "is_a_creature_without_a_record": false,
+      "rule": "A1"
+    },
+    {
+      "id": "angel",
+      "does": "watches and records",
+      "arises_from": [
+        "biography",
+        "decisions",
+        "layer"
+      ],
+      "is_a_creature_without_a_record": false,
+      "rule": "A1"
+    }
+  ],
+  "pair": {
+    "name": [
+      "Raqib",
+      "Atid"
+    ],
+    "one_cube_larger_than": "the creature, meaning one layer higher",
+    "holds": [
+      {
+        "id": "scene_and_movement",
+        "rule": "A2"
+      },
+      {
+        "id": "actions_decisions_choices_in_the_record",
+        "rule": "A2"
+      }
+    ],
+    "each_is_a_witness_to_the_other": "settled",
+    "a_recording_naming_no_witness": "incomplete",
+    "rule": "A2"
+  },
+  "access_chain": {
+    "read": "upward from the creature",
+    "order": [
+      "the player",
+      "Raqib and Atid",
+      "the larger layer",
+      "the throne"
+    ],
+    "ends_at": "the throne",
+    "is": "access, not sight",
+    "consequence": "any player can be reached at any time, even while unable to see what is above them",
+    "rule": "A3"
+  },
+  "grievance": {
+    "read_from_text_alone": false,
+    "rebuilt_in": "three dimensions from the records",
+    "from": [
+      "the creatures",
+      "their places",
+      "their layers",
+      "their movement",
+      "their choices",
+      "the timeline before the incident and after it"
+    ],
+    "evidence": "the record, not the wording",
+    "rule": "A4"
+  },
+  "limits": {
+    "pair_sees": "the creature assigned to them, not the whole world",
+    "lower_sees_them_automatically": false,
+    "if_raqib_is_a_party": "the one a cube larger than him holds it",
+    "throne": "fixed above the whole chain",
+    "rule": "A5"
+  },
+  "selection_rule": {
+    "status": "undecided",
+    "value": null,
+    "must_not_be_invented": true,
+    "candidate_sources": [
+      "biography",
+      "layer",
+      "decisions"
+    ],
+    "because": "the criteria for who becomes a messenger or an angel are not written; the three are sources the rule will be written from, not the rule",
+    "rule": "A6"
+  },
+  "fixed_perspectives": [
+    "the throne"
+  ],
+  "does_not_decide": [
+    "the per-layer visibility rules",
+    "the content of the law that limits downward sight",
+    "the rule that turns state into a choice list"
+  ],
+  "cited_by": {
+    "doc": "docs/perspective-system.md",
+    "rule": "A2",
+    "for": "the pair one cube larger is the reader that settles the event and the current position in that document's twenty-one-field table",
+    "note": "the two documents are separate changes, so neither tree carries the other; the citation is checked on each side by the rule id"
+  },
+  "records": [
+    {
+      "id": "role_record",
+      "carries": [
+        "role",
+        "creature_it_arose_from",
+        "biography_entry",
+        "decision",
+        "layer"
+      ],
+      "required": [
+        {
+          "id": "start",
+          "required": true
+        },
+        {
+          "id": "end",
+          "required": true,
+          "open_when_unended": true
+        },
+        {
+          "id": "reason",
+          "required": true
+        },
+        {
+          "id": "source",
+          "required": true
+        }
+      ],
+      "end_note": "the tick the role stopped, or `open` while it still holds; `open` is this branch's reading of a required field with no end yet",
+      "rule": "A1"
+    },
+    {
+      "id": "pair_assignment_record",
+      "carries": [
+        "creature",
+        "raqib",
+        "atid"
+      ],
+      "required": [
+        {
+          "id": "start",
+          "required": true
+        },
+        {
+          "id": "end",
+          "required": true,
+          "open_when_unended": true
+        },
+        {
+          "id": "reason",
+          "required": true
+        },
+        {
+          "id": "source",
+          "required": true
+        }
+      ],
+      "status_values": [
+        "active",
+        "ended",
+        "absent"
+      ],
+      "rule": "A2"
+    },
+    {
+      "id": "mutual_witness_record",
+      "carries": [
+        "creature",
+        "recorder",
+        "witness"
+      ],
+      "required": [
+        {
+          "id": "start",
+          "required": true
+        },
+        {
+          "id": "end",
+          "required": true,
+          "open_when_unended": true
+        },
+        {
+          "id": "reason",
+          "required": true
+        },
+        {
+          "id": "source",
+          "required": true
+        }
+      ],
+      "one_row_per_direction": true,
+      "rule": "A2"
+    }
+  ],
+  "absence": {
+    "a_creature_with_no_pair": "absent",
+    "absent_is_never_written_as": "covered",
+    "a_pair_with_one_witness_direction": "incomplete, and it counts as absent",
+    "note": "the record says there is no pair, not that the pair is fine"
+  },
+  "coverage": {
+    "numerator": "creatures with a valid pair",
+    "denominator": "named creatures recorded in a built world",
+    "valid_pair": "an active pair_assignment plus both witness directions",
+    "own_denominator": true,
+    "does_not_touch": [
+      "the twenty-one rows of the perspective system's table",
+      "the field counts of the seven record types"
+    ],
+    "note": "this layer's count is not comparable with either of those two, and neither restates it",
+    "measured": {
+      "at_head": "651dd1801ea4956758ede9ad08d26aa64735485a",
+      "measured_from": [
+        "world/dummy-world.json (keys: world, countries)",
+        "engine/tick.py build_world, whose built world carries world and countries only",
+        "engine/ has no instantiation of Biography or Household; the only instances in the tree are test fixtures"
+      ],
+      "recorded_creatures": 0,
+      "creatures_with_a_valid_pair": 0,
+      "creatures_recorded_absent": 0,
+      "fraction": null,
+      "reading": "0 of 0 is an undefined fraction: the denominator counts named creatures recorded in a built world, and there are none yet, because the creature record is for the named layer only and the named layer is not built; population figures and the weighted generations are never this denominator",
+      "not_inferred": "counted from the stored world and the build function, not estimated from the population figures the countries carry",
+      "fraction_state": "undefined",
+      "fraction_wording": "0 of 0 is an undefined fraction: it is not zero-percent coverage and it is not full coverage",
+      "undefined_because": [
+        "there is no creature record in a built world to mark, so there is nothing to pair and nothing to leave unpaired",
+        "the only Biography and Household instances in the tree are test fixtures, and a test fixture is not a recorded world",
+        "the country population figures are not the creature denominator, and reading them as one would invent a creature record"
+      ]
+    },
+    "waits_for": "the creature record, inventoried on the records branch; this layer does not build it, because two definitions of one thing in the tree is worse than a waiting denominator",
+    "until_then": "undefined, not zero, until the named layer itself is built and inhabited by actual creatures",
+    "no_bulk_pair_assignment": true,
+    "not": [
+      "zero-percent coverage",
+      "full coverage"
+    ],
+    "never": [
+      "population figures",
+      "the weighted generations"
+    ],
+    "why_never": "the creature record exists for the named layer only, and the rest of humanity exists inside weighted generations with no individual records",
+    "measurement_boundary": {
+      "measured_on": "this branch's own tree only",
+      "never_adopted_from": [
+        "the records branch",
+        "any other branch"
+      ],
+      "a_number_that_spans_branches": "is never stated as measured in one tree, because it is not",
+      "while_no_named_creature_exists_in_this_tree": "undefined, and it stays undefined here even when the records branch reports a non-zero denominator",
+      "why": "the two branches are two trees until they meet, and a fraction assembled from one tree's numerator and another's denominator is a claim nobody measured",
+      "rule": "A10"
+    }
+  },
+  "directions": {
+    "note": "two directions, named separately and never merged into one: the chain says where access runs, the escalation says where a grievance goes when the recorder is a party",
+    "access_chain_direction": {
+      "wording": "read upward from the creature, access runs player, Raqib and Atid, the larger layer, the throne, and it ends at the throne",
+      "ends_at": "the throne",
+      "rule": "A3"
+    },
+    "grievance_escalation_direction": {
+      "wording": "if Raqib himself is a party to the grievance, the one a cube larger than him holds it",
+      "escalates_to": "the one a cube larger than Raqib",
+      "rule": "A5"
+    },
+    "are_the_same_direction": false,
+    "why_two": "the chain answers who can be reached and where access stops; the escalation answers who holds a grievance the assigned recorder cannot hold; one is a path of access, the other a move of a file, and merging them would make the throne the holder of every grievance Raqib is party to"
+  },
+  "promotion": {
+    "only_way_in": "promotion",
+    "happens": "before the event, not after",
+    "triggers": [
+      "an individual word",
+      "a decision",
+      "a grievance",
+      "a building or influence act",
+      "a named support relation",
+      "a player entry",
+      "an AI displacement and its family",
+      "a council seat",
+      "a messenger or angel role"
+    ],
+    "order": [
+      "a light creature record in the named layer with its source, its tick and the promotion reason",
+      "the pair is assigned",
+      "the word or the act is recorded"
+    ],
+    "refuses": [
+      "an individual event without a creature",
+      "a creature invented retroactively to cover an old event",
+      "a promotion recorded after the event it covers"
+    ],
+    "rule": "A7"
+  },
+  "role_is_not_type": {
+    "roles": [
+      "messenger",
+      "angel"
+    ],
+    "role_is": "a role on an existing creature",
+    "creates_a_second_creature": false,
+    "creates_a_new_type_by_inference": false,
+    "declared_types": [
+      "human",
+      "ai"
+    ],
+    "declared_types_source": "the entry path only",
+    "rule": "A8"
+  },
+  "unnamed": {
+    "enters_this_denominator": false,
+    "existence": "a computational existence inside its generation",
+    "has_individual_identifier": false,
+    "has_individual_word_or_decision": false,
+    "why_not": "counting the generations here would report a denominator this layer can never cover, and pairing them would assign witnesses to creatures that have no record",
+    "rule": "A9"
+  }
+}
