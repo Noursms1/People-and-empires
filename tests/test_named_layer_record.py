@@ -27,6 +27,7 @@ from engine.named_layer import (  # noqa: E402
     RECONCILIATION,
     TYPES,
     Creature,
+    HouseholdRef,
     IdentityField,
     NamedCreatures,
     NamedLayer,
@@ -52,6 +53,10 @@ def identity(name="a name", sex="unknown"):
         IdentityField("world_of_birth", status="unknown", reason="the birth rule is undecided"),
         IdentityField("layer_of_birth", status="unknown", reason="the layer row is undecided"),
     )
+
+
+HOUSE = HouseholdRef("household-1", "recorded")
+OTHER_HOUSE = HouseholdRef("household-2", "recorded")
 
 
 def scene(counter_path=None):
@@ -212,10 +217,10 @@ class TheSupportRelation(unittest.TestCase):
         create(creatures, ident="named-1:1")
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:9", "the household record", 5,
-                              household="household-1")
+                              HOUSE, HOUSE)
         create(creatures, ident="named-1:2")
         relation = creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                                     household="household-1")
+                                     HOUSE, HOUSE)
         self.assertEqual(creatures.dependents("named-1:1"), ("named-1:2",))
         self.assertEqual((relation.provider, relation.dependent), ("named-1:1", "named-1:2"))
 
@@ -224,17 +229,17 @@ class TheSupportRelation(unittest.TestCase):
         create(creatures)
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:1", "the household record", 5,
-                              household="household-1")
+                              HOUSE, HOUSE)
 
     def test_a_support_needs_its_source_and_its_tick(self):
         _, creatures = scene()
         create(creatures, ident="named-1:1")
         create(creatures, ident="named-1:2")
         with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:2", "", 5, household="household-1")
+            creatures.support("named-1:1", "named-1:2", "", 5, HOUSE, HOUSE)
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:2", "the household record", "5",
-                              household="household-1")
+                              HOUSE, HOUSE)
 
 
 
@@ -311,38 +316,99 @@ class TheTypeSourceIsClosedPerCreationSource(unittest.TestCase):
 class TheSupportClosesAndBelongsToAHousehold(unittest.TestCase):
     """Support carries its household and when it ended, and it stays a part of the dependents row."""
 
-    def test_a_support_needs_its_household(self):
+    def test_a_support_inside_one_household_is_allowed_and_written_as_both_sides(self):
         _, creatures = scene()
-        create(creatures, ident="named-1:1")
-        create(creatures, ident="named-1:2")
-        with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:2", "the household record", 5, household="")
+        create(creatures, ident="named-1:1", household="household-1")
+        create(creatures, ident="named-1:2", household="household-1")
+        same = creatures.support("named-1:1", "named-1:2", "the household record", 5, HOUSE, HOUSE)
+        self.assertEqual((same.provider_household.status, same.dependent_household.status),
+                         ("recorded", "recorded"))
+        self.assertEqual(same.provider_household.reference, same.dependent_household.reference)
 
-    def test_a_creature_with_no_recorded_household_cannot_be_supported(self):
-        _, creatures = scene()
-        create(creatures, ident="named-1:1", household=None)
-        create(creatures, ident="named-1:2")
-        with self.assertRaises(NamedLayerError) as caught:
-            creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                              household="household-1")
-        self.assertIn("بلا بيت", str(caught.exception))
-
-    def test_a_support_cannot_mix_two_households(self):
+    def test_the_two_households_are_attribution_and_never_eligibility(self):
+        """A dependent may be in another household, and either side may have none or an unknown."""
         _, creatures = scene()
         create(creatures, ident="named-1:1")
         create(creatures, ident="named-1:2", household="household-2")
+        cross = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                  HOUSE, OTHER_HOUSE)
+        self.assertEqual((cross.provider_household.reference, cross.dependent_household.reference),
+                         ("household-1", "household-2"))
+        self.assertEqual(creatures.creature("named-1:2").household, "household-2",
+                         "a cross-household support moved the dependent")
+
+    def test_a_side_with_no_household_or_an_unknown_one_is_written_explicitly(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1", household=None)
+        create(creatures, ident="named-1:2", household=None)
+        relation = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                     HouseholdRef(None, "none"),
+                                     HouseholdRef(None, "unknown", "the household rule is undecided"))
+        self.assertEqual(relation.provider_household.status, "none")
+        self.assertEqual(relation.dependent_household.status, "unknown")
+        self.assertIsNone(relation.provider_household.reference)
+
+    def test_a_household_reference_cannot_be_ambiguous(self):
         with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                              household="household-1")
+            HouseholdRef(None, "recorded")
+        with self.assertRaises(NamedLayerError):
+            HouseholdRef("household-1", "none")
+        with self.assertRaises(NamedLayerError):
+            HouseholdRef(None, "unknown")
+        with self.assertRaises(NamedLayerError):
+            HouseholdRef("household-1", "recorded", "a reason on a recorded house")
+
+    def test_current_support_needs_a_start_by_the_tick_and_no_end_before_it(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        create(creatures, ident="named-1:2")
+        open_relation = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                          HOUSE, HOUSE)
+        self.assertFalse(open_relation.is_current(4))
+        self.assertTrue(open_relation.is_current(5))
+        self.assertTrue(open_relation.is_current(50))
+        closed = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                   HOUSE, HOUSE, ended_tick=9, ended_status="closed")
+        self.assertTrue(closed.is_current(9))
+        self.assertFalse(closed.is_current(10))
+        unknown_end = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                        HOUSE, HOUSE, ended_status="unknown")
+        self.assertFalse(unknown_end.is_current(6),
+                         "an unknown end counted as confirmed current support")
+
+    def test_the_two_queries_are_not_the_same_question(self):
+        """The household's dependents, and whom the household supports, answer differently."""
+        _, creatures = scene()
+        create(creatures, ident="named-1:1", household="household-1")
+        create(creatures, ident="named-1:2", household="household-2")
+        create(creatures, ident="named-1:3", household="household-1")
+        creatures.support("named-1:1", "named-1:2", "the household record", 5, HOUSE, OTHER_HOUSE)
+        creatures.support("named-1:3", "named-1:1", "the household record", 5, HOUSE, HOUSE)
+        dependents = creatures.household_dependents("household-1", 6)
+        supports = creatures.household_supports("household-1", 6)
+        self.assertEqual(dependents["dependents"], ("named-1:1",))
+        self.assertEqual(supports["supported"], ("named-1:1", "named-1:2"))
+        self.assertEqual(dependents["membership_history"], "unknown")
+        self.assertEqual(supports["membership_history"], "unknown")
+        self.assertEqual(dependents["membership_basis"], "current_membership_only")
+
+    def test_a_support_that_has_not_started_or_has_ended_is_not_in_either_query(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1", household="household-1")
+        create(creatures, ident="named-1:2", household="household-1")
+        creatures.support("named-1:1", "named-1:2", "the household record", 5, HOUSE, HOUSE,
+                          ended_tick=9, ended_status="closed")
+        self.assertEqual(creatures.household_dependents("household-1", 10)["dependents"], ())
+        self.assertEqual(creatures.household_supports("household-1", 4)["supported"], ())
 
     def test_an_ended_support_carries_when_it_ended(self):
         _, creatures = scene()
         create(creatures, ident="named-1:1")
         create(creatures, ident="named-1:2")
         closed = creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                                   household="household-1", ended_tick=9, ended_status="closed")
+                                   HOUSE, HOUSE, ended_tick=9, ended_status="closed")
         self.assertEqual((closed.ended_status, closed.ended_tick), ("closed", 9))
-        self.assertEqual(closed.household, "household-1")
+        self.assertEqual(closed.provider_household.reference, "household-1")
 
     def test_a_closed_support_needs_its_tick_and_cannot_end_before_it_began(self):
         _, creatures = scene()
@@ -350,10 +416,10 @@ class TheSupportClosesAndBelongsToAHousehold(unittest.TestCase):
         create(creatures, ident="named-1:2")
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                              household="household-1", ended_status="closed")
+                              HOUSE, HOUSE, ended_status="closed")
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                              household="household-1", ended_tick=4, ended_status="closed")
+                              HOUSE, HOUSE, ended_tick=4, ended_status="closed")
 
     def test_an_open_support_cannot_carry_an_end(self):
         _, creatures = scene()
@@ -361,14 +427,16 @@ class TheSupportClosesAndBelongsToAHousehold(unittest.TestCase):
         create(creatures, ident="named-1:2")
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:2", "the household record", 5,
-                              household="household-1", ended_tick=9)
+                              HOUSE, HOUSE, ended_tick=9)
 
     def test_it_is_still_a_part_and_not_the_dependents_source(self):
         """Current state is not on the relation, so the row stays absent even with closure and a house."""
         fields = {one.name for one in dataclasses.fields(Support)}
-        self.assertIn("household", fields)
+        self.assertIn("provider_household", fields)
+        self.assertIn("dependent_household", fields)
         self.assertIn("ended_tick", fields)
         self.assertNotIn("current_state", fields)
+        self.assertNotIn("household", fields, "the single household field is still there")
 
 
 class TheRoleIsAssignedNotInvented(unittest.TestCase):

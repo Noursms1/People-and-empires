@@ -27,7 +27,8 @@ from engine.events import Change, Event, EventLog  # noqa: E402
 from engine.places import Building, City, Places, Position, Positions  # noqa: E402
 from engine.events import Speech  # noqa: E402
 from engine.resources import Holding, Holdings, ResourceKind  # noqa: E402
-from engine.named_layer import Creature, IdentityField, NamedCreatures, NamedLayer, Support  # noqa: E402
+from engine.named_layer import (Creature, HouseholdRef, IdentityField, NamedCreatures,  # noqa: E402
+                                NamedLayer, Support)
 from engine.speech import PAIR, SpeechState, SpeechStates  # noqa: E402
 
 TABLE = os.path.join(ROOT, "config", "throne-visibility.json")
@@ -91,7 +92,8 @@ def built_records():
                   IdentityField("world_of_birth", status="unknown", reason="undecided"),
                   IdentityField("layer_of_birth", status="unknown", reason="undecided")))
     support = named.support("named-1:1", "named-1:2", "the household record", 5,
-                            household="household-1")
+                            HouseholdRef("household-1", "recorded"),
+                            HouseholdRef("household-1", "recorded"))
     inbox = ThroneInbox(places, positions, events)
     complaint = inbox.file("c-1", "grievance", "creature-1", ("creature-1",), "cairo", 3,
                            "reason", ("h-1",), "ev-1")
@@ -371,9 +373,9 @@ class TheNamedLayerFieldsAreNamed(unittest.TestCase):
         rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|$", text[start:end], re.M)
         return rows
 
-    def test_the_list_is_the_four_records_and_twenty_four_fields(self):
+    def test_the_list_is_the_four_records_and_twenty_five_fields(self):
         rows = self.listed()
-        self.assertEqual(len(rows), 24)
+        self.assertEqual(len(rows), 25)
         self.assertEqual([record for record, _ in rows], sorted(
             [record for record, _ in rows],
             key=self.RECORDS.index))

@@ -143,18 +143,48 @@ class Creature:
         object.__setattr__(self, "visibility", undecided_for(self))
 
 
-SUPPORT_STATES = ("open", "closed")
+SUPPORT_STATES = ("open", "closed", "unknown")
+
+HOUSEHOLD_REF_STATUS = ("recorded", "none", "unknown")
+
+
+@dataclass(frozen=True)
+class HouseholdRef:
+    """One side's household, written as a recorded reference, an explicit none, or an unknown.
+
+    This is attribution, not eligibility: it never decides whether a support may exist. It is a snapshot
+    of the household at the start of the support, and it is not the creature's current membership, which
+    is a different question asked at the tick of the question.
+    """
+
+    reference: Optional[str] = None
+    status: str = "unknown"
+    reason: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.status not in HOUSEHOLD_REF_STATUS:
+            raise NamedLayerError(f"حالة البيت «{self.status}» مش من الثلاث")
+        if self.status == "recorded" and not str(self.reference or "").strip():
+            raise NamedLayerError("بيت مسجل بلا مرجع مرفوض")
+        if self.status == "recorded" and self.reason is not None:
+            raise NamedLayerError("بيت مسجل بسبب: التناقض مرفوض")
+        if self.status != "recorded" and self.reference is not None:
+            raise NamedLayerError("بيت مش مسجل بمرجع: التناقض مرفوض")
+        if self.status == "unknown" and not str(self.reason or "").strip():
+            raise NamedLayerError("بيت مجهول بلا سبب مرفوض: ليه مش مسجل")
 
 
 @dataclass(frozen=True)
 class Support:
-    """The household-role relation: who supports whom, in which household, since when and until when."""
+    """Who supports whom, since when and until when, with each side's household attributed and no rule of
+    eligibility: a dependent may be in another household, and either side may have none or an unknown."""
 
     provider: str
     dependent: str
     source: str
     since_tick: int
-    household: str
+    provider_household: HouseholdRef
+    dependent_household: HouseholdRef
     ended_tick: Optional[int] = None
     ended_status: str = "open"
     visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
@@ -166,8 +196,9 @@ class Support:
             raise NamedLayerError("دعم النفس مش علاقة بين مخلوقين")
         if not str(self.source).strip():
             raise NamedLayerError("دعم بلا مصدر مرفوض")
-        if not str(self.household).strip():
-            raise NamedLayerError("دعم بلا بيت مرفوض: الدعم لازم يعرف بيته")
+        if not isinstance(self.provider_household, HouseholdRef) or not isinstance(
+                self.dependent_household, HouseholdRef):
+            raise NamedLayerError("بيت الطرف لازم يتكتب: مسجل، أو لا، أو مجهول بسبب")
         try:
             tick_number(self.since_tick, "بداية الدعم")
         except PlaceError as error:
@@ -185,7 +216,19 @@ class Support:
                 raise NamedLayerError("دعم بينتهي قبل ما يبدأ مرفوض")
         elif self.ended_tick is not None:
             raise NamedLayerError("دعم مفتوح بوقت انتهاء: التناقض مرفوض")
+        if self.ended_status == "unknown" and self.ended_tick is not None:
+            raise NamedLayerError("دعم بنهاية مجهولة ووقت انتهاء: التناقض مرفوض")
         object.__setattr__(self, "visibility", undecided_for(self))
+
+    def is_current(self, tick: int) -> bool:
+        """Current at a tick: started by it, not ended before it, and an unknown end is not confirmed."""
+        if self.since_tick > tick:
+            return False
+        if self.ended_status == "open":
+            return True
+        if self.ended_status == "closed":
+            return self.ended_tick >= tick
+        return False
 
 
 @dataclass(frozen=True)
@@ -326,18 +369,14 @@ class NamedCreatures:
                            role=role, role_source=role_source, household=household)
 
     def support(self, provider: str, dependent: str, source: str, since_tick: int,
-                household: str, ended_tick: Optional[int] = None,
-                ended_status: str = "open") -> Support:
-        for one in (provider, dependent):
-            creature = self.creature(one)
-            if creature.household is None:
-                raise NamedLayerError(
-                    f"المخلوق «{one}» بلا بيت مسجل: الدعم لازم يتصل ببيت")
-            if creature.household != household:
-                raise NamedLayerError(
-                    f"بيت «{one}» هو «{creature.household}» مش «{household}»: الدعم مش بيخلط بيوت")
+                provider_household: HouseholdRef, dependent_household: HouseholdRef,
+                ended_tick: Optional[int] = None, ended_status: str = "open") -> Support:
+        """A support is a relation between provider and dependent; the households are attribution only."""
+        self.creature(provider)
+        self.creature(dependent)
         relation = Support(provider=provider, dependent=dependent, source=source,
-                           since_tick=since_tick, household=household,
+                           since_tick=since_tick, provider_household=provider_household,
+                           dependent_household=dependent_household,
                            ended_tick=ended_tick, ended_status=ended_status)
         self._support.append(relation)
         return relation
@@ -355,6 +394,35 @@ class NamedCreatures:
 
     def dependents(self, provider: str) -> tuple[str, ...]:
         return tuple(one.dependent for one in self._support if one.provider == provider)
+
+    def household_dependents(self, household: str, tick: int) -> dict:
+        """The household's members receiving valid support from any source at that tick.
+
+        Two things are named rather than assumed: the membership read is the current membership, because
+        no membership history is recorded, and the support counted is the support current at the tick.
+        """
+        members = [one.id for one in self._creatures.values() if one.household == household]
+        receiving = []
+        for relation in self._support:
+            if relation.is_current(tick) and relation.dependent in members:
+                receiving.append(relation.dependent)
+        return {"household": household, "tick": tick, "members": tuple(members),
+                "dependents": tuple(sorted(set(receiving))),
+                "membership_basis": "current_membership_only",
+                "membership_history": "unknown"}
+
+    def household_supports(self, household: str, tick: int) -> dict:
+        """Those receiving valid support from this household's members, inside the household or outside."""
+        members = [one.id for one in self._creatures.values() if one.household == household]
+        supported = []
+        for relation in self._support:
+            if relation.is_current(tick) and relation.provider in members:
+                supported.append(relation.dependent)
+        return {"household": household, "tick": tick, "members": tuple(members),
+                "supported": tuple(sorted(set(supported))),
+                "membership_basis": "current_membership_only",
+                "membership_history": "unknown",
+                "inside_or_outside": "both: the query is by the provider's household, not by the dependent's"}
 
     def every_event_actor_is_named(self, events) -> bool:
         """No individual event names an actor the named layer does not hold."""

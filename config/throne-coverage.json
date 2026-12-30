@@ -232,13 +232,25 @@
       "spec_asks": "and those it supports",
       "status": "absent",
       "absent_scope": "partial",
-      "note": "the support relation now has a record of its own, but not on this row's subject: engine/named_layer.py class Support: records a provider, a dependent, the source that says so and the tick it started, for named creatures only. The row asks what a household supports, a household still records members with no dependent, so the support record is a part and the row is not covered",
+      "note": "the relation is recorded and the two queries exist, but the household-membership source and its time are not: engine/named_layer.py class Support: carries provider_household and dependent_household as attribution rather than eligibility, and household_dependents and household_supports answer the two different questions at a tick, each naming its membership basis as current membership only and its membership history as unknown. The row asks who a household's dependents are, and without a membership source and its time that cannot be answered for any tick but now, so the row is a part and not covered",
       "parts": [
         {
           "role": "part",
           "file": "engine/named_layer.py",
           "symbol": "class Support:",
-          "detail": "the support relation between two named creatures, from 30 December 2026"
+          "detail": "the support relation with each side's household attributed and its end recorded, from 30 December 2026"
+        },
+        {
+          "role": "part",
+          "file": "engine/named_layer.py",
+          "symbol": "def household_dependents(self, household: str, tick: int) -> dict:",
+          "detail": "the household's dependents query, with its membership basis and history named"
+        },
+        {
+          "role": "part",
+          "file": "engine/named_layer.py",
+          "symbol": "def household_supports(self, household: str, tick: int) -> dict:",
+          "detail": "whom the household supports, inside the household or outside it"
         }
       ]
     },

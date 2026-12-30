@@ -120,7 +120,7 @@ underlying record, so the covered and the not-covered numbers sit on the same 21
 | `creature` | the creature itself, fifth zoom level and first arrival field | recorded | `engine/creature.py` `class Biography:` and `engine/works.py` `class CapabilitySnapshot:`, and the named layer's own creature record, `engine/named_layer.py` `class Creature:` |
 | `event` | the event, sixth zoom level | recorded | `engine/events.py` `class Event:` and `class EventLog:` |
 | `household` | its household | recorded | `engine/household.py` `class Household:` |
-| `dependents` | those it supports | absent · partial | the support relation is a record of its own for named creatures, `engine/named_layer.py` `class Support:`, but the row asks what a household supports and a household still records members with no dependent |
+| `dependents` | those it supports | absent · partial | the relation is recorded and the two queries exist, `engine/named_layer.py` `class Support:` and `def household_dependents(self, household: str, tick: int) -> dict:`, but the household-membership source and its time are not, so membership history is unknown and the row is not covered |
 | `resources` | its resources, and a resource as an atom | recorded | `engine/resources.py` `class Holding:` and `class Holdings:` |
 | `decisions` | its decisions, and a decision as an atom | recorded | `engine/decisions.py` `class Decision:`, with the list it was taken on stored beside it |
 | `current_state` | its current state | absent · partial | the ascent state and the place only, `engine/creature.py` `STATES = ("not_eligible", "eligible", "requested", "granted", "refused")` and `engine/places.py` `class Position:`, and the named layer records no current state at all |
@@ -241,10 +241,10 @@ A second table, `config/throne-visibility.json`, kept separate from the 21 rows 
 measure of whether a value **exists** across heads. The visibility denominator is every field of every
 record type the build order names times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **e1922fea8a6bd28241330dcdd3038c202c4c05c4**: **114 fields, 342 cells**.
+Measured on the engine tree at **e1922fea8a6bd28241330dcdd3038c202c4c05c4**: **115 fields, 345 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 9, Support 7, NamedLayer 4. On those
-342 cells: **decided 63, undecided 279, missing and invalid 0**, so **21 of 114 fields** are decided, each
+5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 9, Support 8, NamedLayer 4. On those
+345 cells: **decided 63, undecided 282, missing and invalid 0**, so **21 of 115 fields** are decided, each
 of them for the pair within the previous scope only (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
@@ -468,7 +468,8 @@ with no home and a denominator that cannot be checked:
 | `Support` | `dependent` |
 | `Support` | `source` |
 | `Support` | `since_tick` |
-| `Support` | `household` |
+| `Support` | `provider_household` |
+| `Support` | `dependent_household` |
 | `Support` | `ended_tick` |
 | `Support` | `ended_status` |
 | `NamedLayer` | `id` |
@@ -477,7 +478,7 @@ with no home and a denominator that cannot be checked:
 | `NamedLayer` | `created_at` |
 <!-- /named-layer-fields -->
 
-That is 4 + 9 + 7 + 4 = 24, and a check compares this list against the generated table in both directions,
+That is 4 + 9 + 8 + 4 = 25, and a check compares this list against the generated table in both directions,
 so a field added to a record without a line here fails, and a line here without a field fails.
 
 ### ١٤-٢. The one factory, and the three creation paths measured
@@ -513,12 +514,28 @@ carries its source, and it is never the type: `assign_role` refuses a creature t
 role with no source, a role that is one of the two types, and a second role over an assigned one, because
 changing a role needs its own record and must not happen in silence.
 
-**Support closes and belongs to a household.** `Support` carries the household it belongs to, and the
-factory refuses a support with no household, a creature with no recorded household, and a support that
-mixes two households. It also carries when it ended: `ended_status` is `open` or `closed`, a closed
-support needs its `ended_tick`, an ended tick before the start is refused, and an open support carrying an
-end is refused as a contradiction. **It is still a part and not the dependents source**, because current
-state is not on the relation: the `dependents` row of section 8 stays absent.
+**Support is a relation, and its households are attribution.** His ruling of 30 December 2026 cancelled
+the same-household condition this build had put in: a dependent may be in another household, and either
+side may have no recorded household or an unknown one. `Support` now carries `provider_household` and
+`dependent_household` instead of a single household, each written as a recorded reference, an explicit
+none, or an unknown with its reason, and **neither decides whether the support may exist**. A
+cross-household support does not move the dependent into the provider's household and creates no
+membership by inference. The two are a **snapshot of attribution at the start**; current membership at the
+tick of the question is a different thing, and where membership history is not recorded it is stated
+unknown rather than filled from the snapshot.
+
+It also carries when it ended: `ended_status` is `open`, `closed` or `unknown`, a closed support needs its
+`ended_tick`, an end before the start is refused, and an open or unknown support carrying an end is
+refused as a contradiction.
+
+**Two queries, and they are not the same question.** `household_dependents(household, tick)` is the
+household's members receiving valid support from any source; `household_supports(household, tick)` is those
+receiving valid support from the household's members, inside the household or outside it. Both count only
+support **current at the tick**: a start not exceeding it and no end before it, and an unknown end state
+does not count as confirmed current support. Both name their membership basis as current membership only
+and their membership history as unknown. **The `dependents` row of section 8 stays absent** until those two
+queries, the household-membership source and its time are written and measured; a relation that answers
+who supports whom does not answer who a household's dependents are.
 
 **The counter persists and never goes back.** The identifier counter is stored in a file the layer is
 built with, so a restart continues instead of starting again, and an identifier in the layer's own form
