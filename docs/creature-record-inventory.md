@@ -127,3 +127,21 @@ Missing, named:
 Until those are answered, building a creature record would mean inventing the definition it is supposed to
 record. So the inventory is the deliverable, no creature is generated to fill a denominator, and no pair is
 assigned in bulk.
+
+## ٩. The answer, and what was built on it
+
+He answered the question this inventory ended on. **The creature record is for the named layer only.** The
+rest of humanity exists inside weighted generations with no individual records: being in the world is not a
+record, an unnamed human has a computational existence inside its generation, and it has no individual
+identifier, no individual word or decision attributed to it, and it does not enter the pair coverage
+denominator.
+
+So the reconciliation is: **no record per human, a record per named creature**, and `engine/named_layer.py`
+holds it. The named layer is a container record and an index, not a creature. The types are `human` and
+`ai` from the entry path only, a role is separate from the type, the creation sources are a declared set
+with one factory and a tick and a reason for every creation, and identity is written as unknown with its
+reason rather than filled. Promotion happens before the event: the record, then the pair, then the word or
+act.
+
+The check in `tests/test_creature_inventory.py` that was written to fail the day a creature record appeared
+is **inverted by name** rather than deleted, and says so where it sits.

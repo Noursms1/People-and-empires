@@ -61,15 +61,20 @@ class TheThreeRowsAreTakenOneAtATime(unittest.TestCase):
             self.assertIn(missing, text)
 
 
-class NothingWasBuilt(unittest.TestCase):
-    """No creature record type exists while the definition is open, and the engine makes none."""
+class TheBuildInvertsTheEarlierCheckByName(unittest.TestCase):
+    """The check that failed the day a creature record was built is inverted here, by name.
 
-    def test_no_creature_record_type_exists_yet(self):
-        import engine.creature as creature_module
-        names = [name for name in dir(creature_module)
-                 if dataclasses.is_dataclass(getattr(creature_module, name))]
-        self.assertNotIn("Creature", names)
-        self.assertEqual([n for n in names if n == "Creature"], [])
+    It was written to fail when a record appeared, so that the build could not pass unnoticed. The build
+    happened, so this check now holds the opposite and says so rather than being deleted.
+    """
+
+    def test_the_creature_record_now_exists(self):
+        from engine.named_layer import Creature
+        self.assertTrue(dataclasses.is_dataclass(Creature))
+
+    def test_the_record_is_for_the_named_layer_only(self):
+        from engine.named_layer import RECONCILIATION
+        self.assertIn("no record per human", RECONCILIATION)
 
     def test_the_engine_constructs_no_biography_or_household(self):
         for name in sorted(os.listdir(os.path.join(ROOT, "engine"))):
