@@ -1,0 +1,6 @@
+{
+  "technologies": [
+    {"id": "tech-1", "name": "مصنع", "source": "fixture:catalogue"},
+    {"id": "tech-2", "name": "مطار", "source": "fixture:catalogue"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "project-2",
+  "owner": "creature-01",
+  "technology": "tech-1",
+  "requirements": {
+    "site": {"value": "zone-1/cell-5", "source": "fixture:places", "status": "provided"},
+    "resources": {"value": 40, "source": "fixture:owner-stock", "status": "provided"},
+    "labour": {"value": null, "source": null, "status": "undecided"},
+    "expertise": {"value": "حرفة مسجلة", "source": "fixture:owner-biography", "status": "provided"},
+    "build_time": {"value": 3, "source": "fixture:project-plan", "status": "provided"},
+    "operation": {"value": "مشغل مسجل", "source": "fixture:household", "status": "provided"}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "creature": {"id": "creature-01", "kind": "human", "real_world": "world-1"},
+  "layer_definition": {"status": "غير مقرر", "owner": "UNASSIGNED"},
+  "lives": [
+    {"life": 1, "parts": [
+      {"feeling": "خوف", "deed": "خرج من البيت قبل الفجر", "decision": "يسيب البيت"},
+      {"feeling": "راحة", "deed": "وصل المدينة", "decision": null}
+    ]},
+    {"life": 2, "parts": [
+      {"feeling": "غضب", "deed": "رفض أمر", "decision": "يرفض الأمر"}
+    ]}
+  ]
+}
