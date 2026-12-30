@@ -26,7 +26,9 @@ table, kept on its own change, and this document does not restate them.
 
 **١-٢. The player and the AI: variable.** Each has an access point and an interface, and a
 perspective bounded by five things: its place, its layer, its knowledge, its relations and its
-resources. The bound is the whole of those five, so two readers with the same place can still differ,
+resources. The interface is an access surface, not necessarily a screen: a permitted read, receiving a
+complaint or an invitation, and choosing an act from the available list. The bound is the whole of
+those five, so two readers with the same place can still differ,
 and one reader's perspective can widen or narrow without moving. An AI decides from its own
 perspective, not from the throne's; otherwise it would know what it is not supposed to know.
 
@@ -107,6 +109,9 @@ crossing recorded without either is not a crossing event. The event also has to 
 it changed and which two sides it crossed between, because a transition with no owner and no sides is
 not a transition.
 
+**The clock.** A crossing event is recorded against a tick, like every other record. No wall clock is
+invented for it.
+
 What the crossing event does not do is grant sight by itself. It records that a reader crossed; the
 routes that let a lower reader see a higher one are the four named in section ٣, and a crossing is
 recorded with its permission, which is one of those routes and not a substitute for all of them.
@@ -132,27 +137,28 @@ From that, four rules:
    the choice list, and not why the player chose. The throne, being fixed and seeing the record, sees
    both lists: what was available to each, what each chose, and what each left.
 
-And the rule that makes the rest checkable: **the choice list itself is recorded, or derived by a
-written rule from the state.** If a player complains that a choice was not available, the moment of the
+And the rule that makes the rest checkable: **the list is derived from state by a rule, and the
+snapshot of the moment of decision is stored with the decision.** Derivation is for the current
+display; storage is for the proof afterwards. The two are not alternatives, they are two roles, and
+the earlier reading of them as either-or was wrong. If a player complains that a choice was not available, the moment of the
 decision is returned to and the list is seen as it actually was, rather than guessed afterwards. A list
 reconstructed from memory after the fact answers nothing, which is why the list or its rule has to be
 part of the record.
 
-## ٧. What this spec leaves open
+## ٧. What this spec still leaves open
 
-Each of these is his to settle, and each carries no value in the model rather than a guess:
+Three items from the first draft are closed and have moved into the sections above: stored versus
+derived for the choice list (section ٦, two roles rather than a choice), the crossing event's clock
+(section ٥, a tick like every other record), and what an interface is (section ١-٢, an access surface).
+Three stay open. Each names its writer, and none of them is filled here:
 
-1. **The per-layer visibility rules.** He said they differ per layer and did not write any of them.
-2. **The law that limits downward sight.** Section ٣ bounds the higher's sight by the law and this
-   spec does not say which law, or who writes it.
-3. **The rule that turns the state sources he named into a choice list.** He allows derivation by a
-   written rule; the rule itself is not written yet, so a derived list has no rule to name today.
-4. **Stored or derived.** He allowed either for the choice list. This spec does not choose between
-   them, because choosing would decide a storage question he left open.
-5. **The crossing event's time.** He named the permission and the reason; the clock the crossing is
-   recorded against is not named here, and this spec does not add one.
-6. **The interface.** He says each variable reader has an access point and an interface. What an
-   interface is belongs to the build, not to this spec, and this spec draws no screen.
+1. **The per-layer visibility rules.** The writer is him. He said the rules differ per layer; the
+   content is his to write.
+2. **The content of the law that limits downward visibility.** The writer is the throne, as the game's
+   designer, and it applies inside the mechanics. Its content is not written, so section ٣'s bound has
+   no text to read yet.
+3. **The rule that converts state into a choice list.** The writer is not named and the rule is not
+   written, so a list derived today has no rule to name.
 
 ## ٨. The twenty-one fields, asked who may see them
 

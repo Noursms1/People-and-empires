@@ -32,7 +32,7 @@
       ],
       "has": [
         "access_point",
-        "interface"
+        "access_surface"
       ],
       "bound": [
         "place",
@@ -43,7 +43,16 @@
       ],
       "decides_from": "its own perspective, never the throne's",
       "rule": "R2",
-      "source": "section 1-2"
+      "source": "section 1-2",
+      "access_surface": {
+        "is": "an access surface, not necessarily a screen",
+        "includes": [
+          "a permitted read",
+          "receiving a complaint or an invitation",
+          "choosing an act from the available list"
+        ],
+        "rule": "R21"
+      }
     },
     {
       "id": "solo",
@@ -238,6 +247,24 @@
       "id_name": "throne_sees_both_lists",
       "text": "the throne sees both lists: what was available to each, what each chose, and what each left",
       "source": "section 6"
+    },
+    {
+      "id": "R19",
+      "id_name": "two_roles_not_a_choice",
+      "text": "the choice list is derived from state by a rule for the current display, and the snapshot of the moment of decision is stored with the decision for the proof afterwards",
+      "source": "section 6"
+    },
+    {
+      "id": "R20",
+      "id_name": "crossing_clock_is_a_tick",
+      "text": "a crossing event is recorded against a tick like every other record, and no wall clock is invented for it",
+      "source": "section 5"
+    },
+    {
+      "id": "R21",
+      "id_name": "interface_is_an_access_surface",
+      "text": "an interface is an access surface, not necessarily a screen: a permitted read, receiving a complaint or an invitation, and choosing an act from the available list",
+      "source": "section 1-2"
     }
   ],
   "layer_scope": {
@@ -286,16 +313,22 @@
       },
       {
         "id": "time",
-        "status": "undecided",
-        "value": null,
-        "because": "he named the permission and the reason and not the clock",
-        "source": "section 7 item 5"
+        "status": "settled",
+        "because": "a crossing event is recorded against a tick like every other record; no wall clock is invented for it",
+        "source": "section 5",
+        "clock": "tick",
+        "rule": "R20"
       }
     ],
     "grants_sight_by_itself": false,
     "note": "a crossing is recorded with its permission, which is one of the four upward routes and not a substitute for all of them",
     "rule": "R12",
-    "source": "section 5"
+    "source": "section 5",
+    "clock": "tick",
+    "rules": [
+      "R12",
+      "R20"
+    ]
   },
   "choice_sets": {
     "single_shared_list": false,
@@ -347,7 +380,8 @@
       "R15",
       "R16",
       "R17",
-      "R18"
+      "R18",
+      "R19"
     ],
     "may_be_absent_for_the_counterpart": "settled",
     "same_choice_may_differ_in": [
@@ -356,21 +390,27 @@
       "effect"
     ],
     "unavailable_row_carries": "the missing condition, written",
-    "list_must_be": "recorded, or derived by a written rule from the state",
+    "list_must_be": "derived by a written rule for the display, and stored as a snapshot with the decision for the proof",
     "derivation_rule": {
       "status": "undecided",
       "value": null,
-      "because": "he allowed a written rule and did not write it, so a derived list has no rule to name today",
+      "because": "the rule that converts state into a choice list is not written and its writer is not named",
       "source": "section 7 item 3"
     },
-    "stored_or_derived": {
-      "status": "undecided",
-      "value": null,
-      "because": "he allowed either and this model does not choose a storage question he left open",
-      "source": "section 7 item 4"
-    },
     "rule": "R13",
-    "source": "section 6"
+    "source": "section 6",
+    "current_list": {
+      "status": "settled",
+      "role": "derived from state by that rule when it is written",
+      "for": "the current display",
+      "rule": "R19"
+    },
+    "decision_snapshot": {
+      "status": "settled",
+      "role": "the snapshot of the moment of decision, stored with the decision",
+      "for": "the proof afterwards",
+      "rule": "R19"
+    }
   },
   "downward_visibility": {
     "direction": "down",
