@@ -1,0 +1,68 @@
+name: CI
+
+# Two jobs, on purpose: one gate, and one known red target that is allowed to stay red.
+#
+# `tests` is the gate. It runs everything under tests/ and the run fails when it fails.
+#
+# `proposals` is not a gate. It runs the proposals under proposals/, which are designs the world
+# does not implement yet. Exactly one of them fails by name today:
+#   proposals/test_named_layer.py::TheNamedLayer::test_the_world_has_a_named_layer_and_it_holds
+#   "Fails today: the state carries no named layer at all."
+# That failure is a target that has not been reached (the world holds 0 named persons), NOT a
+# regression, so this job carries continue-on-error and the run stays green. It is not skipped and
+# not hidden: it runs on every pull request, and its log names the test that fails.
+#
+# Python 3.10.12 on ubuntu-22.04 (x86_64, glibc 2.35) is the environment the exact digests in
+# docs/fingerprint-scope.md and tests/test_formulas_move.py were measured in, so there is one
+# pinned version here and not a matrix.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: tests/ (the gate)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.12'
+      - name: Count what the tree holds under tests/
+        run: |
+          python - <<'PY'
+          import unittest
+
+          def count(suite):
+              return sum(count(t) if isinstance(t, unittest.TestSuite) else 1 for t in suite)
+
+          suite = unittest.defaultTestLoader.discover("tests")
+          print("discovered %d tests under tests/" % count(suite))
+          PY
+      - name: Run tests/ (this step is the gate)
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests 2>&1 | tee tests.log
+      - name: The count this run collected
+        if: always()
+        run: grep -E '^(Ran |OK|FAILED)' tests.log >> "$GITHUB_STEP_SUMMARY" || true
+
+  proposals:
+    name: proposals/ (known unmet target, not a regression)
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.12'
+      - name: Run proposals/
+        run: |
+          set -o pipefail
+          python -m unittest discover -s proposals 2>&1 | tee proposals.log
+      - name: The count this run collected
+        if: always()
+        run: grep -E '^(Ran |OK|FAILED|FAIL:)' proposals.log >> "$GITHUB_STEP_SUMMARY" || true
