@@ -150,7 +150,11 @@ class DownwardVisibility(unittest.TestCase):
                 for grant in node.get(key, []):
                     grants += 1
                     self.assertIn("rule", grant, grant)
-                    self.assertIn(grant["rule"], known, grant)
+                    if "rule_doc" in grant:
+                        self.assertRegex(grant["rule"], r"^A\d+$", grant)
+                        self.assertTrue(grant["rule_doc"].endswith(".md"), grant)
+                    else:
+                        self.assertIn(grant["rule"], known, grant)
             if "upward_routes" in node:
                 grants += 1
                 self.assertIn("R9", node["rules"], node)
@@ -160,7 +164,10 @@ class DownwardVisibility(unittest.TestCase):
             if "reader" in node:
                 grants += 1
                 self.assertIn("rule", node, node)
-                self.assertIn(node["rule"], known, node)
+                if "rule_doc" in node:
+                    self.assertRegex(node["rule"], r"^A\d+$", node)
+                else:
+                    self.assertIn(node["rule"], known, node)
         self.assertGreater(grants, 0, "no grant found at all, so this check proves nothing")
 
     def test_every_named_rule_exists_and_has_a_source(self):
@@ -177,6 +184,14 @@ class DownwardVisibility(unittest.TestCase):
             self.assertIsNotNone(number, rule["id"])
             self.assertIn("## " + "١٢٣٤٥٦٧٨٩"[int(number.group(1)) - 1], doc(),
                           "%s points at a section the document does not have" % rule["id"])
+        for row in model()["field_visibility"]["rows"]:
+            for grant in row.get("settled_grants", []):
+                if "rule_doc" not in grant:
+                    continue
+                self.assertIn(grant["rule_doc"], doc(),
+                              "%s cites %s, and the document does not name it" % (row["id"], grant["rule_doc"]))
+                self.assertIn(grant["rule"], model()["field_visibility"]["provenance"]["rules_from_other_documents"],
+                              "%s cites %s, which the provenance does not name" % (row["id"], grant["rule"]))
         for kind in model()["perspective_kinds"]:
             number = re.search(r"section (\d)-(\d)", kind["source"])
             self.assertIsNotNone(number, kind["id"])
@@ -354,49 +369,6 @@ class TheCreatureWithinItsLimits(unittest.TestCase):
     def test_the_additions_do_not_cancel_the_perspective(self):
         cancel = self.limits()["rule_over_all"]["does_not_cancel"]
         self.assertEqual(cancel, ["the perspective", "the visibility", "the differing choice lists"])
-
-
-class TheAccessAndRecordingLayer(unittest.TestCase):
-    def layer(self):
-        return model()["access_and_recording"]
-
-    def test_messengers_and_angels_are_roles_not_a_second_species(self):
-        for role in self.layer()["roles"]:
-            self.assertFalse(role["is_a_creature_without_a_record"], role["id"])
-            self.assertEqual(role["arises_from"], ["biography", "decisions", "layer"])
-
-    def test_the_pair_is_one_cube_larger_and_witnesses_each_other(self):
-        pair = self.layer()["pair"]
-        self.assertEqual(pair["name"], ["Raqib", "Atid"])
-        self.assertIn("one layer higher", pair["one_cube_larger_than"])
-        self.assertEqual(pair["each_is_a_witness_to_the_other"], "settled")
-
-    def test_the_chain_is_the_four_in_order_and_is_access_not_sight(self):
-        self.assertEqual(self.layer()["access_chain"],
-                         ["the throne", "the larger layer", "Raqib and Atid", "the player"])
-        self.assertTrue(self.layer()["chain_is_access_not_sight"]["value"])
-
-    def test_the_grievance_is_rebuilt_from_the_records(self):
-        grievance = self.layer()["grievance"]
-        self.assertFalse(grievance["read_from_text_alone"])
-        self.assertIn("the timeline before the incident and after it", grievance["from"])
-
-    def test_the_pair_sees_the_assigned_creature_and_not_the_world(self):
-        self.assertIn("not the whole world", self.layer()["limits"]["pair_sees"])
-        self.assertFalse(self.layer()["limits"]["lower_sees_them_automatically"])
-
-    def test_if_raqib_is_a_party_the_one_above_him_holds_it(self):
-        self.assertIn("a cube larger than him", self.layer()["limits"]["if_raqib_is_a_party"])
-
-    def test_the_throne_stays_fixed_above_the_chain(self):
-        self.assertIn("fixed above", self.layer()["limits"]["throne"])
-
-    def test_the_selection_rule_is_unwritten_and_must_not_be_invented(self):
-        rule = self.layer()["selection_rule"]
-        self.assertEqual(rule["status"], "undecided")
-        self.assertIsNone(rule["value"])
-        self.assertTrue(rule["must_not_be_invented"])
-        self.assertEqual(rule["to_be_written_from"], ["biography", "layer", "decisions"])
 
 
 if __name__ == "__main__":

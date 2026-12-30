@@ -169,8 +169,9 @@ the same twenty-one a different question, and the model answers it field by fiel
 **Eight are settled.** The creature, its household, those it supports, its resources, its decisions
 and its state are the six his solo rule names from inside, and the creature and the decision carry a
 second reader from the mutual rule. The event and the current position join them once the pair one
-cube larger is written: R28 fixes the creature's actions, decisions and choices in the record and
-holds its scene and its movement. For each of the eight the model names the reader, the layer the
+cube larger is written, in the access layer's own spec at `docs/access-layer.md` and by rule A2
+there: the pair fixes the creature's actions, decisions and choices in the record and holds its
+scene and its movement. That layer is a separate change, cited here and not restated. For each of the eight the model names the reader, the layer the
 reader reads from, and the moment of the read. The earlier count was six, and the two that moved are
 named in the model rather than silently recounted.
 
@@ -211,36 +212,3 @@ understood. Whose language it does not know is not translated from nothing. Thes
 perspective easier to use; they do not cancel the perspective, the visibility, or the differing choice
 lists, and a build that uses them to widen a reader's sight has broken the system rather than served
 it.
-
-## ١٠. The access and recording layer
-
-Above every creature there is a layer of access and recording. It is not a camera: it is made of roles
-that carry and record, and it is part of the record rather than a window onto it.
-
-**١٠-١. Messengers and angels are roles, not a second species.** A messenger and an angel arise from
-creatures through their biography, their decisions and their layer. A messenger carries an invitation
-or a complaint between layers; an angel watches and records. Neither is a creature without a record of
-its own.
-
-**١٠-٢. The pair one cube larger.** Every creature has a pair one cube larger than it, meaning one
-layer higher: **Raqib and Atid**. One holds the creature's scene and its movement; the other fixes its
-actions, its decisions and its choices in the record. **Each is a witness to the other's recording**, so
-neither is the only account of the creature.
-
-**١٠-٣. The access chain.** The chain is permanent: the throne, then the larger layer, then Raqib and
-Atid, then the player. It means any player can be reached at any time, even while unable to see what is
-above them. The chain is access, not sight: being reachable does not hand a reader the higher layer.
-
-**١٠-٤. A grievance is rebuilt, not read.** A grievance is not judged from its text alone. It is rebuilt
-in three dimensions from the records: the creatures, their places, their layers, their movement and
-their choices, and the timeline before the incident and after it. Its evidence is the record, not the
-wording.
-
-**١٠-٥. The limits.** Raqib and Atid see the creature assigned to them, not the whole world. The lower
-creature does not see them automatically, because the visibility rule runs downward. **If Raqib himself
-is a party to the grievance, the one a cube larger than him holds it.** The throne stays fixed above the
-whole chain.
-
-**١٠-٦. The selection rule is not written.** The criteria for who becomes a messenger or an angel are
-not written, and they must not be invented here. They are recorded as a selection rule to be written
-from biography, layer and decisions.
