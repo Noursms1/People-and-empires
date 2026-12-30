@@ -367,7 +367,7 @@ class TheConditionalScope(unittest.TestCase):
 class TheNamedLayerFieldsAreNamed(unittest.TestCase):
     """The twenty-one fields are listed with their record, and the list and the table agree both ways."""
 
-    RECORDS = ("IdentityField", "Creature", "Support", "NamedLayer")
+    RECORDS = ("IdentityField", "Creature", "RoleAssignment", "Support", "NamedLayer")
 
     def listed(self):
         text = open(DOC, encoding="utf-8").read()
@@ -376,9 +376,9 @@ class TheNamedLayerFieldsAreNamed(unittest.TestCase):
         rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|$", text[start:end], re.M)
         return rows
 
-    def test_the_list_is_the_four_records_and_twenty_six_fields(self):
+    def test_the_list_is_the_five_records_and_thirty_two_fields(self):
         rows = self.listed()
-        self.assertEqual(len(rows), 26)
+        self.assertEqual(len(rows), 32)
         self.assertEqual([record for record, _ in rows], sorted(
             [record for record, _ in rows],
             key=self.RECORDS.index))
