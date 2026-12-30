@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 
 from engine.creature import LayerDefinition  # noqa: E402
 from engine.places import Building, City, Places, Positions  # noqa: E402
-from engine.resources import Holding, Holdings, ResourceError, ResourceKind  # noqa: E402
+from engine.resources import Holdings, ResourceError, ResourceKind  # noqa: E402
 
 UNDECIDED = LayerDefinition("غير مقرر", "UNASSIGNED")
 
