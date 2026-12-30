@@ -207,14 +207,20 @@ class TheTableAndTheDocument(unittest.TestCase):
         self.assertIn("does not appear in the interface at all", text)
         self.assertIn("not as a blank that implies the thing exists", text)
 
-    def test_the_document_says_the_complaint_is_absent_as_a_file(self):
-        self.assertIn("The complaint file does not exist as a record", flat())
+    def test_the_document_names_the_complaint_record_the_build_gave_it(self):
+        self.assertIn("engine/complaints.py", flat())
+
+    def test_the_document_records_the_correction_rather_than_dropping_it(self):
+        text = flat()
+        self.assertIn("a place is written once at entry and never updated", text)
+        self.assertIn("corrected", text)
 
     def test_the_measurement_head_is_named_in_both_and_is_the_engine_tree(self):
         head = table()["measured_at"]["head"]
         self.assertRegex(head, HEX40)
         self.assertIn(head, doc())
-        self.assertEqual(table()["measured_at"]["ref"], "main")
+        self.assertTrue(table()["measured_at"]["ref"].strip(),
+                        "the head is named with no ref beside it")
         self.assertIn("engine tree", table()["measured_at"]["what_is_measured"])
         self.assertIn("engine tree at", doc())
 
@@ -239,6 +245,37 @@ class TheEngineReadsNothingFromThis(unittest.TestCase):
             if "throne-coverage" in f.read():
                 hits.append("play_game.py")
         self.assertEqual(hits, [], "the table is read by: %s" % hits)
+
+
+class TheEarlierMeasurement(unittest.TestCase):
+    """The measurement before this head, kept with its counts and the correction it needed."""
+
+    def test_the_earlier_measurement_sits_on_the_same_denominator(self):
+        previous = table()["previous_measurement"]
+        self.assertEqual(previous["recorded"] + previous["derived"] + previous["absent"],
+                         table()["totals"]["rows"])
+
+    def test_every_row_that_changed_says_what_it_was_and_what_it_is(self):
+        previous = table()["previous_measurement"]
+        for change in previous["changed"]:
+            item = row(change["id"])
+            self.assertEqual(change["now"], item["status"],
+                             "%s says it is now %r" % (change["id"], change["now"]))
+            self.assertNotEqual(change["was"], change["now"])
+            self.assertTrue(change["because"].strip())
+
+    def test_the_changes_explain_the_difference_between_the_two_counts(self):
+        previous = table()["previous_measurement"]
+        totals = table()["totals"]
+        moved = sum(1 for change in previous["changed"] if change["now"] == "recorded")
+        was = sum(1 for change in previous["changed"] if change["was"] == "recorded")
+        self.assertEqual(totals["recorded"] - previous["recorded"], moved - was)
+
+    def test_the_correction_says_what_was_wrong_and_that_it_was_kept(self):
+        correction = table()["previous_measurement"]["correction"]
+        self.assertIn("no position at any granularity", correction["what"])
+        self.assertIn("old entry location", correction["why_it_was_wrong"])
+        self.assertIn("corrected", correction["recorded_as"])
 
 
 class TheEmptyDerivedGroup(unittest.TestCase):

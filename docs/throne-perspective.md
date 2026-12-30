@@ -2,7 +2,7 @@
 id: throne-perspective
 type: spec
 status: spec only, not code and not an implemented interface
-measured_against: the engine tree at 15dcaacdeafd0e769c23a6ddf440bdfb2b8eae81 (main)
+measured_against: the engine tree at 520475bbe3087e346c00fb638efef249b0f0d143
 coverage: config/throne-coverage.json
 checks: tests/test_throne_coverage.py
 ---
@@ -10,10 +10,10 @@ checks: tests/test_throne_coverage.py
 # منظور العرش: the throne's perspective
 
 **This document is a spec. It is not code, and it is not an implemented interface.** It says what the
-throne's perspective must show and do. It adds no module, no class, no payload, no route and no
-screen, and nothing in the engine reads this document or `config/throne-coverage.json`. Section 8
-says, row by row, which parts of it the engine tree can supply today and which it cannot, so the
-spec cannot read as built when it is not.
+throne's perspective must show and do. It adds no screen, no route and no payload, and nothing in the
+engine reads this document or `config/throne-coverage.json`. Section 8 says, row by row, which parts
+of it the engine tree can supply today and which it cannot, so the spec cannot read as built when it
+is not. Section 9 records what the build decided where the spec was silent.
 
 The throne (العرش) is one seat, and its holder is the one who runs the game. That is decided in the
 governance ruling, which is held in its own change and is not restated here.
@@ -81,21 +81,23 @@ that implies the thing exists.
 
 ## ٨. Coverage: what the engine records today
 
-Measured on the engine tree at **15dcaacdeafd0e769c23a6ddf440bdfb2b8eae81** (`main`), not on this
-document. The machine-readable table is `config/throne-coverage.json`, and `tests/test_throne_coverage.py`
-resolves every source it names.
+Measured on the engine tree at **520475bbe3087e346c00fb638efef249b0f0d143**, not on this document.
+That commit carries the four records and their checks; the commit after it adds this table, this
+document and the coverage checks only, so the engine tree it measured is the engine tree the branch
+carries. The machine-readable table is `config/throne-coverage.json`, and
+`tests/test_throne_coverage.py` resolves every source it names.
 
 **21 unique rows, one denominator.** One row is one unit or one field, and no two rows share an
 underlying record, so the covered and the not-covered numbers sit on the same 21.
 
 | | count |
 |---|---|
-| recorded | 5 |
+| recorded | 17 |
 | derived | 0 |
-| absent | 16 |
-| of the absent: partial (a part exists, the record does not) | 9 |
-| of the absent: absent as a file (the complaint does not exist as a record) | 3 |
-| of the absent: nothing at all | 4 |
+| absent | 4 |
+| of the absent: partial (a part exists, the record does not) | 4 |
+| of the absent: absent as a file (the complaint does not exist as a record) | 0 |
+| of the absent: nothing at all | 0 |
 
 ### ٨-١. The table
 
@@ -103,52 +105,84 @@ underlying record, so the covered and the not-covered numbers sit on the same 21
 |---|---|---|---|
 | `world` | the world, first zoom level | recorded | `engine/tick.py` `def state(world):` and `world/dummy-world.json` `"reference_year"` |
 | `state` | a state, second zoom level | recorded | `engine/tick.py` `class Country:` and `data/fields.csv` `pop_total` |
-| `city` | a city, third zoom level | absent · partial | no city record: a city is a name only, in `engine/entry.py` `city: str = ""` and `engine/works.py` `cities: dict[str, dict] = field(default_factory=dict)` |
-| `building` | a building, fourth zoom level | absent · none | no building unit anywhere; the nearest is a requirement list, `engine/works.py` `REQUIREMENTS = ("site", "resources", "labour", "expertise", "build_time", "operation")` |
+| `city` | a city, third zoom level | recorded | `engine/places.py` `class City:` and `def in_city(self, city_id: str) -> tuple[str, ...]:` |
+| `building` | a building, fourth zoom level | recorded | `engine/places.py` `class Building:` |
 | `creature` | the creature itself, fifth zoom level and first arrival field | recorded | `engine/creature.py` `class Biography:` and `engine/works.py` `class CapabilitySnapshot:` |
-| `event` | the event, sixth zoom level | absent · partial | no event record; histories only, `engine/works.py` `self.history.append({"action": "extend", "cells": added, "cause": cause})` and `engine/store.py` `CREATE TABLE IF NOT EXISTS tick_log` |
+| `event` | the event, sixth zoom level | recorded | `engine/events.py` `class Event:` and `class EventLog:` |
 | `household` | its household | recorded | `engine/household.py` `class Household:` |
 | `dependents` | those it supports | absent · partial | no dependent flag on a household; one path only, `engine/entry.py` `dependent: bool = False` |
-| `resources` | its resources, and a resource as an atom | absent · none | nothing holds a resource; a capability is not one, `engine/works.py` `class CapabilitySnapshot:` |
+| `resources` | its resources, and a resource as an atom | recorded | `engine/resources.py` `class Holding:` and `class Holdings:` |
 | `decisions` | its decisions, and a decision as an atom | absent · partial | biography text with no id, time or effect, `engine/creature.py` `class BiographyEntry:` |
-| `current_state` | its current state | absent · partial | the ascent state only, `engine/creature.py` `STATES = ("not_eligible", "eligible", "requested", "granted", "refused")` |
-| `parties` | who the parties to the complaint are | absent · as a file | the complaint does not exist as a record; the only relation recorded is `engine/household.py` `class Household:` |
-| `relation` | a relation, as an atom | recorded | `engine/works.py` `class CrossingPermission:` and `engine/household.py` `class Household:` |
-| `actor` | who raised it, and who did what | absent · partial | ownership only: `engine/creature.py` `self.creature_id = creature_id`, `engine/works.py` `"controller": controller` |
-| `time` | the time, and when | absent · partial | no per-record time; tick rows only, `engine/store.py` `created_at TEXT NOT NULL` |
-| `reason` | the reason, and for what reason | absent · partial | no reason on a complaint or a biography entry; `engine/creature.py` `def request_join(self, target: str, reason: str, evidence: Sequence[str] = ()) -> str:` |
-| `evidence` | the evidence attached | absent · as a file | the complaint does not exist; a joining request carries evidence, `engine/creature.py` `"evidence": tuple(evidence)` |
-| `class_or_layer` | their class or layer | absent · as a file | no class anywhere; a layer is on a biography part and unknown while its row is undecided, `engine/creature.py` `layer_status: str` |
-| `place` | their place, and the marker on the original location | absent · partial | a place written once and never updated, `engine/entry.py` `city: str = ""` and `"joined_place": HOLLOW` |
-| `what_changed` | what changed afterwards | absent · none | no before and after per event and no written rule for one; the nearest is a whole-world snapshot, `engine/tick.py` `def state(world):` |
-| `position_current` | the complainant at their current location, at building granularity | absent · none | no creature position at any granularity; `engine/entry.py` `city: str = ""` is a name written at entry |
+| `current_state` | its current state | absent · partial | the ascent state and the place only, `engine/creature.py` `STATES = ("not_eligible", "eligible", "requested", "granted", "refused")` and `engine/places.py` `class Position:` |
+| `parties` | who the parties to the complaint are | recorded | `engine/complaints.py` `parties: tuple[str, ...]` |
+| `relation` | a relation, as an atom | recorded | `engine/household.py` `class Household:` (membership) and `engine/works.py` `class CrossingPermission:` (a recorded crossing) |
+| `actor` | who raised it, and who did what | recorded | `engine/events.py` `actor: str` and `engine/complaints.py` `owner: str` |
+| `time` | the time, and when | recorded | `engine/events.py` `tick: int` and `engine/complaints.py` `tick: int` |
+| `reason` | the reason, and for what reason | recorded | `engine/events.py` `reason: str` and `engine/complaints.py` `reason: str` |
+| `evidence` | the evidence attached | recorded | `engine/complaints.py` `evidence: tuple[str, ...]` |
+| `class_or_layer` | their class or layer | absent · partial | the layer half is recorded and unknown while its row is undecided, `engine/places.py` `layer_status: str`; the class half is recorded nowhere |
+| `place` | their place, and the marker on the original location | recorded | `engine/places.py` `def place(self) -> str:`, the event's `place: str` and the file's `place: str` |
+| `what_changed` | what changed afterwards | recorded | `engine/events.py` `class Change:` |
+| `position_current` | the complainant at their current location, at building granularity | recorded | `engine/places.py` `def current(self, creature: str) -> Position:` and `def moved_since(self, creature: str, tick: int) -> bool:` |
 
-### ٨-٢. The absences that matter most
+### ٨-٢. What changed at this head, and one correction
 
-1. **The complaint file does not exist as a record.** `parties`, `evidence` and `class_or_layer` are
-   absent as a file, and the fields the complaint shares with the timeline (`actor`, `time`,
-   `reason`, `place`) are absent too. The creature and some places exist elsewhere in the tree, and
-   that does not make any field of the complaint covered.
-2. **No position at any granularity.** The location press in section ٢ has nothing to read today, at
-   building granularity or any other. A creature's place is a city name written at entry and never
-   updated.
-3. **No building unit.** The fourth zoom level has no record behind it.
-4. **No event record.** The sixth zoom level and the whole timeline rest on per-subsystem histories
-   with no shared id, actor, time or effect.
-5. **No resource holding.** A resource is one of the atoms the spec names, and the engine records
-   capabilities instead, which are not the same thing.
-6. **A decision is text in a biography.** It has no id, no time, no parties and no stored effect, so
-   the perspective cannot open one.
-7. **Nothing records what changed afterwards.** Snapshots hold the whole world at a tick, and no
-   written rule diffs two of them for the perspective.
-8. **Derived is zero.** Nothing the spec names is computed by a written rule rather than stored. The
+Twelve rows moved from absent to recorded, and each moved because a record now exists with its source
+in the tree: `city`, `building`, `event`, `resources`, `parties`, `actor`, `time`, `reason`,
+`evidence`, `place`, `what_changed` and `position_current`.
+
+**A correction, recorded rather than dropped.** The first measurement, at
+`15dcaacdeafd0e769c23a6ddf440bdfb2b8eae81`, said there was no position at any granularity. That was
+wider than the measurement itself: a place is written once at entry and never updated, so there is an
+old entry location, and what was missing was a current position a location press could move to. The
+wording is corrected here and the earlier measurement stays in the table's `previous_measurement`
+with its own counts.
+
+### ٨-٣. The absences that matter most
+
+1. **Those a household supports are still not recorded.** Membership is, the dependent flag is not,
+   and the displaced-family path is the only place the idea appears at all.
+2. **A decision is still text in a biography.** It has no id, no time, no parties and no stored
+   effect, so the perspective cannot open one. An event can record the action a decision produced,
+   and the decision itself is not a record.
+3. **A creature's state is still not a record.** The ascent state and the place are, and health,
+   wealth, mood, employment and household standing are not.
+4. **Class is recorded nowhere**, so the row the spec words as class or layer is only half covered,
+   and the layer half is unknown while "تعريف طبقات العالم" is undecided.
+5. **Derived is zero.** Nothing the spec names is computed by a written rule rather than stored. The
    two near misses are world totals in `engine/tick.py` `def summary(world, formulas):` and a
    household's level in `engine/household.py` `def shared_level(household: Household, provider_snapshot: CapabilitySnapshot) -> dict:`, and the spec names neither. If it names one later, that row enters as derived with its rule, never as recorded.
 
-### ٨-٣. What this means for the spec
+### ٨-٤. What this means for the spec
 
-The perspective is bounded by what the engine records, and today that is the world, the state, the
-creature, the household and two relations. Everything the throne would act on, a complaint, a
-position, an event and a change, is absent, and section ٧ keeps it out of the interface rather than
-drawing it empty. Building the perspective therefore starts by building those records, not the
-screen.
+The four records the perspective stands on now exist with their sources: the place units and the
+current position, the event, the complaint file, and the holding. The location press can read a
+current place and an incident place today, and the timeline can walk a creature's events in tick
+order. There is still no screen, and section ٧ keeps the four absent rows out of any interface rather
+than drawing them empty.
+
+## ٩. What the build decided where the spec was silent
+
+Each of these is a decision the records forced and the spec did not settle. They are recorded here so
+they can be reversed by name.
+
+1. **A creature is findable when it has a recorded position.** The tree has no creature registry, so
+   "the file points at a creature" is read as the creature having a position, which is the record the
+   press needs anyway.
+2. **The time on a record is a tick number.** The engine's clock is the tick, so an event and a
+   complaint carry a tick. No wall-clock stamp is invented for either.
+3. **A move that does not change the place is refused**, so "moved since" means the place changed.
+4. **A holding carries an amount or a flow, and a flow carries its unit.** A negative amount is
+   refused and a negative flow is a depletion.
+5. **A change from a value to the same value is refused** as not a change, and an event that changed
+   nothing says `no_change_recorded` instead of carrying an empty list that could read as a change
+   nobody found.
+6. **The complaint's layer is read from the owner's position** rather than passed in, so the file and
+   the position cannot disagree.
+7. **The event a complaint points at must involve the owner or a party**, so a file cannot point at an
+   unrelated event.
+8. **Observation and presence are not built.** They were not among the four records, and the half the
+   records can hold today is the half the press keeps: it writes nothing, and the file has no field
+   that would record a look.
+9. **No geometry.** A place is an identifier and the unit that contains it: no coordinate, no polygon
+   and no distance, because none is decided.
