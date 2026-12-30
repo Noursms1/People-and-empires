@@ -9,9 +9,20 @@ The file is part of the item. An item that arrives without its file is not in th
 field is required and a missing one is refused by name: who raised it, the parties, the place, the
 layer, the time, the reason and the evidence attached.
 
-The layer on the file is the owner's layer at the moment of filing, read from the recorded position,
-so it carries the same status and the same reason a position does: unknown while
-"تعريف طبقات العالم" is undecided. No class is recorded here, because the engine records none.
+The file carries TWO layers, and neither stands for the other:
+
+- the file's layer (file_layer), which is the owner's CURRENT layer at the moment of filing, read from
+  the recorded position, so it carries the same status and the same reason a position does: unknown
+  while "تعريف طبقات العالم" is undecided;
+- the incident's layer (incident_layer), read from the event the file points at. If the owner moved to
+  another layer after the incident, the file's layer is the new one and the incident's layer stays the
+  incident's.
+
+No class is recorded here, because the engine records none.
+
+Findability is provisional and comes from engine/places.py: a creature is findable while it has a
+recorded position, which stands in for a creature registry and is not a world rule. Its only meaning
+here is that a creature without a position cannot own a file.
 
 Observation changes nothing, which is his rule and the reason nothing in this module records that the
 throne looked: there is no seen field and no look record. press() is the read the location press will
@@ -42,9 +53,12 @@ class Complaint:
     owner: str
     parties: tuple[str, ...]
     place: str
-    layer: Optional[str]
-    layer_status: str
-    layer_reason: Optional[str]
+    file_layer: Optional[str]
+    file_layer_status: str
+    file_layer_reason: Optional[str]
+    incident_layer: Optional[str]
+    incident_layer_status: str
+    incident_layer_reason: Optional[str]
     tick: int
     reason: str
     evidence: tuple[str, ...]
@@ -107,9 +121,13 @@ class ThroneInbox:
             raise ComplaintError("الحدث مش بيخص المشتكي ولا أي طرف، فالشكوى مش بتشاور عليه")
         current = self.positions.current(owner)
         complaint = Complaint(id=ident, kind=kind, owner=owner, parties=tuple(parties),
-                              place=place, layer=current.layer,
-                              layer_status=current.layer_status,
-                              layer_reason=current.layer_reason, tick=tick, reason=reason,
+                              place=place, file_layer=current.layer,
+                              file_layer_status=current.layer_status,
+                              file_layer_reason=current.layer_reason,
+                              incident_layer=incident.layer,
+                              incident_layer_status=incident.layer_status,
+                              incident_layer_reason=incident.layer_reason,
+                              tick=tick, reason=reason,
                               evidence=tuple(evidence), event=event)
         self._items[ident] = complaint
         return complaint

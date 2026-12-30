@@ -18,6 +18,11 @@ What is not decided, and is not invented here:
 An old place is not a current place. A place written once, at entry, is where a creature entered the
 game; the current position is the last one recorded, and the press reads that. A creature with no
 recorded position cannot be found, and that is a refusal rather than a default.
+
+Findability itself is PROVISIONAL. "A creature is findable while it has a recorded position" stands in
+for a creature registry the tree does not have yet, and it is not a world rule: its only meaning is that
+a creature without a position cannot own a file, and its only replacement is a creature registry. The
+constants below carry that limit, so a later change has to name what it is replacing.
 """
 from __future__ import annotations
 
@@ -28,6 +33,13 @@ from engine.creature import LAYER_ROW_REASON, LayerDefinition
 from engine.visibility import undecided_for
 
 NO_LAYER_RECORDED = "مفيش طبقة مسجلة للموضع"
+
+# Findability, and the limit on it. See the module docstring: provisional, and replaceable only by a
+# creature registry.
+FINDABILITY = "provisional_position_stand_in"
+FINDABILITY_IS_NOT_A_WORLD_RULE = True
+FINDABILITY_REPLACED_ONLY_BY = "creature_registry"
+FINDABILITY_MEANS = "a creature with no recorded position cannot own a file"
 
 
 class PlaceError(ValueError):

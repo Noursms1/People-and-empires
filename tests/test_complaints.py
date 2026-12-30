@@ -112,15 +112,32 @@ class TheFileIsPartOfTheItem(unittest.TestCase):
         with self.assertRaises(ComplaintError):
             file_one(inbox, ident="c-1")
 
-    def test_the_layer_on_the_file_is_the_owners_position_layer(self):
+    def test_the_files_layer_is_the_owners_current_layer(self):
         _, positions, _, inbox = scene()
         filed = file_one(inbox)
-        self.assertEqual(filed.layer_status, "unknown")
-        self.assertEqual(filed.layer_reason, LAYER_ROW_REASON)
+        self.assertEqual(filed.file_layer_status, "unknown")
+        self.assertEqual(filed.file_layer_reason, LAYER_ROW_REASON)
         positions.move("creature-1", "cairo", "cairo/market", DECIDED, 6, "event record",
-                       layer="third")
+                       layer="fourth")
         filed = file_one(inbox, ident="c-2")
-        self.assertEqual((filed.layer, filed.layer_status), ("third", "recorded"))
+        self.assertEqual((filed.file_layer, filed.file_layer_status), ("fourth", "recorded"))
+
+    def test_the_incidents_layer_is_the_events_and_does_not_follow_the_owner(self):
+        _, positions, events, inbox = scene()
+        events.record("ev-3", 3, "creature-2", "assault", ("creature-1",), "cairo", DECIDED,
+                      "a reason", layer="third")
+        positions.move("creature-1", "cairo", "cairo/market", DECIDED, 6, "event record",
+                       layer="fourth")
+        filed = file_one(inbox, ident="c-2", event="ev-3")
+        self.assertEqual((filed.file_layer, filed.incident_layer), ("fourth", "third"))
+        self.assertEqual(filed.incident_layer_status, "recorded")
+
+    def test_an_unknown_incident_layer_says_so_with_its_reason(self):
+        _, _, _, inbox = scene()
+        filed = file_one(inbox)
+        self.assertIsNone(filed.incident_layer)
+        self.assertEqual(filed.incident_layer_status, "unknown")
+        self.assertEqual(filed.incident_layer_reason, LAYER_ROW_REASON)
 
     def test_a_filed_complaint_is_in_the_inbox(self):
         _, _, _, inbox = scene()

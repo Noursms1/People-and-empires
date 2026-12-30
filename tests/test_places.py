@@ -19,6 +19,10 @@ from engine.creature import LAYER_ROW_REASON, LayerDefinition  # noqa: E402
 from engine.places import (  # noqa: E402
     Building,
     City,
+    FINDABILITY,
+    FINDABILITY_IS_NOT_A_WORLD_RULE,
+    FINDABILITY_MEANS,
+    FINDABILITY_REPLACED_ONLY_BY,
     NO_LAYER_RECORDED,
     PlaceError,
     Places,
@@ -140,6 +144,12 @@ class TheCurrentPosition(unittest.TestCase):
         current = positions.move("creature-1", "cairo", None, DECIDED, 1, "entry record")
         self.assertEqual(current.layer_status, "unknown")
         self.assertEqual(current.layer_reason, NO_LAYER_RECORDED)
+
+    def test_findability_is_provisional_and_says_what_may_replace_it(self):
+        self.assertTrue(FINDABILITY_IS_NOT_A_WORLD_RULE)
+        self.assertEqual(FINDABILITY, "provisional_position_stand_in")
+        self.assertEqual(FINDABILITY_REPLACED_ONLY_BY, "creature_registry")
+        self.assertIn("cannot own a file", FINDABILITY_MEANS)
 
     def test_moved_since_reads_the_tick_the_position_was_recorded_at(self):
         _, positions = scene()
