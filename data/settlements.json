@@ -1,4 +1,25 @@
 {
+ "coincidences": {
+  "counts": {
+   "capital_capital": 0,
+   "capital_city": 0,
+   "capital_village": 0,
+   "city_city": 0,
+   "city_village": 0,
+   "total": 0,
+   "village_village": 0
+  },
+  "examples": {
+   "capital_capital": [],
+   "capital_city": [],
+   "capital_village": [],
+   "city_city": [],
+   "city_village": [],
+   "village_village": []
+  },
+  "note": "زوج لكل نقطتين ليهم نفس الإحداثيات بالظبط، مفكوك بنوع الطرفين",
+  "spots": 1746
+ },
  "countries": [
   {
    "capital": {
@@ -16121,7 +16142,7 @@
    "capital": {
     "id": "VAT:capital",
     "lat": 41.025,
-    "lon": 12.306,
+    "lon": 12.317,
     "min_zoom": 1.0,
     "name": "ulmi",
     "name_raw": "ulmi",
@@ -16129,14 +16150,14 @@
     "name_source": "مولّد: engine/lang.py",
     "name_term": "VAT:capital",
     "term": "VAT:capital",
-    "x": 1025.633,
+    "x": 1025.69,
     "y": 261.2
    },
    "cities": [
     {
      "id": "VAT:city:1",
      "lat": 41.025,
-     "lon": 12.306,
+     "lon": 12.315,
      "min_zoom": 2.5,
      "name": "ventaldor",
      "name_raw": "ventaldor",
@@ -16148,7 +16169,7 @@
       {
        "id": "VAT:village:1:1",
        "lat": 41.025,
-       "lon": 12.306,
+       "lon": 12.313,
        "min_zoom": 8.0,
        "name": "dormital",
        "name_raw": "dormital",
@@ -16157,13 +16178,13 @@
        "name_term": "VAT:village:1:1",
        "parent_city": "VAT:city:1",
        "term": "VAT:village:1:1",
-       "x": 1025.633,
+       "x": 1025.67,
        "y": 261.2
       },
       {
        "id": "VAT:village:1:2",
        "lat": 41.025,
-       "lon": 12.306,
+       "lon": 12.311,
        "min_zoom": 8.0,
        "name": "mitalith",
        "name_raw": "mitalith",
@@ -16172,13 +16193,13 @@
        "name_term": "VAT:village:1:2",
        "parent_city": "VAT:city:1",
        "term": "VAT:village:1:2",
-       "x": 1025.633,
+       "x": 1025.66,
        "y": 261.2
       },
       {
        "id": "VAT:village:1:3",
        "lat": 41.025,
-       "lon": 12.306,
+       "lon": 12.309,
        "min_zoom": 8.0,
        "name": "merro",
        "name_raw": "merro",
@@ -16187,17 +16208,17 @@
        "name_term": "VAT:village:1:3",
        "parent_city": "VAT:city:1",
        "term": "VAT:village:1:3",
-       "x": 1025.633,
+       "x": 1025.65,
        "y": 261.2
       }
      ],
-     "x": 1025.633,
+     "x": 1025.68,
      "y": 261.2
     },
     {
      "id": "VAT:city:2",
      "lat": 41.025,
-     "lon": 12.306,
+     "lon": 12.308,
      "min_zoom": 2.5,
      "name": "midorka",
      "name_raw": "midorka",
@@ -16218,13 +16239,13 @@
        "name_term": "VAT:village:2:1",
        "parent_city": "VAT:city:2",
        "term": "VAT:village:2:1",
-       "x": 1025.633,
+       "x": 1025.63,
        "y": 261.2
       },
       {
        "id": "VAT:village:2:2",
        "lat": 41.025,
-       "lon": 12.306,
+       "lon": 12.304,
        "min_zoom": 8.0,
        "name": "dorvenash",
        "name_raw": "dorvenash",
@@ -16233,13 +16254,13 @@
        "name_term": "VAT:village:2:2",
        "parent_city": "VAT:city:2",
        "term": "VAT:village:2:2",
-       "x": 1025.633,
+       "x": 1025.62,
        "y": 261.2
       },
       {
        "id": "VAT:village:2:3",
        "lat": 41.025,
-       "lon": 12.306,
+       "lon": 12.302,
        "min_zoom": 8.0,
        "name": "ithmermer",
        "name_raw": "ithmermer",
@@ -16248,11 +16269,11 @@
        "name_term": "VAT:village:2:3",
        "parent_city": "VAT:city:2",
        "term": "VAT:village:2:3",
-       "x": 1025.633,
+       "x": 1025.61,
        "y": 261.2
       }
      ],
-     "x": 1025.633,
+     "x": 1025.64,
      "y": 261.2
     }
    ],
@@ -26130,7 +26151,7 @@
    "capital": {
     "id": "AUS:capital",
     "lat": -12.169,
-    "lon": 122.299,
+    "lon": 122.304,
     "min_zoom": 1.0,
     "name": "mimerash",
     "name_raw": "mimerash",
@@ -26138,14 +26159,14 @@
     "name_source": "مولّد: engine/lang.py",
     "name_term": "AUS:capital",
     "term": "AUS:capital",
-    "x": 1612.26,
+    "x": 1612.29,
     "y": 544.9
    },
    "cities": [
     {
      "id": "AUS:city:1",
      "lat": -12.169,
-     "lon": 122.299,
+     "lon": 122.303,
      "min_zoom": 2.5,
      "name": "venro",
      "name_raw": "venro",
@@ -26157,7 +26178,7 @@
       {
        "id": "AUS:village:1:1",
        "lat": -12.169,
-       "lon": 122.299,
+       "lon": 122.301,
        "min_zoom": 8.0,
        "name": "taltal",
        "name_raw": "taltal",
@@ -26166,7 +26187,7 @@
        "name_term": "AUS:village:1:1",
        "parent_city": "AUS:city:1",
        "term": "AUS:village:1:1",
-       "x": 1612.26,
+       "x": 1612.27,
        "y": 544.9
       },
       {
@@ -26187,7 +26208,7 @@
       {
        "id": "AUS:village:1:3",
        "lat": -12.169,
-       "lon": 122.299,
+       "lon": 122.297,
        "min_zoom": 8.0,
        "name": "ithro",
        "name_raw": "ithro",
@@ -26196,17 +26217,17 @@
        "name_term": "AUS:village:1:3",
        "parent_city": "AUS:city:1",
        "term": "AUS:village:1:3",
-       "x": 1612.26,
+       "x": 1612.25,
        "y": 544.9
       }
      ],
-     "x": 1612.26,
+     "x": 1612.28,
      "y": 544.9
     },
     {
      "id": "AUS:city:2",
      "lat": -12.169,
-     "lon": 122.299,
+     "lon": 122.295,
      "min_zoom": 2.5,
      "name": "ashash",
      "name_raw": "ashash",
@@ -26218,7 +26239,7 @@
       {
        "id": "AUS:village:2:1",
        "lat": -12.169,
-       "lon": 122.299,
+       "lon": 122.293,
        "min_zoom": 8.0,
        "name": "mital",
        "name_raw": "mital",
@@ -26227,13 +26248,13 @@
        "name_term": "AUS:village:2:1",
        "parent_city": "AUS:city:2",
        "term": "AUS:village:2:1",
-       "x": 1612.26,
+       "x": 1612.23,
        "y": 544.9
       },
       {
        "id": "AUS:village:2:2",
        "lat": -12.169,
-       "lon": 122.299,
+       "lon": 122.291,
        "min_zoom": 8.0,
        "name": "talashdor",
        "name_raw": "talashdor",
@@ -26242,13 +26263,13 @@
        "name_term": "AUS:village:2:2",
        "parent_city": "AUS:city:2",
        "term": "AUS:village:2:2",
-       "x": 1612.26,
+       "x": 1612.22,
        "y": 544.9
       },
       {
        "id": "AUS:village:2:3",
        "lat": -12.169,
-       "lon": 122.299,
+       "lon": 122.289,
        "min_zoom": 8.0,
        "name": "venithro",
        "name_raw": "venithro",
@@ -26257,11 +26278,11 @@
        "name_term": "AUS:village:2:3",
        "parent_city": "AUS:city:2",
        "term": "AUS:village:2:3",
-       "x": 1612.26,
+       "x": 1612.21,
        "y": 544.9
       }
      ],
-     "x": 1612.26,
+     "x": 1612.24,
      "y": 544.9
     }
    ],
@@ -28174,8 +28195,8 @@
   "placement": "نقطة داخل حدود الدولة (play/borders.json) مسحوبة من lang.draw — مش مركز الدولة",
   "placement_fallbacks": {
    "cities": 41,
-   "stacked_cities": 4,
-   "stacked_villages": 12,
+   "stacked_cities": 0,
+   "stacked_villages": 0,
    "villages": 90
   },
   "village_radius": 7.0,
@@ -28193,6 +28214,11 @@
  "generator": "repo/engine/lang.py: word(seed, term) = SHA-256، مفيش random ومفيش hash()",
  "missing_borders": [],
  "model": "worlds",
+ "name_source": {
+  "kind": "generated",
+  "label": "مولّد: engine/lang.py",
+  "switchable": "بيتغيّر من config/values — البناء بيقراه ومابيفترضهوش"
+ },
  "names": {
   "after": {
    "global_duplicate_names": 306,

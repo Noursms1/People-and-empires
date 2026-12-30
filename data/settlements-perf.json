@@ -12,8 +12,8 @@
   "python": "3.10.12"
  },
  "model": "data/settlements.json",
- "model_sha256": "961d2c45786312b9ebdfc37b0a87d135c607a28ed3892c066e9ca6bb13e4d1b3",
- "note": "الأرقام دي على الجهاز والمتصفح المكتوبين هنا، بعدد التكرار المكتوب هنا. ms = زمن نداء الرسم جوه الصفحة (بناء عناصر الطبقة + قياس التخطيط)، مش زمن الطلاء الكامل. القياس على صفحة اللعبة نفسها عبر /api/settlements، والنموذج محمّل من القرص — مفيش توليد أسماء وقت الرسم.",
+ "model_sha256": "12075bfdcf64a79a910c193c189e6ad35bafc70ca7cb653c6668f558b4c9bb25",
+ "note": "الأرقام دي على الجهاز والمتصفح المكتوبين هنا، بعدد التكرار المكتوب هنا. ms = زمن نداء الرسم جوه الصفحة (بناء العناصر + قياس التخطيط)، مش زمن الطلاء الكامل، ومش رقم هارنس: دي صفحة اللعبة الحقيقية عبر /api/settlements، والنموذج محمّل من القرص. الزمن مفصول: ms_borders هو رسم حدود الدول (شغل الخريطة)، وms_settlements هو رسم طبقة المواضع.",
  "reps_per_scenario": 5,
  "scenarios": [
   {
@@ -30,16 +30,37 @@
     "total": 1746
    },
    "height": 844,
+   "labels": {
+    "candidates": 0,
+    "cap": 6,
+    "drawn": 0,
+    "focus": "EGY",
+    "hidden_by_cap": 0,
+    "hidden_by_collision": 0
+   },
    "ms": [
-    64.7,
-    34.8,
-    26.7,
-    36.4,
-    21.7
+    43.5,
+    41.2,
+    28.1,
+    25.8,
+    25.2
    ],
-   "ms_max": 64.7,
-   "ms_median": 34.8,
-   "ms_min": 21.7,
+   "ms_borders": {
+    "max": 38.6,
+    "median": 25.8
+   },
+   "ms_max": 43.5,
+   "ms_median": 28.1,
+   "ms_min": 25.2,
+   "ms_settlements": {
+    "max": 5.1,
+    "median": 4.8
+   },
+   "radius_px": {
+    "capital": 1.1,
+    "city": 1,
+    "village": 0.9
+   },
    "width": 390,
    "zoom": 1.0
   },
@@ -57,16 +78,37 @@
     "total": 1746
    },
    "height": 844,
+   "labels": {
+    "candidates": 131,
+    "cap": 6,
+    "drawn": 6,
+    "focus": "EGY",
+    "hidden_by_cap": 115,
+    "hidden_by_collision": 10
+   },
    "ms": [
-    22,
-    42.2,
-    31.5,
-    23.7,
-    21.9
+    27.9,
+    52.4,
+    31,
+    23.8,
+    25.7
    ],
-   "ms_max": 42.2,
-   "ms_median": 23.7,
-   "ms_min": 21.9,
+   "ms_borders": {
+    "max": 38.9,
+    "median": 19.2
+   },
+   "ms_max": 52.4,
+   "ms_median": 27.9,
+   "ms_min": 23.8,
+   "ms_settlements": {
+    "max": 13.5,
+    "median": 6.6
+   },
+   "radius_px": {
+    "capital": 1.35,
+    "city": 1,
+    "village": 0.9
+   },
    "width": 390,
    "zoom": 2.5
   },
@@ -84,16 +126,37 @@
     "total": 1746
    },
    "height": 844,
+   "labels": {
+    "candidates": 75,
+    "cap": 6,
+    "drawn": 6,
+    "focus": "EGY",
+    "hidden_by_cap": 1,
+    "hidden_by_collision": 68
+   },
    "ms": [
-    34.2,
-    24.8,
-    27.5,
-    43,
-    21.9
+    53.9,
+    35.9,
+    27.4,
+    52.9,
+    32.9
    ],
-   "ms_max": 43,
-   "ms_median": 27.5,
-   "ms_min": 21.9,
+   "ms_borders": {
+    "max": 40.1,
+    "median": 27.7
+   },
+   "ms_max": 53.9,
+   "ms_median": 35.9,
+   "ms_min": 27.4,
+   "ms_settlements": {
+    "max": 17.2,
+    "median": 11.5
+   },
+   "radius_px": {
+    "capital": 1.8,
+    "city": 1.32,
+    "village": 0.96
+   },
    "width": 390,
    "zoom": 8.0
   },
@@ -111,16 +174,37 @@
     "total": 1746
    },
    "height": 1000,
+   "labels": {
+    "candidates": 0,
+    "cap": 12,
+    "drawn": 0,
+    "focus": "EGY",
+    "hidden_by_cap": 0,
+    "hidden_by_collision": 0
+   },
    "ms": [
-    46,
-    45.2,
-    30.6,
-    53.4,
-    36
+    41.2,
+    44.4,
+    36.5,
+    42.1,
+    32.3
    ],
-   "ms_max": 53.4,
-   "ms_median": 45.2,
-   "ms_min": 30.6,
+   "ms_borders": {
+    "max": 37.5,
+    "median": 33.6
+   },
+   "ms_max": 44.4,
+   "ms_median": 41.2,
+   "ms_min": 32.3,
+   "ms_settlements": {
+    "max": 7.6,
+    "median": 7.4
+   },
+   "radius_px": {
+    "capital": 1.65,
+    "city": 1.21,
+    "village": 0.9
+   },
    "width": 900,
    "zoom": 1.0
   },
@@ -138,16 +222,37 @@
     "total": 1746
    },
    "height": 1000,
+   "labels": {
+    "candidates": 131,
+    "cap": 12,
+    "drawn": 12,
+    "focus": "EGY",
+    "hidden_by_cap": 116,
+    "hidden_by_collision": 3
+   },
    "ms": [
-    21.6,
-    28,
-    25.1,
-    39.3,
-    26.1
+    22.7,
+    28.9,
+    40.7,
+    25.5,
+    26.8
    ],
-   "ms_max": 39.3,
-   "ms_median": 26.1,
-   "ms_min": 21.6,
+   "ms_borders": {
+    "max": 31.6,
+    "median": 19
+   },
+   "ms_max": 40.7,
+   "ms_median": 26.8,
+   "ms_min": 22.7,
+   "ms_settlements": {
+    "max": 9.9,
+    "median": 8
+   },
+   "radius_px": {
+    "capital": 2.24,
+    "city": 1.65,
+    "village": 1.2
+   },
    "width": 900,
    "zoom": 2.5
   },
@@ -165,59 +270,80 @@
     "total": 1746
    },
    "height": 1000,
+   "labels": {
+    "candidates": 54,
+    "cap": 12,
+    "drawn": 12,
+    "focus": "EGY",
+    "hidden_by_cap": 23,
+    "hidden_by_collision": 19
+   },
    "ms": [
-    30.3,
-    49.6,
-    25.9,
-    25.9,
-    38.8
+    48.3,
+    35.2,
+    26.8,
+    41.9,
+    28.3
    ],
-   "ms_max": 49.6,
-   "ms_median": 30.3,
-   "ms_min": 25.9,
+   "ms_borders": {
+    "max": 34,
+    "median": 26.5
+   },
+   "ms_max": 48.3,
+   "ms_median": 35.2,
+   "ms_min": 26.8,
+   "ms_settlements": {
+    "max": 14.3,
+    "median": 8.7
+   },
+   "radius_px": {
+    "capital": 3,
+    "city": 2.2,
+    "village": 1.6
+   },
    "width": 900,
    "zoom": 8.0
   }
  ],
  "screenshots": [
   {
-   "bytes": 90703,
+   "bytes": 87337,
    "path": "docs/settlements/settlements-390-z1.0.png",
    "width": 390,
    "zoom": 1.0
   },
   {
-   "bytes": 127223,
+   "bytes": 117347,
    "path": "docs/settlements/settlements-390-z2.5.png",
    "width": 390,
    "zoom": 2.5
   },
   {
-   "bytes": 201927,
+   "bytes": 172088,
    "path": "docs/settlements/settlements-390-z8.0.png",
    "width": 390,
    "zoom": 8.0
   },
   {
-   "bytes": 194980,
+   "bytes": 188446,
    "path": "docs/settlements/settlements-900-z1.0.png",
    "width": 900,
    "zoom": 1.0
   },
   {
-   "bytes": 242762,
+   "bytes": 239478,
    "path": "docs/settlements/settlements-900-z2.5.png",
    "width": 900,
    "zoom": 2.5
   },
   {
-   "bytes": 284968,
+   "bytes": 270764,
    "path": "docs/settlements/settlements-900-z8.0.png",
    "width": 900,
    "zoom": 8.0
   }
  ],
- "wall_seconds": 10.2,
+ "wall_seconds": 10.3,
  "what": "رسم طبقة المواضع على الصفحة الحقيقية — قياس محلي، مش وعد أداء عام",
  "zooms": [
   1.0,

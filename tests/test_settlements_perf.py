@@ -40,6 +40,9 @@ class TheNumbersCarryTheirMachine(unittest.TestCase):
         self.assertIn("مش وعد أداء عام", self.doc["what"])
         self.assertIn("مش زمن الطلاء", note)
         self.assertIn("عبر /api/settlements", note)
+        self.assertIn("مش رقم هارنس", note)
+        self.assertIn("ms_borders", note)
+        self.assertIn("ms_settlements", note)
 
     def test_every_scenario_counts_all_1746_settlements_once(self):
         for row in self.doc["scenarios"]:
@@ -53,6 +56,12 @@ class TheNumbersCarryTheirMachine(unittest.TestCase):
                              % (row["width"], row["zoom"]))
             self.assertLessEqual(row["ms_min"], row["ms_median"])
             self.assertLessEqual(row["ms_median"], row["ms_max"])
+            self.assertIn("max", row["ms_borders"])
+            self.assertIn("max", row["ms_settlements"])
+            self.assertGreater(row["ms_borders"]["max"], 0, "the borders have a measured time")
+            self.assertGreater(row["ms_settlements"]["max"], 0, "the layer has its own measured time")
+            self.assertIn("drawn", row["labels"])
+            self.assertIn("hidden_by_collision", row["labels"])
 
     def test_the_screenshots_are_from_the_page_and_they_exist(self):
         shots = self.doc["screenshots"]

@@ -20,6 +20,8 @@
    "villages": 1164
   },
   "min_gap": 13.0,
+  "name_source": "generated",
+  "name_source_note": "مصدر اسم الموضع: generated (مولّد من engine/lang.py) أو real (اسم حقيقي بمصدره). البناء بيقراه ومابيفترضهوش؛ النص النهائي مستني قرار صاحب الحساب",
   "names": {
    "after": {
     "global_duplicate_names": 306,

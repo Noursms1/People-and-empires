@@ -513,11 +513,15 @@ def settlements_state():
         "seed": doc["seed"],
         "counts": doc["totals"],
         "zoom_rule": doc["zoom_rule"],
-        "names": {"generated": True, "source": doc["countries"][0]["capital"]["name_source"],
+        "names": {"kind": doc["name_source"]["kind"],
+                  "switchable": doc["name_source"]["switchable"],
+                  "generated": doc["name_source"]["kind"] == "generated",
+                  "source": doc["countries"][0]["capital"]["name_source"],
                   "rule": doc["names"]["rules_applied"]["compound"],
                   "reserved_words": doc["names"]["reserved_words"],
                   "within_country_duplicates": doc["names"]["after"]["within_country_duplicate_names"]},
         "subsurface": {"code": doc["subsurface"]["code"], "capital": doc["subsurface"]["capital"]},
+        "coincidences": doc["coincidences"]["counts"],
         "points": points,
     }
 

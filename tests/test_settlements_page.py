@@ -117,6 +117,64 @@ class TheLayerOnTheRealPage(unittest.TestCase):
             self.assertEqual(counts["outside_viewport"], 0, "0 points outside the fitted world")
             self.assertEqual(counts["by_level"], {"capital": 194, "city": 0, "village": 0})
 
+    def test_the_names_follow_the_three_zoom_rules(self):
+        with self.open_page(900, 1000) as browser:
+            world = browser.eval("window.peSetZoom(1)")
+            self.assertEqual(world["names_drawn"], 0, "below 2.5: no place names at all")
+            self.assertEqual(world["name_candidates"], 0)
+            capital_zoom = browser.eval("window.peSetZoom(2.5)")
+            self.assertGreater(capital_zoom["names_drawn"], 0, "2.5: capitals are named")
+            drawn = browser.eval(
+                "[].map.call(document.querySelectorAll('#pe-settlements text'),"
+                "function(t){return t.getAttribute('data-id');})")
+            self.assertTrue(all(":capital" in name for name in drawn),
+                            "2.5 to 8: capitals only, never a city or a village: %s" % drawn[:5])
+            self.assertEqual(capital_zoom["names_drawn"] + capital_zoom["names_hidden_collision"]
+                             + capital_zoom["names_hidden_cap"],
+                             capital_zoom["name_candidates"],
+                             "every candidate is drawn, or counted as collided or over the cap")
+            self.assertLessEqual(capital_zoom["names_drawn"], capital_zoom["max_names"],
+                                 "no more names than the cap")
+            # Zoom 8 on the focus country itself: the rule is about that country's places.
+            with open(os.path.join(ROOT, "play", "centroids.json"), encoding="utf-8") as f:
+                centroids = json.load(f)
+            lat, lon = centroids[play_game.game_state()["player"]]
+            cx = (lon + 180.0) / 360.0 * 1920
+            cy = (90.0 - lat) / 180.0 * 960
+            detailed = browser.eval("window.peSetZoom(8,%s,%s)" % (cx, cy))
+            self.assertGreater(detailed["names_drawn"], 0, "8: the focus country is named")
+            focused = browser.eval(
+                "[].map.call(document.querySelectorAll('#pe-settlements text'),"
+                "function(t){return t.getAttribute('data-id');})")
+            self.assertTrue(any(":city:" in name or ":village:" in name for name in focused),
+                            "8: the focus country's cities and villages are named")
+
+    def test_no_code_is_drawn_by_the_settlements_layer(self):
+        script = open(os.path.join(play_game.PLAY_DIR, "settlements.js"), encoding="utf-8").read()
+        self.assertNotIn("name_ar", script)
+        with self.open_page(900, 1000) as browser:
+            browser.eval("window.peSetZoom(2.5)")
+            texts = browser.eval(
+                "[].map.call(document.querySelectorAll('#pe-settlements text'),"
+                "function(t){return t.textContent;})")
+            self.assertTrue(texts)
+            self.assertTrue(all(" " not in t for t in texts), "a place name is one word: %s" % texts[:3])
+
+    def test_the_marker_radius_has_a_floor_and_a_ceiling(self):
+        for width, height in VIEWPORTS:
+            with self.open_page(width, height) as browser:
+                world = browser.eval("window.peSetZoom(1)")
+                self.assertGreaterEqual(world["radius_px"]["capital"], 1.1,
+                                        "%dpx zoom 1: a capital is never under 1.1 px" % width)
+                self.assertLessEqual(world["radius_px"]["capital"], 3.0,
+                                     "%dpx: a capital is never over 3 px" % width)
+                detailed = browser.eval("window.peSetZoom(8)")
+                self.assertLessEqual(detailed["radius_px"]["village"], 1.6)
+                self.assertGreaterEqual(detailed["radius_px"]["village"], 0.9)
+        with self.open_page(390, 844) as browser:
+            self.assertEqual(browser.eval("window.peSetZoom(1)")["radius_px"]["capital"], 1.1,
+                             "390 at zoom 1: the capital dot is at its floor")
+
     def test_a_hidden_layer_stays_hidden_until_its_zoom(self):
         with self.open_page(900, 1000) as browser:
             at_world = browser.eval("window.peSetZoom(1)")

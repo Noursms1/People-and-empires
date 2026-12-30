@@ -20,7 +20,7 @@ import build_settlements  # noqa: E402
 MODEL = os.path.join(ROOT, "data", "settlements.json")
 # The model this branch ships. A different hash is a different model, and it is re-stated
 # here on purpose rather than discovered at run time.
-MODEL_SHA256 = "961d2c45786312b9ebdfc37b0a87d135c607a28ed3892c066e9ca6bb13e4d1b3"
+MODEL_SHA256 = "12075bfdcf64a79a910c193c189e6ad35bafc70ca7cb653c6668f558b4c9bb25"
 
 
 class AFreshBuildIsTheCommittedFile(unittest.TestCase):

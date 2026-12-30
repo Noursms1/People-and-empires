@@ -115,8 +115,16 @@ class EveryPointIsInsideItsOwnCountry(unittest.TestCase):
                          "1746 settlements: %d strictly inside + %d on a ring with no area"
                          % (inside, len(on_edge)))
         self.assertEqual(inside, 1728, "1728 strictly inside their country, of 1746")
-        self.assertEqual(sorted(set(on_edge)), ["AUS", "VAT"],
-                         "the %d edge points are in the 2 countries whose ring has no area" % len(on_edge))
+        per_country = {}
+        for country in self.doc["countries"]:
+            rings = settlements.rings_of(self.borders[country["code"]])
+            for point in settlements.settlements_of(country):
+                spot = (point["x"], point["y"])
+                if not settlements.inside(spot, rings) and \
+                        settlements.boundary_distance(spot, rings) <= settlements.MIN_STEP:
+                    per_country[country["code"]] = per_country.get(country["code"], 0) + 1
+        self.assertEqual(per_country, {"AUS": 9, "VAT": 9},
+                         "18 edge points: 9 in AUS and 9 in VAT, the 2 rings with no area")
         self.assertEqual(self.doc["degenerate_rings"], ["AUS", "VAT"])
 
     def test_the_check_would_notice_a_point_outside(self):
@@ -145,24 +153,49 @@ class EveryPointIsInsideItsOwnCountry(unittest.TestCase):
                     closed += 1          # the ring closed in: the country is narrower than the gap
                 else:
                     at_gap += 1
+                if country["code"] in self.doc["degenerate_rings"]:
+                    continue        # a ring with no area has no radius: its places sit on the line
                 for village in city["villages"]:
                     away = math.hypot(village["x"] - city["x"], village["y"] - city["y"])
                     if away > radius + 2 * settlements.MIN_STEP:   # stored to a thousandth
                         too_far.append((village["id"], round(away, 2)))
-        self.assertEqual(sorted(stacked), ["AUS:city:1", "AUS:city:2", "VAT:city:1", "VAT:city:2"],
-                         "4 cities of 388 sit on their capital, all in a country with no area")
-        self.assertEqual(at_gap, 359, "359 cities of 388 stand at least the gap away from their capital")
+        self.assertEqual(stacked, [], "0 cities of 388 sit on their capital")
+        self.assertEqual(at_gap, 363, "363 cities of 388 stand at least the gap away from their capital")
         self.assertEqual(closed, 25, "25 cities of 388 are closer, in a country narrower than the gap")
         self.assertEqual(at_gap + closed + len(stacked), 388, "388 cities, each counted once")
-        self.assertEqual(too_far, [], "0 places beyond their distance: 388 cities, 1164 villages")
+        self.assertEqual(too_far, [], "0 places beyond their distance: 388 cities, 1152 villages checked")
         fallbacks = self.doc["counts_rule"]["placement_fallbacks"]
-        self.assertEqual(fallbacks["stacked_cities"], 4)
-        self.assertEqual(fallbacks["stacked_villages"], 12,
-                         "12 villages of 1164 sit on their city, all in AUS and VAT")
+        self.assertEqual(fallbacks["stacked_cities"], 0, "0 cities of 388 sit on their capital")
+        self.assertEqual(fallbacks["stacked_villages"], 0, "0 villages of 1164 sit on their city")
         self.assertEqual(fallbacks["cities"], 41,
                          "41 cities of 388 were placed by the closing ring, not by a draw")
         self.assertEqual(fallbacks["villages"], 90,
                          "90 villages of 1164 were placed by the closing ring, not by a draw")
+
+
+class NoTwoSettlementsShareOnePoint(unittest.TestCase):
+    """A place is a point. Two places at one point is one place counted twice."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = load(MODEL)
+
+    def test_zero_coincidences_broken_down_by_kind(self):
+        counts = self.doc["coincidences"]["counts"]
+        for pair in ("capital_capital", "capital_city", "capital_village",
+                     "city_city", "city_village", "village_village"):
+            self.assertEqual(counts[pair], 0, "%s: %d of 1746" % (pair, counts[pair]))
+        self.assertEqual(counts["total"], 0, "0 coincident pairs out of 1746 settlements")
+        self.assertEqual(self.doc["coincidences"]["spots"], 1746,
+                         "1746 distinct points for 1746 settlements")
+
+    def test_the_two_zero_area_countries_spread_their_places_along_their_ring(self):
+        # AUS and VAT cannot hold a point inside them, so their nine places sit on the line
+        # their border is - distinct from each other, which is what keeps the count at zero.
+        for code in self.doc["degenerate_rings"]:
+            country = next(c for c in self.doc["countries"] if c["code"] == code)
+            spots = {(s["x"], s["y"]) for s in settlements.settlements_of(country)}
+            self.assertEqual(len(spots), 9, "%s: 9 places, 9 distinct points" % code)
 
 
 class TheNamesAreGenerated(unittest.TestCase):

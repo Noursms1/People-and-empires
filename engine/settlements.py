@@ -188,6 +188,34 @@ def around(rings, centre, distance, term, seed, angles=24):
     return None
 
 
+def line_points(rings, count):
+    """`count` distinct points spread along a ring that has no area.
+
+    Two countries in play/borders.json are a line of points, not a polygon: nothing can be
+    inside them, and stacking every settlement on one spot would report one place nine
+    times. The settlements are spread along the ring's longest side instead, so they stay
+    distinct and stay on the line the border actually is.
+    """
+    best = (0.0, None, None)
+    for ring in rings:
+        for i in range(len(ring)):
+            ax, ay = ring[i - 1]
+            bx, by = ring[i]
+            length = math.hypot(bx - ax, by - ay)
+            if length > best[0]:
+                best = (length, (ax, ay), (bx, by))
+    length, start, end = best
+    if start is None or length <= 0.0:
+        spot = quantise(rings[0][0]) if rings and rings[0] else (0.0, 0.0)
+        return [spot] * count
+    out = []
+    for k in range(1, count + 1):
+        t = k / (count + 1.0)
+        out.append(quantise((start[0] + (end[0] - start[0]) * t,
+                             start[1] + (end[1] - start[1]) * t)))
+    return out
+
+
 def place(rings, term, seed, attempt_ok, tries=400):
     """A point inside the ring whose draw satisfies attempt_ok, or None."""
     x0, y0, x1, y1 = bbox(rings)
@@ -207,6 +235,40 @@ def settlements_of(country):
         seq.append(city)
         seq.extend(city["villages"])
     return seq
+
+
+PAIR_KINDS = (("capital", "capital"), ("capital", "city"), ("capital", "village"),
+              ("city", "city"), ("city", "village"), ("village", "village"))
+
+
+def coincidences_of(countries):
+    """Every pair of settlements that share one exact coordinate, counted by the pair's kinds.
+
+    A place is a point. Two places at one point is one place counted twice, whatever their
+    names say, so this is counted here and asserted at zero by the tests.
+    """
+    spots = {}
+    for country in countries:
+        for s in settlements_of(country):
+            spots.setdefault((s["x"], s["y"]), []).append((country["code"], s["id"], s["name_rule"]))
+    counts = {"%s_%s" % pair: 0 for pair in PAIR_KINDS}
+    examples = {k: [] for k in counts}
+    for spot, here in spots.items():
+        if len(here) < 2:
+            continue
+        for i in range(len(here)):
+            for j in range(i + 1, len(here)):
+                a, b = sorted([here[i][1].split(":")[1] if ":" in here[i][1] else "capital",
+                               here[j][1].split(":")[1] if ":" in here[j][1] else "capital"])
+                key = "%s_%s" % (a, b)
+                if key not in counts:
+                    key = "%s_%s" % (b, a)
+                counts[key] = counts.get(key, 0) + 1
+                if len(examples[key]) < 5:
+                    examples[key].append([here[i][1], here[j][1]])
+    counts["total"] = sum(v for k, v in counts.items() if k != "total")
+    return {"counts": counts, "examples": examples, "spots": len(spots),
+            "note": "زوج لكل نقطتين ليهم نفس الإحداثيات بالظبط، مفكوك بنوع الطرفين"}
 
 
 def build(catalogue, centroids, borders, counts, seed, reserved, width=1920, height=960):
@@ -292,6 +354,13 @@ def build(catalogue, centroids, borders, counts, seed, reserved, width=1920, hei
                                  "parent_city": cid})
             cities[-1]["villages"] = villages
 
+        if ring_area(rings) <= 0.0:
+            spots = line_points(rings, 1 + len(cities) + sum(len(c["villages"]) for c in cities))
+            seq = [capital] + [x for ct in cities for x in ([ct] + ct["villages"])]
+            for settlement, spot in zip(seq, spots):
+                settlement["x"], settlement["y"] = spot
+                settlement["lat"], settlement["lon"] = unproject(spot[0], spot[1], width, height)
+
         countries.append({"code": code, "name_ar": row["name_ar"], "name_en": row["name_en"],
                           "region": row["region"], "name_source": COUNTRY_SOURCE,
                           "capital": capital, "cities": cities})
@@ -368,6 +437,15 @@ def build(catalogue, centroids, borders, counts, seed, reserved, width=1920, hei
     for s in every:
         rules[s["name_rule"]] = rules.get(s["name_rule"], 0) + 1
 
+    # The counters are recomputed on the final coordinates: a placement that was stacked
+    # and then spread along a line is not stacked in the model.
+    fallback["stacked_cities"] = sum(
+        1 for c in countries for city in c["cities"]
+        if (city["x"], city["y"]) == (c["capital"]["x"], c["capital"]["y"]))
+    fallback["stacked_villages"] = sum(
+        1 for c in countries for city in c["cities"] for v in city["villages"]
+        if (v["x"], v["y"]) == (city["x"], city["y"]))
+    coincidences = coincidences_of(countries)
     doc = {
         "model": "worlds",
         "seed": seed,
@@ -416,6 +494,10 @@ def build(catalogue, centroids, borders, counts, seed, reserved, width=1920, hei
             "why_cross_country_kept": "التكرار بين الدول سايبه زي ما هو: العنوان الكامل (دولة ← عاصمة ← مدينة ← قرية) بيفرّق، والقرار من صاحب الحساب",
         },
         "degenerate_rings": sorted(degenerate),
+        "coincidences": coincidences,
+        "name_source": {"kind": counts.get("name_source", "generated"),
+                        "switchable": "بيتغيّر من config/values — البناء بيقراه ومابيفترضهوش",
+                        "label": NAME_SOURCE},
         "storage": {"decimals": STORE,
                     "note": "الموضع متخزّن بـ3 خانات من وحدة الخريطة (≈5 متر) — أدق من الرسم، وبيسمح لنقطة مقرّبة تفضل جوه دولة صغيرة"},
         "missing_borders": missing,

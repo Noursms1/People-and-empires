@@ -48,23 +48,33 @@ def centre(zoom):
 
 def measure(browser, zoom, width, height):
     cx, cy = centre(zoom)
-    runs = []
+    runs, borders, settlements = [], [], []
     counts = None
     for _ in range(REPS):
         out = browser.eval(
             "(function(){var t0=performance.now();var c=window.peSetZoom(%s,%s,%s);"
-            "var t1=performance.now();return {ms:t1-t0,counts:c};})()" % (zoom, cx, cy))
+            "var t1=performance.now();var t=window.PE_SETTLEMENTS_TIMING;"
+            "return {ms:t1-t0,counts:c,timing:t};})()" % (zoom, cx, cy))
         runs.append(out["ms"])
+        borders.append(out["timing"]["borders_ms"])
+        settlements.append(out["timing"]["settlements_ms"])
         counts = out["counts"]
     return {"zoom": zoom, "width": width, "height": height,
             "centre": [round(cx, 2), round(cy, 2)],
             "elements": {"drawn": counts["drawn"], "hidden_by_zoom": counts["hidden_by_zoom"],
                          "outside_viewport": counts["outside_viewport"], "total": counts["total"],
                          "sum": counts["drawn"] + counts["hidden_by_zoom"] + counts["outside_viewport"]},
+            "labels": {"drawn": counts["names_drawn"], "hidden_by_collision": counts["names_hidden_collision"],
+                       "hidden_by_cap": counts["names_hidden_cap"], "cap": counts["max_names"],
+                       "candidates": counts["name_candidates"], "focus": counts["focus"]},
+            "radius_px": {k: round(v, 2) for k, v in counts["radius_px"].items()},
             "dom_markers": browser.eval("document.querySelectorAll('#pe-settlements circle').length"),
             "ms": [round(v, 2) for v in runs],
             "ms_min": round(min(runs), 2), "ms_median": round(statistics.median(runs), 2),
-            "ms_max": round(max(runs), 2)}
+            "ms_max": round(max(runs), 2),
+            "ms_borders": {"median": round(statistics.median(borders), 2), "max": round(max(borders), 2)},
+            "ms_settlements": {"median": round(statistics.median(settlements), 2),
+                               "max": round(max(settlements), 2)}}
 
 
 def main():
@@ -99,10 +109,13 @@ def main():
                     shots.append({"path": os.path.relpath(path, ROOT),
                                   "bytes": os.path.getsize(path),
                                   "zoom": zoom, "width": width})
-                    print("%4d  z%-4s drawn %3d  hidden %4d  outside %4d  sum %d  median %.1f ms"
+                    print("%4d  z%-4s drawn %3d  hidden %4d  outside %4d  sum %d  names %3d/%3d  "
+                          "median %5.1f ms  max %5.1f ms  (borders %5.1f / places %5.1f)"
                           % (width, zoom, row["elements"]["drawn"], row["elements"]["hidden_by_zoom"],
                              row["elements"]["outside_viewport"], row["elements"]["sum"],
-                             row["ms_median"]))
+                             row["labels"]["drawn"], row["labels"]["hidden_by_collision"],
+                             row["ms_median"], row["ms_max"],
+                             row["ms_borders"]["median"], row["ms_settlements"]["median"]))
     finally:
         server.shutdown()
         server.server_close()
@@ -111,8 +124,9 @@ def main():
     doc = {
         "what": "رسم طبقة المواضع على الصفحة الحقيقية — قياس محلي، مش وعد أداء عام",
         "note": "الأرقام دي على الجهاز والمتصفح المكتوبين هنا، بعدد التكرار المكتوب هنا. "
-                "ms = زمن نداء الرسم جوه الصفحة (بناء عناصر الطبقة + قياس التخطيط)، مش زمن الطلاء الكامل. "
-                "القياس على صفحة اللعبة نفسها عبر /api/settlements، والنموذج محمّل من القرص — مفيش توليد أسماء وقت الرسم.",
+                "ms = زمن نداء الرسم جوه الصفحة (بناء العناصر + قياس التخطيط)، مش زمن الطلاء الكامل، "
+                "ومش رقم هارنس: دي صفحة اللعبة الحقيقية عبر /api/settlements، والنموذج محمّل من القرص. "
+                "الزمن مفصول: ms_borders هو رسم حدود الدول (شغل الخريطة)، وms_settlements هو رسم طبقة المواضع.",
         "model": "data/settlements.json",
         "model_sha256": model_sha,
         "device": {"platform": platform.platform(), "machine": platform.machine(),
