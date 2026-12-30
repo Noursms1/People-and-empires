@@ -4,7 +4,8 @@ type: spec
 status: spec only, not code and not an implemented interface
 measured_against: the engine tree at 520475bbe3087e346c00fb638efef249b0f0d143
 coverage: config/throne-coverage.json
-checks: tests/test_throne_coverage.py, tests/test_visibility.py
+visibility_table: config/throne-visibility.json (measured at 71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8)
+checks: tests/test_throne_coverage.py, tests/test_visibility.py, tests/test_visibility_table.py
 visibility: undecided
 ---
 
@@ -165,12 +166,35 @@ than drawing them empty.
 ## ٩. What the build decided where the spec was silent
 
 Each of these is a decision the records forced and the spec did not settle. They are recorded here so
-they can be reversed by name.
+they can be reversed by name. **Two were flagged as riskier than the rest and carry their limit in the
+code; the other seven stand as named.**
 
-1. **A creature is findable when it has a recorded position.** The tree has no creature registry, so
-   "the file points at a creature" is read as the creature having a position, which is the record the
-   press needs anyway.
-2. **The time on a record is a tick number.** The engine's clock is the tick, so an event and a
+### ٩-١. Provisional: a creature is findable while it has a recorded position
+
+This is **not a world rule**, and it must not become one. Its only meaning is that a creature without a
+recorded position cannot own a file, and it stands in for a creature registry the tree does not have. Its
+only replacement is that registry. `engine/places.py` carries the limit in code rather than in prose
+alone: `FINDABILITY = "provisional_position_stand_in"`,
+`FINDABILITY_IS_NOT_A_WORLD_RULE = True`, `FINDABILITY_REPLACED_ONLY_BY = "creature_registry"`, and
+`FINDABILITY_MEANS = "a creature with no recorded position cannot own a file"`. A later change therefore
+has to name the registry it replaces this with, instead of quietly promoting the stand-in into a rule.
+
+### ٩-٢. Two layers on the file, and neither stands for the other
+
+The file carries **two** layers, because the owner's layer now and the incident's layer then are
+different facts and one must not answer for the other:
+
+- **the file's layer**, `file_layer`, `file_layer_status`, `file_layer_reason`: the owner's **current**
+  layer at the moment of filing, read from the recorded position;
+- **the incident's layer**, `incident_layer`, `incident_layer_status`, `incident_layer_reason`: read from
+  the event the file points at.
+
+If the owner moved to another layer after the incident, the file's layer is the new one and the incident's
+layer stays the incident's. A check records exactly that case, so the two cannot collapse back into one.
+
+### ٩-٣. The other seven
+
+1. **The time on a record is a tick number.** The engine's clock is the tick, so an event and a
    complaint carry a tick. No wall-clock stamp is invented for either.
 3. **A move that does not change the place is refused**, so "moved since" means the place changed.
 4. **A holding carries an amount or a flow, and a flow carries its unit.** A negative amount is
@@ -207,3 +231,25 @@ entry per field when the record is built, the mapping is read-only, and `tests/t
 checks that every field of every record has its entry and that none of them answers anything. A row of
 the coverage table that reads recorded therefore says the value exists, and says nothing about who may
 see it.
+
+### ١٠-١. The visibility table, on its own denominator
+
+A second table, `config/throne-visibility.json`, kept separate from the 21 rows so that table stays the
+measure of whether a value **exists** across heads. The visibility denominator is every field of the
+seven record types times the three dimensions, so one cell is one dimension of one field.
+
+Measured on the engine tree at **71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8**: **55 fields, 165 cells**.
+Per record type: City 3, Building 4, Position 8, Change 4, Event 12, Holding 9, Complaint 15. On those 165
+cells: **decided 0, undecided 165, missing and invalid 0**, so **0 of 55 fields** are decided.
+
+A field counts as decided only when all three of its cells are: a field whose who is decided while its
+when is open is not decided. A cell that answers a question without the rule source that answered it is
+not decided either, it is missing and invalid, and it is counted there rather than smoothed into
+undecided. Every field added after this enters the denominator, and `tools/make_visibility_table.py`
+rebuilds the table from the dataclasses, so a record type that grows a field without a cell fails a check
+rather than passing.
+
+For the record, the same denominator before the incident's layer fields existed: at
+`a3a85f084f125a35a16279ee26e78cdfdba46563` it was 52 fields and 156 cells, all undecided. The three new
+fields are `incident_layer`, `incident_layer_status` and `incident_layer_reason`, and they entered the
+denominator by existing, not by being asked for.

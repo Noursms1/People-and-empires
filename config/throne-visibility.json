@@ -1,0 +1,1193 @@
+{
+  "id": "throne_visibility",
+  "kind": "coverage table, not a payload",
+  "source": "his ruling of 30 December 2026 on the visibility table: a separate table with its own denominator, every field of the seven record types times three dimensions, each cell decided with a rule source, undecided, or missing and invalid, and a field decided only when all three cells are",
+  "doc": "docs/throne-perspective.md",
+  "measured_at": {
+    "ref": "docs/throne-perspective",
+    "head": "71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8",
+    "what_is_measured": "the engine tree at that commit, not the perspective document",
+    "note": "the commit after it adds this table, the document and the checks only"
+  },
+  "rule": "The engine reads nothing from this file. One row is one field of one record type, and one cell is one of the three dimensions of that field, so the denominator is the fields times three. A field counts as decided only when all three cells are decided: a field whose who is decided while its when is open is not decided. A cell that answers a question without the rule source that answered it is not decided either, it is missing and invalid. Every field added after this enters the denominator, and a record type that grows a field without a cell fails a check rather than passing.",
+  "dimensions": [
+    "who",
+    "layer",
+    "when"
+  ],
+  "states": {
+    "decided": "the dimension has an answer, and the rule that gave it has a source",
+    "undecided": "the dimension has no answer yet, and the model that owns it is being specified separately",
+    "missing_and_invalid": "the field has no cell for this dimension, or the cell answers without a rule source"
+  },
+  "record_types": [
+    {
+      "module": "engine.places",
+      "record": "City",
+      "fields": [
+        "id",
+        "state",
+        "name"
+      ],
+      "cells": 9,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.places",
+      "record": "Building",
+      "fields": [
+        "id",
+        "city",
+        "kind",
+        "kind_source"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.places",
+      "record": "Position",
+      "fields": [
+        "creature",
+        "city",
+        "building",
+        "layer",
+        "layer_status",
+        "layer_reason",
+        "updated_at",
+        "source"
+      ],
+      "cells": 24,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.events",
+      "record": "Change",
+      "fields": [
+        "record",
+        "field_name",
+        "before",
+        "after"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.events",
+      "record": "Event",
+      "fields": [
+        "id",
+        "tick",
+        "actor",
+        "action",
+        "parties",
+        "place",
+        "layer",
+        "layer_status",
+        "layer_reason",
+        "reason",
+        "changes",
+        "changes_status"
+      ],
+      "cells": 36,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.resources",
+      "record": "Holding",
+      "fields": [
+        "id",
+        "holder",
+        "kind",
+        "amount",
+        "flow",
+        "flow_unit",
+        "place",
+        "since_tick",
+        "source"
+      ],
+      "cells": 27,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.complaints",
+      "record": "Complaint",
+      "fields": [
+        "id",
+        "kind",
+        "owner",
+        "parties",
+        "place",
+        "file_layer",
+        "file_layer_status",
+        "file_layer_reason",
+        "incident_layer",
+        "incident_layer_status",
+        "incident_layer_reason",
+        "tick",
+        "reason",
+        "evidence",
+        "event"
+      ],
+      "cells": 45,
+      "decided_fields": 0
+    }
+  ],
+  "denominator": {
+    "fields": 55,
+    "cells": 165
+  },
+  "counts": {
+    "decided": 0,
+    "undecided": 165,
+    "missing_and_invalid": 0
+  },
+  "fields_decided": 0,
+  "fields": [
+    {
+      "record": "City",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "City",
+      "field": "state",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "City",
+      "field": "name",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "city",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Building",
+      "field": "kind_source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "creature",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "city",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "building",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "updated_at",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Position",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "record",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "field_name",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "before",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Change",
+      "field": "after",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "actor",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "action",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "parties",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "place",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "changes",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Event",
+      "field": "changes_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "holder",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "amount",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "flow",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "flow_unit",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "place",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "since_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Holding",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "owner",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "parties",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "place",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "file_layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "file_layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "file_layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "incident_layer",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "incident_layer_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "incident_layer_reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "evidence",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Complaint",
+      "field": "event",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    }
+  ]
+}

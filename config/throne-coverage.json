@@ -36,7 +36,16 @@
       "engine/resources.py Holding",
       "engine/complaints.py Complaint"
     ],
-    "checks": "tests/test_visibility.py",
+    "checks": "tests/test_visibility.py, tests/test_visibility_table.py",
+    "second_table": {
+      "file": "config/throne-visibility.json",
+      "why": "his ruling: a separate table with its own denominator, so this one stays the measure of whether a value exists across heads",
+      "dimensions": ["who", "layer", "when"],
+      "denominator": {"fields": 55, "cells": 165},
+      "counts": {"decided": 0, "undecided": 165, "missing_and_invalid": 0},
+      "fields_decided": 0,
+      "rule": "a field counts as decided only when all three of its cells are, and a record type that grows a field without a cell fails a check"
+    },
     "moves_no_row": true,
     "not_measured_here": "this block changes no row's status: a row that reads recorded says the value exists, not that anyone may see it",
     "note": "the model is being specified separately and will fill the place; until then every entry is undecided with its rule owner UNASSIGNED"
