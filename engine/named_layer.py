@@ -55,6 +55,25 @@ TYPE_SOURCE = "the entry path: a human enters by invitation or login, and every 
 TYPE_BY_SOURCE = {"entry": ("human",), "displacement": ("ai",), "promotion": TYPES}
 TYPE_BY_SOURCE_IS_A_BUILD_READING = True
 
+# Where the type comes from, recorded with the creation. A promotion carries the type the creature already
+# had, and before promotion there is no creature record, so the basis has to be named: an unknown basis
+# stops the promotion instead of producing a human or an ai by default.
+PATH_BASIS = {"entry": "the entry path", "displacement": "the displacement path"}
+TYPE_BASIS_SOURCES = {
+    "weighted_human_generation": "the weighted human generation the creature was counted in",
+    "ai_sample": "the AI sample the creature was drawn from",
+}
+
+
+def declare_type_basis(name: str, source: str) -> str:
+    """Another declared source, added by name and with its own source, never inferred."""
+    if not str(name).strip() or not str(source).strip():
+        raise NamedLayerError("أساس نوع بلا اسم أو بلا مصدر مرفوض")
+    if name in TYPE_BASIS_SOURCES:
+        raise NamedLayerError(f"أساس النوع «{name}» معلن بالفعل")
+    TYPE_BASIS_SOURCES[name] = source
+    return name
+
 CREATION_SOURCES = ("entry", "displacement", "promotion")
 NEEDS_DECLARATION = ("birth_in_named_family",)
 
@@ -110,6 +129,7 @@ class Creature:
     id: str
     type: str
     creation_source: str
+    type_basis: str
     created_at: int
     reason: str
     identity: tuple[IdentityField, ...]
@@ -129,6 +149,8 @@ class Creature:
                 raise NamedLayerError(
                     f"المصدر «{self.creation_source}» محتاج إعلان صريح قبل ما يستخدم")
             raise NamedLayerError(f"مصدر خلق «{self.creation_source}» مش من المجموعة المعلنة")
+        if not str(self.type_basis).strip():
+            raise NamedLayerError("خلق بلا أساس نوع مرفوض: النوع مش بيتخترع")
         try:
             tick_number(self.created_at, "وقت الخلق")
         except PlaceError as error:
@@ -313,15 +335,29 @@ class NamedCreatures:
     def create(self, ident: str, type: str, creation_source: str, created_at: int,
                reason: str, identity: tuple[IdentityField, ...],
                role: Optional[str] = None, role_source: Optional[str] = None,
-               household: Optional[str] = None) -> Creature:
+               household: Optional[str] = None,
+               type_basis: Optional[str] = None) -> Creature:
         if ident in self._creatures:
             raise NamedLayerError(f"المخلوق «{ident}» مسجل بالفعل")
+        if creation_source not in CREATION_SOURCES:
+            if creation_source in NEEDS_DECLARATION:
+                raise NamedLayerError(
+                    f"المصدر «{creation_source}» محتاج إعلان صريح قبل ما يستخدم")
+            raise NamedLayerError(f"مصدر خلق «{creation_source}» مش من المجموعة المعلنة")
         allowed = TYPE_BY_SOURCE.get(creation_source)
         if allowed is not None and type not in allowed:
             raise NamedLayerError(
                 f"النوع «{type}» مش من نوع «{creation_source}»: المصدر بيحدد النوع")
+        basis = type_basis if type_basis is not None else PATH_BASIS.get(creation_source)
+        if not str(basis or "").strip():
+            raise NamedLayerError(
+                f"أساس نوع «{creation_source}» مش مسجل: الخلق بيتوقف بدل ما النوع يتخترع")
+        if basis not in TYPE_BASIS_SOURCES and basis not in PATH_BASIS.values():
+            raise NamedLayerError(
+                f"أساس النوع «{basis}» مش من المصادر المعلنة: محتاج إعلان صريح")
         creature = Creature(id=ident, type=type, creation_source=creation_source,
-                            created_at=created_at, reason=reason, identity=tuple(identity),
+                            type_basis=basis, created_at=created_at, reason=reason,
+                            identity=tuple(identity),
                             role=role, role_source=role_source, household=household)
         self._advance_to(ident)
         self._creatures[ident] = creature
@@ -361,12 +397,14 @@ class NamedCreatures:
                            role=role, role_source=role_source, household=household)
 
     def promote(self, ident: str, type: str, created_at: int, reason: str,
-                identity: tuple[IdentityField, ...], role: Optional[str] = None,
-                role_source: Optional[str] = None, household: Optional[str] = None) -> Creature:
-        """A creature becomes named: the third path, and it goes through the same factory."""
+                identity: tuple[IdentityField, ...], type_basis: Optional[str] = None,
+                role: Optional[str] = None, role_source: Optional[str] = None,
+                household: Optional[str] = None) -> Creature:
+        """A creature becomes named: the third path, and its type's basis must be named, not assumed."""
         return self.create(ident=ident, type=type, creation_source="promotion",
                            created_at=created_at, reason=reason, identity=identity,
-                           role=role, role_source=role_source, household=household)
+                           type_basis=type_basis, role=role, role_source=role_source,
+                           household=household)
 
     def support(self, provider: str, dependent: str, source: str, since_tick: int,
                 provider_household: HouseholdRef, dependent_household: HouseholdRef,

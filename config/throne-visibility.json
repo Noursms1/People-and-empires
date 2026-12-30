@@ -5,7 +5,7 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "601b029cc5d959ace15ced16e110bee371806f41",
+    "head": "3755f300f465f754d50574462ff33d010883efd1",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "the commit after it adds this table, the document and the checks only"
   },
@@ -376,6 +376,7 @@
         "id",
         "type",
         "creation_source",
+        "type_basis",
         "created_at",
         "reason",
         "identity",
@@ -383,7 +384,7 @@
         "role_source",
         "household"
       ],
-      "cells": 27,
+      "cells": 30,
       "decided_fields": 0
     },
     {
@@ -416,12 +417,12 @@
     }
   ],
   "denominator": {
-    "fields": 115,
-    "cells": 345
+    "fields": 116,
+    "cells": 348
   },
   "counts": {
     "decided": 63,
-    "undecided": 282,
+    "undecided": 285,
     "missing_and_invalid": 0
   },
   "fields_decided": 21,
@@ -2361,6 +2362,25 @@
     {
       "record": "Creature",
       "field": "creation_source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Creature",
+      "field": "type_basis",
       "cells": {
         "who": {
           "state": "undecided",

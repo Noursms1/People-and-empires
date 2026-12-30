@@ -373,9 +373,9 @@ class TheNamedLayerFieldsAreNamed(unittest.TestCase):
         rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|$", text[start:end], re.M)
         return rows
 
-    def test_the_list_is_the_four_records_and_twenty_five_fields(self):
+    def test_the_list_is_the_four_records_and_twenty_six_fields(self):
         rows = self.listed()
-        self.assertEqual(len(rows), 25)
+        self.assertEqual(len(rows), 26)
         self.assertEqual([record for record, _ in rows], sorted(
             [record for record, _ in rows],
             key=self.RECORDS.index))

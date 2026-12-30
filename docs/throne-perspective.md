@@ -415,6 +415,7 @@ built world** and still reads **0 of 0**: no world has been built, so no creatur
 | id | `named:<world>:<counter>`, the identifier's form fixed at the record's own edge because every record in the tree keys on an identifier and nothing said what it looks like |
 | type | `human` or `ai`, from the entry path only, refused outside it |
 | creation_source | one of a declared set: `entry`, `displacement`, `promotion`, refused as free text |
+| type_basis | where the type came from, recorded with the creation: the entry path, the displacement path, a weighted human generation, an AI sample, or another basis declared by name with its own source |
 | created_at | the tick of the creation, required |
 | reason | why it was created, and a creation without one is refused |
 | identity | five `IdentityField`s: name, sex, birth tick, world of birth, layer of birth |
@@ -462,6 +463,7 @@ with no home and a denominator that cannot be checked:
 | `Creature` | `id` |
 | `Creature` | `type` |
 | `Creature` | `creation_source` |
+| `Creature` | `type_basis` |
 | `Creature` | `created_at` |
 | `Creature` | `reason` |
 | `Creature` | `identity` |
@@ -482,7 +484,7 @@ with no home and a denominator that cannot be checked:
 | `NamedLayer` | `created_at` |
 <!-- /named-layer-fields -->
 
-That is 4 + 9 + 8 + 4 = 25, and a check compares this list against the generated table in both directions,
+That is 4 + 10 + 8 + 4 = 26, and a check compares this list against the generated table in both directions,
 so a field added to a record without a line here fails, and a line here without a field fails.
 
 ### ١٤-٢. The one factory, and the three creation paths measured
@@ -509,6 +511,12 @@ source outside the declared set is still refused, so no path can be skipped by w
 ### ١٤-٣. The four closures
 
 Four things the record left open, closed one at a time, each with its own check.
+
+**The type's basis is recorded with the creation.** A promotion carries the type the creature already
+had, and before promotion there is no creature record, so the basis has to be named: a weighted human
+generation, an AI sample, or another basis declared by name with its own source. Where the basis is
+unknown **the promotion stops** instead of producing a human or an ai by default, and a stopped promotion
+leaves no creature behind. The entry and displacement paths record their own basis, the path itself.
 
 **The type source is closed per creation source.** `TYPE_BY_SOURCE` says what each source can produce:
 `entry` produces a `human` and nothing else, `displacement` produces an `ai` and nothing else, and

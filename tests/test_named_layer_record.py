@@ -33,11 +33,15 @@ from engine.named_layer import (  # noqa: E402
     NamedLayer,
     NamedLayerError,
     Support,
+    TYPE_BASIS_SOURCES,
     TYPE_BY_SOURCE,
     TYPE_BY_SOURCE_IS_A_BUILD_READING,
+    declare_type_basis,
     static_factory_measurement,
 )
 from engine.places import City, Places, Positions  # noqa: E402
+
+from tests.test_visibility_table import table  # noqa: E402
 
 UNDECIDED = LayerDefinition("غير مقرر", "UNASSIGNED")
 
@@ -127,7 +131,7 @@ class TheCreationSources(unittest.TestCase):
         creatures.displace("named-1:2", 4, "displaced by the entry", identity(),
                            household="household-1")
         creatures.promote("named-1:3", "ai", 6, "the family was named", identity(),
-                          household="household-1")
+                          type_basis="ai_sample", household="household-1")
         self.assertEqual(sorted(one.creation_source for one in creatures.all()),
                          sorted(CREATION_SOURCES))
 
@@ -274,7 +278,8 @@ class TheThreeCreationPathsGoThroughTheOneFactory(unittest.TestCase):
         _, creatures = scene()
         entered = creatures.enter("named-1:1", 4, "the player entered", identity())
         displaced = creatures.displace("named-1:2", 4, "displaced by the entry", identity())
-        promoted = creatures.promote("named-1:3", "human", 6, "the family was named", identity())
+        promoted = creatures.promote("named-1:3", "human", 6, "the family was named", identity(),
+                                     type_basis="weighted_human_generation")
         self.assertEqual((entered.creation_source, entered.type), ("entry", "human"))
         self.assertEqual((displaced.creation_source, displaced.type), ("displacement", "ai"))
         self.assertEqual((promoted.creation_source, promoted.type), ("promotion", "human"))
@@ -317,9 +322,67 @@ class TheTypeSourceIsClosedPerCreationSource(unittest.TestCase):
 
     def test_promotion_can_produce_either_type(self):
         _, creatures = scene()
-        creatures.promote("named-1:1", "human", 6, "the family was named", identity())
-        creatures.promote("named-1:2", "ai", 6, "the family was named", identity())
+        creatures.promote("named-1:1", "human", 6, "the family was named", identity(),
+                          type_basis="weighted_human_generation")
+        creatures.promote("named-1:2", "ai", 6, "the family was named", identity(),
+                          type_basis="ai_sample")
         self.assertEqual([one.type for one in creatures.all()], ["human", "ai"])
+
+
+class ThePromotionTypeNeedsARecordedBasis(unittest.TestCase):
+    """Before promotion there is no creature record, so the type's source is named and never assumed."""
+
+    def test_a_promotion_with_no_basis_stops_instead_of_producing_a_type(self):
+        _, creatures = scene()
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.promote("named-1:1", "human", 6, "the family was named", identity())
+        self.assertIn("بيتوقف", str(caught.exception))
+        self.assertEqual(creatures.all(), (), "a stopped promotion left a creature behind")
+        with self.assertRaises(NamedLayerError):
+            creatures.promote("named-1:1", "ai", 6, "the family was named", identity())
+
+    def test_a_basis_outside_the_declared_set_is_refused(self):
+        _, creatures = scene()
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.promote("named-1:1", "human", 6, "the family was named", identity(),
+                              type_basis="a guess")
+        self.assertIn("محتاج إعلان صريح", str(caught.exception))
+        self.assertEqual(creatures.all(), ())
+
+    def test_each_declared_basis_is_recorded_with_the_creation(self):
+        _, creatures = scene()
+        one = creatures.promote("named-1:1", "human", 6, "the family was named", identity(),
+                                type_basis="weighted_human_generation")
+        two = creatures.promote("named-1:2", "ai", 6, "the family was named", identity(),
+                                type_basis="ai_sample")
+        self.assertEqual(one.type_basis, "weighted_human_generation")
+        self.assertEqual(two.type_basis, "ai_sample")
+        self.assertIn("weighted_human_generation", TYPE_BASIS_SOURCES)
+        self.assertIn("ai_sample", TYPE_BASIS_SOURCES)
+
+    def test_the_entry_and_displacement_paths_record_their_own_basis(self):
+        _, creatures = scene()
+        entered = creatures.enter("named-1:1", 4, "the player entered", identity())
+        displaced = creatures.displace("named-1:2", 4, "displaced by the entry", identity())
+        self.assertEqual(entered.type_basis, "the entry path")
+        self.assertEqual(displaced.type_basis, "the displacement path")
+
+    def test_another_declared_source_is_added_by_name_with_its_source(self):
+        _, creatures = scene()
+        declare_type_basis("a_third_source", "the migration record")
+        promoted = creatures.promote("named-1:1", "human", 6, "the family was named", identity(),
+                                     type_basis="a_third_source")
+        self.assertEqual(promoted.type_basis, "a_third_source")
+        with self.assertRaises(NamedLayerError):
+            declare_type_basis("", "a source")
+        with self.assertRaises(NamedLayerError):
+            declare_type_basis("another", "")
+        with self.assertRaises(NamedLayerError):
+            declare_type_basis("ai_sample", "a second source for the same basis")
+
+    def test_the_field_is_in_the_visibility_denominator(self):
+        written = {entry["field"] for entry in table()["fields"] if entry["record"] == "Creature"}
+        self.assertIn("type_basis", written)
 
 
 class TheSupportClosesAndBelongsToAHousehold(unittest.TestCase):
