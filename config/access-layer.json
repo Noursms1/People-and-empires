@@ -276,9 +276,38 @@
       "recorded_creatures": 0,
       "creatures_with_a_valid_pair": 0,
       "creatures_recorded_absent": 0,
-      "fraction": "0 of 0",
+      "fraction": null,
       "reading": "zero of zero, and the denominator counts creature records in a built world, which is zero today because the engine builds countries and stores no creature record; a creature marked absent needs a creature record first, so absent is zero for the same reason and is not every creature",
-      "not_inferred": "counted from the stored world and the build function, not estimated from the population figures the countries carry"
-    }
+      "not_inferred": "counted from the stored world and the build function, not estimated from the population figures the countries carry",
+      "fraction_state": "undefined",
+      "fraction_wording": "0 of 0 is an undefined fraction: it is not zero-percent coverage and it is not full coverage",
+      "undefined_because": [
+        "there is no creature record in a built world to mark, so there is nothing to pair and nothing to leave unpaired",
+        "the only Biography and Household instances in the tree are test fixtures, and a test fixture is not a recorded world",
+        "the country population figures are not the creature denominator, and reading them as one would invent a creature record"
+      ]
+    },
+    "waits_for": "the creature record, inventoried on the records branch; this layer does not build it, because two definitions of one thing in the tree is worse than a waiting denominator",
+    "until_then": "undefined, not zero",
+    "no_bulk_pair_assignment": true,
+    "not": [
+      "zero-percent coverage",
+      "full coverage"
+    ]
+  },
+  "directions": {
+    "note": "two directions, named separately and never merged into one: the chain says where access runs, the escalation says where a grievance goes when the recorder is a party",
+    "access_chain_direction": {
+      "wording": "read upward from the creature, access runs player, Raqib and Atid, the larger layer, the throne, and it ends at the throne",
+      "ends_at": "the throne",
+      "rule": "A3"
+    },
+    "grievance_escalation_direction": {
+      "wording": "if Raqib himself is a party to the grievance, the one a cube larger than him holds it",
+      "escalates_to": "the one a cube larger than Raqib",
+      "rule": "A5"
+    },
+    "are_the_same_direction": false,
+    "why_two": "the chain answers who can be reached and where access stops; the escalation answers who holds a grievance the assigned recorder cannot hold; one is a path of access, the other a move of a file, and merging them would make the throne the holder of every grievance Raqib is party to"
   }
 }

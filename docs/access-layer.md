@@ -34,10 +34,10 @@ holds the creature's scene and its movement; the other fixes its actions, its de
 in the record. **Each is a witness to the other's recording**, so neither is the only account of the
 creature and a recording that names no witness is incomplete.
 
-## ٤. The access chain (A3)
+## ٤. The access chain (A3): the first of the two directions
 
-Read upward from the creature, the chain is: the player, then Raqib and Atid, then the larger layer,
-then the throne, and it ends at the throne. It is a chain of access, not of sight: being reachable does
+**This is one direction, named on its own.** Read upward from the creature, access runs: the player,
+then Raqib and Atid, then the larger layer, then the throne, and it ends at the throne. It is a chain of access, not of sight: being reachable does
 not hand a reader the layer above it, and the perspective system's downward rule still holds. Its
 consequence is his: any player can be reached at any time, even while unable to see what is above them.
 
@@ -47,7 +47,16 @@ A grievance is not judged from its text alone. It is rebuilt in three dimensions
 creatures, their places, their layers, their movement and their choices, and the timeline before the
 incident and after it. Its evidence is the record, not the wording.
 
-## ٦. The limits (A5)
+## ٦. The limits (A5), and the second direction
+
+**The second direction is named here and is not the first.** If Raqib himself is a party to the
+grievance, the one a cube larger than him holds it. That is a move of a file upward, not a change in
+where access stops. The two are kept apart on purpose: the chain answers who can be reached and where
+access ends, and the escalation answers who holds a grievance the assigned recorder cannot hold.
+Merging them would put the throne in the seat of every grievance Raqib is party to, which is not what
+he said.
+
+The limits themselves:
 
 Raqib and Atid see the creature assigned to them, not the whole world. The lower creature does not see
 them automatically, because visibility runs downward. **If Raqib himself is a party to the grievance,
@@ -89,10 +98,16 @@ of recorded creatures. A valid pair is an active pair-assignment plus both witne
 this layer's own denominator: it does not touch the twenty-one rows, and it does not touch the field
 counts of the seven record types.
 
-**The number at this head is zero of zero.** Measured, not inferred: a built world carries a world block
-and countries, the engine instantiates no creature and no household anywhere, and the stored world file
-holds no creature. So the denominator, recorded creatures, is 0, creatures with a valid pair are 0, and
-creatures recorded absent are 0 as well, because a creature is recorded absent only after a creature
-record exists to be marked. Zero of zero is a measurement with its denominator named, not a shrug: it
-says the layer has no creature to cover yet, and it will read differently the moment the engine stores
-one.
+**The number at this head is 0 of 0, and that is an undefined fraction.** It is not zero-percent
+coverage and it is not full coverage. Measured, not inferred: a built world carries a world block and
+countries, the engine instantiates no creature and no household anywhere, and the stored world file
+holds no creature. The denominator is recorded creatures, and there are none, for three reasons that
+are each checked: there is no creature record in a built world to mark, so there is nothing to pair and
+nothing to leave unpaired; the only Biography and Household instances in the tree are test fixtures, and
+a test fixture is not a recorded world; and the country population figures are not the creature
+denominator, so reading them as one would invent a creature record.
+
+**So the denominator waits.** The creature record is this layer's first dependency, and it is being
+inventoried on the records branch. Until recorded creatures exist, this layer's coverage is undefined
+rather than zero, and no pair is assigned in bulk to fill it. This document does not build the creature
+record: two definitions of one thing in one tree is worse than a denominator that waits.

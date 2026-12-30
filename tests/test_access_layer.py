@@ -77,6 +77,27 @@ class TheRoles(unittest.TestCase):
         self.assertIn("a cube larger than him", model()["limits"]["if_raqib_is_a_party"])
 
 
+class TheTwoDirections(unittest.TestCase):
+    def test_the_two_directions_are_named_separately(self):
+        directions = model()["directions"]
+        self.assertFalse(directions["are_the_same_direction"])
+        self.assertEqual(directions["access_chain_direction"]["ends_at"], "the throne")
+        self.assertIn("a cube larger than him", directions["grievance_escalation_direction"]["wording"])
+        self.assertNotEqual(directions["access_chain_direction"]["wording"],
+                            directions["grievance_escalation_direction"]["wording"])
+
+    def test_the_chain_does_not_hold_the_grievance_and_the_escalation_does(self):
+        directions = model()["directions"]
+        self.assertNotIn("grievance", directions["access_chain_direction"]["wording"].lower())
+        self.assertIn("grievance", directions["grievance_escalation_direction"]["wording"].lower())
+        self.assertIn("merging", directions["why_two"])
+
+    def test_the_document_names_both_directions(self):
+        text = " ".join(doc().split())
+        self.assertIn("This is one direction, named on its own", text)
+        self.assertIn("The second direction is named here and is not the first", text)
+
+
 class TheCitation(unittest.TestCase):
     def test_the_layer_cites_the_perspective_system_and_does_not_restate_it(self):
         self.assertEqual(model()["cites"], "docs/perspective-system.md")
@@ -200,9 +221,13 @@ class TheCoverageNumber(unittest.TestCase):
         self.assertIn("creatures_recorded_absent", measured)
         self.assertIn("measured_from", measured)
         self.assertTrue(measured["measured_from"])
-        self.assertEqual(measured["fraction"],
-                         "%d of %d" % (measured["creatures_with_a_valid_pair"],
-                                       measured["recorded_creatures"]))
+        self.assertIsNone(measured["fraction"])
+        self.assertEqual(measured["fraction_state"], "undefined")
+        self.assertEqual(measured["fraction_wording"],
+                         "0 of 0 is an undefined fraction: it is not zero-percent coverage and it is not full coverage")
+        self.assertEqual(len(measured["undefined_because"]), 3)
+        self.assertIn("test fixtures", " ".join(measured["undefined_because"]))
+        self.assertIn("population figures", " ".join(measured["undefined_because"]))
 
     def test_the_denominator_is_what_it_says_it_counts(self):
         measured = self.measured()
@@ -212,8 +237,16 @@ class TheCoverageNumber(unittest.TestCase):
 
     def test_the_document_states_the_same_number(self):
         text = " ".join(doc().split())
-        measured = self.measured()
-        self.assertIn("zero of zero" if measured["recorded_creatures"] == 0 else measured["fraction"], text)
+        self.assertIn("0 of 0, and that is an undefined fraction", text)
+        self.assertIn("not zero-percent", text)
+        self.assertIn("not full coverage", text)
+
+    def test_the_denominator_waits_and_nothing_is_assigned_in_bulk(self):
+        coverage = model()["coverage"]
+        self.assertEqual(coverage["until_then"], "undefined, not zero")
+        self.assertTrue(coverage["no_bulk_pair_assignment"])
+        self.assertIn("creature record", coverage["waits_for"])
+        self.assertIn("does not build the creature record", " ".join(doc().split()))
 
 
 if __name__ == "__main__":
