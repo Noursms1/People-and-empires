@@ -150,5 +150,44 @@ class TheRecords(unittest.TestCase):
         self.assertIn("number of creatures with a valid pair over the number of recorded creatures", text)
 
 
+class TheFourFailuresThisLayerRefuses(unittest.TestCase):
+    """The four things he named as failures. Each check fails on the wrong shape, not on wording."""
+
+    def test_a_raqib_that_sees_the_whole_world_fails(self):
+        limits = model()["limits"]
+        self.assertNotEqual(limits["pair_sees"].strip(), "the whole world")
+        self.assertIn("not the whole world", limits["pair_sees"])
+        self.assertIn("the creature assigned", limits["pair_sees"])
+
+    def test_a_second_fixed_perspective_fails(self):
+        self.assertEqual(model()["fixed_perspectives"], ["the throne"])
+        fixed_claims = [line for line in doc().splitlines() if "fixed" in line.lower()]
+        for line in fixed_claims:
+            self.assertTrue("throne" in line.lower() or "does not move" in line.lower()
+                            or "not of sight" in line.lower() or "not decide" in line.lower(),
+                            "a fixed thing that is not the throne: %s" % line)
+
+    def test_a_selection_criterion_with_a_value_or_a_source_fails(self):
+        rule = model()["selection_rule"]
+        self.assertEqual(rule["status"], "undecided")
+        self.assertIsNone(rule["value"])
+        self.assertTrue(rule["must_not_be_invented"])
+        for source in rule["candidate_sources"]:
+            self.assertIsInstance(source, str, "a candidate source carries more than its name: %r" % (source,))
+        self.assertNotIn("rule", rule.get("candidate_sources", []))
+        self.assertNotIn("source", rule)
+
+    def test_an_access_chain_that_does_not_end_at_the_throne_fails(self):
+        chain = model()["access_chain"]
+        self.assertEqual(chain["order"][-1], "the throne")
+        self.assertEqual(chain["ends_at"], "the throne")
+        self.assertEqual(chain["order"].count("the throne"), 1)
+
+    def test_the_chain_is_access_and_not_sight(self):
+        chain = model()["access_chain"]
+        self.assertEqual(chain["is"], "access, not sight")
+        self.assertIn("even while unable to see what is above them", chain["consequence"])
+
+
 if __name__ == "__main__":
     unittest.main()
