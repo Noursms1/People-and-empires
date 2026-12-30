@@ -1,0 +1,268 @@
+{
+  "id": "bodies",
+  "kind": "state register, not a payload",
+  "source": "the owner's rulings of 30 December 2026 in the app chat: who holds a seat in each of the two councils, the seat tie in the influence council, the binding threshold of the influence council, the quorum of the council of the sixth, the throne, and what the throne does not do",
+  "doc": "docs/governance-bodies.md",
+  "rule": "The engine reads nothing from this file; config/values/<version>.json stays the only read source. This file states the decided structure of the two bodies and names the owner of every number. An undecided item carries no value here, so a question still with the owner cannot read as a forgotten field. A decided number with no signed version says so, and enters a new complete values version before any code reads it.",
+  "supersedes": {
+    "line": "the twelve are his to choose",
+    "status": "reversed, not amended",
+    "source": {
+      "old_line_written_in": "config/bodies.json at commit 1546039 (throne.chooses_the_twelve) and docs/governance-bodies.md section 4 at that commit, from the owner's ruling of 30 December 2026, 20:44 EET",
+      "reversed_by": "the owner's ruling of 30 December 2026, 20:49 EET (Africa/Cairo), message chatevent-01MB44DVC80000000000000000: the throne does not choose the twelve in any council, the rule chooses membership, and the throne breaks a tie in a decision, never in membership",
+      "not_this_one": {
+        "what": "the owner's ruling of 30 December 2026, 20:56 EET (Africa/Cairo), message chatevent-01MB44V8NT0000000000000000",
+        "what_it_was": "the ruling on the two gaps, the influence council's quorum as an open question and the player-strength absence; it did not make the reversal",
+        "why_it_is_named": "a bare clock was cited for the reversal once and it pointed at this ruling instead; naming it keeps the two apart"
+      },
+      "recorded_here_and_in": "docs/governance-bodies.md section 4"
+    }
+  },
+  "separateness": {
+    "distinct_in": [
+      "standing",
+      "seat_holder",
+      "selection_rule"
+    ],
+    "merged_into_one_body": false,
+    "note": "each council keeps its own seat holder and its own selection rule, and neither is the other bent to fit"
+  },
+  "bodies": [
+    {
+      "id": "influence_council",
+      "name_ar": "مجلس النفوذ",
+      "also_called": {
+        "مجلس الأمن": "the tree's existing name for the same body: docs/life-and-politics-brief.md line 51, docs/life-plan-design.md section 8, page/src/data.ts"
+      },
+      "seat_holder": "entity",
+      "seat_holder_note": "a state or an empire; influence is a state measure, so an entity is what gets ranked, not a person",
+      "seats": {
+        "owner": "config/values/v0.4.1.json#bodies.council_seats",
+        "note": "the number is not repeated here; the signed payload owns it"
+      },
+      "ranking": {
+        "basis": "influence",
+        "decisive": true,
+        "not_a_proposal_awaiting_the_throne": true,
+        "owner": "config/values/v0.4.1.json#influence and #terms.evaluation",
+        "note": "average influence across the term, over the components the payload carries"
+      },
+      "gate": "none beyond holding a rankable entity",
+      "standing": "from the first tick of the game",
+      "does_not_wait_for": [
+        "the sixth world",
+        "any eligibility gate"
+      ],
+      "founding_stall": false,
+      "runs_from_the_first_tick": [
+        "the assembly",
+        "the war gate",
+        "sanctions"
+      ],
+      "seat_tie_rule": {
+        "state": "decided",
+        "order": [
+          "reputation",
+          "population",
+          "tenure"
+        ],
+        "confirms": "config/values/v0.4.1.json#terms.tie_break",
+        "confirms_line": 112,
+        "terminal": "a tie that is still complete after all three leaves the seat empty until the next evaluation cycle",
+        "in_a_signed_version": "the order is signed at terms.tie_break; the empty-seat terminal is not, and enters a new complete values version before any code reads it",
+        "withdrawn": "the highest on the component being measured is withdrawn and is not a rule; it was never a defined rule",
+        "reputation_step": {
+          "reading_source_incomplete": true,
+          "both_read": "compare",
+          "neither_read": "skip to population",
+          "one_read_one_unknown": "do not compare an unknown as zero: skip to the next criterion and record that the reputation step was not applied",
+          "record_is_part_of_the_rule": true
+        }
+      },
+      "vote_tie": {
+        "value": "motion fails",
+        "owner": "config/values/v0.4.1.json#bodies.council_tie",
+        "at_six_six": "the motion fails, no war or sanctions authorisation is issued, and the status quo stands",
+        "note": "a tie in a vote, not a tie for a seat"
+      },
+      "throne_entry": {
+        "is_tie_break": false,
+        "is": [
+          "throne imposition",
+          "declared and recorded administrative act"
+        ],
+        "is_part_of_the_membership_rule": false,
+        "reason": "the influence council is not the throne's own council, and selection is by influence alone"
+      },
+      "decision_rule": {
+        "threshold": {
+          "value": 7,
+          "of": 12,
+          "owner": "the owner's ruling of 30 December 2026",
+          "in_a_signed_version": false,
+          "is": "affirmative votes",
+          "not": "valid votes",
+          "fixed": true,
+          "empty_seats_do_not_lower_it": true
+        },
+        "binds_when": "seven or more affirmative votes, even if the rest are opposing, abstaining, absent, or the seats are empty",
+        "below": "fewer than seven affirmative votes: the council meets, consults and records positions, with no war or sanctions authorisation",
+        "why_not_a_share_of_votes_cast": "with seven present and four yes against three no the decision would pass on four, which is what the rule must prevent; the majority is of the full body, so the yes votes themselves reach seven of twelve",
+        "non_yes_states": {
+          "opposing": "recorded as opposing",
+          "abstaining": "recorded as abstaining",
+          "absent": "recorded as absent",
+          "empty_seat": "recorded as an empty seat",
+          "collapsed_into_one_state": false,
+          "note": "all four are not-yes for the threshold, and none of them is recorded as another"
+        },
+        "vote_tie_at_six_six": "fails, unchanged",
+        "not_inherited_from": {
+          "body": "council_of_the_sixth",
+          "their_condition": "seven filled seats is a convening condition",
+          "our_condition": "seven affirmative votes from a body of twelve is the condition for bindingness",
+          "same_number_different_subject": true
+        }
+      }
+    },
+    {
+      "id": "council_of_the_sixth",
+      "name_ar": "مجلس السادس",
+      "seat_holder": "player",
+      "seat_holder_note": "a player, human or AI; the seat is the player's own, not their state's",
+      "seats": {
+        "value": 12,
+        "owner": "the owner's ruling of 30 December 2026",
+        "in_a_signed_version": false,
+        "before_code_reads_it": "enters a new complete values version that inherits and adds, signed before any code reads it"
+      },
+      "ranking": {
+        "state": "undefined",
+        "ref": "player_strength",
+        "over_subscription": "when more than twelve are eligible, the ranking is by the player-strength measure once it is defined",
+        "while_undefined": "with the measure unknown the seats stay short rather than ordered by an invented rule"
+      },
+      "gate": {
+        "value": "reaching the sixth world",
+        "is_fixed": true,
+        "throne_choice_does_not_replace_it": true,
+        "note": "the eligible enter; the throne does not admit the ineligible in place of the gate"
+      },
+      "standing": "from the first tick, with the gate holding every seat until a player reaches the sixth world",
+      "empty_seats": "stay empty",
+      "seat_tie_rule": {
+        "value": "the throne above the council, on the tie-and-deadlock trigger",
+        "owner": "the owner's ruling of 30 December 2026"
+      },
+      "quorum": {
+        "value": 7,
+        "of": 12,
+        "owner": "the owner's ruling of 30 December 2026",
+        "in_a_signed_version": false,
+        "below": "the council may meet, consult and record positions, but issues no binding decision and the throne trigger does not fire",
+        "at_or_above": "the council convenes, and a tie among valid votes with the quorum complete is what opens the throne trigger",
+        "neither_three_nor_twelve": "the quorum is not three and not a full twelve"
+      },
+      "appointment_of_an_ineligible_player": {
+        "is": [
+          "throne imposition",
+          "declared administrative act"
+        ],
+        "creates_legitimate_membership": false,
+        "distinction": "the difference between an act inside the mechanics and an act of administration: the record carries the imposition, and the mechanics do not count the seat as legitimately held"
+      }
+    }
+  ],
+  "throne": {
+    "id": "throne",
+    "name_ar": "العرش",
+    "seat_holder": "human",
+    "occupant": "the owner himself: he is the decision-maker on the throne seat",
+    "sits_above": "council_of_the_sixth",
+    "trigger": "tie and deadlock, opened by a tie among valid votes with the quorum complete",
+    "fills_empty_seats": false,
+    "empty_seat_rule": "an empty seat stays empty and the throne does not fill it",
+    "decides_over": "all creatures",
+    "a_tie_is_presented_to_the_throne": true,
+    "membership": {
+      "chosen_by": "the rule, in both councils",
+      "chooses_the_twelve": false,
+      "breaks_ties_in": "a decision, never membership"
+    },
+    "one_seat": {
+      "count": 1,
+      "is_the_seventh_worlds_throne": true,
+      "the_seat_that_sees_and_knows": true,
+      "no_separate_throne_for_the_world_and_one_for_the_designer": true,
+      "no_deputy_fills_the_seat_in_his_absence": true,
+      "the_difference_is_the_kind_of_act": {
+        "inside_the_mechanics": "an act on a written trigger",
+        "outside_it": "an act of administration, declared and recorded"
+      }
+    },
+    "intervention": "recorded: the throne's act is declared and recorded, which is what the declared-and-recorded form is for",
+    "entry_into_influence_council": {
+      "is_tie_break": false,
+      "is": [
+        "throne imposition",
+        "declared and recorded administrative act"
+      ],
+      "reason": "the influence council is not its own council, and its selection is by influence alone"
+    }
+  },
+  "player_strength": {
+    "id": "player_strength",
+    "state": "undefined",
+    "known": [
+      "eligibility: reaching the sixth world"
+    ],
+    "unknown": [
+      "the ranking of players by strength",
+      "therefore the order of the seats in the council of the sixth when more than twelve are eligible"
+    ],
+    "influence_is_not_it": "influence is a state measure; player strength is a personal measure",
+    "components_named_by_the_owner": [
+      "capabilities",
+      "biography",
+      "layers passed"
+    ],
+    "formula_is_written": false,
+    "may_not": "no formula may be invented to fill seats, and no order may be borrowed from an entity's influence",
+    "until_decided": "the eligible seats are known and their order is unknown, the seats stay short rather than invented, and the body does not claim an order",
+    "is_not": [
+      "silence",
+      "a decision pending",
+      "a value waiting to be chosen"
+    ],
+    "blocks": "the ranking of the council of the sixth's seats when the eligible exceed twelve: with no measure the seats stay short, so the absence is the thing that stops the ranking, and only that",
+    "blocking_boundary": {
+      "only_when": "the eligible exceed twelve",
+      "when_the_eligible_are_twelve_or_fewer": "no ranking is required at all, and the council of the sixth's quorum stays seven",
+      "does_not_block": [
+        "the sixth-world gate",
+        "the council of the sixth's quorum of seven",
+        "anything in the influence council"
+      ]
+    }
+  },
+  "closed": [
+    {
+      "id": "which_twelve_the_throne_chooses",
+      "closed_by": "the throne does not choose the twelve in any council: the rule chooses membership, and the throne breaks a tie in a decision, never in membership",
+      "readings_it_held": [
+        "council of the sixth: whether the gate binds his choice or his choice replaces it",
+        "influence council: whether the ranking becomes a proposal he decides on"
+      ]
+    },
+    {
+      "id": "one_throne_or_two",
+      "closed_by": "there is one throne: his seat is the seventh world's throne that sees and knows, one standing, with no deputy and no second throne for the designer"
+    },
+    {
+      "id": "influence_council_convening_quorum",
+      "closed_by": "the threshold is seven affirmative votes of twelve for any binding decision, fixed, with empty seats not lowering it",
+      "interim_statement_superseded": "superseded by the answer: before it, full attendance of the twelve was the only case whose convening was not in doubt, and the answer replaces that with seven affirmative votes as the condition for bindingness"
+    }
+  ],
+  "undecided": []
+}
