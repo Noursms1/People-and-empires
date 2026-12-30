@@ -199,10 +199,16 @@ class TheThrone(unittest.TestCase):
         self.assertIn("decision", membership["breaks_ties_in"])
         self.assertIn("never membership", membership["breaks_ties_in"])
 
-    def test_the_earlier_line_that_the_twelve_were_his_is_recorded_as_reversed(self):
+    def test_the_earlier_line_that_the_twelve_were_his_is_recorded_as_reversed_with_its_source(self):
         superseded = bodies()["supersedes"]
         self.assertIn("the twelve are his to choose", superseded["line"])
         self.assertIn("reversed", superseded["status"])
+        source = superseded["source"]
+        self.assertIn("1546039", source["old_line_written_in"])
+        self.assertIn("20:44", source["old_line_written_in"])
+        self.assertIn("the owner's ruling of 30 December 2026", source["reversed_by"])
+        self.assertIn("does not choose the twelve", source["reversed_by"])
+        self.assertIn("section 4", source["recorded_here_and_in"])
 
     def test_there_is_one_throne_and_no_deputy(self):
         one = bodies()["throne"]["one_seat"]
@@ -230,9 +236,36 @@ class StrengthIsUndefinedAndSaysSo(unittest.TestCase):
         self.assertNotIn("formula", strength, "a formula key is the invention the ruling forbids")
 
 
-class TheClosedQuestions(unittest.TestCase):
-    def test_nothing_is_left_open(self):
-        self.assertEqual(bodies()["undecided"], [])
+class TheOpenQuestionAndTheAbsence(unittest.TestCase):
+    """One of the two gaps is a question and one is not, and they are not interchangeable."""
+
+    def test_the_open_list_holds_the_quorum_question_alone(self):
+        self.assertEqual([item["id"] for item in bodies()["undecided"]],
+                         ["influence_council_convening_quorum"])
+
+    def test_the_quorum_carries_no_value_anywhere(self):
+        item = bodies()["undecided"][0]
+        for forbidden in ("value", "count", "default", "decided", "chosen"):
+            self.assertNotIn(forbidden, item, "the quorum carries %s" % forbidden)
+        self.assertIn("no value", item["written"])
+        quorum = body("influence_council")["quorum"]
+        self.assertEqual(quorum["state"], "undecided")
+        self.assertEqual(quorum["ref"], item["id"])
+        self.assertNotIn("value", quorum)
+
+    def test_the_quorum_is_stated_as_a_question_and_not_borrowed_from_the_other_council(self):
+        item = bodies()["undecided"][0]
+        self.assertTrue(item["question"])
+        self.assertIn("near mechanic", item["why_it_is_open"])
+        self.assertIn("ينعقد", doc())
+        self.assertNotIn("نصاب مجلس النفوذ ٧", doc())
+
+    def test_the_strength_absence_is_not_an_open_question_and_names_what_it_blocks(self):
+        strength = bodies()["player_strength"]
+        self.assertNotIn("player_strength", [i["id"] for i in bodies()["undecided"]])
+        self.assertIn("exceed twelve", strength["blocks"])
+        self.assertIn("a decision pending", strength["is_not"])
+        self.assertIn("الغياب ده هو اللي بيوقف الترتيب", doc())
 
     def test_both_closures_are_recorded_with_their_new_rule(self):
         closed = {item["id"]: item for item in bodies()["closed"]}

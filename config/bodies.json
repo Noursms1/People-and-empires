@@ -6,11 +6,19 @@
   "rule": "The engine reads nothing from this file; config/values/<version>.json stays the only read source. This file states the decided structure of the two bodies and names the owner of every number. An undecided item carries no value here, so a question still with the owner cannot read as a forgotten field. A decided number with no signed version says so, and enters a new complete values version before any code reads it.",
   "supersedes": {
     "line": "the twelve are his to choose",
-    "by": "the ruling that the throne does not choose the twelve in any council: the rule chooses membership, and the throne breaks a tie in a decision, never in membership",
-    "status": "reversed, not amended"
+    "status": "reversed, not amended",
+    "source": {
+      "old_line_written_in": "config/bodies.json at 1546039 (throne.chooses_the_twelve) and docs/governance-bodies.md section 4 at that commit, from the owner's ruling of 30 December 2026 at 20:44",
+      "reversed_by": "the owner's ruling of 30 December 2026 at 20:56 in the app chat: the throne does not choose the twelve in any council, the rule chooses membership, and the throne breaks a tie in a decision, never in membership",
+      "recorded_here_and_in": "docs/governance-bodies.md section 4"
+    }
   },
   "separateness": {
-    "distinct_in": ["standing", "seat_holder", "selection_rule"],
+    "distinct_in": [
+      "standing",
+      "seat_holder",
+      "selection_rule"
+    ],
     "merged_into_one_body": false,
     "note": "each council keeps its own seat holder and its own selection rule, and neither is the other bent to fit"
   },
@@ -36,12 +44,23 @@
       },
       "gate": "none beyond holding a rankable entity",
       "standing": "from the first tick of the game",
-      "does_not_wait_for": ["the sixth world", "any eligibility gate"],
+      "does_not_wait_for": [
+        "the sixth world",
+        "any eligibility gate"
+      ],
       "founding_stall": false,
-      "runs_from_the_first_tick": ["the assembly", "the war gate", "sanctions"],
+      "runs_from_the_first_tick": [
+        "the assembly",
+        "the war gate",
+        "sanctions"
+      ],
       "seat_tie_rule": {
         "state": "decided",
-        "order": ["reputation", "population", "tenure"],
+        "order": [
+          "reputation",
+          "population",
+          "tenure"
+        ],
         "confirms": "config/values/v0.4.1.json#terms.tie_break",
         "confirms_line": 112,
         "terminal": "a tie that is still complete after all three leaves the seat empty until the next evaluation cycle",
@@ -63,9 +82,16 @@
       },
       "throne_entry": {
         "is_tie_break": false,
-        "is": ["throne imposition", "declared and recorded administrative act"],
+        "is": [
+          "throne imposition",
+          "declared and recorded administrative act"
+        ],
         "is_part_of_the_membership_rule": false,
         "reason": "the influence council is not the throne's own council, and selection is by influence alone"
+      },
+      "quorum": {
+        "state": "undecided",
+        "ref": "influence_council_convening_quorum"
       }
     },
     {
@@ -107,7 +133,10 @@
         "neither_three_nor_twelve": "the quorum is not three and not a full twelve"
       },
       "appointment_of_an_ineligible_player": {
-        "is": ["throne imposition", "declared administrative act"],
+        "is": [
+          "throne imposition",
+          "declared administrative act"
+        ],
         "creates_legitimate_membership": false,
         "distinction": "the difference between an act inside the mechanics and an act of administration: the record carries the imposition, and the mechanics do not count the seat as legitimately held"
       }
@@ -143,20 +172,38 @@
     "intervention": "recorded: the throne's act is declared and recorded, which is what the declared-and-recorded form is for",
     "entry_into_influence_council": {
       "is_tie_break": false,
-      "is": ["throne imposition", "declared and recorded administrative act"],
+      "is": [
+        "throne imposition",
+        "declared and recorded administrative act"
+      ],
       "reason": "the influence council is not its own council, and its selection is by influence alone"
     }
   },
   "player_strength": {
     "id": "player_strength",
     "state": "undefined",
-    "known": ["eligibility: reaching the sixth world"],
-    "unknown": ["the ranking of players by strength", "therefore the order of the seats in the council of the sixth when more than twelve are eligible"],
+    "known": [
+      "eligibility: reaching the sixth world"
+    ],
+    "unknown": [
+      "the ranking of players by strength",
+      "therefore the order of the seats in the council of the sixth when more than twelve are eligible"
+    ],
     "influence_is_not_it": "influence is a state measure; player strength is a personal measure",
-    "components_named_by_the_owner": ["capabilities", "biography", "layers passed"],
+    "components_named_by_the_owner": [
+      "capabilities",
+      "biography",
+      "layers passed"
+    ],
     "formula_is_written": false,
     "may_not": "no formula may be invented to fill seats, and no order may be borrowed from an entity's influence",
-    "until_decided": "the eligible seats are known and their order is unknown, the seats stay short rather than invented, and the body does not claim an order"
+    "until_decided": "the eligible seats are known and their order is unknown, the seats stay short rather than invented, and the body does not claim an order",
+    "is_not": [
+      "silence",
+      "a decision pending",
+      "a value waiting to be chosen"
+    ],
+    "blocks": "the ranking of the council of the sixth's seats when the eligible exceed twelve: with no measure the seats stay short, so the absence is the thing that stops the ranking"
   },
   "closed": [
     {
@@ -172,5 +219,14 @@
       "closed_by": "there is one throne: his seat is the seventh world's throne that sees and knows, one standing, with no deputy and no second throne for the designer"
     }
   ],
-  "undecided": []
+  "undecided": [
+    {
+      "id": "influence_council_convening_quorum",
+      "name_ar": "نصاب انعقاد مجلس النفوذ",
+      "owner": "the owner",
+      "question": "how many of the twelve entity seats must be filled for the influence council to convene and decide",
+      "why_it_is_open": "a near mechanic in a council that runs from the first day of the game, so it cannot be left as an absence",
+      "written": "no value: no default, no count and no placeholder"
+    }
+  ]
 }
