@@ -1,0 +1,14 @@
+{
+  "source": "fixture:queue-scenario — أرقام سيناريو اختبار، مش قرار ومش رقم تصميم. موجودة عشان تفرجي الماكينة وهي بتبني وتكمل وتتعطل؛ العالم الحقيقي في الشريحة مابيستخدمهاش.",
+  "place": "MAR-capital-0",
+  "need": "housing",
+  "countries": {
+    "MAR": {
+      "unit_cost": {"value": 1000, "unit": "عملة", "source": "fixture:queue-scenario"},
+      "build_duration": {"value": 3, "unit": "تكة", "source": "fixture:queue-scenario"},
+      "labour_demand": {"value": 500, "unit": "عامل", "source": "fixture:queue-scenario"},
+      "expertise_basis": {"value": "بناء", "unit": "", "source": "fixture:queue-scenario"},
+      "operation_cost": {"value": 40, "unit": "عامل تشغيل", "source": "fixture:queue-scenario"}
+    }
+  }
+}

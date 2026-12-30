@@ -6,3 +6,7 @@ __pycache__/
 world/play.db
 world/play.meta.json
 
+
+# the request queue's generated payloads (tools/queue_slice.py writes them)
+slice/queue/page*.json
+slice/queue/state*.json

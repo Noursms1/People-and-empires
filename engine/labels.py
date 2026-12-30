@@ -32,4 +32,45 @@ LABELS = {
     "underground.term": "مكوّن تحت السطح",
     "underground.term_title": "مكوّن تحت السطح · {not_deciphered} · عمق {depth}",
     "underground.term_tip": "مكوّن تحت السطح ({id}) — {not_deciphered} · عمق {depth} · قاموس {known} من 100 معروف ({deciphered} من {terms})",
+
+    # the five place states of the request queue, his names
+    "queue.state.needs": "محتاج",
+    "queue.state.awaiting_execution": "مستني تنفيذ",
+    "queue.state.being_built": "بيتبنى",
+    "queue.state.complete": "مكتمل",
+    "queue.state.broken": "متعطل",
+
+    # what a place measures a shortfall on
+    "queue.need.housing": "أسر بلا سكن",
+    "queue.need.hospital": "طاقة مستشفى مش مكفية",
+    "queue.need.police": "شواغر شرطة",
+    "queue.need.army": "وحدة جيش بلا قائد",
+    "queue.need.school": "مقاعد مدرسة",
+    "queue.need.water": "قرية بلا مياه",
+
+    # the request's own fields
+    "queue.field.reason": "السبب",
+    "queue.field.evidence": "الدليل",
+    "queue.field.location": "الموقع",
+    "queue.field.resources": "الموارد",
+    "queue.field.labour": "العمالة",
+    "queue.field.expertise": "الخبرة",
+    "queue.field.build_time": "زمن البناء",
+    "queue.field.operation": "التشغيل",
+    "queue.field.funding": "موارد الدولة",
+
+    # what a reading's status is called
+    "queue.status.known": "مقيس",
+    "queue.status.unknown": "مجهول",
+    "queue.status.undecided": "غير مقرر",
+
+    # the queue's own interface
+    "queue.title": "طابور الطلبات على {places} موضع",
+    "queue.legend": "{state}: {count} من {denominator}",
+    "queue.decision.approve": "اعتمد",
+    "queue.decision.defer": "أجل",
+    "queue.decision.reject": "ارفض",
+    "queue.gate.refused": "البناء مرفوض باسم الناقص: {missing}",
+    "queue.gate.passed": "شرط البناء قفل بالكامل",
+    "queue.fixture": "سيناريو اختبار: أرقام الـfixture دي مش قرار، ومحدش يعتمدها",
 }
