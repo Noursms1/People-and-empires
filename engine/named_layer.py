@@ -346,6 +346,7 @@ class NamedCreatures:
         self._creatures: dict[str, Creature] = {}
         self._support: list[Support] = []
         self._roles: list[RoleAssignment] = []
+        self._entries: dict[str, dict] = {}
         self.store_path = store_path or counter_path
         self.counter_path = self.store_path
         self._counter = 0
@@ -369,7 +370,8 @@ class NamedCreatures:
             raise NamedLayerError("عدّاد مش صحيح في المخزن مرفوض")
         return stored
 
-    def _write_store(self, creatures: dict, counter: int) -> None:
+    def _write_store(self, creatures: dict, counter: int,
+                     entries: Optional[dict] = None) -> None:
         """One atomic write: a temporary file, then a replace. Half a write never becomes the store."""
         import json
         import os
@@ -377,7 +379,8 @@ class NamedCreatures:
         if not self.store_path:
             return
         payload = {"world": self.layer.world, "counter": counter,
-                   "creatures": [self._dump(one) for one in creatures.values()]}
+                   "creatures": [self._dump(one) for one in creatures.values()],
+                   "entries": dict(self._entries if entries is None else entries)}
         directory = os.path.dirname(os.path.abspath(self.store_path)) or "."
         handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=directory,
                                              prefix=".named-", delete=False)
@@ -400,6 +403,7 @@ class NamedCreatures:
         for row in stored.get("creatures", ()):
             creature = self._undump(row)
             self._creatures[creature.id] = creature
+        self._entries = dict(stored.get("entries", {}))
 
     @staticmethod
     def _dump(creature: Creature) -> dict:
@@ -560,6 +564,19 @@ class NamedCreatures:
                            ended_tick=ended_tick, ended_status=ended_status)
         self._support.append(relation)
         return relation
+
+    def entry_progress(self, key: str) -> dict:
+        """Which parts of a named entry are already recorded, so a retry resumes instead of repeating."""
+        return dict(self._entries.get(key, {}))
+
+    def record_entry_part(self, key: str, part: str, ident: str) -> dict:
+        progress = dict(self._entries.get(key, {}))
+        progress[part] = ident
+        staged = dict(self._entries)
+        staged[key] = progress
+        self._write_store(self._creatures, self._counter, entries=staged)
+        self._entries = staged
+        return dict(progress)
 
     def creature(self, ident: str) -> Creature:
         if ident not in self._creatures:

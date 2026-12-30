@@ -49,28 +49,63 @@ def identity(name: str) -> tuple[IdentityField, ...]:
     return tuple(fields)
 
 
-def first_entry(creatures: NamedCreatures, *, player: str, displaced_ai: str,
+def first_entry(creatures: NamedCreatures, *, entry_key: str, player: str, displaced_ai: str,
                 family: Sequence[str], tick: int, reason: str,
                 displaced_reason: str, family_reason: str,
                 household: str) -> dict:
-    """Create the player, the displaced AI and its family, and the support inside that family."""
+    """Create the player, the displaced AI and its family, once per entry key, and record each part.
+
+    The entry is one operation made of several records, and each creation is written in one transaction
+    with its number. A failure part-way leaves the parts already recorded in the store's entry journal, so
+    a retry with the same entry key resumes at the missing part instead of creating a second player or a
+    second family under new numbers.
+    """
+    if not str(entry_key).strip():
+        raise NamedLayerError("دخول بلا مفتاح استئناف مرفوض: التكرار مش بيتمنع بلا مفتاح")
     if not str(household).strip():
         raise NamedLayerError("دخول بلا بيت مرفوض: البيت مرجع مسجل مش مخترع")
     if not family:
         raise NamedLayerError("أسرة مفقودة: الدخول بيذكر أسرته ومش بيولّدها")
     reference = HouseholdRef(household, "recorded")
-    entered = creatures.enter(creatures.next_id(), tick, reason, identity(player),
-                              household=household)
-    ai = creatures.displace(creatures.next_id(), tick, displaced_reason, identity(displaced_ai),
-                            household=household)
-    dependents = []
-    for name in family:
-        dependents.append(creatures.displace(creatures.next_id(), tick, family_reason,
-                                             identity(name), household=household))
-    supports = [creatures.support(ai.id, one.id, family_reason, tick, reference, reference)
-                for one in dependents]
-    return {"player": entered, "displaced_ai": ai, "family": tuple(dependents),
-            "supports": tuple(supports), "pair": PAIR_IS_NOT_ASSIGNED_HERE}
+    progress = creatures.entry_progress(entry_key)
+    parts = ["player", "displaced_ai"] + ["family:%d" % index for index in range(len(family))]
+    missing = [part for part in parts if part not in progress]
+
+    def already(part: str) -> Optional[str]:
+        return progress.get(part)
+
+    entered_id = already("player")
+    if entered_id is None:
+        entered_id = creatures.next_id()
+        creatures.enter(entered_id, tick, reason, identity(player), household=household)
+        progress = creatures.record_entry_part(entry_key, "player", entered_id)
+    ai_id = already("displaced_ai")
+    if ai_id is None:
+        ai_id = creatures.next_id()
+        creatures.displace(ai_id, tick, displaced_reason, identity(displaced_ai),
+                           household=household)
+        progress = creatures.record_entry_part(entry_key, "displaced_ai", ai_id)
+    family_ids = []
+    for index, name in enumerate(family):
+        part = "family:%d" % index
+        ident = already(part)
+        if ident is None:
+            ident = creatures.next_id()
+            creatures.displace(ident, tick, family_reason, identity(name),
+                               household=household)
+            progress = creatures.record_entry_part(entry_key, part, ident)
+        family_ids.append(ident)
+    supports = [creatures.support(ai_id, one, family_reason, tick, reference, reference)
+                for one in family_ids]
+    return {"player": creatures.creature(entered_id),
+            "displaced_ai": creatures.creature(ai_id),
+            "family": tuple(creatures.creature(one) for one in family_ids),
+            "supports": tuple(supports),
+            "entry_key": entry_key,
+            "parts_missing_before_this_attempt": tuple(missing),
+            "resumed": bool(missing) and len(missing) < len(parts),
+            "complete": True,
+            "pair": PAIR_IS_NOT_ASSIGNED_HERE}
 
 
 def named_creature_coverage(creatures: NamedCreatures) -> dict:

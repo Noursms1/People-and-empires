@@ -273,8 +273,10 @@ eleven fields of `Decision` plus the five of `StateInput` and the four of `Choic
 fields and 165 cells to 75 and 225. The speech state added fifteen, seven on the event and the eight of
 `SpeechState`, and at `dca5dba2a9ca5c56fdc599b71a222229bf83d948` it was 90 fields and 270 cells with 63
 decided. The named layer adds twenty-one more, `IdentityField` 4, `Creature` 9, `Support` 4 and
-`NamedLayer` 4, taking the denominator to 111 fields and 333 cells; `Support` then adds its household and
-its closure, taking it to 114 fields and 342 cells; `type_basis` on the creature takes it to 116 and 348;
+`NamedLayer` 4, taking the denominator to 111 fields and 333 cells; `Support` then adds `household`,
+`ended_tick` and `ended_status`, taking it to 114 fields and 342 cells, and the widening replaces that one
+household with `provider_household` and `dependent_household`, which is **one field and three cells**, so
+114 to 115 fields and 342 to 345 cells; `type_basis` on the creature takes it to 116 and 348;
 and the role-assignment record moves it to 122 fields and 366 cells, because two fields left `Creature` and
 eight arrived on `RoleAssignment`. Every one of those entered undecided, so the decided count is still 63.
 
@@ -591,11 +593,36 @@ denominator. `engine/first_entry.py` does exactly that and stops.
 - Every name, tick, reason and household is passed in. A missing name, a missing household or a missing
   family is refused rather than filled in, and no place, coordinate or geometry is invented.
 
-**The denominator, said in its own tree.** After one entry of a player, one displaced AI and two family
-members, this tree records **four named creatures in the built world `world-1`**, and that is the
-named-creature denominator on this branch: **4**, not 0. The **pair coverage stays on the access layer's
-branch and is measured on its own tree**; it is not quoted here and it is not added to this number. A
-number that spans two branches is not a number measured in one tree, so the two are reported apart.
+**The denominator, and where its four came from.** The four named creatures this build has recorded so far
+were created by a **test scenario**: `tests/test_first_entry.py` calls the entry with values written in the
+test and a store in a temporary directory the test makes. **So the number 4 belongs to that entry scenario
+and not to the current game world**, and a fixture is not a recorded world: no saved world store exists, no
+real player's name, family or household has been entered, and nothing in this tree can be counted as a
+populated world. The named-creature denominator on this branch is therefore **4 recorded in a scenario and
+0 in a world**, and both halves are said, because one without the other is a claim.
+
+The **pair coverage stays on the access layer's branch and is measured on its own tree**; it is not quoted
+here and it is not added to this number. A number that spans two branches is not a number measured in one
+tree.
+
+**The entry is one operation, and it resumes.** The player, the displaced AI, each family member and the
+support inside that family are one entry, so a failure part-way must not let a retry create a second player
+or a second family under new numbers. Each entry carries an **entry key**, and the store holds an entry
+journal naming the parts already recorded. A retry with the same key resumes at the missing part and says
+which parts were missing; an entry that completed creates nothing when it is asked again. A check injects a
+failure part-way through and proves both: the parts already recorded survive, the retry names the missing
+ones, and the identifiers are still `named:world-1:1` to `named:world-1:4` with no duplicate.
+
+**What a restart keeps, and what it does not.** The store holds the counter, the creature records and the
+entry journal. **`Support` and `RoleAssignment` are process memory only**: they are not written to the
+store, so a restart loses them, and a world rebuilt from the store has creatures and no relations. That is
+stated rather than implied, and it is a gap this branch has not closed.
+
+**Two declarations are global, not per world.** `ROLE_CRITERIA` and the type-basis sources
+(`TYPE_BASIS_SOURCES`) live in the module, so a declaration made for one world applies to every world in the
+process and is lost on restart. They are a **global design record** of what the rules say, with their
+source, and their limits are exactly that: not bound to a world, not saved, not reloadable, and a second
+declaration of the same name is refused rather than replacing the first.
 
 The identifiers come from the persistent counter and are written in the same atomic transaction as the
 creature records: the four are `named:world-1:1` to `named:world-1:4`, the store's counter is 4 after the

@@ -34,7 +34,7 @@ def store():
 
 
 def enter(creatures, **overrides):
-    fields = dict(player=PLAYER, displaced_ai=AI, family=FAMILY, tick=4,
+    fields = dict(entry_key="entry-1", player=PLAYER, displaced_ai=AI, family=FAMILY, tick=4,
                   reason="the player entered", displaced_reason="displaced by the entry",
                   family_reason="displaced with its household", household="household-1")
     fields.update(overrides)
@@ -90,6 +90,12 @@ class TheFirstEntryCreatesExactlyWhatHeNamed(unittest.TestCase):
             self.assertFalse(hasattr(one, "latitude"))
             self.assertFalse(hasattr(one, "longitude"))
 
+    def test_the_entry_refuses_a_missing_resume_key_too(self):
+        creatures = NamedCreatures(layer(), store_path=store())
+        with self.assertRaises(NamedLayerError):
+            enter(creatures, entry_key="")
+        self.assertEqual(creatures.all(), ())
+
     def test_the_entry_refuses_a_missing_household_a_missing_family_and_a_missing_name(self):
         creatures = NamedCreatures(layer(), store_path=store())
         with self.assertRaises(NamedLayerError):
@@ -99,6 +105,72 @@ class TheFirstEntryCreatesExactlyWhatHeNamed(unittest.TestCase):
         with self.assertRaises(NamedLayerError):
             enter(creatures, player="")
         self.assertEqual(creatures.all(), (), "a refused entry created a creature anyway")
+
+
+class TheEntryResumesInsteadOfRepeating(unittest.TestCase):
+    """A failure part-way through leaves the parts recorded, and a retry resumes at the missing one."""
+
+    def test_an_injected_failure_part_way_through_is_resumed_and_duplicates_nothing(self):
+        path = store()
+        creatures = NamedCreatures(layer(), store_path=path)
+        real = creatures._write_store
+        calls = {"n": 0}
+
+        def fail_on_the_fifth(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 5:
+                raise OSError("the process died part-way through the entry")
+            return real(*args, **kwargs)
+
+        creatures._write_store = fail_on_the_fifth
+        with self.assertRaises(OSError):
+            enter(creatures)
+        creatures._write_store = real
+        progress = creatures.entry_progress("entry-1")
+        self.assertEqual(sorted(progress), ["displaced_ai", "player"])
+        self.assertEqual(len(creatures.all()), 2)
+
+        resumed = enter(creatures)
+        self.assertEqual(resumed["parts_missing_before_this_attempt"],
+                         ("family:0", "family:1"))
+        self.assertTrue(resumed["resumed"])
+        ids = [one.id for one in creatures.all()]
+        self.assertEqual(len(ids), 4, "the retry created a second player or a second ai")
+        self.assertEqual(len(set(ids)), 4)
+        self.assertEqual(resumed["player"].id, "named:world-1:1")
+        self.assertEqual(resumed["displaced_ai"].id, "named:world-1:2")
+
+    def test_a_retry_after_a_complete_entry_creates_nothing_new(self):
+        creatures = NamedCreatures(layer(), store_path=store())
+        first = enter(creatures)
+        again = enter(creatures)
+        self.assertEqual(len(creatures.all()), 4)
+        self.assertEqual(again["player"].id, first["player"].id)
+        self.assertEqual(again["parts_missing_before_this_attempt"], ())
+
+    def test_the_entry_journal_survives_a_restart(self):
+        path = store()
+        creatures = NamedCreatures(layer(), store_path=path)
+        real = creatures._write_store
+        calls = {"n": 0}
+
+        def fail_on_the_fifth(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 5:
+                raise OSError("the process died")
+            return real(*args, **kwargs)
+
+        creatures._write_store = fail_on_the_fifth
+        with self.assertRaises(OSError):
+            enter(creatures)
+        reopened = NamedCreatures(layer(), store_path=path)
+        self.assertEqual(sorted(reopened.entry_progress("entry-1")),
+                         ["displaced_ai", "player"])
+        resumed = enter(reopened)
+        self.assertEqual(resumed["parts_missing_before_this_attempt"],
+                         ("family:0", "family:1"))
+        self.assertEqual(len(reopened.all()), 4)
+        self.assertEqual(len({one.id for one in reopened.all()}), 4)
 
 
 class TheIdentifiersComeFromThePersistentCounter(unittest.TestCase):
@@ -118,8 +190,8 @@ class TheIdentifiersComeFromThePersistentCounter(unittest.TestCase):
         first = NamedCreatures(layer(), store_path=path)
         enter(first)
         second = NamedCreatures(layer(), store_path=path)
-        again = enter(second, player="another player", displaced_ai="another ai",
-                      family=("another dependent",))
+        again = enter(second, entry_key="entry-2", player="another player",
+                      displaced_ai="another ai", family=("another dependent",))
         self.assertEqual(again["player"].id, "named:world-1:5")
         ids = [one.id for one in second.all()]
         self.assertEqual(len(ids), len(set(ids)), "an identifier was reused")
