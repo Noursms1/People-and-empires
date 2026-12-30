@@ -5,10 +5,10 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "160e15d602d3774ad7cc4c44a2b0240d72740204",
+    "head": "bf251ad5ce65a9e1851c64c6e29388f3efa2a859",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "re-measured at this head, not carried from 041117f: of the fourteen files this table cites, thirteen are byte-identical between the two heads (git diff --stat over them is empty) and the fourteenth is engine/named_layer.py, whose cited symbol class Creature: still resolves; tests/test_throne_coverage.py re-resolves every source at this head",
-    "re_checked_at": "160e15d602d3774ad7cc4c44a2b0240d72740204: every source resolves, and no row changed status — 18 recorded, 0 derived, 3 absent",
+    "note": "re-measured at this head, not carried: every source is re-resolved by tests/test_throne_coverage.py at this head, and the only cited file that changed since 160e15d is engine/named_layer.py, whose cited symbol class Creature: still resolves",
+    "re_checked_at": "bf251ad5ce65a9e1851c64c6e29388f3efa2a859: every source resolves and no row changed status — 18 recorded, 0 derived, 3 absent",
     "changed_files_between_heads": [
       "engine/named_layer.py"
     ],
