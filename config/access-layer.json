@@ -1,0 +1,158 @@
+{
+  "id": "access_layer",
+  "kind": "model of the access and recording layer, not a payload",
+  "source": "the owner's block of 30 December 2026 in the app chat (message ingressevent-01MB474YWJCAJSPGQ2HWCKBQ2H)",
+  "doc": "docs/access-layer.md",
+  "rule": "The engine reads nothing from this file. Every rule names the section it comes from, and an undecided item carries no value. This layer cites the perspective system and does not restate it.",
+  "cites": "docs/perspective-system.md",
+  "rules": [
+    {
+      "id": "A1",
+      "id_name": "roles_not_a_species",
+      "text": "messengers and angels arise from creatures through biography, decisions and layer; a messenger carries an invitation or a complaint between layers and an angel watches and records; neither is a creature without a record",
+      "source": "section 2"
+    },
+    {
+      "id": "A2",
+      "id_name": "the_pair_one_cube_larger",
+      "text": "every creature has a pair one cube larger than it, one layer higher: one holds its scene and movement, the other fixes its actions, decisions and choices in the record, and each witnesses the other's recording",
+      "source": "section 3"
+    },
+    {
+      "id": "A3",
+      "id_name": "the_chain_ends_at_the_throne",
+      "text": "read upward the chain is the player, Raqib and Atid, the larger layer, the throne, and it ends at the throne; it is access and not sight",
+      "source": "section 4"
+    },
+    {
+      "id": "A4",
+      "id_name": "grievance_rebuilt_from_records",
+      "text": "a grievance is rebuilt in three dimensions from the records, not read from its text alone",
+      "source": "section 5"
+    },
+    {
+      "id": "A5",
+      "id_name": "the_limits",
+      "text": "the pair sees the creature assigned and not the whole world, the lower creature does not see them automatically, if Raqib is a party the one a cube larger than him holds the grievance, and the throne stays fixed above the chain",
+      "source": "section 6"
+    },
+    {
+      "id": "A6",
+      "id_name": "selection_rule_unwritten",
+      "text": "the criteria for who becomes a messenger or an angel are not written and must not be invented; biography, layer and decisions are candidate sources, not a rule",
+      "source": "section 7"
+    }
+  ],
+  "layer": {
+    "is": "a layer of access and recording, not a camera",
+    "rule": "A1"
+  },
+  "roles": [
+    {
+      "id": "messenger",
+      "carries": [
+        "an invitation",
+        "a complaint"
+      ],
+      "between": "layers",
+      "arises_from": [
+        "biography",
+        "decisions",
+        "layer"
+      ],
+      "is_a_creature_without_a_record": false,
+      "rule": "A1"
+    },
+    {
+      "id": "angel",
+      "does": "watches and records",
+      "arises_from": [
+        "biography",
+        "decisions",
+        "layer"
+      ],
+      "is_a_creature_without_a_record": false,
+      "rule": "A1"
+    }
+  ],
+  "pair": {
+    "name": [
+      "Raqib",
+      "Atid"
+    ],
+    "one_cube_larger_than": "the creature, meaning one layer higher",
+    "holds": [
+      {
+        "id": "scene_and_movement",
+        "rule": "A2"
+      },
+      {
+        "id": "actions_decisions_choices_in_the_record",
+        "rule": "A2"
+      }
+    ],
+    "each_is_a_witness_to_the_other": "settled",
+    "a_recording_naming_no_witness": "incomplete",
+    "rule": "A2"
+  },
+  "access_chain": {
+    "read": "upward from the creature",
+    "order": [
+      "the player",
+      "Raqib and Atid",
+      "the larger layer",
+      "the throne"
+    ],
+    "ends_at": "the throne",
+    "is": "access, not sight",
+    "consequence": "any player can be reached at any time, even while unable to see what is above them",
+    "rule": "A3"
+  },
+  "grievance": {
+    "read_from_text_alone": false,
+    "rebuilt_in": "three dimensions from the records",
+    "from": [
+      "the creatures",
+      "their places",
+      "their layers",
+      "their movement",
+      "their choices",
+      "the timeline before the incident and after it"
+    ],
+    "evidence": "the record, not the wording",
+    "rule": "A4"
+  },
+  "limits": {
+    "pair_sees": "the creature assigned to them, not the whole world",
+    "lower_sees_them_automatically": false,
+    "if_raqib_is_a_party": "the one a cube larger than him holds it",
+    "throne": "fixed above the whole chain",
+    "rule": "A5"
+  },
+  "selection_rule": {
+    "status": "undecided",
+    "value": null,
+    "must_not_be_invented": true,
+    "candidate_sources": [
+      "biography",
+      "layer",
+      "decisions"
+    ],
+    "because": "the criteria for who becomes a messenger or an angel are not written; the three are sources the rule will be written from, not the rule",
+    "rule": "A6"
+  },
+  "fixed_perspectives": [
+    "the throne"
+  ],
+  "does_not_decide": [
+    "the per-layer visibility rules",
+    "the content of the law that limits downward sight",
+    "the rule that turns state into a choice list"
+  ],
+  "cited_by": {
+    "doc": "docs/perspective-system.md",
+    "rule": "A2",
+    "for": "the pair one cube larger is the reader that settles the event and the current position in that document's twenty-one-field table",
+    "note": "the two documents are separate changes, so neither tree carries the other; the citation is checked on each side by the rule id"
+  }
+}
