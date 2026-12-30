@@ -5,7 +5,7 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "6476f3918813edc491f90950d4abf5e3dfbeb8a7",
+    "head": "e1922fea8a6bd28241330dcdd3038c202c4c05c4",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "the commit after it adds this table, the document and the checks only"
   },
@@ -393,9 +393,12 @@
         "provider",
         "dependent",
         "source",
-        "since_tick"
+        "since_tick",
+        "household",
+        "ended_tick",
+        "ended_status"
       ],
-      "cells": 12,
+      "cells": 21,
       "decided_fields": 0
     },
     {
@@ -412,12 +415,12 @@
     }
   ],
   "denominator": {
-    "fields": 111,
-    "cells": 333
+    "fields": 114,
+    "cells": 342
   },
   "counts": {
     "decided": 63,
-    "undecided": 270,
+    "undecided": 279,
     "missing_and_invalid": 0
   },
   "fields_decided": 21,
@@ -2547,6 +2550,63 @@
     {
       "record": "Support",
       "field": "since_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "household",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "ended_tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Support",
+      "field": "ended_status",
       "cells": {
         "who": {
           "state": "undecided",
