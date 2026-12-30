@@ -119,8 +119,7 @@ def build(head):
             "scope": scope.get("scope"),
             "fields": ["%s.%s" % (record, field) for record, fields in settled_cells.items()
                        for field in fields],
-            "markers_left_undecided": scope.get("markers_left_undecided"),
-            "why_markers": scope.get("why_markers"),
+            "markers_follow_their_field": scope.get("markers_follow_their_field"),
         },
         "dimensions": list(DIMENSIONS),
         "states": {

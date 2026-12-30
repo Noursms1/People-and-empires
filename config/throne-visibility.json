@@ -7,7 +7,7 @@
     "ref": "docs/throne-perspective",
     "head": "9dbc37057599b1c31235da1f20376da0ce766662",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "the commit after it adds this table, the document and the checks only"
+    "note": "the last commit that touches engine/; the commits after it add this table, the document and the checks only"
   },
   "what_it_measures": "who may see each field of the seven record types, from which layer and when: one cell is one dimension of one field",
   "not_its_comparator": "config/throne-coverage.json is NOT this table's comparator and this table is not its comparator: that table's 21 rows are the spec's units and fields, while this denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
@@ -26,16 +26,24 @@
       "Event.changes",
       "Event.word",
       "Event.language",
-      "Event.addressee"
+      "Event.addressee",
+      "Event.word_status",
+      "Event.language_status",
+      "Event.addressee_status",
+      "Event.reason_status",
+      "Event.changes_status"
     ],
-    "markers_left_undecided": [
-      "word_status",
-      "language_status",
-      "addressee_status",
-      "reason_status",
-      "changes_status"
-    ],
-    "why_markers": "the rule names the fields, not the markers that write their absence; a marker is how the absence is read and he has not named them, so they stay undecided rather than being settled by a reading of mine"
+    "markers_follow_their_field": {
+      "state": "decided",
+      "why": "his measurement condition of 30 December 2026: the pair that reads addressee, language, reason and change inside the scope also reads their absence-or-unknown marker, otherwise absence cannot be distinguished from unknown",
+      "markers": [
+        "word_status",
+        "language_status",
+        "addressee_status",
+        "reason_status",
+        "changes_status"
+      ]
+    }
   },
   "dimensions": [
     "who",
@@ -124,7 +132,7 @@
         "reason_status"
       ],
       "cells": 57,
-      "decided_fields": 8
+      "decided_fields": 13
     },
     {
       "module": "engine.resources",
@@ -232,11 +240,11 @@
     "cells": 270
   },
   "counts": {
-    "decided": 24,
-    "undecided": 246,
+    "decided": 39,
+    "undecided": 231,
     "missing_and_invalid": 0
   },
-  "fields_decided": 8,
+  "fields_decided": 13,
   "fields": [
     {
       "record": "City",
@@ -828,19 +836,22 @@
       "field": "changes_status",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "Event",
@@ -869,19 +880,22 @@
       "field": "word_status",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "Event",
@@ -910,19 +924,22 @@
       "field": "language_status",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "Event",
@@ -951,38 +968,44 @@
       "field": "addressee_status",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "Event",
       "field": "reason_status",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "Holding",

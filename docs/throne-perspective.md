@@ -242,8 +242,8 @@ seven record types times the three dimensions, so one cell is one dimension of o
 
 Measured on the engine tree at **d64a03eaf0a72364600f7da6a544811f079ec493**: **90 fields, 270 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8. On those 270 cells: **decided 24, undecided 246, missing and
-invalid 0**, so **8 of 90 fields** are decided, each of them for the pair within the previous scope only
+5, Choice 4, Decision 11, SpeechState 8. On those 270 cells: **decided 39, undecided 231, missing and
+invalid 0**, so **13 of 90 fields** are decided, each of them for the pair within the previous scope only
 (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
@@ -273,8 +273,9 @@ eight fields of an event it names, `actor`, `parties`, `tick`, `reason`, `change
 `addressee`, times the three dimensions, so 24 cells decided. The scope is written into every one of them:
 **for the pair, within the previous scope only, not for all events and not for all readers**. The five
 markers that write an absence, `word_status`, `language_status`, `addressee_status`, `reason_status` and
-`changes_status`, stay undecided, because he named the fields and not their markers, and a check holds them
-that way rather than letting a reading of mine settle them.
+`changes_status`, **follow their field** by his measurement condition of 30 December 2026: a field read
+without its marker cannot tell an absence from an unknown, so the pair that reads the field reads its
+marker, and a check holds each of the five to the same rule and scope as the field it belongs to.
 
 ## ١١. Open dependencies
 

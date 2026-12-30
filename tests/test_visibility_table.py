@@ -209,13 +209,17 @@ class TheTableAndTheRecords(unittest.TestCase):
             for dimension in DIMENSIONS:
                 self.assertEqual(entry["cells"][dimension]["state"], "undecided", name)
 
-    def test_the_markers_of_an_absence_stay_undecided(self):
+    def test_the_markers_of_an_absence_follow_their_field(self):
         scope = table()["settled_scope"]
         written = {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
-        for marker in scope["markers_left_undecided"]:
+        markers = scope["markers_follow_their_field"]["markers"]
+        self.assertEqual(len(markers), 5)
+        for marker in markers:
             for dimension in DIMENSIONS:
-                self.assertEqual(written[("Event", marker)]["cells"][dimension]["state"],
-                                 "undecided", marker)
+                cell = written[("Event", marker)]["cells"][dimension]
+                self.assertEqual(cell["state"], "decided", marker)
+                self.assertEqual(cell["rule_source"], scope["rule_source"])
+                self.assertIn("for the pair", cell["scope"])
 
     def test_the_rule_source_is_an_anchor_the_document_carries(self):
         scope = table()["settled_scope"]
