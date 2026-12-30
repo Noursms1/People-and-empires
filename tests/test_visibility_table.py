@@ -221,6 +221,32 @@ class TheTableAndTheRecords(unittest.TestCase):
                 self.assertEqual(cell["rule_source"], scope["rule_source"])
                 self.assertIn("for the pair", cell["scope"])
 
+    def test_each_state_of_a_word_has_its_own_read_scope(self):
+        scope = table()["settled_scope"]["speech_read_scope"]
+        self.assertEqual(sorted(scope["states"]), ["acceptance", "effect", "hearing", "issuance",
+                                                   "understanding"])
+        self.assertEqual(scope["fields"], ["id", "event", "state", "creature", "tick", "witness",
+                                           "status", "source"])
+        self.assertEqual(scope["states"]["issuance"]["witness"], "the speaker's pair")
+        for state in ("hearing", "understanding", "acceptance", "effect"):
+            self.assertIsNone(scope["states"][state]["witness"], state)
+            self.assertIn("the speaker's pair", scope["states"][state]["not_a_reader"])
+
+    def test_witness_is_not_reader(self):
+        rule = table()["settled_scope"]["witness_is_not_reader"]
+        self.assertEqual(rule["state"], "decided")
+        self.assertIn("not a witness to hearing", rule["rule"])
+        self.assertIn("established by its source", rule["rule"])
+
+    def test_the_speech_state_cells_are_decided_from_that_scope(self):
+        written = {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
+        fields = table()["settled_scope"]["speech_read_scope"]["fields"]
+        for field in fields:
+            for dimension in DIMENSIONS:
+                cell = written[("SpeechState", field)]["cells"][dimension]
+                self.assertEqual(cell["state"], "decided", field)
+                self.assertIn("for the pair", cell["scope"])
+
     def test_the_rule_source_is_an_anchor_the_document_carries(self):
         scope = table()["settled_scope"]
         text = open(DOC, encoding="utf-8").read()

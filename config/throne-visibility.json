@@ -7,7 +7,7 @@
     "ref": "docs/throne-perspective",
     "head": "9dbc37057599b1c31235da1f20376da0ce766662",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
-    "note": "the last commit that touches engine/; the commits after it add this table, the document and the checks only"
+    "note": "the commit after it adds this table, the document and the checks only"
   },
   "what_it_measures": "who may see each field of the seven record types, from which layer and when: one cell is one dimension of one field",
   "not_its_comparator": "config/throne-coverage.json is NOT this table's comparator and this table is not its comparator: that table's 21 rows are the spec's units and fields, while this denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
@@ -31,7 +31,15 @@
       "Event.language_status",
       "Event.addressee_status",
       "Event.reason_status",
-      "Event.changes_status"
+      "Event.changes_status",
+      "SpeechState.id",
+      "SpeechState.event",
+      "SpeechState.state",
+      "SpeechState.creature",
+      "SpeechState.tick",
+      "SpeechState.witness",
+      "SpeechState.status",
+      "SpeechState.source"
     ],
     "markers_follow_their_field": {
       "state": "decided",
@@ -43,6 +51,86 @@
         "reason_status",
         "changes_status"
       ]
+    },
+    "speech_read_scope": {
+      "why": "his measurement condition of 30 December 2026: witness is not reader, so each of the five states has its own read scope and the cells are decided from it rather than from the pair in general",
+      "fields": [
+        "id",
+        "event",
+        "state",
+        "creature",
+        "tick",
+        "witness",
+        "status",
+        "source"
+      ],
+      "states": {
+        "issuance": {
+          "witness": "the speaker's pair",
+          "readers": [
+            "the speaker",
+            "the speaker's pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the addressee"
+          ],
+          "why": "the pair's presence proves the issuance; the addressee gets a hearing, not the issuance"
+        },
+        "hearing": {
+          "witness": null,
+          "readers": [
+            "the hearer",
+            "the hearer's pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "the hearer's pair records its own creature's state once the state is established by its source, and it witnesses nothing"
+        },
+        "understanding": {
+          "witness": null,
+          "readers": [
+            "the creature that understood",
+            "its pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "same as hearing: a state of the hearer's creature, established by its source"
+        },
+        "acceptance": {
+          "witness": null,
+          "readers": [
+            "the creature that accepted",
+            "its pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "same as hearing: a state of the hearer's creature, established by its source"
+        },
+        "effect": {
+          "witness": null,
+          "readers": [
+            "the creature the word had its effect on",
+            "its pair",
+            "the throne"
+          ],
+          "not_a_reader": [
+            "the speaker's pair"
+          ],
+          "why": "same as hearing: a state of the creature it fell on, established by its source"
+        }
+      },
+      "uniform": "the reader is the creature whose state it is, that creature's pair, and the throne, in every one of the five states; the pair differs in what it is, a witness to an issuance and a reader and recorder of the rest, and that difference is written per state rather than assumed"
+    },
+    "witness_is_not_reader": {
+      "state": "decided",
+      "rule": "the speaker's pair is a witness to issuance and a reader of its record; the hearer's pair is not a witness to hearing, understanding, acceptance or effect, and it is a reader and recorder of its own creature's state once the state is established by its source"
     }
   },
   "dimensions": [
@@ -232,7 +320,7 @@
         "source"
       ],
       "cells": 24,
-      "decided_fields": 0
+      "decided_fields": 8
     }
   ],
   "denominator": {
@@ -240,11 +328,11 @@
     "cells": 270
   },
   "counts": {
-    "decided": 39,
-    "undecided": 231,
+    "decided": 63,
+    "undecided": 207,
     "missing_and_invalid": 0
   },
-  "fields_decided": 13,
+  "fields_decided": 21,
   "fields": [
     {
       "record": "City",
@@ -1848,152 +1936,176 @@
       "field": "id",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "event",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "state",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "creature",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "tick",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "witness",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "status",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     },
     {
       "record": "SpeechState",
       "field": "source",
       "cells": {
         "who": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "layer": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         },
         "when": {
-          "state": "undecided",
-          "rule_source": null
+          "state": "decided",
+          "rule_source": "docs/throne-perspective.md#PAIR-R1",
+          "scope": "for the pair, within the previous scope only: not for all events and not for all readers"
         }
       },
-      "decided": false
+      "decided": true
     }
   ]
 }

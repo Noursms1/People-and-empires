@@ -120,6 +120,8 @@ def build(head):
             "fields": ["%s.%s" % (record, field) for record, fields in settled_cells.items()
                        for field in fields],
             "markers_follow_their_field": scope.get("markers_follow_their_field"),
+            "speech_read_scope": scope.get("speech_read_scope"),
+            "witness_is_not_reader": scope.get("witness_is_not_reader"),
         },
         "dimensions": list(DIMENSIONS),
         "states": {

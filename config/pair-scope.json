@@ -20,6 +20,16 @@
       "addressee_status",
       "reason_status",
       "changes_status"
+    ],
+    "SpeechState": [
+      "id",
+      "event",
+      "state",
+      "creature",
+      "tick",
+      "witness",
+      "status",
+      "source"
     ]
   },
   "why_these": "the rule names the speaker, the parties, the addressee, the tick, the word as issued, its language, the recorded reason and what changed, and the markers that write their absence follow their field: without the marker the pair cannot tell an absence from an unknown, so a field read without its marker is not read",
@@ -44,5 +54,85 @@
       "reason_status",
       "changes_status"
     ]
+  },
+  "speech_read_scope": {
+    "why": "his measurement condition of 30 December 2026: witness is not reader, so each of the five states has its own read scope and the cells are decided from it rather than from the pair in general",
+    "fields": [
+      "id",
+      "event",
+      "state",
+      "creature",
+      "tick",
+      "witness",
+      "status",
+      "source"
+    ],
+    "states": {
+      "issuance": {
+        "witness": "the speaker's pair",
+        "readers": [
+          "the speaker",
+          "the speaker's pair",
+          "the throne"
+        ],
+        "not_a_reader": [
+          "the addressee"
+        ],
+        "why": "the pair's presence proves the issuance; the addressee gets a hearing, not the issuance"
+      },
+      "hearing": {
+        "witness": null,
+        "readers": [
+          "the hearer",
+          "the hearer's pair",
+          "the throne"
+        ],
+        "not_a_reader": [
+          "the speaker's pair"
+        ],
+        "why": "the hearer's pair records its own creature's state once the state is established by its source, and it witnesses nothing"
+      },
+      "understanding": {
+        "witness": null,
+        "readers": [
+          "the creature that understood",
+          "its pair",
+          "the throne"
+        ],
+        "not_a_reader": [
+          "the speaker's pair"
+        ],
+        "why": "same as hearing: a state of the hearer's creature, established by its source"
+      },
+      "acceptance": {
+        "witness": null,
+        "readers": [
+          "the creature that accepted",
+          "its pair",
+          "the throne"
+        ],
+        "not_a_reader": [
+          "the speaker's pair"
+        ],
+        "why": "same as hearing: a state of the hearer's creature, established by its source"
+      },
+      "effect": {
+        "witness": null,
+        "readers": [
+          "the creature the word had its effect on",
+          "its pair",
+          "the throne"
+        ],
+        "not_a_reader": [
+          "the speaker's pair"
+        ],
+        "why": "same as hearing: a state of the creature it fell on, established by its source"
+      }
+    },
+    "uniform": "the reader is the creature whose state it is, that creature's pair, and the throne, in every one of the five states; the pair differs in what it is, a witness to an issuance and a reader and recorder of the rest, and that difference is written per state rather than assumed"
+  },
+  "witness_is_not_reader": {
+    "state": "decided",
+    "rule": "the speaker's pair is a witness to issuance and a reader of its record; the hearer's pair is not a witness to hearing, understanding, acceptance or effect, and it is a reader and recorder of its own creature's state once the state is established by its source"
   }
 }

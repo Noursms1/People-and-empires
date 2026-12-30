@@ -242,8 +242,8 @@ seven record types times the three dimensions, so one cell is one dimension of o
 
 Measured on the engine tree at **d64a03eaf0a72364600f7da6a544811f079ec493**: **90 fields, 270 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8. On those 270 cells: **decided 39, undecided 231, missing and
-invalid 0**, so **13 of 90 fields** are decided, each of them for the pair within the previous scope only
+5, Choice 4, Decision 11, SpeechState 8. On those 270 cells: **decided 63, undecided 207, missing and
+invalid 0**, so **21 of 90 fields** are decided, each of them for the pair within the previous scope only
 (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
@@ -276,6 +276,15 @@ markers that write an absence, `word_status`, `language_status`, `addressee_stat
 `changes_status`, **follow their field** by his measurement condition of 30 December 2026: a field read
 without its marker cannot tell an absence from an unknown, so the pair that reads the field reads its
 marker, and a check holds each of the five to the same rule and scope as the field it belongs to.
+
+**Witness is not reader.** Each of the five states of a word has its own read scope rather than one scope
+for the pair in general. The eight fields of a speech state are `id`, `event`, `state`, `creature`, `tick`,
+`witness`, `status` and `source`. For an **issuance** the speaker's pair is a witness and a reader, and the
+addressee is not a reader of it, because the addressee gets a hearing rather than the issuance. For
+**hearing**, **understanding**, **acceptance** and **effect** the pair is not a witness at all: it is a
+reader and recorder of its own creature's state once the state is established by its source. In all five
+the readers are the creature whose state it is, that creature's pair and the throne, and the difference
+between the states is written per state in `config/pair-scope.json` rather than assumed from one of them.
 
 ## ١١. Open dependencies
 
