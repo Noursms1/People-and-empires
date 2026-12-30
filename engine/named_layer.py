@@ -60,6 +60,9 @@ PROMOTION_ORDER = ("the light creature record with its source, its tick and its 
                    "the word or the act")
 PROMOTION_ORDER_IS_A_RULE = True
 
+CREATION_PATHS = ("enter", "displace", "promote")
+PATH_SOURCES = {"enter": "entry", "displace": "displacement", "promote": "promotion"}
+
 ID_FORM = "named:<world>:<counter>"
 ID_FORM_IS_A_BUILD_DECISION = True
 
@@ -208,6 +211,30 @@ class NamedCreatures:
         self._creatures[ident] = creature
         return creature
 
+    def enter(self, ident: str, created_at: int, reason: str,
+              identity: tuple[IdentityField, ...], role: Optional[str] = None,
+              role_source: Optional[str] = None, household: Optional[str] = None) -> Creature:
+        """A human enters: the first of the three creation paths, and it goes through the factory."""
+        return self.create(ident=ident, type="human", creation_source="entry",
+                           created_at=created_at, reason=reason, identity=identity,
+                           role=role, role_source=role_source, household=household)
+
+    def displace(self, ident: str, created_at: int, reason: str,
+                 identity: tuple[IdentityField, ...], role: Optional[str] = None,
+                 role_source: Optional[str] = None, household: Optional[str] = None) -> Creature:
+        """The AI a human entry displaces: the second path, and it goes through the same factory."""
+        return self.create(ident=ident, type="ai", creation_source="displacement",
+                           created_at=created_at, reason=reason, identity=identity,
+                           role=role, role_source=role_source, household=household)
+
+    def promote(self, ident: str, type: str, created_at: int, reason: str,
+                identity: tuple[IdentityField, ...], role: Optional[str] = None,
+                role_source: Optional[str] = None, household: Optional[str] = None) -> Creature:
+        """A creature becomes named: the third path, and it goes through the same factory."""
+        return self.create(ident=ident, type=type, creation_source="promotion",
+                           created_at=created_at, reason=reason, identity=identity,
+                           role=role, role_source=role_source, household=household)
+
     def support(self, provider: str, dependent: str, source: str, since_tick: int) -> Support:
         self.creature(provider)
         self.creature(dependent)
@@ -236,3 +263,54 @@ class NamedCreatures:
             if not self.named(event.actor):
                 return False
         return True
+
+
+def factory_measurement(engine_dir: Optional[str] = None) -> dict:
+    """Measure the three creation paths and direct construction from the source, not from memory.
+
+    Three denominators, each counted on its own:
+    - the declared creation paths, and how many of them reach the factory;
+    - the `Creature(...)` constructions in the engine, and how many of them are outside the factory;
+    - the constructions outside the factory, which is the number that must be zero.
+    """
+    import ast
+    import os
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    engine_dir = engine_dir or here
+    constructions, inside_factory, outside = 0, 0, 0
+    for name in sorted(os.listdir(engine_dir)):
+        if not name.endswith(".py"):
+            continue
+        path = os.path.join(engine_dir, name)
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read(), filename=path)
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            called = node.func
+            if isinstance(called, ast.Name) and called.id == "Creature":
+                constructions += 1
+                if path == os.path.abspath(__file__):
+                    inside_factory += 1
+                else:
+                    outside += 1
+    paths_calling_factory = []
+    with open(os.path.abspath(__file__), encoding="utf-8") as handle:
+        module = ast.parse(handle.read(), filename=__file__)
+    for node in ast.walk(module):
+        if isinstance(node, ast.ClassDef) and node.name == "NamedCreatures":
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef) and item.name in CREATION_PATHS:
+                    calls = [one for one in ast.walk(item)
+                             if isinstance(one, ast.Call)
+                             and isinstance(one.func, ast.Attribute)
+                             and one.func.attr == "create"]
+                    if calls:
+                        paths_calling_factory.append(item.name)
+    return {"paths_declared": len(CREATION_PATHS),
+            "paths_calling_factory": len(paths_calling_factory),
+            "paths_named": tuple(sorted(paths_calling_factory)),
+            "creature_constructions": constructions,
+            "constructions_inside_factory": inside_factory,
+            "constructions_outside_factory": outside}

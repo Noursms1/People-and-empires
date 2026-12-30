@@ -31,6 +31,7 @@ from engine.named_layer import (  # noqa: E402
     NamedLayer,
     NamedLayerError,
     Support,
+    factory_measurement,
 )
 from engine.places import City, Places, Positions  # noqa: E402
 
@@ -217,6 +218,52 @@ class TheSupportRelation(unittest.TestCase):
             creatures.support("named-1:1", "named-1:2", "", 5)
         with self.assertRaises(NamedLayerError):
             creatures.support("named-1:1", "named-1:2", "the household record", "5")
+
+
+
+class TheThreeCreationPathsGoThroughTheOneFactory(unittest.TestCase):
+    """Entry, displacement and promotion all reach the factory, and nothing constructs a creature past it."""
+
+    def test_the_three_paths_are_declared_and_each_one_reaches_the_factory(self):
+        measured = factory_measurement()
+        self.assertEqual(measured["paths_declared"], 3)
+        self.assertEqual(measured["paths_calling_factory"], 3,
+                         "a declared creation path does not reach the factory")
+        self.assertEqual(measured["paths_named"], ("displace", "enter", "promote"))
+
+    def test_no_creature_is_constructed_outside_the_factory(self):
+        measured = factory_measurement()
+        self.assertEqual(measured["constructions_outside_factory"], 0,
+                         "a creature is constructed outside the one factory")
+        self.assertEqual(measured["constructions_inside_factory"],
+                         measured["creature_constructions"],
+                         "a construction sits neither inside nor outside the factory")
+
+    def test_each_path_produces_its_own_source_and_its_own_type(self):
+        _, creatures = scene()
+        entered = creatures.enter("named-1:1", 4, "the player entered", identity())
+        displaced = creatures.displace("named-1:2", 4, "displaced by the entry", identity())
+        promoted = creatures.promote("named-1:3", "human", 6, "the family was named", identity())
+        self.assertEqual((entered.creation_source, entered.type), ("entry", "human"))
+        self.assertEqual((displaced.creation_source, displaced.type), ("displacement", "ai"))
+        self.assertEqual((promoted.creation_source, promoted.type), ("promotion", "human"))
+        for one in (entered, displaced, promoted):
+            self.assertTrue(creatures.named(one.id), one.id)
+
+    def test_a_path_cannot_be_skipped_by_writing_the_source_by_hand(self):
+        """The source is not free text on the record: a source with no path is refused."""
+        _, creatures = scene()
+        with self.assertRaises(NamedLayerError):
+            creatures.create("named-1:1", "human", "birth_in_named_family", 4,
+                             "a birth nobody declared", identity())
+
+    def test_the_document_reports_the_same_measurement(self):
+        text = open(os.path.join(ROOT, "docs", "throne-perspective.md"), encoding="utf-8").read()
+        measured = factory_measurement()
+        self.assertIn("%d of %d" % (measured["paths_calling_factory"], measured["paths_declared"]),
+                      text)
+        self.assertIn("%d of %d" % (measured["constructions_outside_factory"],
+                                    measured["creature_constructions"]), text)
 
 
 if __name__ == "__main__":

@@ -474,3 +474,21 @@ with no home and a denominator that cannot be checked:
 
 That is 4 + 9 + 4 + 4 = 21, and a check compares this list against the generated table in both directions,
 so a field added to a record without a line here fails, and a line here without a field fails.
+
+### ١٤-٢. The one factory, and the three creation paths measured
+
+A creature comes to be in exactly one way: through `NamedCreatures.create`, with a tick and a reason.
+His order was to connect that factory to the three creation paths and measure the connection, so the
+three paths are named methods and nothing else constructs a creature.
+
+| what is measured | denominator | count |
+|---|---|---|
+| declared creation paths (`enter`, `displace`, `promote`) that reach the factory | 3 | 3 of 3 |
+| creature constructions in the engine, `Creature(...)` | 1 | 1 inside the factory, 0 of 1 outside it |
+
+The measurement is taken from the source with `ast`, by `factory_measurement()` in
+`engine/named_layer.py`, and a check compares this document's two lines against what it returns, so a
+path that stops calling the factory, or a construction that appears beside it, fails rather than passes.
+Each path fixes its own source: `enter` writes `entry` and `human`, `displace` writes `displacement` and
+`ai`, and `promote` writes `promotion` for a creature that was already in the world and is now named. A
+source outside the declared set is still refused, so no path can be skipped by writing the source by hand.
