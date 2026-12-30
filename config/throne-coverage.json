@@ -8,7 +8,7 @@
     "head": "520475bbe3087e346c00fb638efef249b0f0d143",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "that commit carries the four records and their checks; the commit after it adds this table, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carried",
-    "re_checked_at": "the engine tree at 71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8, where every source below still resolves and no row moved"
+    "re_checked_at": "the engine tree at d64a03eaf0a72364600f7da6a544811f079ec493, where every source below still resolves and the only row that moved is decisions, which moved to recorded"
   },
   "rule": "The engine reads nothing from this file. One row is one unit or one field, and no two rows share an underlying record, so the coverage number and the absence number sit on the same denominator. Every row is exactly one of three states: recorded directly in the tree with its source; derived from something recorded by a written rule named in the row; absent. A derived row is never called recorded. A row that is only partly recorded does not count as coverage: it is absent, and its partial nature is written in the row. Every field of the complaint file is absent as a file while no complaint object exists in the engine, whatever parts of it exist elsewhere. A source is a file plus a symbol, and the checks resolve both, so a field cannot be described as available without one.",
   "statuses": {
@@ -46,16 +46,28 @@
         "when"
       ],
       "denominator": {
-        "fields": 55,
-        "cells": 165
+        "fields": 75,
+        "cells": 225
       },
       "counts": {
         "decided": 0,
-        "undecided": 165,
+        "undecided": 225,
         "missing_and_invalid": 0
       },
       "fields_decided": 0,
-      "rule": "a field counts as decided only when all three of its cells are, and a record type that grows a field without a cell fails a check"
+      "rule": "a field counts as decided only when all three of its cells are, and a record type that grows a field without a cell fails a check",
+      "carried_by": [
+        "engine/places.py City",
+        "engine/places.py Building",
+        "engine/places.py Position",
+        "engine/events.py Change",
+        "engine/events.py Event",
+        "engine/resources.py Holding",
+        "engine/complaints.py Complaint",
+        "engine/decisions.py StateInput",
+        "engine/decisions.py Choice",
+        "engine/decisions.py Decision"
+      ]
     },
     "moves_no_row": true,
     "not_measured_here": "this block changes no row's status: a row that reads recorded says the value exists, not that anyone may see it",
@@ -256,23 +268,20 @@
         "atom"
       ],
       "spec_asks": "its decisions, and a decision as one of the atoms",
-      "status": "absent",
-      "absent_scope": "partial",
-      "note": "a decision is still biography text with a reaction and a feeling, in order, and it carries no id, no time, no parties and no effect. An event can record the action a decision produced, and the decision itself is not a record the perspective can open",
-      "parts": [
+      "status": "recorded",
+      "source": {
+        "file": "engine/decisions.py",
+        "symbol": "class Decision:",
+        "detail": "id, actor, tick, state inputs, the choice list as a snapshot, what was chosen, what was left, the reason and the reference to the effect event"
+      },
+      "also": [
         {
-          "role": "part",
-          "file": "engine/creature.py",
-          "symbol": "class BiographyEntry:",
-          "detail": "part, life, feeling, deed, decision, reaction, layer"
-        },
-        {
-          "role": "part",
-          "file": "engine/household.py",
-          "symbol": "def record_decision(",
-          "detail": "a decision written into the member's own biography, with its effect computed but not stored on the entry"
+          "file": "engine/decisions.py",
+          "symbol": "class Decisions:",
+          "detail": "a creature's decisions in tick order, and a tick range walked both ways"
         }
-      ]
+      ],
+      "note": "a record of its own by his ruling, so a decision exists with no event: a hesitation, an internal refusal and a choice not carried out are writable. The snapshot is stored and the rule that derives the current list is a named gap"
     },
     {
       "id": "current_state",
@@ -513,10 +522,10 @@
   ],
   "totals": {
     "rows": 21,
-    "recorded": 17,
+    "recorded": 18,
     "derived": 0,
-    "absent": 4,
-    "absent_partial": 4,
+    "absent": 3,
+    "absent_partial": 3,
     "absent_as_a_file": 0,
     "absent_none": 0
   },
@@ -621,6 +630,12 @@
         "was": "absent",
         "now": "recorded",
         "because": "engine/places.py Positions.current at building granularity"
+      },
+      {
+        "id": "decisions",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/decisions.py class Decision:, a record of its own"
       }
     ]
   },

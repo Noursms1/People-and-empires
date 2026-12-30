@@ -4,7 +4,8 @@ type: spec
 status: spec only, not code and not an implemented interface
 measured_against: the engine tree at 520475bbe3087e346c00fb638efef249b0f0d143
 coverage: config/throne-coverage.json
-visibility_table: config/throne-visibility.json (measured at 71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8)
+visibility_table: config/throne-visibility.json (measured at d64a03eaf0a72364600f7da6a544811f079ec493)
+decision_record: engine/decisions.py
 checks: tests/test_throne_coverage.py, tests/test_visibility.py, tests/test_visibility_table.py
 visibility: undecided
 ---
@@ -100,10 +101,10 @@ underlying record, so the covered and the not-covered numbers sit on the same 21
 
 | | count |
 |---|---|
-| recorded | 17 |
+| recorded | 18 |
 | derived | 0 |
-| absent | 4 |
-| of the absent: partial (a part exists, the record does not) | 4 |
+| absent | 3 |
+| of the absent: partial (a part exists, the record does not) | 3 |
 | of the absent: absent as a file (the complaint does not exist as a record) | 0 |
 | of the absent: nothing at all | 0 |
 
@@ -120,7 +121,7 @@ underlying record, so the covered and the not-covered numbers sit on the same 21
 | `household` | its household | recorded | `engine/household.py` `class Household:` |
 | `dependents` | those it supports | absent · partial | no dependent flag on a household; one path only, `engine/entry.py` `dependent: bool = False` |
 | `resources` | its resources, and a resource as an atom | recorded | `engine/resources.py` `class Holding:` and `class Holdings:` |
-| `decisions` | its decisions, and a decision as an atom | absent · partial | biography text with no id, time or effect, `engine/creature.py` `class BiographyEntry:` |
+| `decisions` | its decisions, and a decision as an atom | recorded | `engine/decisions.py` `class Decision:`, with the list it was taken on stored beside it |
 | `current_state` | its current state | absent · partial | the ascent state and the place only, `engine/creature.py` `STATES = ("not_eligible", "eligible", "requested", "granted", "refused")` and `engine/places.py` `class Position:` |
 | `parties` | who the parties to the complaint are | recorded | `engine/complaints.py` `parties: tuple[str, ...]` |
 | `relation` | a relation, as an atom | recorded | `engine/household.py` `class Household:` (membership) and `engine/works.py` `class CrossingPermission:` (a recorded crossing) |
@@ -135,9 +136,9 @@ underlying record, so the covered and the not-covered numbers sit on the same 21
 
 ### ٨-٢. What changed at this head, and one correction
 
-Twelve rows moved from absent to recorded, and each moved because a record now exists with its source
+Thirteen rows moved from absent to recorded, and each moved because a record now exists with its source
 in the tree: `city`, `building`, `event`, `resources`, `parties`, `actor`, `time`, `reason`,
-`evidence`, `place`, `what_changed` and `position_current`.
+`evidence`, `place`, `what_changed`, `position_current`, and `decisions` last, when the decision became a record of its own.
 
 **A correction, recorded rather than dropped.** The first measurement, at
 `15dcaacdeafd0e769c23a6ddf440bdfb2b8eae81`, said there was no position at any granularity. That was
@@ -150,21 +151,18 @@ with its own counts.
 
 1. **Those a household supports are still not recorded.** Membership is, the dependent flag is not,
    and the displaced-family path is the only place the idea appears at all.
-2. **A decision is still text in a biography.** It has no id, no time, no parties and no stored
-   effect, so the perspective cannot open one. An event can record the action a decision produced,
-   and the decision itself is not a record.
-3. **A creature's state is still not a record.** The ascent state and the place are, and health,
+2. **A creature's state is still not a record.** The ascent state and the place are, and health,
    wealth, mood, employment and household standing are not.
-4. **Class is recorded nowhere**, so the row the spec words as class or layer is only half covered,
+3. **Class is recorded nowhere**, so the row the spec words as class or layer is only half covered,
    and the layer half is unknown while "تعريف طبقات العالم" is undecided.
-5. **Derived is zero.** Nothing the spec names is computed by a written rule rather than stored. The
+4. **Derived is zero.** Nothing the spec names is computed by a written rule rather than stored. The
    two near misses are world totals in `engine/tick.py` `def summary(world, formulas):` and a
    household's level in `engine/household.py` `def shared_level(household: Household, provider_snapshot: CapabilitySnapshot) -> dict:`, and the spec names neither. If it names one later, that row enters as derived with its rule, never as recorded.
 
 ### ٨-٤. What this means for the spec
 
-The four records the perspective stands on now exist with their sources: the place units and the
-current position, the event, the complaint file, and the holding. The location press can read a
+The records the perspective stands on now exist with their sources: the place units and the
+current position, the event, the complaint file, the holding, and the decision. The location press can read a
 current place and an incident place today, and the timeline can walk a creature's events in tick
 order. There is still no screen, and section ٧ keeps the four absent rows out of any interface rather
 than drawing them empty.
@@ -200,23 +198,21 @@ layer stays the incident's. A check records exactly that case, so the two cannot
 
 ### ٩-٣. The other seven
 
-1. **The time on a record is a tick number.** The engine's clock is the tick, so an event and a
-   complaint carry a tick. No wall-clock stamp is invented for either.
-3. **A move that does not change the place is refused**, so "moved since" means the place changed.
-4. **A holding carries an amount or a flow, and a flow carries its unit.** A negative amount is
-   refused and a negative flow is a depletion.
-5. **A change from a value to the same value is refused** as not a change, and an event that changed
-   nothing says `no_change_recorded` instead of carrying an empty list that could read as a change
-   nobody found.
-6. **The complaint's layer is read from the owner's position** rather than passed in, so the file and
-   the position cannot disagree.
-7. **The event a complaint points at must involve the owner or a party**, so a file cannot point at an
+1. **The time on a record is a tick number.** The engine's clock is the tick, so an event, a complaint and
+   a decision carry a tick. No wall-clock stamp is invented for any of them.
+2. **A move that does not change the place is refused**, so "moved since" means the place changed.
+3. **A holding carries an amount or a flow, and a flow carries its unit.** A negative amount is refused
+   and a negative flow is a depletion.
+4. **A change from a value to the same value is refused** as not a change, and an event that changed
+   nothing says `no_change_recorded` instead of carrying an empty list that could read as a change nobody
+   found.
+5. **The event a complaint points at must involve the owner or a party**, so a file cannot point at an
    unrelated event.
-8. **Observation and presence are not built.** They were not among the four records, and the half the
-   records can hold today is the half the press keeps: it writes nothing, and the file has no field
+6. **Observation and presence are not built.** They were not among the records he ordered, and the half
+   the records can hold today is the half the press keeps: it writes nothing, and the file has no field
    that would record a look.
-9. **No geometry.** A place is an identifier and the unit that contains it: no coordinate, no polygon
-   and no distance, because none is decided.
+7. **No geometry.** A place is an identifier and the unit that contains it: no coordinate, no polygon and
+   no distance, because none is decided.
 
 ## ١٠. Visibility: who may see each field, from which layer and when
 
@@ -244,9 +240,10 @@ A second table, `config/throne-visibility.json`, kept separate from the 21 rows 
 measure of whether a value **exists** across heads. The visibility denominator is every field of the
 seven record types times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8**: **55 fields, 165 cells**.
-Per record type: City 3, Building 4, Position 8, Change 4, Event 12, Holding 9, Complaint 15. On those 165
-cells: **decided 0, undecided 165, missing and invalid 0**, so **0 of 55 fields** are decided.
+Measured on the engine tree at **d64a03eaf0a72364600f7da6a544811f079ec493**: **75 fields, 225 cells**.
+Per record type: City 3, Building 4, Position 8, Change 4, Event 12, Holding 9, Complaint 15, StateInput
+5, Choice 4, Decision 11. On those 225 cells: **decided 0, undecided 225, missing and invalid 0**, so **0
+of 75 fields** are decided.
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
 when is open is not decided. A cell that answers a question without the rule source that answered it is
@@ -265,17 +262,23 @@ partial, and a row can read recorded while its own visibility is undecided.
 For the record, the same denominator before the incident's layer fields existed: at
 `a3a85f084f125a35a16279ee26e78cdfdba46563` it was 52 fields and 156 cells, all undecided. The three new
 fields are `incident_layer`, `incident_layer_status` and `incident_layer_reason`, and they entered the
-denominator by existing, not by being asked for.
+denominator by existing, not by being asked for. The decision record added twenty more, the eleven fields of
+`Decision` plus the five of `StateInput` and the four of `Choice`, taking the denominator from 55 fields and
+165 cells to 75 and 225.
+
+**One question stays open inside this table.** Whether the pair above a creature reads the whole event or
+only the action is undecided, so the five fields inside an event, `parties`, `actor`, `tick`, `reason` and
+`changes`, stay undecided until he answers. The table names the question in its `open_questions` block and a
+check holds those five cells undecided, so an answer cannot be assumed into them.
 
 ## ١١. Open dependencies
 
 Recorded here so they cannot be lost. None of them has a field in the engine yet, and none is built until
 its own turn.
 
-1. **The decision record**, next in his order. It waits on one answer from him: is a decision a record of
-   its own, or a field of the event? Nothing is built for it until he says which, because the answer
-   decides whether a decision can exist with no event (a hesitation, an internal refusal, a choice not
-   carried out) and where "what was available and what was left" is written.
+1. **The decision record is built** (section 12), as a record of its own, by his ruling of 30 December
+   2026. The question it waited on is answered, and the answer is what lets a decision exist with no
+   event.
 2. **Every effective speech is recorded as an event or a decision.** His rule. No speech record and no
    field for one exists anywhere in the tree; when the decision record lands, an effective speech has to
    land in one of those two records rather than in neither.
@@ -284,3 +287,30 @@ its own turn.
    named here so the field is not forgotten when the decision record is shaped.
 4. **The visibility model**, being specified separately, which fills the undecided place every record
    carries (section 10).
+
+## ١٢. The decision record
+
+His ruling: **a decision is a record of its own**, not a field inside the event. `engine/decisions.py`
+carries it, and every field of it has its three undecided visibility cells from its first line.
+
+| field | what it holds |
+|---|---|
+| id | the decision's identifier |
+| actor | the creature that decided, and it must be findable |
+| tick | when, on the engine's clock |
+| state_inputs | the inputs it was taken on, each naming the record it was read from, the value, and the source that says so, with an unknown input written unknown rather than zero |
+| choice_snapshot | the choice list **as it stood**, stored with the decision |
+| snapshot_rule, snapshot_rule_status | the written rule that would derive the current list, and `rule_not_written` until one arrives with its source |
+| chosen | what was chosen, or nothing when nothing was |
+| left | what was left, computed from the snapshot rather than passed in, so it cannot disagree with the list the decision faced |
+| reason | why, and a decision without one is refused |
+| effect_event | a reference to the event the decision produced, or nothing, because a hesitation, an internal refusal and a choice not carried out produce no event |
+
+The state inputs are the ones his choice-set rule names and no others: layer, place, household,
+dependents, resources, capabilities, knowledge, relations, permissions, biography and past decisions. A
+choice that was unavailable carries the condition it lacked and the reason it was unavailable, so the list
+answers what was available, what was chosen and what was left without guessing afterwards.
+
+The snapshot is stored and the current list is not: the rule that derives it is a named gap until it is
+written, so nothing today reads a list as if a rule produced it. When that rule arrives it will read the
+same records the snapshot names.

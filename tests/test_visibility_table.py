@@ -21,6 +21,7 @@ sys.path.insert(0, ROOT)
 
 from engine.complaints import Complaint, ThroneInbox  # noqa: E402
 from engine.creature import LayerDefinition  # noqa: E402
+from engine.decisions import Choice, Decision, Decisions, StateInput  # noqa: E402
 from engine.events import Change, Event, EventLog  # noqa: E402
 from engine.places import Building, City, Places, Position, Positions  # noqa: E402
 from engine.resources import Holding, Holdings, ResourceKind  # noqa: E402
@@ -31,7 +32,8 @@ DIMENSIONS = ("who", "layer", "when")
 STATES = ("decided", "undecided", "missing_and_invalid")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 UNDECIDED_LAYER = LayerDefinition("غير مقرر", "UNASSIGNED")
-RECORDS = (City, Building, Position, Change, Event, Holding, Complaint)
+RECORDS = (City, Building, Position, Change, Event, Holding, Complaint,
+           StateInput, Choice, Decision)
 
 
 def table():
@@ -57,11 +59,17 @@ def built_records():
     holdings = Holdings(places, positions)
     holdings.declare(ResourceKind("grain", "source: the field catalogue"))
     holding = holdings.hold("h-1", "creature-1", "grain", "cairo/market", 2, "ledger", amount=5)
+    decisions = Decisions(positions, events)
+    one_input = StateInput("layer", "position:creature-1", "the recorded position", value="third")
+    choice = Choice("move", True)
+    decision = decisions.record("d-1", "creature-1", 3, (one_input,), (choice,), "move",
+                                "the road was open", effect_event="ev-1")
     inbox = ThroneInbox(places, positions, events)
     complaint = inbox.file("c-1", "grievance", "creature-1", ("creature-1",), "cairo", 3,
                            "reason", ("h-1",), "ev-1")
     return {"City": city, "Building": building, "Position": position, "Change": change,
-            "Event": event, "Holding": holding, "Complaint": complaint}
+            "Event": event, "Holding": holding, "Complaint": complaint,
+            "StateInput": one_input, "Choice": choice, "Decision": decision}
 
 
 class TheDenominator(unittest.TestCase):
@@ -164,6 +172,16 @@ class TheTableAndTheRecords(unittest.TestCase):
     def test_settled_visibility_is_not_a_recorded_value(self):
         self.assertIn("does not mean its value is recorded", table()["not_the_same_as_recorded"])
         self.assertIn("dependents", table()["not_the_same_as_recorded"])
+
+    def test_the_open_question_keeps_its_five_cells_undecided(self):
+        question = table()["open_questions"][0]
+        self.assertEqual(question["state"], "undecided")
+        written = {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
+        for name in question["fields"]:
+            record, field = name.split(".")
+            for dimension in DIMENSIONS:
+                self.assertEqual(written[(record, field)]["cells"][dimension]["state"],
+                                 "undecided", name)
 
     def test_the_rule_says_a_new_field_enters_the_denominator(self):
         rule = " ".join(table()["rule"].split())

@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from engine.complaints import Complaint  # noqa: E402
+from engine.decisions import Choice, Decision, StateInput  # noqa: E402
 from engine.events import Change, Event  # noqa: E402
 from engine.places import Building, City, Position  # noqa: E402
 from engine.resources import Holding  # noqa: E402
@@ -37,6 +38,9 @@ RECORDS = (
     ("engine.events", Event),
     ("engine.resources", Holding),
     ("engine.complaints", Complaint),
+    ("engine.decisions", StateInput),
+    ("engine.decisions", Choice),
+    ("engine.decisions", Decision),
 )
 DIMENSIONS = ("who", "layer", "when")
 
@@ -84,6 +88,15 @@ def build(head):
         "not_its_comparator": "config/throne-coverage.json is NOT this table's comparator and this table is not its comparator: that table's 21 rows are the spec's units and fields, while this denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
         "not_the_same_as_recorded": "a field whose visibility is settled does not mean its value is recorded: dependents, resources, decisions and current_state can have settled visibility in the perspective model while their value coverage is still partial",
         "rule": "The engine reads nothing from this file. One row is one field of one record type, and one cell is one of the three dimensions of that field, so the denominator is the fields times three. A field counts as decided only when all three cells are decided: a field whose who is decided while its when is open is not decided. A cell that answers a question without the rule source that answered it is not decided either, it is missing and invalid. Every field added after this enters the denominator, and a record type that grows a field without a cell fails a check rather than passing.",
+        "open_questions": [
+            {
+                "what": "whether the pair above a creature reads the whole event or only the action",
+                "fields": ["Event.parties", "Event.actor", "Event.tick", "Event.reason",
+                           "Event.changes"],
+                "state": "undecided",
+                "why": "he named the action and not whether the pair reads every field inside the event, so these five stay undecided until he answers",
+            }
+        ],
         "dimensions": list(DIMENSIONS),
         "states": {
             "decided": "the dimension has an answer, and the rule that gave it has a source",

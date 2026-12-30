@@ -5,7 +5,7 @@
   "doc": "docs/throne-perspective.md",
   "measured_at": {
     "ref": "docs/throne-perspective",
-    "head": "71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8",
+    "head": "d64a03eaf0a72364600f7da6a544811f079ec493",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "the commit after it adds this table, the document and the checks only"
   },
@@ -13,6 +13,20 @@
   "not_its_comparator": "config/throne-coverage.json is NOT this table's comparator and this table is not its comparator: that table's 21 rows are the spec's units and fields, while this denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
   "not_the_same_as_recorded": "a field whose visibility is settled does not mean its value is recorded: dependents, resources, decisions and current_state can have settled visibility in the perspective model while their value coverage is still partial",
   "rule": "The engine reads nothing from this file. One row is one field of one record type, and one cell is one of the three dimensions of that field, so the denominator is the fields times three. A field counts as decided only when all three cells are decided: a field whose who is decided while its when is open is not decided. A cell that answers a question without the rule source that answered it is not decided either, it is missing and invalid. Every field added after this enters the denominator, and a record type that grows a field without a cell fails a check rather than passing.",
+  "open_questions": [
+    {
+      "what": "whether the pair above a creature reads the whole event or only the action",
+      "fields": [
+        "Event.parties",
+        "Event.actor",
+        "Event.tick",
+        "Event.reason",
+        "Event.changes"
+      ],
+      "state": "undecided",
+      "why": "he named the action and not whether the pair reads every field inside the event, so these five stay undecided until he answers"
+    }
+  ],
   "dimensions": [
     "who",
     "layer",
@@ -134,15 +148,59 @@
       ],
       "cells": 45,
       "decided_fields": 0
+    },
+    {
+      "module": "engine.decisions",
+      "record": "StateInput",
+      "fields": [
+        "kind",
+        "record",
+        "source",
+        "value",
+        "value_status"
+      ],
+      "cells": 15,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.decisions",
+      "record": "Choice",
+      "fields": [
+        "key",
+        "available",
+        "condition",
+        "reason"
+      ],
+      "cells": 12,
+      "decided_fields": 0
+    },
+    {
+      "module": "engine.decisions",
+      "record": "Decision",
+      "fields": [
+        "id",
+        "actor",
+        "tick",
+        "state_inputs",
+        "choice_snapshot",
+        "chosen",
+        "left",
+        "reason",
+        "effect_event",
+        "snapshot_rule",
+        "snapshot_rule_status"
+      ],
+      "cells": 33,
+      "decided_fields": 0
     }
   ],
   "denominator": {
-    "fields": 55,
-    "cells": 165
+    "fields": 75,
+    "cells": 225
   },
   "counts": {
     "decided": 0,
-    "undecided": 165,
+    "undecided": 225,
     "missing_and_invalid": 0
   },
   "fields_decided": 0,
@@ -1176,6 +1234,386 @@
     {
       "record": "Complaint",
       "field": "event",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "kind",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "record",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "source",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "value",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "StateInput",
+      "field": "value_status",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "key",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "available",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "condition",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Choice",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "id",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "actor",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "tick",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "state_inputs",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "choice_snapshot",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "chosen",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "left",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "reason",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "effect_event",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "snapshot_rule",
+      "cells": {
+        "who": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "layer": {
+          "state": "undecided",
+          "rule_source": null
+        },
+        "when": {
+          "state": "undecided",
+          "rule_source": null
+        }
+      },
+      "decided": false
+    },
+    {
+      "record": "Decision",
+      "field": "snapshot_rule_status",
       "cells": {
         "who": {
           "state": "undecided",
