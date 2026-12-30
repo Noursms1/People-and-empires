@@ -1,0 +1,65 @@
+{
+ "current_version": "v0.4.1",
+ "note": "مقترح مش موقّع ومش مقروء في اللعب: config/values/CURRENT لسه بيسمّي v0.4.1، وengine.values.resolve() بيرجّعه. الملف بيتقري بس بواسطة tools/build_settlements.py",
+ "provenance": {
+  "counts": "مقترح تصميم موحّد — مش توزيع سكان ولا مساحة",
+  "names": "مولّدة من engine/lang.py ببذرة العالم 20261227",
+  "source": "قرار صاحب الحساب 30 ديسمبر 2026 (مُبلَّغ عبر main)"
+ },
+ "read_by_play": false,
+ "rule": "المقترح ده بيسجّل أعداد المواضع وأسماءها بس، ومفيش أي رقم فيه بيتقرأ غير لو CURRENT اتغيّر بتوقيع صاحب الحساب.",
+ "settlements": {
+  "capital_per_state": 1,
+  "cities_per_state": 2,
+  "measured_counts": {
+   "capitals": 194,
+   "cities": 388,
+   "countries_without_capital": 0,
+   "settlements": 1746,
+   "states": 194,
+   "villages": 1164
+  },
+  "min_gap": 13.0,
+  "names": {
+   "after": {
+    "global_duplicate_names": 306,
+    "global_extra_placements": 918,
+    "reserved_hits": 0,
+    "within_country_duplicate_names": 0,
+    "within_country_extra_placements": 0
+   },
+   "before": {
+    "global_duplicate_names": 305,
+    "global_extra_placements": 933,
+    "reserved_hits": 14,
+    "within_country_duplicate_names": 13,
+    "within_country_extra_placements": 13
+   },
+   "duplicate_rule": "التكرار جوّه الدولة الواحدة يتفكّ بكلمة مركّبة؛ التكرار بين الدول يفضل",
+   "generator": "engine/lang.py word(seed, term)",
+   "reserved_words": [
+    "ashsu",
+    "merrosu",
+    "miith"
+   ],
+   "seed": 20261227
+  },
+  "placement": "نقطة داخل حدود الدولة (play/borders.json) مسحوبة من lang.draw — مش مركز الدولة",
+  "status": "proposal",
+  "subsurface_capital": null,
+  "subsurface_note": "docs/underground-lore.md: الكيان تحت السطح ماعندهوش اسم منطقة، فمالهوش عاصمة (0 من 1)",
+  "village_radius": 7.0,
+  "villages_per_city": 3,
+  "villages_per_state": 6,
+  "why_these_numbers": "مفيش أرقام مدن/قرى في config/values، فالأعداد دي مقترح تصميم مسجّل هنا بصفته مقترح — مش توزيع سكاني ولا مساحة، ومش قيم حالية",
+  "zoom": {
+   "capital": 1.0,
+   "city": 2.5,
+   "village": 8.0
+  }
+ },
+ "signed": null,
+ "status": "proposal",
+ "supersedes": null,
+ "version": "v0.7.proposal-settlements"
+}

@@ -465,6 +465,63 @@ def underground_public():
     return underground_state(subsurface_codes())
 
 
+SETTLEMENTS_PATH = os.path.join(ROOT, "data", "settlements.json")
+SETTLEMENTS = {"doc": None}
+
+
+def settlements_doc():
+    """The stored settlements model, read once. None when it was never built.
+
+    The model is built by tools/build_settlements.py and committed; nothing here generates
+    a name or a point at request time, so the page cannot draw a different world than the
+    one the tests measured.
+    """
+    if SETTLEMENTS["doc"] is None:
+        if not os.path.exists(SETTLEMENTS_PATH):
+            return None
+        with open(SETTLEMENTS_PATH, encoding="utf-8") as f:
+            SETTLEMENTS["doc"] = json.load(f)
+    return SETTLEMENTS["doc"]
+
+
+def settlements_state():
+    """/api/settlements: the points the page draws, and the counts they add up to.
+
+    The page gets one flat list, each point with the zoom it is legible at, so it can draw
+    only the layer the current zoom shows. The totals ride along so the page's own count of
+    drawn + hidden + outside can be checked against the model it came from.
+    """
+    doc = settlements_doc()
+    if doc is None:
+        return None
+    points = []
+    for country in doc["countries"]:
+        capital = country["capital"]
+        points.append({"id": capital["id"], "code": country["code"], "level": "capital",
+                       "name": capital["name"], "x": capital["x"], "y": capital["y"],
+                       "min_zoom": capital["min_zoom"]})
+        for city in country["cities"]:
+            points.append({"id": city["id"], "code": country["code"], "level": "city",
+                           "name": city["name"], "x": city["x"], "y": city["y"],
+                           "min_zoom": city["min_zoom"]})
+            for village in city["villages"]:
+                points.append({"id": village["id"], "code": country["code"], "level": "village",
+                               "name": village["name"], "x": village["x"], "y": village["y"],
+                               "min_zoom": village["min_zoom"]})
+    return {
+        "model": "settlements",
+        "seed": doc["seed"],
+        "counts": doc["totals"],
+        "zoom_rule": doc["zoom_rule"],
+        "names": {"generated": True, "source": doc["countries"][0]["capital"]["name_source"],
+                  "rule": doc["names"]["rules_applied"]["compound"],
+                  "reserved_words": doc["names"]["reserved_words"],
+                  "within_country_duplicates": doc["names"]["after"]["within_country_duplicate_names"]},
+        "subsurface": {"code": doc["subsurface"]["code"], "capital": doc["subsurface"]["capital"]},
+        "points": points,
+    }
+
+
 def set_policy(code, patch):
     for c in GAME["world"]["countries"]:
         if c.code != code:
@@ -482,6 +539,7 @@ def set_policy(code, patch):
 
 PANEL_TAG = b'<script src="/panel.js"></script>'
 MAP_TAG = b'<script src="/map.js"></script>'
+SETTLEMENTS_TAG = b'<script src="/settlements.js"></script>'
 PANEL_MISSING_NOTICE = (
     '<div id="pe-panel-missing" role="alert" dir="rtl" style="position:fixed;bottom:0;left:0;'
     'right:0;z-index:30;background:#5a1f1f;color:#ffe8e8;font:13px/1.4 system-ui,sans-serif;'
@@ -500,7 +558,7 @@ def attach_panel(html):
     if PANEL_TAG in html:
         return html, True
     if b"</body>" in html:
-        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + b"</body>", 1), True
+        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + SETTLEMENTS_TAG + b"</body>", 1), True
     notice = PANEL_MISSING_NOTICE.encode("utf-8")
     if b"</html>" in html:
         return html.replace(b"</html>", notice + b"</html>", 1), False
@@ -556,6 +614,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/underground":
             with LOCK:
                 self._json(200, underground_public())
+            return
+        if path == "/api/settlements":
+            payload = settlements_state()
+            if payload is None:
+                self._json(404, {"error": "the settlements model was never built",
+                                 "build": "python3 tools/build_settlements.py"})
+            else:
+                self._json(200, payload)
             return
         if path == "/api/env":
             self._json(200, {
