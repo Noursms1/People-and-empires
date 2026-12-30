@@ -370,5 +370,58 @@
     },
     "rule": "R13",
     "source": "docs/perspective-system.md section 6"
+  },
+  "downward_visibility": {
+    "direction": "down",
+    "higher_sees_lower": {
+      "status": "settled",
+      "within": "the limits of the law"
+    },
+    "lower_sees_higher": {
+      "status": "settled",
+      "automatic": false
+    },
+    "upward_routes": [
+      "invitation",
+      "complaint",
+      "evidence_file",
+      "crossing_permission"
+    ],
+    "invertible": false,
+    "no_state_makes_being_lower_a_reason": {
+      "status": "settled",
+      "value": false
+    },
+    "law_that_limits_downward_sight": {
+      "status": "undecided",
+      "value": null,
+      "because": "he bounded the higher's sight by the law and did not say which law or who writes it",
+      "owner": "the owner"
+    },
+    "rules": [
+      "R8",
+      "R9"
+    ],
+    "source": "docs/perspective-system.md section 3"
+  },
+  "underground": {
+    "blind_zone": false,
+    "has_perspectives": [
+      "underground_army",
+      "displaced_families",
+      "its creatures"
+    ],
+    "throne_sees": true,
+    "surface_sees_automatically": false,
+    "surface_routes": [
+      "recorded_event",
+      "discovery",
+      "invitation"
+    ],
+    "rules": [
+      "R10",
+      "R11"
+    ],
+    "source": "docs/perspective-system.md section 4"
   }
 }
