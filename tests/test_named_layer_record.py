@@ -9,6 +9,7 @@ rather than filled, a support relation for dependents, and no event naming an ac
 import dataclasses
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +32,8 @@ from engine.named_layer import (  # noqa: E402
     NamedLayer,
     NamedLayerError,
     Support,
+    TYPE_BY_SOURCE,
+    TYPE_BY_SOURCE_IS_A_BUILD_READING,
     factory_measurement,
 )
 from engine.places import City, Places, Positions  # noqa: E402
@@ -51,15 +54,18 @@ def identity(name="a name", sex="unknown"):
     )
 
 
-def scene():
+def scene(counter_path=None):
+    """A layer and its index, with a counter store so the counter persists as it does in the world."""
     layer = NamedLayer("named-1", "world-1", "the named layer record", 0)
-    creatures = NamedCreatures(layer)
+    if counter_path is None:
+        counter_path = os.path.join(tempfile.mkdtemp(), "counter.json")
+    creatures = NamedCreatures(layer, counter_path=counter_path)
     return layer, creatures
 
 
 def create(creatures, ident="named-1:1", **overrides):
     fields = dict(ident=ident, type="human", creation_source="entry", created_at=4,
-                  reason="the player entered", identity=identity())
+                  reason="the player entered", identity=identity(), household="household-1")
     fields.update(overrides)
     return creatures.create(**fields)
 
@@ -87,7 +93,8 @@ class TheTwoTypesAndTheRole(unittest.TestCase):
         self.assertEqual(TYPES, ("human", "ai"))
         _, creatures = scene()
         create(creatures, ident="named-1:1", type="human")
-        create(creatures, ident="named-1:2", type="ai")
+        creatures.displace("named-1:2", 4, "displaced by the entry", identity(),
+                           household="household-1")
         for other in ("jinn", "angel", "messenger", "sky_creature"):
             with self.assertRaises(NamedLayerError):
                 create(creatures, ident="named-1:x", type=other)
@@ -110,8 +117,14 @@ class TheCreationSources(unittest.TestCase):
     def test_the_declared_sources_are_entry_displacement_and_promotion(self):
         self.assertEqual(CREATION_SOURCES, ("entry", "displacement", "promotion"))
         _, creatures = scene()
-        for index, source in enumerate(CREATION_SOURCES):
-            create(creatures, ident="named-1:%d" % index, creation_source=source)
+        creatures.enter("named-1:1", 4, "the player entered", identity(),
+                        household="household-1")
+        creatures.displace("named-1:2", 4, "displaced by the entry", identity(),
+                           household="household-1")
+        creatures.promote("named-1:3", "ai", 6, "the family was named", identity(),
+                          household="household-1")
+        self.assertEqual(sorted(one.creation_source for one in creatures.all()),
+                         sorted(CREATION_SOURCES))
 
     def test_a_birth_in_a_named_family_needs_explicit_declaration(self):
         _, creatures = scene()
@@ -198,9 +211,11 @@ class TheSupportRelation(unittest.TestCase):
         _, creatures = scene()
         create(creatures, ident="named-1:1")
         with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:9", "the household record", 5)
+            creatures.support("named-1:1", "named-1:9", "the household record", 5,
+                              household="household-1")
         create(creatures, ident="named-1:2")
-        relation = creatures.support("named-1:1", "named-1:2", "the household record", 5)
+        relation = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                     household="household-1")
         self.assertEqual(creatures.dependents("named-1:1"), ("named-1:2",))
         self.assertEqual((relation.provider, relation.dependent), ("named-1:1", "named-1:2"))
 
@@ -208,16 +223,18 @@ class TheSupportRelation(unittest.TestCase):
         _, creatures = scene()
         create(creatures)
         with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:1", "the household record", 5)
+            creatures.support("named-1:1", "named-1:1", "the household record", 5,
+                              household="household-1")
 
     def test_a_support_needs_its_source_and_its_tick(self):
         _, creatures = scene()
         create(creatures, ident="named-1:1")
         create(creatures, ident="named-1:2")
         with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:2", "", 5)
+            creatures.support("named-1:1", "named-1:2", "", 5, household="household-1")
         with self.assertRaises(NamedLayerError):
-            creatures.support("named-1:1", "named-1:2", "the household record", "5")
+            creatures.support("named-1:1", "named-1:2", "the household record", "5",
+                              household="household-1")
 
 
 
@@ -264,6 +281,160 @@ class TheThreeCreationPathsGoThroughTheOneFactory(unittest.TestCase):
                       text)
         self.assertIn("%d of %d" % (measured["constructions_outside_factory"],
                                     measured["creature_constructions"]), text)
+
+
+
+class TheTypeSourceIsClosedPerCreationSource(unittest.TestCase):
+    """Each creation source carries the type it can produce, and no other."""
+
+    def test_the_rule_is_written_and_reversible(self):
+        self.assertTrue(TYPE_BY_SOURCE_IS_A_BUILD_READING)
+        self.assertEqual(TYPE_BY_SOURCE["entry"], ("human",))
+        self.assertEqual(TYPE_BY_SOURCE["displacement"], ("ai",))
+        self.assertEqual(TYPE_BY_SOURCE["promotion"], TYPES)
+
+    def test_entry_cannot_produce_an_ai_and_displacement_cannot_produce_a_human(self):
+        _, creatures = scene()
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.create("named-1:1", "ai", "entry", 4, "a reason", identity())
+        self.assertIn("المصدر بيحدد النوع", str(caught.exception))
+        with self.assertRaises(NamedLayerError):
+            creatures.create("named-1:2", "human", "displacement", 4, "a reason", identity())
+
+    def test_promotion_can_produce_either_type(self):
+        _, creatures = scene()
+        creatures.promote("named-1:1", "human", 6, "the family was named", identity())
+        creatures.promote("named-1:2", "ai", 6, "the family was named", identity())
+        self.assertEqual([one.type for one in creatures.all()], ["human", "ai"])
+
+
+class TheSupportClosesAndBelongsToAHousehold(unittest.TestCase):
+    """Support carries its household and when it ended, and it stays a part of the dependents row."""
+
+    def test_a_support_needs_its_household(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        create(creatures, ident="named-1:2")
+        with self.assertRaises(NamedLayerError):
+            creatures.support("named-1:1", "named-1:2", "the household record", 5, household="")
+
+    def test_a_creature_with_no_recorded_household_cannot_be_supported(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1", household=None)
+        create(creatures, ident="named-1:2")
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                              household="household-1")
+        self.assertIn("بلا بيت", str(caught.exception))
+
+    def test_a_support_cannot_mix_two_households(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        create(creatures, ident="named-1:2", household="household-2")
+        with self.assertRaises(NamedLayerError):
+            creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                              household="household-1")
+
+    def test_an_ended_support_carries_when_it_ended(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        create(creatures, ident="named-1:2")
+        closed = creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                                   household="household-1", ended_tick=9, ended_status="closed")
+        self.assertEqual((closed.ended_status, closed.ended_tick), ("closed", 9))
+        self.assertEqual(closed.household, "household-1")
+
+    def test_a_closed_support_needs_its_tick_and_cannot_end_before_it_began(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        create(creatures, ident="named-1:2")
+        with self.assertRaises(NamedLayerError):
+            creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                              household="household-1", ended_status="closed")
+        with self.assertRaises(NamedLayerError):
+            creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                              household="household-1", ended_tick=4, ended_status="closed")
+
+    def test_an_open_support_cannot_carry_an_end(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        create(creatures, ident="named-1:2")
+        with self.assertRaises(NamedLayerError):
+            creatures.support("named-1:1", "named-1:2", "the household record", 5,
+                              household="household-1", ended_tick=9)
+
+    def test_it_is_still_a_part_and_not_the_dependents_source(self):
+        """Current state is not on the relation, so the row stays absent even with closure and a house."""
+        fields = {one.name for one in dataclasses.fields(Support)}
+        self.assertIn("household", fields)
+        self.assertIn("ended_tick", fields)
+        self.assertNotIn("current_state", fields)
+
+
+class TheRoleIsAssignedNotInvented(unittest.TestCase):
+    """A role is assigned to a named creature with its source, and it is never the type."""
+
+    def test_a_role_cannot_be_assigned_to_a_creature_the_layer_does_not_hold(self):
+        _, creatures = scene()
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:9", "messenger", "the selection rule")
+
+    def test_a_role_needs_its_source_and_cannot_be_a_type(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "messenger", "")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "human", "the selection rule")
+
+    def test_a_role_is_assigned_once_and_not_replaced_in_silence(self):
+        _, creatures = scene()
+        create(creatures, ident="named-1:1")
+        assigned = creatures.assign_role("named-1:1", "messenger", "the selection rule")
+        self.assertEqual((assigned.role, assigned.role_source),
+                         ("messenger", "the selection rule"))
+        self.assertEqual(creatures.creature("named-1:1").role, "messenger")
+        with self.assertRaises(NamedLayerError):
+            creatures.assign_role("named-1:1", "angel", "another rule")
+
+
+class TheCounterPersistsAndNeverGoesBack(unittest.TestCase):
+    """The identifier counter is stored, it continues after a restart, and it never repeats an id."""
+
+    def test_the_counter_continues_across_instances(self):
+        layer = NamedLayer("named-1", "world-1", "the named layer record", 0)
+        path = os.path.join(tempfile.mkdtemp(), "counter.json")
+        first = NamedCreatures(layer, counter_path=path)
+        one, two = first.next_id(), first.next_id()
+        self.assertEqual((one, two), ("named:world-1:1", "named:world-1:2"))
+        second = NamedCreatures(layer, counter_path=path)
+        self.assertEqual(second.next_id(), "named:world-1:3")
+
+    def test_an_identifier_at_or_below_the_counter_is_refused(self):
+        _, creatures = scene()
+        creatures.enter("named:world-1:5", 4, "the player entered", identity())
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.enter("named:world-1:5", 4, "a second creature", identity())
+        self.assertIn("مسجل بالفعل", str(caught.exception))
+        with self.assertRaises(NamedLayerError) as caught:
+            creatures.enter("named:world-1:3", 4, "a third creature", identity())
+        self.assertIn("مش بيرجع لورا", str(caught.exception))
+
+    def test_an_identifier_above_the_counter_raises_it_and_the_raise_persists(self):
+        layer = NamedLayer("named-1", "world-1", "the named layer record", 0)
+        path = os.path.join(tempfile.mkdtemp(), "counter.json")
+        creatures = NamedCreatures(layer, counter_path=path)
+        creatures.enter("named:world-1:7", 4, "the player entered", identity())
+        self.assertEqual(creatures.next_id(), "named:world-1:8")
+        reopened = NamedCreatures(layer, counter_path=path)
+        self.assertEqual(reopened.next_id(), "named:world-1:9")
+
+    def test_a_counter_store_for_another_world_is_refused(self):
+        path = os.path.join(tempfile.mkdtemp(), "counter.json")
+        NamedCreatures(NamedLayer("named-1", "world-1", "a source", 0),
+                       counter_path=path).next_id()
+        with self.assertRaises(NamedLayerError):
+            NamedCreatures(NamedLayer("named-2", "world-2", "a source", 0), counter_path=path)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -73,21 +74,24 @@ def built_records():
     decision = decisions.record("d-1", "creature-1", 3, (one_input,), (choice,), "move",
                                 "the road was open", effect_event="ev-1")
     layer = NamedLayer("named-1", "world-1", "the named layer record", 0)
-    named = NamedCreatures(layer)
+    named = NamedCreatures(layer, counter_path=os.path.join(tempfile.mkdtemp(), "counter.json"))
     identity_field = IdentityField("name", value="a name", status="recorded")
     named.create("named-1:1", "human", "entry", 4, "the player entered",
+                 household="household-1", identity=
                  (identity_field,
                   IdentityField("sex", status="unknown", reason="undecided"),
                   IdentityField("birth_tick", status="unknown", reason="undecided"),
                   IdentityField("world_of_birth", status="unknown", reason="undecided"),
                   IdentityField("layer_of_birth", status="unknown", reason="undecided")))
     named.create("named-1:2", "ai", "displacement", 4, "displaced by the entry",
+                 household="household-1", identity=
                  (IdentityField("name", value="an ai", status="recorded"),
                   IdentityField("sex", status="unknown", reason="undecided"),
                   IdentityField("birth_tick", status="unknown", reason="undecided"),
                   IdentityField("world_of_birth", status="unknown", reason="undecided"),
                   IdentityField("layer_of_birth", status="unknown", reason="undecided")))
-    support = named.support("named-1:1", "named-1:2", "the household record", 5)
+    support = named.support("named-1:1", "named-1:2", "the household record", 5,
+                            household="household-1")
     inbox = ThroneInbox(places, positions, events)
     complaint = inbox.file("c-1", "grievance", "creature-1", ("creature-1",), "cairo", 3,
                            "reason", ("h-1",), "ev-1")
@@ -367,9 +371,9 @@ class TheNamedLayerFieldsAreNamed(unittest.TestCase):
         rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|$", text[start:end], re.M)
         return rows
 
-    def test_the_list_is_the_four_records_and_twenty_one_fields(self):
+    def test_the_list_is_the_four_records_and_twenty_four_fields(self):
         rows = self.listed()
-        self.assertEqual(len(rows), 21)
+        self.assertEqual(len(rows), 24)
         self.assertEqual([record for record, _ in rows], sorted(
             [record for record, _ in rows],
             key=self.RECORDS.index))

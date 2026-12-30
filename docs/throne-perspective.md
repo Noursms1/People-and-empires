@@ -241,10 +241,10 @@ A second table, `config/throne-visibility.json`, kept separate from the 21 rows 
 measure of whether a value **exists** across heads. The visibility denominator is every field of every
 record type the build order names times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **6476f3918813edc491f90950d4abf5e3dfbeb8a7**: **111 fields, 333 cells**.
+Measured on the engine tree at **6476f3918813edc491f90950d4abf5e3dfbeb8a7**: **114 fields, 342 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 9, Support 4, NamedLayer 4. On those
-333 cells: **decided 63, undecided 270, missing and invalid 0**, so **21 of 111 fields** are decided, each
+5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 9, Support 7, NamedLayer 4. On those
+342 cells: **decided 63, undecided 279, missing and invalid 0**, so **21 of 114 fields** are decided, each
 of them for the pair within the previous scope only (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
@@ -268,7 +268,9 @@ eleven fields of `Decision` plus the five of `StateInput` and the four of `Choic
 fields and 165 cells to 75 and 225. The speech state added fifteen, seven on the event and the eight of
 `SpeechState`, and at `dca5dba2a9ca5c56fdc599b71a222229bf83d948` it was 90 fields and 270 cells with 63
 decided. The named layer adds twenty-one more, `IdentityField` 4, `Creature` 9, `Support` 4 and
-`NamedLayer` 4, taking the denominator to 111 fields and 333 cells.
+`NamedLayer` 4, taking the denominator to 111 fields and 333 cells, and `Support` then adds its household
+and its closure, `household`, `ended_tick` and `ended_status`, taking it to 114 fields and 342 cells. Those
+three entered undecided as well, so the decided count is still 63 and the share is now 21 of 114 fields.
 
 **Before and after the named layer.** Every one of those twenty-one fields entered **undecided**: they
 have their place from their first line and nothing answers it, because no rule with a source has said who
@@ -466,13 +468,16 @@ with no home and a denominator that cannot be checked:
 | `Support` | `dependent` |
 | `Support` | `source` |
 | `Support` | `since_tick` |
+| `Support` | `household` |
+| `Support` | `ended_tick` |
+| `Support` | `ended_status` |
 | `NamedLayer` | `id` |
 | `NamedLayer` | `world` |
 | `NamedLayer` | `source` |
 | `NamedLayer` | `created_at` |
 <!-- /named-layer-fields -->
 
-That is 4 + 9 + 4 + 4 = 21, and a check compares this list against the generated table in both directions,
+That is 4 + 9 + 7 + 4 = 24, and a check compares this list against the generated table in both directions,
 so a field added to a record without a line here fails, and a line here without a field fails.
 
 ### ١٤-٢. The one factory, and the three creation paths measured
@@ -492,3 +497,30 @@ path that stops calling the factory, or a construction that appears beside it, f
 Each path fixes its own source: `enter` writes `entry` and `human`, `displace` writes `displacement` and
 `ai`, and `promote` writes `promotion` for a creature that was already in the world and is now named. A
 source outside the declared set is still refused, so no path can be skipped by writing the source by hand.
+
+### ١٤-٣. The four closures
+
+Four things the record left open, closed one at a time, each with its own check.
+
+**The type source is closed per creation source.** `TYPE_BY_SOURCE` says what each source can produce:
+`entry` produces a `human` and nothing else, `displacement` produces an `ai` and nothing else, and
+`promotion` carries the type the creature already had, either one. The factory refuses a type the source
+cannot produce, with the reason named, so the pairing is a rule in the tree rather than a habit of the
+three paths. It is a build reading and it says so: `TYPE_BY_SOURCE_IS_A_BUILD_READING` is true.
+
+**The role is assigned, not invented.** A role is assigned to a creature the layer already holds, it
+carries its source, and it is never the type: `assign_role` refuses a creature the layer does not hold, a
+role with no source, a role that is one of the two types, and a second role over an assigned one, because
+changing a role needs its own record and must not happen in silence.
+
+**Support closes and belongs to a household.** `Support` carries the household it belongs to, and the
+factory refuses a support with no household, a creature with no recorded household, and a support that
+mixes two households. It also carries when it ended: `ended_status` is `open` or `closed`, a closed
+support needs its `ended_tick`, an ended tick before the start is refused, and an open support carrying an
+end is refused as a contradiction. **It is still a part and not the dependents source**, because current
+state is not on the relation: the `dependents` row of section 8 stays absent.
+
+**The counter persists and never goes back.** The identifier counter is stored in a file the layer is
+built with, so a restart continues instead of starting again, and an identifier in the layer's own form
+must be beyond the stored counter: at or below it is refused, above it raises the counter and the raise is
+saved. A counter store belonging to another world is refused rather than reused.

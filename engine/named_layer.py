@@ -52,6 +52,9 @@ RECONCILIATION_SOURCE = "docs/life-plan-design.md line 14, and his answer of 30 
 TYPES = ("human", "ai")
 TYPE_SOURCE = "the entry path: a human enters by invitation or login, and every human entry displaces an AI"
 
+TYPE_BY_SOURCE = {"entry": ("human",), "displacement": ("ai",), "promotion": TYPES}
+TYPE_BY_SOURCE_IS_A_BUILD_READING = True
+
 CREATION_SOURCES = ("entry", "displacement", "promotion")
 NEEDS_DECLARATION = ("birth_in_named_family",)
 
@@ -140,14 +143,20 @@ class Creature:
         object.__setattr__(self, "visibility", undecided_for(self))
 
 
+SUPPORT_STATES = ("open", "closed")
+
+
 @dataclass(frozen=True)
 class Support:
-    """The household-role relation between two named creatures: who supports whom, since when."""
+    """The household-role relation: who supports whom, in which household, since when and until when."""
 
     provider: str
     dependent: str
     source: str
     since_tick: int
+    household: str
+    ended_tick: Optional[int] = None
+    ended_status: str = "open"
     visibility: Mapping = field(default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -157,10 +166,25 @@ class Support:
             raise NamedLayerError("دعم النفس مش علاقة بين مخلوقين")
         if not str(self.source).strip():
             raise NamedLayerError("دعم بلا مصدر مرفوض")
+        if not str(self.household).strip():
+            raise NamedLayerError("دعم بلا بيت مرفوض: الدعم لازم يعرف بيته")
         try:
             tick_number(self.since_tick, "بداية الدعم")
         except PlaceError as error:
             raise NamedLayerError(str(error))
+        if self.ended_status not in SUPPORT_STATES:
+            raise NamedLayerError(f"حالة انتهاء «{self.ended_status}» مش من الحالتين")
+        if self.ended_status == "closed":
+            if self.ended_tick is None:
+                raise NamedLayerError("دعم مقفول بلا وقت انتهاء مرفوض")
+            try:
+                tick_number(self.ended_tick, "نهاية الدعم")
+            except PlaceError as error:
+                raise NamedLayerError(str(error))
+            if self.ended_tick < self.since_tick:
+                raise NamedLayerError("دعم بينتهي قبل ما يبدأ مرفوض")
+        elif self.ended_tick is not None:
+            raise NamedLayerError("دعم مفتوح بوقت انتهاء: التناقض مرفوض")
         object.__setattr__(self, "visibility", undecided_for(self))
 
 
@@ -187,17 +211,61 @@ class NamedLayer:
 class NamedCreatures:
     """The named layer's index, the one factory, and the checks that keep the order."""
 
-    def __init__(self, layer: NamedLayer) -> None:
+    def __init__(self, layer: NamedLayer, counter_path: Optional[str] = None) -> None:
         self.layer = layer
         self._creatures: dict[str, Creature] = {}
         self._support: list[Support] = []
-        self._counter = 0
+        self.counter_path = counter_path
+        self._counter = self._load_counter()
+
+    def _load_counter(self) -> int:
+        """The counter is read from its store, so a restart continues instead of starting again."""
+        if not self.counter_path:
+            return 0
+        import json
+        import os
+        if not os.path.isfile(self.counter_path):
+            return 0
+        with open(self.counter_path, encoding="utf-8") as handle:
+            stored = json.load(handle)
+        world = stored.get("world")
+        if world not in (None, self.layer.world):
+            raise NamedLayerError(
+                f"مخزن العدّاد لعالم «{world}» مش عالم الطبقة «{self.layer.world}»")
+        counter = stored.get("counter", 0)
+        if not isinstance(counter, int) or counter < 0:
+            raise NamedLayerError("عدّاد مش صحيح في المخزن مرفوض")
+        return counter
+
+    def _save_counter(self) -> None:
+        if not self.counter_path:
+            return
+        import json
+        with open(self.counter_path, "w", encoding="utf-8") as handle:
+            json.dump({"world": self.layer.world, "counter": self._counter}, handle)
+            handle.write("\n")
 
     def next_id(self) -> str:
         """The identifier's form is a build decision, and it is the only place it is made."""
         self._counter += 1
+        self._save_counter()
         return ID_FORM.replace("<world>", self.layer.world).replace("<counter>",
                                                                    str(self._counter))
+
+    def _advance_to(self, ident: str) -> None:
+        """An identifier in the layer's own form cannot be at or below the stored counter."""
+        prefix = "named:%s:" % self.layer.world
+        if not str(ident).startswith(prefix):
+            return
+        tail = str(ident)[len(prefix):]
+        if not tail.isdigit():
+            raise NamedLayerError(f"معرّف «{ident}» مش في صيغة الطبقة: الجزء الأخير مش رقم")
+        number = int(tail)
+        if number <= self._counter:
+            raise NamedLayerError(
+                f"معرّف «{ident}» عند العدّاد أو تحته: العدّاد مش بيرجع لورا")
+        self._counter = number
+        self._save_counter()
 
     def create(self, ident: str, type: str, creation_source: str, created_at: int,
                reason: str, identity: tuple[IdentityField, ...],
@@ -205,11 +273,33 @@ class NamedCreatures:
                household: Optional[str] = None) -> Creature:
         if ident in self._creatures:
             raise NamedLayerError(f"المخلوق «{ident}» مسجل بالفعل")
+        allowed = TYPE_BY_SOURCE.get(creation_source)
+        if allowed is not None and type not in allowed:
+            raise NamedLayerError(
+                f"النوع «{type}» مش من نوع «{creation_source}»: المصدر بيحدد النوع")
         creature = Creature(id=ident, type=type, creation_source=creation_source,
                             created_at=created_at, reason=reason, identity=tuple(identity),
                             role=role, role_source=role_source, household=household)
+        self._advance_to(ident)
         self._creatures[ident] = creature
         return creature
+
+    def assign_role(self, ident: str, role: str, role_source: str) -> Creature:
+        """A role is assigned to a named creature, with its source, and it is never the type."""
+        import dataclasses as _dataclasses
+        creature = self.creature(ident)
+        if not str(role).strip():
+            raise NamedLayerError("دور فاضي مرفوض")
+        if not str(role_source).strip():
+            raise NamedLayerError("دور بلا مصدر مرفوض: الدور مش بيدخل النوع")
+        if role in TYPES:
+            raise NamedLayerError(f"«{role}» نوع مش دور: النوع مش بيتعاد تسميته دور")
+        if creature.role is not None and creature.role != role:
+            raise NamedLayerError(
+                f"للمخلوق دور «{creature.role}» بالفعل: تغييره محتاج سجله ومش بيتبدل بالسكوت")
+        changed = _dataclasses.replace(creature, role=role, role_source=role_source)
+        self._creatures[ident] = changed
+        return changed
 
     def enter(self, ident: str, created_at: int, reason: str,
               identity: tuple[IdentityField, ...], role: Optional[str] = None,
@@ -235,11 +325,20 @@ class NamedCreatures:
                            created_at=created_at, reason=reason, identity=identity,
                            role=role, role_source=role_source, household=household)
 
-    def support(self, provider: str, dependent: str, source: str, since_tick: int) -> Support:
-        self.creature(provider)
-        self.creature(dependent)
+    def support(self, provider: str, dependent: str, source: str, since_tick: int,
+                household: str, ended_tick: Optional[int] = None,
+                ended_status: str = "open") -> Support:
+        for one in (provider, dependent):
+            creature = self.creature(one)
+            if creature.household is None:
+                raise NamedLayerError(
+                    f"المخلوق «{one}» بلا بيت مسجل: الدعم لازم يتصل ببيت")
+            if creature.household != household:
+                raise NamedLayerError(
+                    f"بيت «{one}» هو «{creature.household}» مش «{household}»: الدعم مش بيخلط بيوت")
         relation = Support(provider=provider, dependent=dependent, source=source,
-                           since_tick=since_tick)
+                           since_tick=since_tick, household=household,
+                           ended_tick=ended_tick, ended_status=ended_status)
         self._support.append(relation)
         return relation
 
