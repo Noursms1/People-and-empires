@@ -278,6 +278,23 @@ class TheEarlierMeasurement(unittest.TestCase):
         self.assertIn("corrected", correction["recorded_as"])
 
 
+class TheOtherTableIsNotItsComparator(unittest.TestCase):
+    """What this table measures, and that the visibility number is not its comparator."""
+
+    def test_the_table_says_what_it_measures(self):
+        self.assertIn("whether a value EXISTS", table()["what_it_measures"])
+
+    def test_the_visibility_table_is_named_as_no_comparator(self):
+        self.assertIn("config/throne-visibility.json", table()["not_its_comparator"])
+        self.assertIn("NOT this table's comparator", table()["not_its_comparator"])
+
+    def test_recorded_is_not_visibility(self):
+        self.assertIn("nothing about who may see it", table()["not_the_same_as_visibility"])
+
+    def test_the_document_says_the_same_where_the_table_sits(self):
+        self.assertIn("is **not its comparator**", flat())
+
+
 class TheEmptyDerivedGroup(unittest.TestCase):
     """Derived is zero today, and the two near misses are named and resolve."""
 

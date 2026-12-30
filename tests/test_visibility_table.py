@@ -157,6 +157,14 @@ class TheTableAndTheRecords(unittest.TestCase):
         self.assertIn("config/throne-visibility.json", text)
         self.assertIn(table()["measured_at"]["head"], text)
 
+    def test_the_coverage_table_is_named_as_no_comparator(self):
+        self.assertIn("config/throne-coverage.json", table()["not_its_comparator"])
+        self.assertIn("NOT this table's comparator", table()["not_its_comparator"])
+
+    def test_settled_visibility_is_not_a_recorded_value(self):
+        self.assertIn("does not mean its value is recorded", table()["not_the_same_as_recorded"])
+        self.assertIn("dependents", table()["not_the_same_as_recorded"])
+
     def test_the_rule_says_a_new_field_enters_the_denominator(self):
         rule = " ".join(table()["rule"].split())
         self.assertIn("enters the denominator", rule)

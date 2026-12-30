@@ -89,6 +89,12 @@ document and the coverage checks only, so the engine tree it measured is the eng
 carries. The machine-readable table is `config/throne-coverage.json`, and
 `tests/test_throne_coverage.py` resolves every source it names.
 
+**What this table measures, and what it is not.** It measures whether a value **exists**, one row per
+unit or field the spec names. The visibility table in section 10 is **not its comparator**, and this
+table is not that one's: these rows are the spec's units and fields, that denominator is the record
+types' fields times three, and the two numbers count different things. Neither restates the other, and a
+row that reads recorded says the value exists and nothing about who may see it.
+
 **21 unique rows, one denominator.** One row is one unit or one field, and no two rows share an
 underlying record, so the covered and the not-covered numbers sit on the same 21.
 
@@ -249,7 +255,32 @@ undecided. Every field added after this enters the denominator, and `tools/make_
 rebuilds the table from the dataclasses, so a record type that grows a field without a cell fails a check
 rather than passing.
 
+**What this table measures, and what it is not.** It measures **who may see each field**, from which
+layer and when, one cell per dimension. The 21-row table is **not its comparator**, and this table is not
+that one's: the two denominators count different things and neither restates the other. And a field whose
+visibility is settled does not mean its value is recorded: dependents, decisions and current_state have
+settled visibility in the perspective model while their value coverage in the 21-row table is still
+partial, and a row can read recorded while its own visibility is undecided.
+
 For the record, the same denominator before the incident's layer fields existed: at
 `a3a85f084f125a35a16279ee26e78cdfdba46563` it was 52 fields and 156 cells, all undecided. The three new
 fields are `incident_layer`, `incident_layer_status` and `incident_layer_reason`, and they entered the
 denominator by existing, not by being asked for.
+
+## ١١. Open dependencies
+
+Recorded here so they cannot be lost. None of them has a field in the engine yet, and none is built until
+its own turn.
+
+1. **The decision record**, next in his order. It waits on one answer from him: is a decision a record of
+   its own, or a field of the event? Nothing is built for it until he says which, because the answer
+   decides whether a decision can exist with no event (a hesitation, an internal refusal, a choice not
+   carried out) and where "what was available and what was left" is written.
+2. **Every effective speech is recorded as an event or a decision.** His rule. No speech record and no
+   field for one exists anywhere in the tree; when the decision record lands, an effective speech has to
+   land in one of those two records rather than in neither.
+3. **Raqib and Atid (رقيب وعتيد) are witnesses to each other's recording**, so a recording has to be able
+   to name its witness. No record carries a witness field, and none is added until that work; the pair is
+   named here so the field is not forgotten when the decision record is shaped.
+4. **The visibility model**, being specified separately, which fills the undecided place every record
+   carries (section 10).

@@ -137,5 +137,23 @@ class TheDocumentAndTheTableSayItIsUndecided(unittest.TestCase):
         self.assertIn("no default", text)
 
 
+class TheOpenDependenciesAreNamedAndNotBuilt(unittest.TestCase):
+    """The two record obligations that come later are named in the document and have no field yet."""
+
+    def test_the_document_names_them(self):
+        text = " ".join(open(DOC, encoding="utf-8").read().split())
+        self.assertIn("Every effective speech is recorded as an event or a decision", text)
+        self.assertIn("Raqib and Atid", text)
+        self.assertIn("name its witness", text)
+
+    def test_no_record_carries_a_speech_or_witness_field_yet(self):
+        import glob
+        for path in glob.glob(os.path.join(ROOT, "engine", "*.py")):
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read().lower()
+            for word in ("witness", "raqib", "atid", "speech"):
+                self.assertNotIn(word, text, "%s carries %r already" % (path, word))
+
+
 if __name__ == "__main__":
     unittest.main()

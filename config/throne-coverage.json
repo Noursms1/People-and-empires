@@ -8,7 +8,7 @@
     "head": "520475bbe3087e346c00fb638efef249b0f0d143",
     "what_is_measured": "the engine tree at that commit, not the perspective document",
     "note": "that commit carries the four records and their checks; the commit after it adds this table, the document and the coverage checks only, so the engine tree it measured is the engine tree the branch carried",
-    "re_checked_at": "the commit that adds the visibility place to every record, where every source below still resolves in the tree and no row moved"
+    "re_checked_at": "the engine tree at 71e78fabf71d3b93d63e0a92204ac5dc4ae57dc8, where every source below still resolves and no row moved"
   },
   "rule": "The engine reads nothing from this file. One row is one unit or one field, and no two rows share an underlying record, so the coverage number and the absence number sit on the same denominator. Every row is exactly one of three states: recorded directly in the tree with its source; derived from something recorded by a written rule named in the row; absent. A derived row is never called recorded. A row that is only partly recorded does not count as coverage: it is absent, and its partial nature is written in the row. Every field of the complaint file is absent as a file while no complaint object exists in the engine, whatever parts of it exist elsewhere. A source is a file plus a symbol, and the checks resolve both, so a field cannot be described as available without one.",
   "statuses": {
@@ -40,9 +40,20 @@
     "second_table": {
       "file": "config/throne-visibility.json",
       "why": "his ruling: a separate table with its own denominator, so this one stays the measure of whether a value exists across heads",
-      "dimensions": ["who", "layer", "when"],
-      "denominator": {"fields": 55, "cells": 165},
-      "counts": {"decided": 0, "undecided": 165, "missing_and_invalid": 0},
+      "dimensions": [
+        "who",
+        "layer",
+        "when"
+      ],
+      "denominator": {
+        "fields": 55,
+        "cells": 165
+      },
+      "counts": {
+        "decided": 0,
+        "undecided": 165,
+        "missing_and_invalid": 0
+      },
       "fields_decided": 0,
       "rule": "a field counts as decided only when all three of its cells are, and a record type that grows a field without a cell fails a check"
     },
@@ -54,7 +65,9 @@
     {
       "id": "world",
       "record": "world_record",
-      "appears_in": ["zoom"],
+      "appears_in": [
+        "zoom"
+      ],
       "spec_asks": "the first zoom level: the world itself",
       "status": "recorded",
       "source": {
@@ -63,14 +76,19 @@
         "detail": "the world block carries seed, tick number, the dummy flag and the values stamp; world/dummy-world.json also carries reference_year, the entity declaration and the catalogue count"
       },
       "also": [
-        {"file": "world/dummy-world.json", "symbol": "\"reference_year\""}
+        {
+          "file": "world/dummy-world.json",
+          "symbol": "\"reference_year\""
+        }
       ],
       "note": "identity and clock only. The world's aggregate totals are computed by engine/tick.py summary() and are not stored, and the spec does not name them, so they are not a row here"
     },
     {
       "id": "state",
       "record": "country_record",
-      "appears_in": ["zoom"],
+      "appears_in": [
+        "zoom"
+      ],
       "spec_asks": "the second zoom level: a state",
       "status": "recorded",
       "source": {
@@ -79,14 +97,19 @@
         "detail": "population, output, satisfaction with its coverage, debt, inflation, legitimacy, opposition, stability, and the unknown list"
       },
       "also": [
-        {"file": "data/fields.csv", "symbol": "pop_total"}
+        {
+          "file": "data/fields.csv",
+          "symbol": "pop_total"
+        }
       ],
       "note": "75 declared fields, each with source, year, definition and a missing rule; a field the importer marked unknown stays unknown"
     },
     {
       "id": "city",
       "record": "city_record",
-      "appears_in": ["zoom"],
+      "appears_in": [
+        "zoom"
+      ],
       "spec_asks": "the third zoom level: a city",
       "status": "recorded",
       "source": {
@@ -95,15 +118,20 @@
         "detail": "an identifier, the state it is in, and an optional name; a city without an identifier or without its state is refused"
       },
       "also": [
-        {"file": "engine/places.py", "symbol": "def in_city(self, city_id: str) -> tuple[str, ...]:",
-         "detail": "the buildings recorded in a city"}
+        {
+          "file": "engine/places.py",
+          "symbol": "def in_city(self, city_id: str) -> tuple[str, ...]:",
+          "detail": "the buildings recorded in a city"
+        }
       ],
       "note": "the unit the spec asks for. It carries no geometry, because none is decided: a city is known by its identifier and by the state it is in"
     },
     {
       "id": "building",
       "record": "building_record",
-      "appears_in": ["zoom"],
+      "appears_in": [
+        "zoom"
+      ],
       "spec_asks": "the fourth zoom level: a building",
       "status": "recorded",
       "source": {
@@ -116,7 +144,10 @@
     {
       "id": "creature",
       "record": "creature_record",
-      "appears_in": ["zoom", "arrival"],
+      "appears_in": [
+        "zoom",
+        "arrival"
+      ],
       "spec_asks": "the fifth zoom level, and the first thing shown on arrival: the creature itself",
       "status": "recorded",
       "source": {
@@ -125,15 +156,25 @@
         "detail": "identity across lives, an ordered biography of parts with feeling, deed, decision, reaction and layer, and the ascent state"
       },
       "also": [
-        {"file": "engine/works.py", "symbol": "class CapabilitySnapshot:", "detail": "the capabilities a creature holds, each with its source"},
-        {"file": "engine/household.py", "symbol": "class Household:", "detail": "membership, as the relation row below records"}
+        {
+          "file": "engine/works.py",
+          "symbol": "class CapabilitySnapshot:",
+          "detail": "the capabilities a creature holds, each with its source"
+        },
+        {
+          "file": "engine/household.py",
+          "symbol": "class Household:",
+          "detail": "membership, as the relation row below records"
+        }
       ],
       "note": "identity, biography, capabilities and household membership are recorded. What a creature holds is the resources row, and where it is is the position row"
     },
     {
       "id": "event",
       "record": "event_record",
-      "appears_in": ["zoom"],
+      "appears_in": [
+        "zoom"
+      ],
       "spec_asks": "the sixth zoom level: the event, the finest thing the perspective can open",
       "status": "recorded",
       "source": {
@@ -142,15 +183,20 @@
         "detail": "id, tick, actor, action, parties, place, layer with its status and reason, reason, and the changes with their status"
       },
       "also": [
-        {"file": "engine/events.py", "symbol": "class EventLog:",
-         "detail": "the log the timeline reads: one creature's events in tick order, and a tick range walked both ways"}
+        {
+          "file": "engine/events.py",
+          "symbol": "class EventLog:",
+          "detail": "the log the timeline reads: one creature's events in tick order, and a tick range walked both ways"
+        }
       ],
       "note": "an event is recorded against a place that resolves as a city or a building, and its actor and every party must be findable in the world"
     },
     {
       "id": "household",
       "record": "household_record",
-      "appears_in": ["arrival"],
+      "appears_in": [
+        "arrival"
+      ],
       "spec_asks": "its household",
       "status": "recorded",
       "source": {
@@ -163,19 +209,29 @@
     {
       "id": "dependents",
       "record": "dependents_record",
-      "appears_in": ["arrival"],
+      "appears_in": [
+        "arrival"
+      ],
       "spec_asks": "and those it supports",
       "status": "absent",
       "absent_scope": "partial",
       "note": "a household records members and no dependent flag, so the general case has no record. A dependent flag exists on one path only, the family displaced by a human entry, and the build order did not reach this row",
       "parts": [
-        {"role": "part", "file": "engine/entry.py", "symbol": "dependent: bool = False", "detail": "one member of a displaced AI family, and the report counts them"}
+        {
+          "role": "part",
+          "file": "engine/entry.py",
+          "symbol": "dependent: bool = False",
+          "detail": "one member of a displaced AI family, and the report counts them"
+        }
       ]
     },
     {
       "id": "resources",
       "record": "resource_holding",
-      "appears_in": ["arrival", "atom"],
+      "appears_in": [
+        "arrival",
+        "atom"
+      ],
       "spec_asks": "its resources, and a resource as one of the atoms",
       "status": "recorded",
       "source": {
@@ -184,41 +240,71 @@
         "detail": "who holds what, the amount or the flow with its unit, where, since which tick, and the source"
       },
       "also": [
-        {"file": "engine/resources.py", "symbol": "class Holdings:",
-         "detail": "the declared kinds, the holdings by holder and by place, and a total that keeps flow-only holdings apart"}
+        {
+          "file": "engine/resources.py",
+          "symbol": "class Holdings:",
+          "detail": "the declared kinds, the holdings by holder and by place, and a total that keeps flow-only holdings apart"
+        }
       ],
       "note": "a holding needs an amount or a flow and refuses without either, so nothing reads as zero. A kind enters with its source and no closed list is declared"
     },
     {
       "id": "decisions",
       "record": "decision_record",
-      "appears_in": ["arrival", "atom"],
+      "appears_in": [
+        "arrival",
+        "atom"
+      ],
       "spec_asks": "its decisions, and a decision as one of the atoms",
       "status": "absent",
       "absent_scope": "partial",
       "note": "a decision is still biography text with a reaction and a feeling, in order, and it carries no id, no time, no parties and no effect. An event can record the action a decision produced, and the decision itself is not a record the perspective can open",
       "parts": [
-        {"role": "part", "file": "engine/creature.py", "symbol": "class BiographyEntry:", "detail": "part, life, feeling, deed, decision, reaction, layer"},
-        {"role": "part", "file": "engine/household.py", "symbol": "def record_decision(", "detail": "a decision written into the member's own biography, with its effect computed but not stored on the entry"}
+        {
+          "role": "part",
+          "file": "engine/creature.py",
+          "symbol": "class BiographyEntry:",
+          "detail": "part, life, feeling, deed, decision, reaction, layer"
+        },
+        {
+          "role": "part",
+          "file": "engine/household.py",
+          "symbol": "def record_decision(",
+          "detail": "a decision written into the member's own biography, with its effect computed but not stored on the entry"
+        }
       ]
     },
     {
       "id": "current_state",
       "record": "creature_state",
-      "appears_in": ["arrival"],
+      "appears_in": [
+        "arrival"
+      ],
       "spec_asks": "its current state",
       "status": "absent",
       "absent_scope": "partial",
       "note": "the ascent state is recorded, and the position now records where the creature is. Health, wealth, mood, employment and household standing are held nowhere, so the state the arrival screen would show is not a record",
       "parts": [
-        {"role": "part", "file": "engine/creature.py", "symbol": "STATES = (\"not_eligible\", \"eligible\", \"requested\", \"granted\", \"refused\")", "detail": "the ascent state, and the layer is written as unknown with its reason while the layer row is undecided"},
-        {"role": "part", "file": "engine/places.py", "symbol": "class Position:", "detail": "the place part of the state, recorded by the position"}
+        {
+          "role": "part",
+          "file": "engine/creature.py",
+          "symbol": "STATES = (\"not_eligible\", \"eligible\", \"requested\", \"granted\", \"refused\")",
+          "detail": "the ascent state, and the layer is written as unknown with its reason while the layer row is undecided"
+        },
+        {
+          "role": "part",
+          "file": "engine/places.py",
+          "symbol": "class Position:",
+          "detail": "the place part of the state, recorded by the position"
+        }
       ]
     },
     {
       "id": "parties",
       "record": "complaint_parties",
-      "appears_in": ["arrival"],
+      "appears_in": [
+        "arrival"
+      ],
       "spec_asks": "who the parties to the complaint are",
       "status": "recorded",
       "source": {
@@ -231,7 +317,9 @@
     {
       "id": "relation",
       "record": "relation_record",
-      "appears_in": ["atom"],
+      "appears_in": [
+        "atom"
+      ],
       "spec_asks": "a relation, as one of the atoms",
       "status": "recorded",
       "source": {
@@ -240,15 +328,21 @@
         "detail": "household membership: one owner who must be a member, and the members in order"
       },
       "also": [
-        {"file": "engine/works.py", "symbol": "class CrossingPermission:",
-         "detail": "a recorded permission to cross into another layer, with its source and its evidence"}
+        {
+          "file": "engine/works.py",
+          "symbol": "class CrossingPermission:",
+          "detail": "a recorded permission to cross into another layer, with its source and its evidence"
+        }
       ],
       "note": "two relations are recorded and named here: household membership, and a recorded crossing permission. Relations between states, such as treaties or sanctions, are declared in the field catalogue and are not records the engine keeps"
     },
     {
       "id": "actor",
       "record": "actor_field",
-      "appears_in": ["inbox", "timeline"],
+      "appears_in": [
+        "inbox",
+        "timeline"
+      ],
       "spec_asks": "who raised it, and who did what",
       "status": "recorded",
       "source": {
@@ -257,15 +351,21 @@
         "detail": "the actor on the event, required and required to be findable in the world"
       },
       "also": [
-        {"file": "engine/complaints.py", "symbol": "owner: str",
-         "detail": "who raised the item, required to be findable in the world"}
+        {
+          "file": "engine/complaints.py",
+          "symbol": "owner: str",
+          "detail": "who raised the item, required to be findable in the world"
+        }
       ],
       "note": "two records answer this now: the event's actor for what happened, and the complaint's owner for who raised it"
     },
     {
       "id": "time",
       "record": "time_field",
-      "appears_in": ["inbox", "timeline"],
+      "appears_in": [
+        "inbox",
+        "timeline"
+      ],
       "spec_asks": "the time, and when",
       "status": "recorded",
       "source": {
@@ -274,14 +374,21 @@
         "detail": "the tick the event was recorded at, and a value that is not a tick number is refused"
       },
       "also": [
-        {"file": "engine/complaints.py", "symbol": "tick: int", "detail": "the tick the item was filed at"}
+        {
+          "file": "engine/complaints.py",
+          "symbol": "tick: int",
+          "detail": "the tick the item was filed at"
+        }
       ],
       "note": "the engine's clock is the tick number, and that is the time a record carries. No wall-clock stamp is invented for an event or a complaint"
     },
     {
       "id": "reason",
       "record": "reason_field",
-      "appears_in": ["inbox", "timeline"],
+      "appears_in": [
+        "inbox",
+        "timeline"
+      ],
       "spec_asks": "the reason, and for what reason",
       "status": "recorded",
       "source": {
@@ -290,14 +397,20 @@
         "detail": "the event's reason, refused when empty"
       },
       "also": [
-        {"file": "engine/complaints.py", "symbol": "reason: str", "detail": "the item's reason, refused when empty"}
+        {
+          "file": "engine/complaints.py",
+          "symbol": "reason: str",
+          "detail": "the item's reason, refused when empty"
+        }
       ],
       "note": "an event and a complaint both refuse without a reason, so neither can arrive without one"
     },
     {
       "id": "evidence",
       "record": "evidence_field",
-      "appears_in": ["inbox"],
+      "appears_in": [
+        "inbox"
+      ],
       "spec_asks": "the evidence attached",
       "status": "recorded",
       "source": {
@@ -310,20 +423,35 @@
     {
       "id": "class_or_layer",
       "record": "class_layer_field",
-      "appears_in": ["inbox"],
+      "appears_in": [
+        "inbox"
+      ],
       "spec_asks": "their class or layer",
       "status": "absent",
       "absent_scope": "partial",
       "note": "the layer half is recorded now, on the position, the event and the complaint, and written as unknown with the row's reason while \"تعريف طبقات العالم\" stays undecided. The class half is recorded nowhere in the engine, so the row as the spec words it is not covered",
       "parts": [
-        {"role": "part", "file": "engine/places.py", "symbol": "layer_status: str", "detail": "the layer's status on a position"},
-        {"role": "part", "file": "engine/complaints.py", "symbol": "layer_status: str", "detail": "the layer on the file, read from the owner's position"}
+        {
+          "role": "part",
+          "file": "engine/places.py",
+          "symbol": "layer_status: str",
+          "detail": "the layer's status on a position"
+        },
+        {
+          "role": "part",
+          "file": "engine/complaints.py",
+          "symbol": "layer_status: str",
+          "detail": "the layer on the file, read from the owner's position"
+        }
       ]
     },
     {
       "id": "place",
       "record": "place_field",
-      "appears_in": ["inbox", "position"],
+      "appears_in": [
+        "inbox",
+        "position"
+      ],
       "spec_asks": "their place, and the marker on the original location of the incident if they have moved since",
       "status": "recorded",
       "source": {
@@ -332,15 +460,25 @@
         "detail": "the finest place a position names: the building when there is one, else the city"
       },
       "also": [
-        {"file": "engine/events.py", "symbol": "place: str", "detail": "the incident's place, resolved as a city or a building"},
-        {"file": "engine/complaints.py", "symbol": "place: str", "detail": "the place on the file"}
+        {
+          "file": "engine/events.py",
+          "symbol": "place: str",
+          "detail": "the incident's place, resolved as a city or a building"
+        },
+        {
+          "file": "engine/complaints.py",
+          "symbol": "place: str",
+          "detail": "the place on the file"
+        }
       ],
       "note": "the incident's place is the event's place and it stays recorded there, which is what the marker reads when the creature has moved"
     },
     {
       "id": "what_changed",
       "record": "change_field",
-      "appears_in": ["timeline"],
+      "appears_in": [
+        "timeline"
+      ],
       "spec_asks": "what changed afterwards",
       "status": "recorded",
       "source": {
@@ -353,7 +491,9 @@
     {
       "id": "position_current",
       "record": "position_record",
-      "appears_in": ["position"],
+      "appears_in": [
+        "position"
+      ],
       "spec_asks": "the complainant at their CURRENT location, at building granularity",
       "status": "recorded",
       "source": {
@@ -362,8 +502,11 @@
         "detail": "the last position recorded for a creature, with its city, its building, its layer, the tick it was recorded at and the source"
       },
       "also": [
-        {"file": "engine/places.py", "symbol": "def moved_since(self, creature: str, tick: int) -> bool:",
-         "detail": "whether a position was recorded after a tick, which is what keeps the marker on the incident's place"}
+        {
+          "file": "engine/places.py",
+          "symbol": "def moved_since(self, creature: str, tick: int) -> bool:",
+          "detail": "whether a position was recorded after a tick, which is what keeps the marker on the incident's place"
+        }
       ],
       "note": "a creature with no recorded position cannot be found, and that is a refusal rather than a default"
     }
@@ -380,8 +523,16 @@
   "derived_is_empty": {
     "why": "nothing the spec names is computed by a written rule rather than stored, so there is no derived row to name",
     "near_misses_the_spec_does_not_name": [
-      {"file": "engine/tick.py", "symbol": "def summary(world, formulas):", "what": "world totals: population, output, mean satisfaction and their coverage"},
-      {"file": "engine/household.py", "symbol": "def shared_level(household: Household, provider_snapshot: CapabilitySnapshot) -> dict:", "what": "the level a household lives at, derived from the provider's capabilities"}
+      {
+        "file": "engine/tick.py",
+        "symbol": "def summary(world, formulas):",
+        "what": "world totals: population, output, mean satisfaction and their coverage"
+      },
+      {
+        "file": "engine/household.py",
+        "symbol": "def shared_level(household: Household, provider_snapshot: CapabilitySnapshot) -> dict:",
+        "what": "the level a household lives at, derived from the provider's capabilities"
+      }
     ],
     "note": "if the spec later names either of these, the row enters as derived with its rule and never as recorded"
   },
@@ -399,18 +550,81 @@
       "recorded_as": "corrected here and in the document rather than deleted silently"
     },
     "changed": [
-      {"id": "city", "was": "absent", "now": "recorded", "because": "engine/places.py class City:"},
-      {"id": "building", "was": "absent", "now": "recorded", "because": "engine/places.py class Building:"},
-      {"id": "event", "was": "absent", "now": "recorded", "because": "engine/events.py class Event:"},
-      {"id": "resources", "was": "absent", "now": "recorded", "because": "engine/resources.py class Holding:"},
-      {"id": "parties", "was": "absent", "now": "recorded", "because": "engine/complaints.py the parties on the file"},
-      {"id": "actor", "was": "absent", "now": "recorded", "because": "engine/events.py the actor, and the complaint's owner"},
-      {"id": "time", "was": "absent", "now": "recorded", "because": "engine/events.py the tick, and the complaint's tick"},
-      {"id": "reason", "was": "absent", "now": "recorded", "because": "engine/events.py and engine/complaints.py, both refusing without one"},
-      {"id": "evidence", "was": "absent", "now": "recorded", "because": "engine/complaints.py the evidence on the file"},
-      {"id": "place", "was": "absent", "now": "recorded", "because": "engine/places.py the position's place, and the event's place"},
-      {"id": "what_changed", "was": "absent", "now": "recorded", "because": "engine/events.py class Change:"},
-      {"id": "position_current", "was": "absent", "now": "recorded", "because": "engine/places.py Positions.current at building granularity"}
+      {
+        "id": "city",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/places.py class City:"
+      },
+      {
+        "id": "building",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/places.py class Building:"
+      },
+      {
+        "id": "event",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/events.py class Event:"
+      },
+      {
+        "id": "resources",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/resources.py class Holding:"
+      },
+      {
+        "id": "parties",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/complaints.py the parties on the file"
+      },
+      {
+        "id": "actor",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/events.py the actor, and the complaint's owner"
+      },
+      {
+        "id": "time",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/events.py the tick, and the complaint's tick"
+      },
+      {
+        "id": "reason",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/events.py and engine/complaints.py, both refusing without one"
+      },
+      {
+        "id": "evidence",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/complaints.py the evidence on the file"
+      },
+      {
+        "id": "place",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/places.py the position's place, and the event's place"
+      },
+      {
+        "id": "what_changed",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/events.py class Change:"
+      },
+      {
+        "id": "position_current",
+        "was": "absent",
+        "now": "recorded",
+        "because": "engine/places.py Positions.current at building granularity"
+      }
     ]
-  }
+  },
+  "what_it_measures": "whether a value EXISTS, one row per unit or field the spec names",
+  "not_its_comparator": "config/throne-visibility.json is NOT this table's comparator and this table is not its comparator: these 21 rows are the spec's units and fields, while that denominator is the record types' fields times three, so the two numbers are not comparable and neither restates the other",
+  "not_the_same_as_visibility": "a row that reads recorded says the value exists, and says nothing about who may see it: a field can have settled visibility in the perspective model while its value coverage is still partial, and the other way round"
 }
