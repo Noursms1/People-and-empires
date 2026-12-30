@@ -41,6 +41,24 @@
       "id_name": "selection_rule_unwritten",
       "text": "the criteria for who becomes a messenger or an angel are not written and must not be invented; biography, layer and decisions are candidate sources, not a rule",
       "source": "section 7"
+    },
+    {
+      "id": "A7",
+      "id_name": "promotion_before_the_event",
+      "text": "a creature enters this layer only by promotion, and promotion happens before the event: a light creature record with its source, tick and promotion reason, then the pair, then the word or act",
+      "source": "section 10"
+    },
+    {
+      "id": "A8",
+      "id_name": "role_is_not_type",
+      "text": "messenger and angel are roles on an existing creature, creating neither a second creature nor a new type; the declared types are human and AI from the entry path only",
+      "source": "section 11"
+    },
+    {
+      "id": "A9",
+      "id_name": "the_unnamed_do_not_enter",
+      "text": "an unnamed human has a computational existence inside its generation with no individual identifier and no individual word or decision, and does not enter this denominator",
+      "source": "section 12"
     }
   ],
   "layer": {
@@ -258,7 +276,7 @@
   },
   "coverage": {
     "numerator": "creatures with a valid pair",
-    "denominator": "all recorded creatures",
+    "denominator": "named creatures recorded in a built world",
     "valid_pair": "an active pair_assignment plus both witness directions",
     "own_denominator": true,
     "does_not_touch": [
@@ -277,7 +295,7 @@
       "creatures_with_a_valid_pair": 0,
       "creatures_recorded_absent": 0,
       "fraction": null,
-      "reading": "zero of zero, and the denominator counts creature records in a built world, which is zero today because the engine builds countries and stores no creature record; a creature marked absent needs a creature record first, so absent is zero for the same reason and is not every creature",
+      "reading": "0 of 0 is an undefined fraction: the denominator counts named creatures recorded in a built world, and there are none yet, because the creature record is for the named layer only and the named layer is not built; population figures and the weighted generations are never this denominator",
       "not_inferred": "counted from the stored world and the build function, not estimated from the population figures the countries carry",
       "fraction_state": "undefined",
       "fraction_wording": "0 of 0 is an undefined fraction: it is not zero-percent coverage and it is not full coverage",
@@ -288,12 +306,17 @@
       ]
     },
     "waits_for": "the creature record, inventoried on the records branch; this layer does not build it, because two definitions of one thing in the tree is worse than a waiting denominator",
-    "until_then": "undefined, not zero",
+    "until_then": "undefined, not zero, until the named layer itself is built and inhabited by actual creatures",
     "no_bulk_pair_assignment": true,
     "not": [
       "zero-percent coverage",
       "full coverage"
-    ]
+    ],
+    "never": [
+      "population figures",
+      "the weighted generations"
+    ],
+    "why_never": "the creature record exists for the named layer only, and the rest of humanity exists inside weighted generations with no individual records"
   },
   "directions": {
     "note": "two directions, named separately and never merged into one: the chain says where access runs, the escalation says where a grievance goes when the recorder is a party",
@@ -309,5 +332,54 @@
     },
     "are_the_same_direction": false,
     "why_two": "the chain answers who can be reached and where access stops; the escalation answers who holds a grievance the assigned recorder cannot hold; one is a path of access, the other a move of a file, and merging them would make the throne the holder of every grievance Raqib is party to"
+  },
+  "promotion": {
+    "only_way_in": "promotion",
+    "happens": "before the event, not after",
+    "triggers": [
+      "an individual word",
+      "a decision",
+      "a grievance",
+      "a building or influence act",
+      "a named support relation",
+      "a player entry",
+      "an AI displacement and its family",
+      "a council seat",
+      "a messenger or angel role"
+    ],
+    "order": [
+      "a light creature record in the named layer with its source, its tick and the promotion reason",
+      "the pair is assigned",
+      "the word or the act is recorded"
+    ],
+    "refuses": [
+      "an individual event without a creature",
+      "a creature invented retroactively to cover an old event",
+      "a promotion recorded after the event it covers"
+    ],
+    "rule": "A7"
+  },
+  "role_is_not_type": {
+    "roles": [
+      "messenger",
+      "angel"
+    ],
+    "role_is": "a role on an existing creature",
+    "creates_a_second_creature": false,
+    "creates_a_new_type_by_inference": false,
+    "declared_types": [
+      "human",
+      "ai"
+    ],
+    "declared_types_source": "the entry path only",
+    "rule": "A8"
+  },
+  "unnamed": {
+    "enters_this_denominator": false,
+    "existence": "a computational existence inside its generation",
+    "has_individual_identifier": false,
+    "has_individual_word_or_decision": false,
+    "why_not": "counting the generations here would report a denominator this layer can never cover, and pairing them would assign witnesses to creatures that have no record",
+    "rule": "A9"
   }
 }

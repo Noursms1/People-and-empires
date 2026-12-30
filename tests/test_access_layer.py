@@ -160,7 +160,7 @@ class TheRecords(unittest.TestCase):
     def test_the_denominator_is_this_layer_s_own(self):
         coverage = model()["coverage"]
         self.assertEqual(coverage["numerator"], "creatures with a valid pair")
-        self.assertEqual(coverage["denominator"], "all recorded creatures")
+        self.assertEqual(coverage["denominator"], "named creatures recorded in a built world")
         self.assertTrue(coverage["own_denominator"])
         self.assertEqual(coverage["does_not_touch"],
                          ["the twenty-one rows of the perspective system's table",
@@ -168,7 +168,7 @@ class TheRecords(unittest.TestCase):
 
     def test_the_document_states_the_same_denominator(self):
         text = " ".join(doc().split())
-        self.assertIn("number of creatures with a valid pair over the number of recorded creatures", text)
+        self.assertIn("the number of them with a valid pair, over the number of them recorded", text)
 
 
 class TheFourFailuresThisLayerRefuses(unittest.TestCase):
@@ -185,7 +185,8 @@ class TheFourFailuresThisLayerRefuses(unittest.TestCase):
         fixed_claims = [line for line in doc().splitlines() if "fixed" in line.lower()]
         for line in fixed_claims:
             self.assertTrue("throne" in line.lower() or "does not move" in line.lower()
-                            or "not of sight" in line.lower() or "not decide" in line.lower(),
+                            or "not of sight" in line.lower() or "not decide" in line.lower()
+                            or "order is fixed" in line.lower() or "fixed above" in line.lower(),
                             "a fixed thing that is not the throne: %s" % line)
 
     def test_a_selection_criterion_with_a_value_or_a_source_fails(self):
@@ -231,7 +232,7 @@ class TheCoverageNumber(unittest.TestCase):
 
     def test_the_denominator_is_what_it_says_it_counts(self):
         measured = self.measured()
-        self.assertIn("denominator counts creature records", measured["reading"])
+        self.assertIn("counts named creatures recorded in a built world", measured["reading"])
         self.assertLessEqual(measured["creatures_with_a_valid_pair"], measured["recorded_creatures"])
         self.assertLessEqual(measured["creatures_recorded_absent"], measured["recorded_creatures"])
 
@@ -243,10 +244,86 @@ class TheCoverageNumber(unittest.TestCase):
 
     def test_the_denominator_waits_and_nothing_is_assigned_in_bulk(self):
         coverage = model()["coverage"]
-        self.assertEqual(coverage["until_then"], "undefined, not zero")
+        self.assertTrue(coverage["until_then"].startswith("undefined, not zero"))
         self.assertTrue(coverage["no_bulk_pair_assignment"])
         self.assertIn("creature record", coverage["waits_for"])
         self.assertIn("does not build the creature record", " ".join(doc().split()))
+
+
+class TheDenominatorIsNamedCreatures(unittest.TestCase):
+    def test_the_denominator_is_named_creatures_recorded_in_a_built_world(self):
+        coverage = model()["coverage"]
+        self.assertEqual(coverage["denominator"], "named creatures recorded in a built world")
+        self.assertEqual(coverage["never"], ["population figures", "the weighted generations"])
+        self.assertIn("named layer only", coverage["why_never"])
+
+    def test_the_number_stays_undefined_until_the_named_layer_is_inhabited(self):
+        coverage = model()["coverage"]
+        self.assertIn("until the named layer itself is built and inhabited by actual creatures",
+                      coverage["until_then"])
+        self.assertIsNone(coverage["measured"]["fraction"])
+        self.assertEqual(coverage["measured"]["fraction_state"], "undefined")
+
+    def test_the_document_uses_the_same_words(self):
+        text = " ".join(doc().split())
+        self.assertIn("named creatures recorded in a built world", text)
+        self.assertIn("never population figures and never the weighted generations", text)
+        self.assertIn("until the named layer itself is built and inhabited by actual creatures", text)
+
+
+class Promotion(unittest.TestCase):
+    def test_a_creature_enters_only_by_promotion_and_before_the_event(self):
+        promotion = model()["promotion"]
+        self.assertEqual(promotion["only_way_in"], "promotion")
+        self.assertEqual(promotion["happens"], "before the event, not after")
+
+    def test_the_triggers_are_the_nine_he_named(self):
+        self.assertEqual(model()["promotion"]["triggers"],
+                         ["an individual word", "a decision", "a grievance", "a building or influence act",
+                          "a named support relation", "a player entry", "an AI displacement and its family",
+                          "a council seat", "a messenger or angel role"])
+
+    def test_the_order_is_record_then_pair_then_the_act(self):
+        order = model()["promotion"]["order"]
+        self.assertEqual(len(order), 3)
+        self.assertIn("creature record", order[0])
+        self.assertIn("pair", order[1])
+        self.assertIn("word or the act", order[2])
+
+    def test_no_event_without_a_creature_and_no_retroactive_creature(self):
+        refuses = " ".join(model()["promotion"]["refuses"]).lower()
+        self.assertIn("individual event without a creature", refuses)
+        self.assertIn("retroactively", refuses)
+
+    def test_the_document_refuses_the_same_two_things(self):
+        text = " ".join(doc().split())
+        self.assertIn("no individual event without a creature", text)
+        self.assertIn("no creature invented retroactively to cover an old event", text)
+
+
+class RoleIsNotType(unittest.TestCase):
+    def test_a_role_creates_no_second_creature_and_no_new_type(self):
+        block = model()["role_is_not_type"]
+        self.assertFalse(block["creates_a_second_creature"])
+        self.assertFalse(block["creates_a_new_type_by_inference"])
+        self.assertEqual(block["roles"], ["messenger", "angel"])
+
+    def test_the_declared_types_are_human_and_ai_from_the_entry_path(self):
+        block = model()["role_is_not_type"]
+        self.assertEqual(block["declared_types"], ["human", "ai"])
+        self.assertEqual(block["declared_types_source"], "the entry path only")
+
+
+class TheUnnamedDoNotEnter(unittest.TestCase):
+    def test_an_unnamed_human_has_no_identifier_and_no_word(self):
+        unnamed = model()["unnamed"]
+        self.assertFalse(unnamed["enters_this_denominator"])
+        self.assertFalse(unnamed["has_individual_identifier"])
+        self.assertFalse(unnamed["has_individual_word_or_decision"])
+        self.assertIn("generation", unnamed["existence"])
+
+    def test_the_reason_is_written(self):
+        self.assertIn("never cover", model()["unnamed"]["why_not"])
 
 
 if __name__ == "__main__":

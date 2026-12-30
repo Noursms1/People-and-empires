@@ -93,16 +93,19 @@ covered: the record says there is no pair, not that the pair is fine.
 required things. A pair is mutual only when both directions exist, so a pair with one direction is an
 incomplete assignment and counts as absent.
 
-**٩-٤. The denominator of this layer.** It is the number of creatures with a valid pair over the number
-of recorded creatures. A valid pair is an active pair-assignment plus both witness directions. This is
+**٩-٤. The denominator of this layer.** It is **named creatures recorded in a built world**: the number
+of them with a valid pair, over the number of them recorded. It is never population figures and never
+the weighted generations, because the creature record exists for the named layer only and the rest of
+humanity exists inside weighted generations with no individual records. A valid pair is an active pair-assignment plus both witness directions. This is
 this layer's own denominator: it does not touch the twenty-one rows, and it does not touch the field
 counts of the seven record types.
 
-**The number at this head is 0 of 0, and that is an undefined fraction.** It is not zero-percent
+**The number at this head is 0 of 0, and that is an undefined fraction, until the named layer itself is
+built and inhabited by actual creatures.** It is not zero-percent
 coverage and it is not full coverage. Measured, not inferred: a built world carries a world block and
 countries, the engine instantiates no creature and no household anywhere, and the stored world file
-holds no creature. The denominator is recorded creatures, and there are none, for three reasons that
-are each checked: there is no creature record in a built world to mark, so there is nothing to pair and
+holds no creature. The denominator is named creatures recorded in a built world, and there are none yet, for three
+reasons that are each checked: there is no creature record in a built world to mark, so there is nothing to pair and
 nothing to leave unpaired; the only Biography and Household instances in the tree are test fixtures, and
 a test fixture is not a recorded world; and the country population figures are not the creature
 denominator, so reading them as one would invent a creature record.
@@ -111,3 +114,30 @@ denominator, so reading them as one would invent a creature record.
 inventoried on the records branch. Until recorded creatures exist, this layer's coverage is undefined
 rather than zero, and no pair is assigned in bulk to fill it. This document does not build the creature
 record: two definitions of one thing in one tree is worse than a denominator that waits.
+
+## ١٠. Promotion: how a creature enters this layer (A7)
+
+A creature enters this layer only by **promotion**, and promotion happens **before** the event, not
+after it. The triggers he named: an individual word, a decision, a grievance, a building or influence
+act, a named support relation, a player entry, an AI displacement and its family, a council seat, or a
+messenger or angel role.
+
+The order is fixed: a light creature record is created in the named layer with its source, its tick and
+the promotion reason; then the pair is assigned; then the word or the act is recorded. Two things
+follow, and both are refusals: **no individual event without a creature**, and **no creature invented
+retroactively to cover an old event**. A promotion recorded after the event it covers is not a
+promotion.
+
+## ١١. Role is not type (A8)
+
+Messenger and angel are **roles on an existing creature**. They create neither a second creature nor a
+new type by inference. Role is separate from type, and the declared types are **human and AI**, from
+the entry path only. A record that carries a role without a creature, or that treats a role as a type,
+is not this layer's record.
+
+## ١٢. The unnamed do not enter this denominator (A9)
+
+An unnamed human does not enter this denominator at all. It has a computational existence inside its
+generation, with no individual identifier and no individual word or decision attributed to it. Counting
+the generations here would report a denominator this layer can never cover, and pairing them would
+assign witnesses to creatures that have no record.
