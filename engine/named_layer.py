@@ -432,8 +432,14 @@ class NamedCreatures:
         return True
 
 
-def factory_measurement(engine_dir: Optional[str] = None) -> dict:
-    """Measure the three creation paths and direct construction from the source, not from memory.
+STATIC_MEASUREMENT = ("static", "an ast reading of the engine source")
+
+def static_factory_measurement(engine_dir: Optional[str] = None) -> dict:
+    """A STATIC measurement of the three creation paths and direct construction.
+
+    This is an ast reading of the engine source. It is not proof of runtime for each path: it proves that
+    each path's code reaches the factory and that no other code constructs a creature, and it says nothing
+    about which path ran in a given tick.
 
     Three denominators, each counted on its own:
     - the declared creation paths, and how many of them reach the factory;
@@ -475,7 +481,8 @@ def factory_measurement(engine_dir: Optional[str] = None) -> dict:
                              and one.func.attr == "create"]
                     if calls:
                         paths_calling_factory.append(item.name)
-    return {"paths_declared": len(CREATION_PATHS),
+    return {"measurement": "static", "measurement_kind": STATIC_MEASUREMENT[1],
+            "paths_declared": len(CREATION_PATHS),
             "paths_calling_factory": len(paths_calling_factory),
             "paths_named": tuple(sorted(paths_calling_factory)),
             "creature_constructions": constructions,

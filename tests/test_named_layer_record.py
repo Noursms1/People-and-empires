@@ -35,7 +35,7 @@ from engine.named_layer import (  # noqa: E402
     Support,
     TYPE_BY_SOURCE,
     TYPE_BY_SOURCE_IS_A_BUILD_READING,
-    factory_measurement,
+    static_factory_measurement,
 )
 from engine.places import City, Places, Positions  # noqa: E402
 
@@ -247,14 +247,23 @@ class TheThreeCreationPathsGoThroughTheOneFactory(unittest.TestCase):
     """Entry, displacement and promotion all reach the factory, and nothing constructs a creature past it."""
 
     def test_the_three_paths_are_declared_and_each_one_reaches_the_factory(self):
-        measured = factory_measurement()
+        measured = static_factory_measurement()
         self.assertEqual(measured["paths_declared"], 3)
         self.assertEqual(measured["paths_calling_factory"], 3,
                          "a declared creation path does not reach the factory")
         self.assertEqual(measured["paths_named"], ("displace", "enter", "promote"))
 
+    def test_the_measurement_declares_itself_static(self):
+        """It is an ast reading of the source, not proof of runtime for each path."""
+        measured = static_factory_measurement()
+        self.assertEqual(measured["measurement"], "static")
+        self.assertIn("ast reading", measured["measurement_kind"])
+        text = open(os.path.join(ROOT, "docs", "throne-perspective.md"), encoding="utf-8").read()
+        self.assertIn("STATIC measurement", text)
+        self.assertIn("proves nothing about which path ran", text)
+
     def test_no_creature_is_constructed_outside_the_factory(self):
-        measured = factory_measurement()
+        measured = static_factory_measurement()
         self.assertEqual(measured["constructions_outside_factory"], 0,
                          "a creature is constructed outside the one factory")
         self.assertEqual(measured["constructions_inside_factory"],
@@ -281,7 +290,7 @@ class TheThreeCreationPathsGoThroughTheOneFactory(unittest.TestCase):
 
     def test_the_document_reports_the_same_measurement(self):
         text = open(os.path.join(ROOT, "docs", "throne-perspective.md"), encoding="utf-8").read()
-        measured = factory_measurement()
+        measured = static_factory_measurement()
         self.assertIn("%d of %d" % (measured["paths_calling_factory"], measured["paths_declared"]),
                       text)
         self.assertIn("%d of %d" % (measured["constructions_outside_factory"],
