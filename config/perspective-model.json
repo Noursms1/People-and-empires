@@ -295,6 +295,42 @@
       "id_name": "not_recorded_not_drawn",
       "text": "what is not recorded is not drawn, what is not permitted is not understood, and an unknown language is not translated from nothing",
       "source": "section 9-5"
+    },
+    {
+      "id": "R27",
+      "id_name": "messengers_and_angels_are_roles",
+      "text": "messengers and angels are roles that arise from creatures through biography, decisions and layer; a messenger carries an invitation or a complaint between layers and an angel watches and records",
+      "source": "section 10-1"
+    },
+    {
+      "id": "R28",
+      "id_name": "the_pair_one_cube_larger",
+      "text": "every creature has a pair one cube larger than it, one layer higher: one holds its scene and movement, the other fixes its actions, decisions and choices in the record, and each witnesses the other's recording",
+      "source": "section 10-2"
+    },
+    {
+      "id": "R29",
+      "id_name": "the_access_chain",
+      "text": "the chain is the throne, then the larger layer, then Raqib and Atid, then the player, so any player can be reached at any time even while unable to see above them",
+      "source": "section 10-3"
+    },
+    {
+      "id": "R30",
+      "id_name": "grievance_rebuilt_from_records",
+      "text": "a grievance is rebuilt in three dimensions from the records, not read from its text alone",
+      "source": "section 10-4"
+    },
+    {
+      "id": "R31",
+      "id_name": "the_pair_limits",
+      "text": "the pair sees the creature assigned and not the whole world, the lower creature does not see them automatically, and if Raqib is a party the one a cube larger than him holds the grievance",
+      "source": "section 10-5"
+    },
+    {
+      "id": "R32",
+      "id_name": "selection_rule_unwritten",
+      "text": "the criteria for who becomes a messenger or an angel are not written and must not be invented; they are a selection rule to be written from biography, layer and decisions",
+      "source": "section 10-6"
     }
   ],
   "layer_scope": {
@@ -1006,5 +1042,100 @@
       "rule": "R26"
     },
     "source": "docs/perspective-system.md section 9"
+  },
+  "access_and_recording": {
+    "is": "a layer of access and recording, not a camera",
+    "roles": [
+      {
+        "id": "messenger",
+        "arises_from": [
+          "biography",
+          "decisions",
+          "layer"
+        ],
+        "carries": [
+          "an invitation",
+          "a complaint"
+        ],
+        "between": "layers",
+        "is_a_creature_without_a_record": false,
+        "rule": "R27"
+      },
+      {
+        "id": "angel",
+        "arises_from": [
+          "biography",
+          "decisions",
+          "layer"
+        ],
+        "does": "watches and records",
+        "is_a_creature_without_a_record": false,
+        "rule": "R27"
+      }
+    ],
+    "pair": {
+      "name": [
+        "Raqib",
+        "Atid"
+      ],
+      "one_cube_larger_than": "the creature, meaning one layer higher",
+      "holds": [
+        {
+          "id": "scene_and_movement",
+          "rule": "R28"
+        },
+        {
+          "id": "actions_decisions_choices_in_the_record",
+          "rule": "R28"
+        }
+      ],
+      "each_is_a_witness_to_the_other": "settled",
+      "rule": "R28"
+    },
+    "access_chain": [
+      "the throne",
+      "the larger layer",
+      "Raqib and Atid",
+      "the player"
+    ],
+    "chain_means": "any player can be reached at any time, even while unable to see what is above them",
+    "chain_is_access_not_sight": {
+      "status": "settled",
+      "value": true
+    },
+    "grievance": {
+      "read_from_text_alone": false,
+      "rebuilt_in": "three dimensions from the records",
+      "from": [
+        "the creatures",
+        "their places",
+        "their layers",
+        "their movement",
+        "their choices",
+        "the timeline before the incident and after it"
+      ],
+      "evidence": "the record, not the wording",
+      "rule": "R30"
+    },
+    "limits": {
+      "pair_sees": "the creature assigned to them, not the whole world",
+      "lower_sees_them_automatically": false,
+      "if_raqib_is_a_party": "the one a cube larger than him holds it",
+      "throne": "fixed above the whole chain",
+      "rule": "R31"
+    },
+    "selection_rule": {
+      "status": "undecided",
+      "value": null,
+      "because": "the criteria for who becomes a messenger or an angel are not written",
+      "must_not_be_invented": true,
+      "to_be_written_from": [
+        "biography",
+        "layer",
+        "decisions"
+      ],
+      "rule": "R32"
+    },
+    "source": "docs/perspective-system.md section 10"
   }
 }
