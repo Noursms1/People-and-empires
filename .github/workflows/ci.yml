@@ -1,16 +1,17 @@
 name: CI
 
-# Two jobs, on purpose: one gate, and one known red target that is allowed to stay red.
+# Two jobs, on purpose: one gate, and one named allowance that is checked by name.
 #
 # `tests` is the gate. It runs everything under tests/ and the run fails when it fails.
 #
 # `proposals` is not a gate. It runs the proposals under proposals/, which are designs the world
-# does not implement yet. Exactly one of them fails by name today:
+# does not implement yet, and holds the result to exactly one allowance:
 #   proposals/test_named_layer.py::TheNamedLayer::test_the_world_has_a_named_layer_and_it_holds
 #   "Fails today: the state carries no named layer at all."
 # That failure is a target that has not been reached (the world holds 0 named persons), NOT a
-# regression, so this job carries continue-on-error and the run stays green. It is not skipped and
-# not hidden: it runs on every pull request, and its log names the test that fails.
+# regression. The job passes only while that test is the ONLY failure. Any other failing test
+# turns the run red. If the named test starts passing, the job still passes but warns that the
+# allowance is stale and must be deleted. There is no continue-on-error, and nothing is skipped.
 #
 # Python 3.10.12 on ubuntu-22.04 (x86_64, glibc 2.35) is the environment the exact digests in
 # docs/fingerprint-scope.md and tests/test_formulas_move.py were measured in, so there is one
@@ -21,6 +22,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   tests:
@@ -51,18 +55,100 @@ jobs:
         run: grep -E '^(Ran |OK|FAILED)' tests.log >> "$GITHUB_STEP_SUMMARY" || true
 
   proposals:
-    name: proposals/ (known unmet target, not a regression)
+    name: proposals/ (one named unmet target, nothing else may fail)
     runs-on: ubuntu-22.04
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10.12'
-      - name: Run proposals/
+      - name: Run proposals/ and record every result by name
         run: |
-          set -o pipefail
-          python -m unittest discover -s proposals 2>&1 | tee proposals.log
-      - name: The count this run collected
-        if: always()
-        run: grep -E '^(Ran |OK|FAILED|FAIL:)' proposals.log >> "$GITHUB_STEP_SUMMARY" || true
+          python - <<'PY'
+          import inspect
+          import json
+          import os
+          import unittest
+
+
+          def canonical(test):
+              method = getattr(test, "_testMethodName", None)
+              if method is None:
+                  return str(test)
+              source = inspect.getsourcefile(type(test)) or ""
+              path = os.path.relpath(source, os.getcwd()).replace(os.sep, "/")
+              return "%s::%s::%s" % (path, test.__class__.__name__, method)
+
+
+          class Recorder(unittest.TextTestResult):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, **kwargs)
+                  self.outcomes = {}
+
+              def addSuccess(self, test):
+                  super().addSuccess(test)
+                  self.outcomes[canonical(test)] = "pass"
+
+              def addFailure(self, test, err):
+                  super().addFailure(test, err)
+                  self.outcomes[canonical(test)] = "fail"
+
+              def addError(self, test, err):
+                  super().addError(test, err)
+                  self.outcomes[canonical(test)] = "error"
+
+              def addSkip(self, test, reason):
+                  super().addSkip(test, reason)
+                  self.outcomes[canonical(test)] = "skip"
+
+              def addExpectedFailure(self, test, err):
+                  super().addExpectedFailure(test, err)
+                  self.outcomes[canonical(test)] = "expected_failure"
+
+              def addUnexpectedSuccess(self, test):
+                  super().addUnexpectedSuccess(test)
+                  self.outcomes[canonical(test)] = "unexpected_success"
+
+
+          suite = unittest.defaultTestLoader.discover("proposals")
+          runner = unittest.TextTestRunner(resultclass=Recorder, verbosity=2)
+          result = runner.run(suite)
+          report = {"outcomes": result.outcomes, "total": result.testsRun}
+          with open("proposals-results.json", "w", encoding="utf-8") as handle:
+              json.dump(report, handle, indent=2, sort_keys=True)
+          PY
+      - name: Hold the result to the one named allowance
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          NAMED = ("proposals/test_named_layer.py::TheNamedLayer::"
+                   "test_the_world_has_a_named_layer_and_it_holds")
+
+          with open("proposals-results.json", encoding="utf-8") as handle:
+              report = json.load(handle)
+          outcomes = report["outcomes"]
+          failing = sorted(name for name, verdict in outcomes.items()
+                           if verdict in ("fail", "error", "unexpected_success"))
+          print("ran %d proposals tests" % report["total"])
+          for name in sorted(outcomes):
+              print("  %-16s %s" % (outcomes[name], name))
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("ran %d proposals tests\n\n" % report["total"])
+              for name in sorted(outcomes):
+                  summary.write("- `%s` %s\n" % (name, outcomes[name]))
+
+          if outcomes.get(NAMED) == "skip":
+              print("::error::the named test was skipped, so the allowance was not exercised")
+              raise SystemExit(1)
+          if failing == [NAMED]:
+              print("::notice::the only failure is the known unmet target %s" % NAMED)
+          elif not failing:
+              print("::warning::the allowance is stale: %s passes now, so the target was reached "
+                    "and the allowance must be removed from this workflow" % NAMED)
+          else:
+              print("::error::proposals/ fails beyond the one named allowance: %s" % ", ".join(failing))
+              raise SystemExit(1)
+          PY
