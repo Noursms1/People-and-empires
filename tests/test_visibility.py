@@ -144,15 +144,18 @@ class TheOpenDependenciesAreNamedAndNotBuilt(unittest.TestCase):
         text = " ".join(open(DOC, encoding="utf-8").read().split())
         self.assertIn("Every effective speech is recorded as an event or a decision", text)
         self.assertIn("Raqib and Atid", text)
-        self.assertIn("name its witness", text)
+        self.assertIn("witness", text)
+        self.assertIn("witnesses to each other", text)
 
-    def test_no_record_carries_a_speech_or_witness_field_yet(self):
-        import glob
-        for path in glob.glob(os.path.join(ROOT, "engine", "*.py")):
-            with open(path, encoding="utf-8") as handle:
-                text = handle.read().lower()
-            for word in ("witness", "raqib", "atid", "speech"):
-                self.assertNotIn(word, text, "%s carries %r already" % (path, word))
+    def test_the_speech_record_exists_and_the_event_and_decision_still_carry_no_witness(self):
+        import dataclasses
+        from engine.decisions import Decision
+        from engine.events import Event
+        from engine.speech import SpeechState
+        self.assertIn("witness", [f.name for f in dataclasses.fields(SpeechState)])
+        for record in (Event, Decision):
+            names = [f.name for f in dataclasses.fields(record)]
+            self.assertNotIn("witness", names, "%s carries a witness field" % record.__name__)
 
 
 if __name__ == "__main__":

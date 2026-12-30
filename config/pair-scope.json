@@ -1,0 +1,20 @@
+{
+  "id": "pair_scope",
+  "kind": "state register, not a payload",
+  "source": "his rule of 30 December 2026 on speech and the pair that reads it: no word a creature utters is without a watcher over it, and the pair reads the event whole",
+  "doc": "docs/throne-perspective.md",
+  "rule_source": "docs/throne-perspective.md#PAIR-R1",
+  "scope": "for the pair, within the previous scope only: not for all events and not for all readers",
+  "settled_cells": {
+    "Event": ["actor", "parties", "tick", "reason", "changes", "word", "language", "addressee"]
+  },
+  "why_these": "the rule names the speaker, the parties, the addressee, the tick, the word as issued, its language, the recorded reason and what changed, so those eight fields are the ones it settles and no others",
+  "markers_left_undecided": ["word_status", "language_status", "addressee_status", "reason_status", "changes_status"],
+  "why_markers": "the rule names the fields, not the markers that write their absence; a marker is how the absence is read and he has not named them, so they stay undecided rather than being settled by a reading of mine",
+  "proves": "issuance only",
+  "does_not_prove": ["hearing", "understanding", "acceptance", "effect"],
+  "original_witness": "the pair assigned to the speaker at the tick of the word",
+  "later_reading": "a valid access chain at reading time, which does not inherit the original testimony",
+  "original_witness_is_a_build_reading": true,
+  "note": "the engine reads nothing from this file; it states which cells his rule settles and which it does not, and the visibility table is generated from it"
+}

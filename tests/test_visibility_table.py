@@ -24,7 +24,9 @@ from engine.creature import LayerDefinition  # noqa: E402
 from engine.decisions import Choice, Decision, Decisions, StateInput  # noqa: E402
 from engine.events import Change, Event, EventLog  # noqa: E402
 from engine.places import Building, City, Places, Position, Positions  # noqa: E402
+from engine.events import Speech  # noqa: E402
 from engine.resources import Holding, Holdings, ResourceKind  # noqa: E402
+from engine.speech import PAIR, SpeechState, SpeechStates  # noqa: E402
 
 TABLE = os.path.join(ROOT, "config", "throne-visibility.json")
 DOC = os.path.join(ROOT, "docs", "throne-perspective.md")
@@ -33,7 +35,7 @@ STATES = ("decided", "undecided", "missing_and_invalid")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 UNDECIDED_LAYER = LayerDefinition("غير مقرر", "UNASSIGNED")
 RECORDS = (City, Building, Position, Change, Event, Holding, Complaint,
-           StateInput, Choice, Decision)
+           StateInput, Choice, Decision, SpeechState)
 
 
 def table():
@@ -55,7 +57,11 @@ def built_records():
     events = EventLog(places, positions)
     change = Change("country:EGY", "pop", 10, 9)
     event = events.record("ev-1", 2, "creature-1", "act", (), "cairo", UNDECIDED_LAYER, "reason",
-                          (change,))
+                          (change,),
+                          speech=Speech("a word", language="ar-EG", addressee="creature-1",
+                                        addressee_status="recorded"))
+    speech_state = SpeechStates(events).note("s-1", "ev-1", "issuance", "creature-1", 2, PAIR,
+                                             "the pair at the word")
     holdings = Holdings(places, positions)
     holdings.declare(ResourceKind("grain", "source: the field catalogue"))
     holding = holdings.hold("h-1", "creature-1", "grain", "cairo/market", 2, "ledger", amount=5)
@@ -69,7 +75,8 @@ def built_records():
                            "reason", ("h-1",), "ev-1")
     return {"City": city, "Building": building, "Position": position, "Change": change,
             "Event": event, "Holding": holding, "Complaint": complaint,
-            "StateInput": one_input, "Choice": choice, "Decision": decision}
+            "StateInput": one_input, "Choice": choice, "Decision": decision,
+            "SpeechState": speech_state}
 
 
 class TheDenominator(unittest.TestCase):
@@ -150,13 +157,21 @@ class TheTableAndTheRecords(unittest.TestCase):
     """What the table says about a field is what the built record carries for it."""
 
     def test_every_built_record_agrees_with_the_table(self):
+        """A cell the record answers is decided by the record; a cell the pair's rule answers is not."""
         written = {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
         for name, record in built_records().items():
             for field_name, place in record.visibility.items():
                 entry = written[(name, field_name)]
                 for dimension in DIMENSIONS:
+                    cell = entry["cells"][dimension]
+                    if "scope" in cell:
+                        self.assertEqual(cell["state"], "decided")
+                        self.assertIsNone(getattr(place, dimension),
+                                          "%s.%s %s answers what only a rule may answer"
+                                          % (name, field_name, dimension))
+                        continue
                     answered = getattr(place, dimension) is not None
-                    self.assertEqual(entry["cells"][dimension]["state"] == "decided", answered,
+                    self.assertEqual(cell["state"] == "decided", answered,
                                      "%s.%s %s disagrees" % (name, field_name, dimension))
 
     def test_the_head_is_named_and_the_document_points_at_this_table(self):
@@ -173,15 +188,40 @@ class TheTableAndTheRecords(unittest.TestCase):
         self.assertIn("does not mean its value is recorded", table()["not_the_same_as_recorded"])
         self.assertIn("dependents", table()["not_the_same_as_recorded"])
 
-    def test_the_open_question_keeps_its_five_cells_undecided(self):
-        question = table()["open_questions"][0]
-        self.assertEqual(question["state"], "undecided")
+    def test_the_settled_cells_are_the_ones_the_pair_rule_names(self):
+        scope = table()["settled_scope"]
         written = {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
-        for name in question["fields"]:
+        for name in scope["fields"]:
             record, field = name.split(".")
             for dimension in DIMENSIONS:
-                self.assertEqual(written[(record, field)]["cells"][dimension]["state"],
-                                 "undecided", name)
+                cell = written[(record, field)]["cells"][dimension]
+                self.assertEqual(cell["state"], "decided", name)
+                self.assertEqual(cell["rule_source"], scope["rule_source"])
+                self.assertIn("for the pair", cell["scope"])
+                self.assertIn("not for all readers", cell["scope"])
+
+    def test_no_other_cell_is_decided(self):
+        scope = set(table()["settled_scope"]["fields"])
+        for entry in table()["fields"]:
+            name = "%s.%s" % (entry["record"], entry["field"])
+            if name in scope:
+                continue
+            for dimension in DIMENSIONS:
+                self.assertEqual(entry["cells"][dimension]["state"], "undecided", name)
+
+    def test_the_markers_of_an_absence_stay_undecided(self):
+        scope = table()["settled_scope"]
+        written = {(entry["record"], entry["field"]): entry for entry in table()["fields"]}
+        for marker in scope["markers_left_undecided"]:
+            for dimension in DIMENSIONS:
+                self.assertEqual(written[("Event", marker)]["cells"][dimension]["state"],
+                                 "undecided", marker)
+
+    def test_the_rule_source_is_an_anchor_the_document_carries(self):
+        scope = table()["settled_scope"]
+        text = open(DOC, encoding="utf-8").read()
+        anchor = scope["rule_source"].split("#")[1]
+        self.assertIn(anchor, text)
 
     def test_the_rule_says_a_new_field_enters_the_denominator(self):
         rule = " ".join(table()["rule"].split())

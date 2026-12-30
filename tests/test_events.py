@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from engine.creature import LAYER_ROW_REASON, LayerDefinition  # noqa: E402
-from engine.events import Change, EventError, EventLog  # noqa: E402
+from engine.events import Change, EventError, EventLog, Speech  # noqa: E402
 from engine.places import Building, City, Places, Positions  # noqa: E402
 
 UNDECIDED = LayerDefinition("غير مقرر", "UNASSIGNED")
@@ -42,10 +42,14 @@ class AnEventCarriesItsFields(unittest.TestCase):
         with self.assertRaises(EventError):
             events.record("", 2, "creature-1", "assault", (), "cairo", UNDECIDED, "reason")
 
-    def test_an_event_needs_a_reason(self):
+    def test_a_missing_reason_is_written_unknown_rather_than_left_blank(self):
         _, _, events = scene()
+        event = events.record("ev-1", 2, "creature-1", "assault", (), "cairo", UNDECIDED)
+        self.assertIsNone(event.reason)
+        self.assertEqual(event.reason_status, "unknown")
         with self.assertRaises(EventError):
-            events.record("ev-1", 2, "creature-1", "assault", (), "cairo", UNDECIDED, "")
+            events.record("ev-2", 2, "creature-1", "assault", (), "cairo", UNDECIDED, "",
+                          reason_status="recorded")
 
     def test_an_event_needs_a_time_that_is_a_tick(self):
         _, _, events = scene()
@@ -90,6 +94,58 @@ class AnEventCarriesItsFields(unittest.TestCase):
         decided = events.record("ev-2", 3, "creature-1", "assault", (), "cairo", DECIDED, "r",
                                 layer="third")
         self.assertEqual((decided.layer, decided.layer_status), ("third", "recorded"))
+
+
+class TheWordItself(unittest.TestCase):
+    """Every word a creature issues enters, and every absence is written explicitly."""
+
+    def test_a_word_enters_with_its_language_and_its_addressee(self):
+        _, _, events = scene()
+        event = events.record("ev-1", 2, "creature-1", "spoke", ("creature-2",), "cairo",
+                              UNDECIDED, "a reason",
+                              speech=Speech("خذ الأرض", language="ar-EG",
+                                            addressee="creature-2", addressee_status="recorded"))
+        self.assertEqual((event.word, event.word_status), ("خذ الأرض", "issued"))
+        self.assertEqual((event.language, event.language_status), ("ar-EG", "recorded"))
+        self.assertEqual((event.addressee, event.addressee_status),
+                         ("creature-2", "recorded"))
+
+    def test_an_empty_word_is_not_a_word(self):
+        with self.assertRaises(EventError):
+            Speech("")
+
+    def test_no_addressee_is_written_none_and_a_blank_is_refused(self):
+        speech = Speech("كلمة", language="ar-EG")
+        self.assertEqual((speech.addressee, speech.addressee_status), (None, "none"))
+        with self.assertRaises(EventError):
+            Speech("كلمة", language="ar-EG", addressee="", addressee_status="recorded")
+
+    def test_an_unknown_language_is_written_unknown_and_never_guessed(self):
+        speech = Speech("كلمة", language_status="unknown")
+        self.assertEqual((speech.language, speech.language_status), (None, "unknown"))
+        with self.assertRaises(EventError):
+            Speech("كلمة", language="ar-EG", language_status="unknown")
+
+    def test_a_word_without_a_language_reading_says_so(self):
+        with self.assertRaises(EventError):
+            Speech("كلمة", language=None, language_status="recorded")
+
+    def test_an_event_that_is_not_a_speech_says_not_a_speech(self):
+        _, _, events = scene()
+        event = events.record("ev-1", 2, "creature-1", "moved", (), "cairo", UNDECIDED, "a reason")
+        self.assertEqual((event.word, event.word_status), (None, "not_a_speech"))
+        self.assertEqual(event.language_status, "not_a_speech")
+        self.assertEqual(event.addressee_status, "not_a_speech")
+
+    def test_a_change_status_can_say_unknown_rather_than_no_change(self):
+        _, _, events = scene()
+        event = events.record("ev-1", 2, "creature-1", "spoke", (), "cairo", UNDECIDED, "a reason",
+                              speech=Speech("كلمة", language="ar-EG"),
+                              changes_status="unknown")
+        self.assertEqual(event.changes_status, "unknown")
+        with self.assertRaises(EventError):
+            events.record("ev-2", 2, "creature-1", "spoke", (), "cairo", UNDECIDED, "a reason",
+                          speech=Speech("كلمة", language="ar-EG"), changes_status="recorded")
 
 
 class WhatChanged(unittest.TestCase):

@@ -240,10 +240,11 @@ A second table, `config/throne-visibility.json`, kept separate from the 21 rows 
 measure of whether a value **exists** across heads. The visibility denominator is every field of the
 seven record types times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **d64a03eaf0a72364600f7da6a544811f079ec493**: **75 fields, 225 cells**.
-Per record type: City 3, Building 4, Position 8, Change 4, Event 12, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11. On those 225 cells: **decided 0, undecided 225, missing and invalid 0**, so **0
-of 75 fields** are decided.
+Measured on the engine tree at **d64a03eaf0a72364600f7da6a544811f079ec493**: **90 fields, 270 cells**.
+Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
+5, Choice 4, Decision 11, SpeechState 8. On those 270 cells: **decided 24, undecided 246, missing and
+invalid 0**, so **8 of 90 fields** are decided, each of them for the pair within the previous scope only
+(section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
 when is open is not decided. A cell that answers a question without the rule source that answered it is
@@ -266,10 +267,14 @@ denominator by existing, not by being asked for. The decision record added twent
 `Decision` plus the five of `StateInput` and the four of `Choice`, taking the denominator from 55 fields and
 165 cells to 75 and 225.
 
-**One question stays open inside this table.** Whether the pair above a creature reads the whole event or
-only the action is undecided, so the five fields inside an event, `parties`, `actor`, `tick`, `reason` and
-`changes`, stay undecided until he answers. The table names the question in its `open_questions` block and a
-check holds those five cells undecided, so an answer cannot be assumed into them.
+**What his speech rule settles, and how far.** He reversed the narrowing and gave the rule that answers it
+(section 13). The cells it settles are named in `config/pair-scope.json` and generated into the table: the
+eight fields of an event it names, `actor`, `parties`, `tick`, `reason`, `changes`, `word`, `language` and
+`addressee`, times the three dimensions, so 24 cells decided. The scope is written into every one of them:
+**for the pair, within the previous scope only, not for all events and not for all readers**. The five
+markers that write an absence, `word_status`, `language_status`, `addressee_status`, `reason_status` and
+`changes_status`, stay undecided, because he named the fields and not their markers, and a check holds them
+that way rather than letting a reading of mine settle them.
 
 ## ١١. Open dependencies
 
@@ -282,9 +287,10 @@ its own turn.
 2. **Every effective speech is recorded as an event or a decision.** His rule. No speech record and no
    field for one exists anywhere in the tree; when the decision record lands, an effective speech has to
    land in one of those two records rather than in neither.
-3. **Raqib and Atid (رقيب وعتيد) are witnesses to each other's recording**, so a recording has to be able
-   to name its witness. No record carries a witness field, and none is added until that work; the pair is
-   named here so the field is not forgotten when the decision record is shaped.
+3. **Raqib and Atid (رقيب وعتيد) are witnesses to each other's recording.** The speech state now names its
+   witness, because his speech rule needs it to say that the pair's presence proves issuance only. An
+   **event** and a **decision** still carry no witness field, and adding one to them stays open until he
+   says it is that work's turn.
 4. **The visibility model**, being specified separately, which fills the undecided place every record
    carries (section 10).
 
@@ -314,3 +320,34 @@ answers what was available, what was chosen and what was left without guessing a
 The snapshot is stored and the current list is not: the rule that derives it is a named gap until it is
 written, so nothing today reads a list as if a rule produced it. When that rule arrives it will read the
 same records the snapshot names.
+
+## ١٣. Speech, and the pair that reads it
+
+**PAIR-R1.** His governing rule of 30 December 2026: no word a creature utters is without a watcher over
+it. So **every word a creature issues enters the record**, effective or not, grievance or not. The textual
+word issued in a recorded speech channel enters now; the internal thought that was never issued does not.
+
+The word as it was issued, its language and its addressee are fields of the event, and where there is no
+addressee, no language reading, no change or no recorded reason, **the absence or the unknown is written
+explicitly**: `addressee_status` says `none` or `unknown`, `language_status` says `recorded` or `unknown`,
+`reason_status` says `recorded`, `none` or `unknown`, and `changes_status` says `recorded`,
+`no_change_recorded` or `unknown`. An ambiguous blank is refused, and an unknown is never read as zero or as
+a negation.
+
+**The pair's presence proves issuance only.** Issuance, hearing, understanding, acceptance and effect are
+five separate states, each with its own record in `engine/speech.py`, and the pair does not witness that
+the addressee heard, understood or accepted anything. A state record names the creature whose state it is:
+another creature's word has its speaker's pair, and the hearer's pair records its own creature's hearing
+and the word's effect on it. The rule therefore does not become a general read of all the world's words,
+and an event that does not concern a creature does not enter that creature's pair merely because it
+happened in the world.
+
+**Outside speech**, the pair reads the action or decision event concerning its creature whole, with the
+five fields: parties, actor, tick, reason and changes. Those five are settled for the pair within that
+scope only, not for all events and not for all readers.
+
+**The original witness.** The pair present at the time of the word is the original witness. A later
+reading of a grievance goes through a valid access chain at reading time and **does not transfer the
+original testimony to a later pair as if it had been present**. That is a build reading, recorded in
+`engine/speech.py` as reversible: `ORIGINAL_WITNESS_IS_A_BUILD_READING` is true, and the constants name
+both the original witness and the later reading, so reversing it means changing a named thing.
