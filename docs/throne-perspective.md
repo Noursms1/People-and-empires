@@ -4,7 +4,7 @@ type: spec
 status: spec only, not code and not an implemented interface
 measured_against: the engine tree at 041117ffedaf2b46f19dcb231e84b597923804ba
 coverage: config/throne-coverage.json
-visibility_table: config/throne-visibility.json (measured at 601b029cc5d959ace15ced16e110bee371806f41)
+visibility_table: config/throne-visibility.json (measured at 14a2655c9f4fdb35c3be5fd8146a076a9c4c35f1)
 decision_record: engine/decisions.py
 checks: tests/test_throne_coverage.py, tests/test_visibility.py, tests/test_visibility_table.py
 visibility: undecided
@@ -245,10 +245,10 @@ A second table, `config/throne-visibility.json`, kept separate from the 21 rows 
 measure of whether a value **exists** across heads. The visibility denominator is every field of every
 record type the build order names times the three dimensions, so one cell is one dimension of one field.
 
-Measured on the engine tree at **601b029cc5d959ace15ced16e110bee371806f41**: **115 fields, 345 cells**.
+Measured on the engine tree at **14a2655c9f4fdb35c3be5fd8146a076a9c4c35f1**: **116 fields, 348 cells**.
 Per record type: City 3, Building 4, Position 8, Change 4, Event 19, Holding 9, Complaint 15, StateInput
-5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 9, Support 8, NamedLayer 4. On those
-345 cells: **decided 63, undecided 282, missing and invalid 0**, so **21 of 115 fields** are decided, each
+5, Choice 4, Decision 11, SpeechState 8, IdentityField 4, Creature 10, Support 8, NamedLayer 4. On those
+348 cells: **decided 63, undecided 285, missing and invalid 0**, so **21 of 116 fields** are decided, each
 of them for the pair within the previous scope only (section 13).
 
 A field counts as decided only when all three of its cells are: a field whose who is decided while its
