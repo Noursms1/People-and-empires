@@ -265,6 +265,20 @@
       "the twenty-one rows of the perspective system's table",
       "the field counts of the seven record types"
     ],
-    "note": "this layer's count is not comparable with either of those two, and neither restates it"
+    "note": "this layer's count is not comparable with either of those two, and neither restates it",
+    "measured": {
+      "at_head": "651dd1801ea4956758ede9ad08d26aa64735485a",
+      "measured_from": [
+        "world/dummy-world.json (keys: world, countries)",
+        "engine/tick.py build_world, whose built world carries world and countries only",
+        "engine/ has no instantiation of Biography or Household; the only instances in the tree are test fixtures"
+      ],
+      "recorded_creatures": 0,
+      "creatures_with_a_valid_pair": 0,
+      "creatures_recorded_absent": 0,
+      "fraction": "0 of 0",
+      "reading": "zero of zero, and the denominator counts creature records in a built world, which is zero today because the engine builds countries and stores no creature record; a creature marked absent needs a creature record first, so absent is zero for the same reason and is not every creature",
+      "not_inferred": "counted from the stored world and the build function, not estimated from the population figures the countries carry"
+    }
   }
 }

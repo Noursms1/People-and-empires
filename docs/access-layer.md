@@ -88,3 +88,11 @@ incomplete assignment and counts as absent.
 of recorded creatures. A valid pair is an active pair-assignment plus both witness directions. This is
 this layer's own denominator: it does not touch the twenty-one rows, and it does not touch the field
 counts of the seven record types.
+
+**The number at this head is zero of zero.** Measured, not inferred: a built world carries a world block
+and countries, the engine instantiates no creature and no household anywhere, and the stored world file
+holds no creature. So the denominator, recorded creatures, is 0, creatures with a valid pair are 0, and
+creatures recorded absent are 0 as well, because a creature is recorded absent only after a creature
+record exists to be marked. Zero of zero is a measurement with its denominator named, not a shrug: it
+says the layer has no creature to cover yet, and it will read differently the moment the engine stores
+one.

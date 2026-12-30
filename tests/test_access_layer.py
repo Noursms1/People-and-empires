@@ -189,5 +189,32 @@ class TheFourFailuresThisLayerRefuses(unittest.TestCase):
         self.assertIn("even while unable to see what is above them", chain["consequence"])
 
 
+class TheCoverageNumber(unittest.TestCase):
+    def measured(self):
+        return model()["coverage"]["measured"]
+
+    def test_the_number_is_measured_with_its_denominator(self):
+        measured = self.measured()
+        self.assertIn("recorded_creatures", measured)
+        self.assertIn("creatures_with_a_valid_pair", measured)
+        self.assertIn("creatures_recorded_absent", measured)
+        self.assertIn("measured_from", measured)
+        self.assertTrue(measured["measured_from"])
+        self.assertEqual(measured["fraction"],
+                         "%d of %d" % (measured["creatures_with_a_valid_pair"],
+                                       measured["recorded_creatures"]))
+
+    def test_the_denominator_is_what_it_says_it_counts(self):
+        measured = self.measured()
+        self.assertIn("denominator counts creature records", measured["reading"])
+        self.assertLessEqual(measured["creatures_with_a_valid_pair"], measured["recorded_creatures"])
+        self.assertLessEqual(measured["creatures_recorded_absent"], measured["recorded_creatures"])
+
+    def test_the_document_states_the_same_number(self):
+        text = " ".join(doc().split())
+        measured = self.measured()
+        self.assertIn("zero of zero" if measured["recorded_creatures"] == 0 else measured["fraction"], text)
+
+
 if __name__ == "__main__":
     unittest.main()
