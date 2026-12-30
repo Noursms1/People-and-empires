@@ -78,6 +78,15 @@ class EntryPoint(unittest.TestCase):
             HumanEntry(human="h", mode="login", dimension="fourth", real_world="world-1",
                        city="city-1", displaced_ai="ai-1")
 
+    def test_a_human_can_enter_without_displacing_an_ai(self):
+        # the rule is conditional: "when a human enters an AI's place". Entering a free position is
+        # not a displacement, and the model does not force one.
+        row = HumanEntry(human="human-9", mode="login", dimension="third", real_world="world-1",
+                         city="city-9")
+        self.assertEqual(row.city, "city-9")
+        with self.assertRaises(EntryError):
+            row.displace(slot(), positions())
+
     def test_the_human_chooses_the_city_and_a_missing_city_is_refused(self):
         self.assertEqual(entry().city, "city-1")
         with self.assertRaises(EntryError):

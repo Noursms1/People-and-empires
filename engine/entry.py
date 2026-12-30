@@ -105,11 +105,13 @@ class HumanEntry:
             raise EntryError("دخول بلا عالم حقيقي مرفوض")
         if not str(self.city).strip():
             raise EntryError("البشري بيختار مدينته: دخول بلا مدينة مرفوض")
-        if not str(self.displaced_ai).strip():
-            raise EntryError("دخول بلا AI مزاح مرفوض")
+        # Displacement is conditional: it is the case of a human entering an AI's place, not the
+        # only way in. displace() is the method that requires a displaced AI.
 
     def displace(self, slot: AiSlot, positions: Sequence[dict]) -> dict:
         """Take the AI's place: the AI stays in the game with its whole family in the hollow."""
+        if not str(self.displaced_ai).strip():
+            raise EntryError("إزاحة بلا AI مزاح مرفوضة: الإزاحة بتتطلب AI في الموضع")
         if slot.id != self.displaced_ai:
             raise EntryError("الـAI المزاح مش هو الـAI اللي في الموضع")
         before_rows = [dict(row) for row in positions]
