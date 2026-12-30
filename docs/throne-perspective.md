@@ -503,14 +503,15 @@ three paths are named methods and nothing else constructs a creature.
 | what is measured | denominator | count |
 |---|---|---|
 | declared creation paths (`enter`, `displace`, `promote`) that reach the factory | 3 | 3 of 3 |
-| creature constructions in the engine, `Creature(...)` | 1 | 1 inside the factory, 0 of 1 outside it |
+| creature constructions in the engine, `Creature(...)` | 2 | 1 inside the factory, 1 in the store read, 0 of 2 outside both |
 
 The measurement is taken from the source with `ast`, by `static_factory_measurement()` in
 `engine/named_layer.py`, and a check compares this document's two lines against what it returns, so a
 path that stops calling the factory, or a construction that appears beside it, fails rather than passes.
 **It is a STATIC measurement**: an ast reading of the engine source, which proves that each path's code
-reaches the factory and that nothing else constructs a creature, and proves nothing about which path ran
-in a given tick. Runtime per path is not measured here and is not claimed.
+reaches the factory, that the factory is the only place a creature is created, and that the only other
+construction is the store read that rebuilds a record it already holds, and proves nothing about which
+path ran in a given tick. Runtime per path is not measured here and is not claimed.
 Each path fixes its own source: `enter` writes `entry` and `human`, `displace` writes `displacement` and
 `ai`, and `promote` writes `promotion` for a creature that was already in the world and is now named. A
 source outside the declared set is still refused, so no path can be skipped by writing the source by hand.

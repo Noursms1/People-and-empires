@@ -268,15 +268,19 @@ class TheThreeCreationPathsGoThroughTheOneFactory(unittest.TestCase):
         self.assertIn("ast reading", measured["measurement_kind"])
         text = open(os.path.join(ROOT, "docs", "throne-perspective.md"), encoding="utf-8").read()
         self.assertIn("STATIC measurement", text)
-        self.assertIn("proves nothing about which path ran", text)
+        self.assertIn("proves nothing about which\npath ran", text)
 
     def test_no_creature_is_constructed_outside_the_factory(self):
         measured = static_factory_measurement()
         self.assertEqual(measured["constructions_outside_factory"], 0,
                          "a creature is constructed outside the one factory")
-        self.assertEqual(measured["constructions_inside_factory"],
+        self.assertEqual(measured["constructions_outside_factory"]
+                         + measured["constructions_inside_factory"]
+                         + measured["constructions_in_store_read"],
                          measured["creature_constructions"],
-                         "a construction sits neither inside nor outside the factory")
+                         "a construction sits in none of the three places")
+        self.assertEqual(measured["constructions_in_store_read"], 1,
+                         "the store read is the one construction that is not a creation")
 
     def test_each_path_produces_its_own_source_and_its_own_type(self):
         _, creatures = scene()
@@ -331,6 +335,66 @@ class TheTypeSourceIsClosedPerCreationSource(unittest.TestCase):
         creatures.promote("named-1:2", "ai", 6, "the family was named", identity(),
                           type_basis="ai_sample")
         self.assertEqual([one.type for one in creatures.all()], ["human", "ai"])
+
+
+
+class TheNumberTheRecordAndTheCounterAreOneTransaction(unittest.TestCase):
+    """A crash leaves either none of them or all of them: gaps are accepted, reuse is not."""
+
+    def layer(self):
+        return NamedLayer("named-1", "world-1", "the named layer record", 0)
+
+    def test_a_failed_write_leaves_no_creature_and_no_consumed_number(self):
+        path = os.path.join(tempfile.mkdtemp(), "store.json")
+        creatures = NamedCreatures(self.layer(), store_path=path)
+        creatures.enter("named:world-1:1", 4, "the player entered", identity())
+        before = open(path, encoding="utf-8").read()
+
+        def fail(*args, **kwargs):
+            raise OSError("the disk went away")
+
+        creatures._write_store = fail
+        with self.assertRaises(OSError):
+            creatures.enter("named:world-1:2", 4, "a second creature", identity())
+        self.assertFalse(creatures.named("named:world-1:2"))
+        self.assertEqual(open(path, encoding="utf-8").read(), before,
+                         "a failed transaction changed the store")
+        reopened = NamedCreatures(self.layer(), store_path=path)
+        self.assertFalse(reopened.named("named:world-1:2"))
+        retried = reopened.enter("named:world-1:2", 4, "a second creature", identity())
+        self.assertEqual(retried.id, "named:world-1:2")
+
+    def test_a_write_that_lands_leaves_the_record_and_the_counter_together(self):
+        path = os.path.join(tempfile.mkdtemp(), "store.json")
+        creatures = NamedCreatures(self.layer(), store_path=path)
+        creatures.enter("named:world-1:1", 4, "the player entered", identity())
+        creatures.displace("named:world-1:2", 4, "displaced by the entry", identity())
+        reopened = NamedCreatures(self.layer(), store_path=path)
+        self.assertEqual(sorted(one.id for one in reopened.all()),
+                         ["named:world-1:1", "named:world-1:2"])
+        self.assertEqual(reopened.next_id(), "named:world-1:3")
+
+    def test_no_identifier_is_reused_across_restarts(self):
+        path = os.path.join(tempfile.mkdtemp(), "store.json")
+        seen = []
+        for index in range(5):
+            creatures = NamedCreatures(self.layer(), store_path=path)
+            made = creatures.enter("named:world-1:%d" % (index + 1), 4, "a creature",
+                                   identity())
+            seen.append(made.id)
+        self.assertEqual(len(seen), len(set(seen)), "an identifier was reused")
+        self.assertEqual(NamedCreatures(self.layer(), store_path=path).next_id(),
+                         "named:world-1:6")
+
+    def test_the_store_is_replaced_and_leaves_no_half_file_behind(self):
+        directory = tempfile.mkdtemp()
+        path = os.path.join(directory, "store.json")
+        creatures = NamedCreatures(self.layer(), store_path=path)
+        for index in range(3):
+            creatures.enter("named:world-1:%d" % (index + 1), 4, "a creature", identity())
+        leftovers = [name for name in os.listdir(directory) if name.startswith(".named-")]
+        self.assertEqual(leftovers, [], "a temporary store file was left behind")
+        self.assertTrue(os.path.isfile(path))
 
 
 class ThePromotionTypeNeedsARecordedBasis(unittest.TestCase):

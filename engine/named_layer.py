@@ -340,23 +340,25 @@ class NamedLayer:
 class NamedCreatures:
     """The named layer's index, the one factory, and the checks that keep the order."""
 
-    def __init__(self, layer: NamedLayer, counter_path: Optional[str] = None) -> None:
+    def __init__(self, layer: NamedLayer, counter_path: Optional[str] = None,
+                 store_path: Optional[str] = None) -> None:
         self.layer = layer
         self._creatures: dict[str, Creature] = {}
         self._support: list[Support] = []
         self._roles: list[RoleAssignment] = []
-        self.counter_path = counter_path
-        self._counter = self._load_counter()
+        self.store_path = store_path or counter_path
+        self.counter_path = self.store_path
+        self._counter = 0
+        self._load_store()
 
-    def _load_counter(self) -> int:
-        """The counter is read from its store, so a restart continues instead of starting again."""
-        if not self.counter_path:
-            return 0
+    # ---- the store: the counter and the creature records are written as one thing ----------------
+
+    def _read_store(self) -> dict:
         import json
         import os
-        if not os.path.isfile(self.counter_path):
-            return 0
-        with open(self.counter_path, encoding="utf-8") as handle:
+        if not self.store_path or not os.path.isfile(self.store_path):
+            return {}
+        with open(self.store_path, encoding="utf-8") as handle:
             stored = json.load(handle)
         world = stored.get("world")
         if world not in (None, self.layer.world):
@@ -365,37 +367,75 @@ class NamedCreatures:
         counter = stored.get("counter", 0)
         if not isinstance(counter, int) or counter < 0:
             raise NamedLayerError("عدّاد مش صحيح في المخزن مرفوض")
-        return counter
+        return stored
 
-    def _save_counter(self) -> None:
-        if not self.counter_path:
-            return
+    def _write_store(self, creatures: dict, counter: int) -> None:
+        """One atomic write: a temporary file, then a replace. Half a write never becomes the store."""
         import json
-        with open(self.counter_path, "w", encoding="utf-8") as handle:
-            json.dump({"world": self.layer.world, "counter": self._counter}, handle)
+        import os
+        import tempfile
+        if not self.store_path:
+            return
+        payload = {"world": self.layer.world, "counter": counter,
+                   "creatures": [self._dump(one) for one in creatures.values()]}
+        directory = os.path.dirname(os.path.abspath(self.store_path)) or "."
+        handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=directory,
+                                             prefix=".named-", delete=False)
+        try:
+            json.dump(payload, handle, ensure_ascii=False)
             handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+            handle.close()
+            os.replace(handle.name, self.store_path)
+        except BaseException:
+            handle.close()
+            if os.path.exists(handle.name):
+                os.unlink(handle.name)
+            raise
+
+    def _load_store(self) -> None:
+        stored = self._read_store()
+        self._counter = stored.get("counter", 0)
+        for row in stored.get("creatures", ()):
+            creature = self._undump(row)
+            self._creatures[creature.id] = creature
+
+    @staticmethod
+    def _dump(creature: Creature) -> dict:
+        return {"id": creature.id, "type": creature.type,
+                "creation_source": creature.creation_source,
+                "type_basis": creature.type_basis, "created_at": creature.created_at,
+                "reason": creature.reason, "household": creature.household,
+                "identity": [{"name": one.name, "value": one.value, "status": one.status,
+                              "reason": one.reason} for one in creature.identity]}
+
+    @staticmethod
+    def _undump(row: dict) -> Creature:
+        return Creature(id=row["id"], type=row["type"],
+                        creation_source=row["creation_source"],
+                        type_basis=row["type_basis"], created_at=row["created_at"],
+                        reason=row["reason"], household=row.get("household"),
+                        identity=tuple(IdentityField(one["name"], one.get("value"),
+                                                     one["status"], one.get("reason"))
+                                       for one in row["identity"]))
 
     def next_id(self) -> str:
         """The identifier's form is a build decision, and it is the only place it is made."""
-        self._counter += 1
-        self._save_counter()
-        return ID_FORM.replace("<world>", self.layer.world).replace("<counter>",
-                                                                   str(self._counter))
+        number = self._counter + 1
+        self._write_store(self._creatures, number)
+        self._counter = number
+        return ID_FORM.replace("<world>", self.layer.world).replace("<counter>", str(number))
 
-    def _advance_to(self, ident: str) -> None:
-        """An identifier in the layer's own form cannot be at or below the stored counter."""
+    def _number_for(self, ident: str) -> Optional[int]:
+        """The number an identifier in the layer's own form carries, or nothing for an opaque one."""
         prefix = "named:%s:" % self.layer.world
         if not str(ident).startswith(prefix):
-            return
+            return None
         tail = str(ident)[len(prefix):]
         if not tail.isdigit():
             raise NamedLayerError(f"معرّف «{ident}» مش في صيغة الطبقة: الجزء الأخير مش رقم")
-        number = int(tail)
-        if number <= self._counter:
-            raise NamedLayerError(
-                f"معرّف «{ident}» عند العدّاد أو تحته: العدّاد مش بيرجع لورا")
-        self._counter = number
-        self._save_counter()
+        return int(tail)
 
     def create(self, ident: str, type: str, creation_source: str, created_at: int,
                reason: str, identity: tuple[IdentityField, ...],
@@ -422,8 +462,22 @@ class NamedCreatures:
         creature = Creature(id=ident, type=type, creation_source=creation_source,
                             type_basis=basis, created_at=created_at, reason=reason,
                             identity=tuple(identity), household=household)
-        self._advance_to(ident)
-        self._creatures[ident] = creature
+        number = self._number_for(ident)
+        counter = self._counter
+        if number is not None:
+            if number <= self._counter:
+                raise NamedLayerError(
+                    f"معرّف «{ident}» عند العدّاد أو تحته: العدّاد مش بيرجع لورا")
+            counter = number
+        else:
+            counter = max(self._counter, 0)
+        staged = dict(self._creatures)
+        staged[ident] = creature
+        # one transaction: the number, the creature record and the counter are written together, so a
+        # crash leaves either none of them or all of them, and a number is never reused
+        self._write_store(staged, counter)
+        self._counter = counter
+        self._creatures = staged
         return creature
 
     def enter(self, ident: str, created_at: int, reason: str,
@@ -578,21 +632,30 @@ def static_factory_measurement(engine_dir: Optional[str] = None) -> dict:
 
     here = os.path.dirname(os.path.abspath(__file__))
     engine_dir = engine_dir or here
-    constructions, inside_factory, outside = 0, 0, 0
+    constructions, inside_factory, outside, in_store_read = 0, 0, 0, 0
     for name in sorted(os.listdir(engine_dir)):
         if not name.endswith(".py"):
             continue
         path = os.path.join(engine_dir, name)
         with open(path, encoding="utf-8") as handle:
-            tree = ast.parse(handle.read(), filename=path)
+            text = handle.read()
+        tree = ast.parse(text, filename=path)
+        owners = {}
+        for owner in ast.walk(tree):
+            if isinstance(owner, ast.FunctionDef):
+                for node in ast.walk(owner):
+                    owners[id(node)] = owner.name
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
             called = node.func
             if isinstance(called, ast.Name) and called.id == "Creature":
                 constructions += 1
-                if path == os.path.abspath(__file__):
+                owner = owners.get(id(node))
+                if path == os.path.abspath(__file__) and owner == "create":
                     inside_factory += 1
+                elif path == os.path.abspath(__file__) and owner == "_undump":
+                    in_store_read += 1
                 else:
                     outside += 1
     paths_calling_factory = []
@@ -614,4 +677,5 @@ def static_factory_measurement(engine_dir: Optional[str] = None) -> dict:
             "paths_named": tuple(sorted(paths_calling_factory)),
             "creature_constructions": constructions,
             "constructions_inside_factory": inside_factory,
-            "constructions_outside_factory": outside}
+            "constructions_outside_factory": outside,
+            "constructions_in_store_read": in_store_read}
