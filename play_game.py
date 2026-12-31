@@ -12,6 +12,7 @@ import platform
 import re
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -19,6 +20,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
 from engine import derive as derive_mod, formulas as formula_mod, labels as label_mod, runner as runner_mod, store as store_mod, tick, underground as underground_mod, values as value_mod  # noqa: E402
+from session import capture as capture_mod, record as record_mod, world as session_world  # noqa: E402
 
 WORLD_PATH = os.path.join(ROOT, "world", "dummy-world.json")
 DB_PATH = os.path.join(ROOT, "world", "play.db")
@@ -27,7 +29,29 @@ PLAY_DIR = os.path.join(ROOT, "play")
 ENTITIES_PATH = os.path.join(ROOT, "config", "entities.json")
 
 LOCK = threading.Lock()
-GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None}
+GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None,
+        "session": None}
+
+# The acceptance pack's capture (docs/acceptance/PE-ACCEPT-1.md). It records what the
+# engine served and what the page drew; it never changes what either of them does.
+SESSION_ROOT = os.path.join(ROOT, "sessions")
+
+
+def record_input(kind, request, tick_before, tick_after, payload, body=None):
+    """One player action, written into the running session when there is one.
+
+    Called from inside LOCK, at the request that actually changed the engine: a session
+    records the action the engine answered, not one a script says it performed.
+    """
+    rec = GAME.get("session")
+    if not rec:
+        return None
+    state = tick.state(GAME["world"]) if GAME.get("world") else None
+    rec.note_served(payload)
+    return rec.add_input(kind=kind, request=request, tick_before=tick_before,
+                         tick_after=tick_after, state=state, payload=payload,
+                         affects_engine=True, source="page",
+                         clock_epoch_ms=int(time.time() * 1000))
 
 
 def load_record():
@@ -50,11 +74,8 @@ ANSWER_KEY = underground_mod.answer_key(DECLARATION, DECLARATION.get("subsurface
 
 
 def build_world(record, resolved, seed=20261227):
-    f = formula_mod.coefficients(resolved["values"])
-    codes = [c["code"] for c in record["countries"]]
-    full = set(codes[: resolved["values"]["world"]["full_seats"]])
-    world = tick.build_world(record, full, f, seed=seed)
-    return world, f
+    """The world, built by session/world.py so the server, the capture and the replay agree."""
+    return session_world.build(record, resolved, seed)
 
 
 def save_meta():
@@ -466,22 +487,20 @@ def underground_public():
 
 
 def set_policy(code, patch):
-    for c in GAME["world"]["countries"]:
-        if c.code != code:
-            continue
-        if "tax" in patch and patch["tax"] is not None:
-            c.tax = max(0.0, min(60.0, float(patch["tax"])))
-        if "mil_share" in patch and patch["mil_share"] is not None:
-            c.mil_share = max(0.0, min(30.0, float(patch["mil_share"])))
-        if "service_pct" in patch and patch["service_pct"] is not None:
-            c.service_pct = max(0.0, min(0.60, float(patch["service_pct"])))
-        save_meta()
-        return country_row_fast(c)
-    return None
+    """One country's policy, clamped by session/world.py so a replay clamps it the same way."""
+    if not GAME.get("world"):
+        return None
+    c = session_world.apply_policy(GAME["world"], code, patch)
+    if c is None:
+        return None
+    save_meta()
+    return country_row_fast(c)
 
 
 PANEL_TAG = b'<script src="/panel.js"></script>'
 MAP_TAG = b'<script src="/map.js"></script>'
+# The acceptance capture reports what the page drew; it draws nothing and changes no number.
+SESSION_TAG = b'<script src="/session.js"></script>'
 PANEL_MISSING_NOTICE = (
     '<div id="pe-panel-missing" role="alert" dir="rtl" style="position:fixed;bottom:0;left:0;'
     'right:0;z-index:30;background:#5a1f1f;color:#ffe8e8;font:13px/1.4 system-ui,sans-serif;'
@@ -500,7 +519,7 @@ def attach_panel(html):
     if PANEL_TAG in html:
         return html, True
     if b"</body>" in html:
-        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + b"</body>", 1), True
+        return html.replace(b"</body>", PANEL_TAG + MAP_TAG + SESSION_TAG + b"</body>", 1), True
     notice = PANEL_MISSING_NOTICE.encode("utf-8")
     if b"</html>" in html:
         return html.replace(b"</html>", notice + b"</html>", 1), False
@@ -556,6 +575,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/underground":
             with LOCK:
                 self._json(200, underground_public())
+            return
+        if path == "/api/session":
+            rec = GAME.get("session")
+            self._json(200, {"active": bool(rec), "summary": rec.summary() if rec else None})
             return
         if path == "/api/env":
             self._json(200, {
@@ -614,13 +637,17 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/new":
             player = (body.get("player") or "EGY").upper()
             with LOCK:
-                self._json(200, new_game(player))
+                before = GAME["runner"].tick_no if GAME.get("runner") else 0
+                payload = new_game(player)
+                record_input("new", {"player": player}, before, 0, payload, body)
+                self._json(200, payload)
             return
         if parsed.path == "/api/tick":
             n = int(body.get("n") or 1)
             n = max(1, min(120, n))
             with LOCK:
                 ensure_game()
+                before = GAME["runner"].tick_no
                 done = GAME["runner"].run(n)
                 if done == 0 and n > 0:
                     # desync recovery: reload from persisted state
@@ -637,17 +664,108 @@ class Handler(BaseHTTPRequestHandler):
                 save_meta()
                 state = game_state()
                 state["advanced"] = done
+                after = GAME["runner"].tick_no if GAME.get("runner") else before
+                record_input("tick", {"n": n}, before, after, state, body)
                 self._json(200, state)
             return
         if parsed.path == "/api/policy":
             code = (body.get("code") or GAME.get("player") or "EGY").upper()
             with LOCK:
                 ensure_game()
+                tick_now = GAME["runner"].tick_no if GAME.get("runner") else 0
                 row = set_policy(code, body.get("policy") or {})
                 if row is None:
                     self._json(404, {"error": "not found"})
                 else:
-                    self._json(200, {"ok": True, "country": row, "state": game_state()})
+                    payload = {"ok": True, "country": row, "state": game_state()}
+                    record_input("policy", {"code": code, "policy": body.get("policy") or {}},
+                                 tick_now, tick_now, payload.get("state"), body)
+                    self._json(200, payload)
+            return
+        if parsed.path == "/api/session/start":
+            with LOCK:
+                ensure_game()
+                viewport = body.get("viewport") or {}
+                player = (body.get("player") or GAME.get("player") or "EGY").upper()
+                label = body.get("label") or "play session"
+                out_dir = body.get("out") or SESSION_ROOT
+                seed = record_mod.scenario_identity(ROOT, WORLD_PATH, player)["seed"]
+                rec = capture_mod.open_session(
+                    ROOT, out_dir, label=label, player=player, viewport=viewport,
+                    world_path=WORLD_PATH, user_agent=body.get("user_agent"),
+                    build_fresh=lambda: build_world(load_record(), value_mod.resolve(), seed=seed))
+                GAME["session"] = rec
+                self._json(200, {"format": record_mod.FORMAT, "parts": list(record_mod.PARTS),
+                                 "session_id": rec.session.data["session_id"],
+                                 "dir": rec.out_dir,
+                                 "boundary": record_mod.BOUNDARY,
+                                 "start_tick": GAME["runner"].tick_no if GAME.get("runner") else 0,
+                                 "seed": seed,
+                                 "scenario_id": rec.session.data["identity"]["scenario_id"]})
+            return
+        if parsed.path == "/api/session/view":
+            # A player action that changes no engine state: a selection, a layer, a zoom.
+            # It is still a player action, so it is recorded, with affects_engine false.
+            rec = GAME.get("session")
+            if not rec:
+                self._json(409, {"error": "no session is running"})
+                return
+            with LOCK:
+                tick_now = GAME["runner"].tick_no if GAME.get("runner") else 0
+                entry = rec.add_input(kind=body.get("kind") or "view",
+                                      request=body.get("request") or {},
+                                      tick_before=tick_now, tick_after=tick_now,
+                                      state=None, payload=None, affects_engine=False,
+                                      source="page",
+                                      clock_epoch_ms=int(time.time() * 1000))
+                self._json(200, {"ok": True, "seq": entry["seq"]})
+            return
+        if parsed.path == "/api/session/stage":
+            rec = GAME.get("session")
+            if not rec:
+                self._json(409, {"error": "no session is running"})
+                return
+            with LOCK:
+                expected = [code for code in surface_border_codes(subsurface_codes())
+                            if code in borders()]
+                stage = rec.add_stage(name=body.get("name") or "stage",
+                                      drawn=body.get("drawn") or {},
+                                      expected_codes=expected,
+                                      unmapped_codes=subsurface_codes(),
+                                      screenshot=body.get("screenshot"),
+                                      clock_epoch_ms=body.get("clock_epoch_ms"),
+                                      expected_tick=body.get("expected_tick"))
+                self._json(200, {"ok": True, "name": stage["name"], "tick": stage["tick"],
+                                 "match": stage["match"], "why": stage["why"]})
+            return
+        if parsed.path == "/api/session/visual":
+            rec = GAME.get("session")
+            if not rec:
+                self._json(409, {"error": "no session is running"})
+                return
+            with LOCK:
+                rec.set_visual(body.get("recording") or {}, body.get("frames") or {})
+                self._json(200, {"ok": True})
+            return
+        if parsed.path == "/api/session/stop":
+            rec = GAME.get("session")
+            if not rec:
+                self._json(409, {"error": "no session is running"})
+                return
+            with LOCK:
+                if not GAME.get("store"):
+                    ensure_game()
+                engine = rec.finish(store=GAME["store"], world=GAME["world"],
+                                    end_tick=body.get("end_tick"))
+                GAME["session"] = None
+                self._json(200, {"ok": True, "session_id": rec.session.data["session_id"],
+                                 "dir": rec.out_dir, "engine": {
+                                     "start_tick": engine["start_tick"],
+                                     "end_tick": engine["end_tick"],
+                                     "log_rows": len(engine["tick_log"]),
+                                     "gaps": engine["gaps"],
+                                     "before": {k: engine["before"][k] for k in ("tick", "exact", "canonical")},
+                                     "after": {k: engine["after"][k] for k in ("tick", "exact", "canonical")}}})
             return
         self._json(404, {"error": "not found"})
 
