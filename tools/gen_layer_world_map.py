@@ -18,37 +18,38 @@ candidate identifiers, so no identifier prejudges a kind.
 
 Three columns never mix: transfer with file and line, justified inference, decision awaiting ruling.
 """
-import io, os
+import io, os, re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-UNKNOWN = "**مجهول** — مفيش نص بيقول"
+SYSTEM = ("**النظام الممتد** — مقرر؛ والمجهول **موقعها جوه النظام** و**حدّها**، "
+          "مش انتماؤها لنظام امتداده متقرر")
 
 # the seven layer rows: identity, name, host/scope, boundary, playable, transfer, inference, decision
 LAYERS = [
     dict(id="layer-1", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
-         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         host=SYSTEM, boundary="**مجهول**", playable="**مجهول**",
          transfer="مفيش: مفيش صف ولا اسم ولا حد في أي مستند",
          inference="مفيش — وممنوع يتولّد من ترتيبه",
          decision="هوية الطبقة الأولى واسمها وحدّها"),
     dict(id="layer-2", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
-         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         host=SYSTEM, boundary="**مجهول**", playable="**مجهول**",
          transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
          decision="هوية الطبقة التانية واسمها وحدّها"),
     dict(id="layer-3", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
-         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         host=SYSTEM, boundary="**مجهول**", playable="**مجهول**",
          transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
          decision="هوية الطبقة التالتة واسمها وحدّها"),
     dict(id="layer-4", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
-         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         host=SYSTEM, boundary="**مجهول**", playable="**مجهول**",
          transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
          decision="هوية الطبقة الرابعة واسمها وحدّها"),
     dict(id="layer-5", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
-         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         host=SYSTEM, boundary="**مجهول**", playable="**مجهول**",
          transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
          decision="هوية الطبقة الخامسة واسمها وحدّها"),
     dict(id="layer-6", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
-         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         host=SYSTEM, boundary="**مجهول**", playable="**مجهول**",
          transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
          decision="هوية الطبقة السادسة واسمها وحدّها"),
     dict(id="layer-7", identity="**معروفة بترتيبها بس:** «الطبقة السابعة» — `docs/seventh-layer-slice.md:114`",
@@ -93,8 +94,11 @@ WORLD5 = dict(
 
 layer_unknown = sum(1 for r in LAYERS if r["identity"].startswith("**مجهول"))
 layer_named = sum(1 for r in LAYERS if not r["name"].startswith("**مفيش اسم"))
-host_named = sum(1 for r in LAYERS if "نقل" in r["host"])
-assert layer_unknown + (len(LAYERS) - layer_unknown) == len(LAYERS)
+scope_decided = sum(1 for r in LAYERS if "النظام الممتد" in r["host"])
+# مضيف مسمّى = صف بيسمّي عالم **مرقّم** كمضيف. ذكر كلمة «عالم» في النفي مش تسمية.
+host_named = sum(1 for r in LAYERS if re.search(r"عالم\s*[0-9٠-٩]", r["host"]))
+position_unknown = sum(1 for r in LAYERS if "موقعها جوه النظام" in r["host"])
+assert scope_decided == len(LAYERS), scope_decided
 
 out = io.StringIO(); W = out.write
 W("# PE-MAP-1 — خريطة هوية الطبقات (مسودة ٦)\n\n")
@@ -149,7 +153,9 @@ W("**والعبور الداخلي بين السبع مش خانة في مصفو
 W("\n## ٧. العدّ\n\n")
 W(f"- **صفوف الطبقات: {len(LAYERS)}** — منهم **{layer_unknown}** هويتهم مجهولة، و**{len(LAYERS)-layer_unknown}** معروف بترتيبه بس.\n")
 W(f"- **أسماء طبقات مذكورة: {layer_named}** — والممنوع هو اختراعها.\n")
-W(f"- **مضيف مسمّى: {host_named}.**\n")
+W(f"- **نطاق مقرر (النظام الممتد): {scope_decided}** — السبع كلهم في نظام واحد امتداده متقرر.\n")
+W(f"- **موقعها جوه النظام مجهول: {position_unknown}** — دي اللي مفتوحة، مش انتماؤها لنظام.\n")
+W(f"- **مضيف من عوالم مسمّى: {host_named}.**\n")
 W(f"- **أماكن مرشّحة برّه العدّ: {len(CANDIDATES)}** (سطح، جوف، تحت السطح).\n")
 W(f"- **صفوف علاقة برّه العدّ: 1** (عالم 5).\n")
 W("- **وأسماء السطح والجوف اتحطت تحت أرقام محايدة** (`candidate-place-*`)، لأن رقم `layer-*` كان بيحكم عليهم إنهم طبقات قبل السؤال.\n")
@@ -172,4 +178,5 @@ W("- الأرقام من `tools/gen_layer_world_map.py`.\n")
 open(os.path.join(HERE, "docs", "layers", "PE-MAP-1.md"), "w", encoding="utf-8").write(out.getvalue())
 print({"layer_rows": len(LAYERS), "layer_identity_unknown": layer_unknown,
        "layer_named": layer_named, "host_named": host_named,
+       "scope_decided": scope_decided, "position_unknown": position_unknown,
        "candidate_rows": len(CANDIDATES), "world_relation_rows": 1, "crossing_cells": 6})
