@@ -1,166 +1,167 @@
 # -*- coding: utf-8 -*-
-"""Builds PE-MAP-1 v4: the layer identity map as host, scope and boundary questions.
+"""Builds PE-MAP-1 v5: the layer identity map after the ruling that a counted layer system exists.
 
-Each row carries: a provisional identifier, the KIND of row (so kinds never mix), the name where one exists
-with its source, the host or the scope question, the boundary rule or its absence, and whether playable
-places exist inside.
+His ruling (31 Dec 12:52), narrower than it sounds:
+  - a counted layer system exists and its number is seven;
+  - the seven are ONE level system, not seven layers distributed one per world;
+  - «the seventh layer» is a row known by its ORDER; the six before it are rows with unknown identity,
+    name and boundary, and no names may be invented for them;
+  - the system's host or scope is still undecided: inside a single play world, or extended over the map;
+  - world 5 is NOT automatically one of the seven: it is a world row typed layer, possibly an extended layer
+    or an interface to the system, and its relation to the seven is a separate question;
+  - the surface, the hollow and under-the-surface do not enter the seven's count: the surface is a candidate
+    place or display level, the hollow is a place, under-the-surface is a display level outside.
 
-  col 1 «نقل»   : a statement from the source, with file and line.
-  col 2 «استنتاج»: an inference, with the justification that makes it one.
-  col 3 «قرار»  : a question awaiting the owner's ruling.
+So: seven layer rows (one known by order, six unknown), a separate candidate-places section with neutral
+identifiers, and world 5 in a relation question. Layer rows carry layer identifiers; candidate places carry
+candidate identifiers, so no identifier prejudges a kind.
 
-No cell mixes the three. «سكوت» means the source says nothing, and it is never filled.
-
-Two things this map does NOT do:
-  - it does not treat seven as a fixed denominator: the entities document assumes seven, the life plan says
-    the definition, order and NUMBER are the owner's decision and undecided, so the first question is
-    whether a counted layer system exists at all and how many layers it holds;
-  - it does not treat naming as a precondition: a name comes after identity or with it, as a naming
-    decision of its own.
+Three columns never mix: transfer with file and line, justified inference, decision awaiting ruling.
 """
 import io, os
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-KIND_SURFACE = "**مرشّح مكان أو مستوى عرض** — مفيش تعريف مقرر ليه كنوع"
-KIND_HOLLOW = "**مكان معروف، ومفيش دليل إنه طبقة من نظام الطبقات**"
-KIND_LAYER = "**سؤال الطبقة صريح**"
+UNKNOWN = "**مجهول** — مفيش نص بيقول"
 
-# id, kind, name, host, boundary, playable, transfer, inference, decision
-ROWS = [
-    dict(
-        id="layer-unknown-1",
-        kind=KIND_SURFACE,
-        name="**«السطح» مش معرّف في المستند.** اللي موجود إن الطبقة تحت السطح بتتعرض فوقه: «الطبقة مقفولة لحد ما تتفتح من زرارها في شريط الطبقات» — `docs/catalogue-entities.md:29`؛ وقريبه على السطح مذكور بالاسم — `docs/underground-lore.md:4`",
-        host="**سكوت** عن كونه طبقة أو عالم: مفيش نص بيربطه بعالم مرقّم ولا بنظام الطبقات",
-        boundary="**مفيش قاعدة حد مسجلة**",
-        playable="**نقل:** ١٩٤ ولاية بتتسيطر، وفيهم سيطرة ومالك — `config/entities.json:3`، `engine/works.py:219` (`LayerControl`)",
-        transfer="١٩٤ ولاية على السطح و١ كيان مدفون — `config/entities.json:3`؛ والسيطرة والمالك — `engine/works.py:219`",
-        inference="اللي بيتسيطر هو الولايات، فالولايات على السطح، فالسطح هو مكان اللعب — **استنتاج مسوّغ من دالة السيطرة**، ومش نص بيقول إنه طبقة",
-        decision="هل السطح مكان، ولا مستوى عرض اللي الطبقة تحت السطح بتتعرض فوقه؟",
-    ),
-    dict(
-        id="layer-unknown-2",
-        kind=KIND_HOLLOW,
-        name="**اسم موجود:** hollow earth، `HOLLOW` — `engine/entry.py:40` (`HOLLOW_STATUS = place_under_earth_defined_not_modelled`)",
-        host="**مجهول** — مفيش نص بيربطه بعالم مرقّم",
-        boundary="**غايب** — النموذج نفسه مش موجود: الحالة المسجلة `place_under_earth_defined_not_modelled` (`engine/entry.py:40`)، فمفيش قاعدة حد تتكتب",
-        playable="**سكوت** — فيه جيش ومهمات إسناد، ومفيش نموذج مكان",
-        transfer="الاسم والحالة — `engine/entry.py:40`؛ ومش مدموج مع تحت السطح ولا underground — `docs/seventh-layer-slice.md:114`",
-        inference="الاسم والحالة مسجلين والنموذج لأ — **ده غياب مسجل، مش استنتاج**",
-        decision="هل الجوف طبقة، ولا مكان جوه تحت السطح؟",
-    ),
-    dict(
-        id="layer-unknown-3",
-        kind=KIND_LAYER,
-        name="**ترتيب مش اسم:** «الطبقة السابعة». والمسارات التلاتة (جنة/نار/خدمة العرش) **مسارات جواها، مش أسماء طبقات** — `engine/creature.py:40` (`SCOPES = visit, residence, promotion`)، `docs/seventh-layer-slice.md:114`",
-        host="**مجهول** — النص بيقول «داخل العالم» ومش بيقول أنهي عالم: «الشريحة عن **طبقة سابعة داخل العالم**» (`docs/seventh-layer-slice.md:114`)",
-        boundary="**نقل:** عبور بنطاق (زيارة/إقامة/ترقية) وبإذن ومصدر ودليل — `engine/creature.py:40`؛ والمستعمرة عبر طبقة محتاجة إذن مسجل — `engine/works.py:35`، `:197`",
-        playable="**نقل:** كائنات بسيرة وقرارات ومسارات — `engine/creature.py`؛ والحكم بين المسارات **مش بيتنفذ** لأن معاييره غير مقررة (`engine/creature.py:34`)",
-        transfer="سيرة، تلات مسارات بنطاق، عبور بإذن، وحكم موقوف — `engine/creature.py`؛ وموقعها «داخل العالم» — `docs/seventh-layer-slice.md:114`",
-        inference="فيها كائنات بتقرر، ففيها لعب محتمل — **استنتاج من الكود، مش نص**، والحكم على «بتتلعب» لصاحبه",
-        decision="أنهي عالم بيستضيف الطبقة السابعة؟ ومن بيعديها وبإذن مين؟",
-    ),
-    dict(
-        id="layer-unknown-4",
-        kind=KIND_LAYER,
-        name="**مفيش اسم.** الوصف الوحيد: «طبقة. امتدادها الخريطة كلها» و«الخامس مش إقليم: طبقة على الخريطة كلها، فمالهوش احتواء» — `config/values/v0.7-shape.provisional.json` (سجل مؤقت)",
-        host="**مجهول، والسؤال نفسه ممكن يكون مصاغ غلط:** لو امتداده الخريطة كلها، فهو **طبقة ممتدة على الخريطة**، مش مستوى محتوى جوه عالم أكبر — فالسؤال الصح: **نطاقه الخريطة كلها ولا عالم معيّن؟**، و**العبور ليه: دخول طبقة ممتدة ولا تنقّل بين عوالم؟**",
-        boundary="**القاعدة موجودة ومش مثبت إنها بتنطبق عليه:** `CROSS_LAYER_PERMISSION_REQUIRED` (`engine/works.py:35`)، بترمي عند العبور (`engine/works.py:197`)، وبوابة `CrossingPermission` (`engine/works.py:206`)",
-        playable="**نقل:** `LayerControl` (`engine/works.py:219`) بيحمل مدن وسيطرة ومالك — يعني فيه أماكن بتتلعب جواه؛ وحكمه إن الطبقة **مش** زي الإقليم، يعني مش وحدة ملك/فتح/بناء مستقلة",
-        transfer="النوع والضلع والعمق والشبكة — `config/values/v0.7-shape.provisional.json`؛ والمدن والمالك — `engine/works.py:219`",
-        inference="«امتداده الخريطة كلها» + «مالهوش احتواء» معناهم إنه **طبقة ممتدة** مش مستوى جوه عالم، فمضيفه ممكن يكون **مفيش** — **استنتاج مسوّغ من نص مؤقت، منتظر حكمه**، مش قرار",
-        decision="نطاق عالم 5: الخريطة كلها ولا عالم معيّن؟ والعبور ليه: دخول طبقة ممتدة ولا تنقّل بين عوالم؟",
-    ),
+# the seven layer rows: identity, name, host/scope, boundary, playable, transfer, inference, decision
+LAYERS = [
+    dict(id="layer-1", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
+         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         transfer="مفيش: مفيش صف ولا اسم ولا حد في أي مستند",
+         inference="مفيش — وممنوع يتولّد من ترتيبه",
+         decision="هوية الطبقة الأولى واسمها وحدّها"),
+    dict(id="layer-2", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
+         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
+         decision="هوية الطبقة التانية واسمها وحدّها"),
+    dict(id="layer-3", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
+         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
+         decision="هوية الطبقة التالتة واسمها وحدّها"),
+    dict(id="layer-4", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
+         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
+         decision="هوية الطبقة الرابعة واسمها وحدّها"),
+    dict(id="layer-5", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
+         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
+         decision="هوية الطبقة الخامسة واسمها وحدّها"),
+    dict(id="layer-6", identity="**مجهول**", name="**مفيش اسم، وممنوع يخترع**",
+         host=UNKNOWN, boundary="**مجهول**", playable="**مجهول**",
+         transfer="مفيش", inference="مفيش — وممنوع يتولّد من ترتيبه",
+         decision="هوية الطبقة السادسة واسمها وحدّها"),
+    dict(id="layer-7", identity="**معروفة بترتيبها بس:** «الطبقة السابعة» — `docs/seventh-layer-slice.md:114`",
+         name="**مفيش اسم:** «السابعة» ترتيب. والمسارات التلاتة (جنة/نار/خدمة العرش) مسارات جواها مش أسماء طبقات — `engine/creature.py:40`",
+         host="**مجهول:** النص بيقول «داخل العالم» ومش بيقول أنهي عالم (`docs/seventh-layer-slice.md:114`)، ونطاق النظام نفسه لسه غير مقرر",
+         boundary="**نقل:** عبور بنطاق (زيارة/إقامة/ترقية) وبإذن ومصدر ودليل — `engine/creature.py:40`؛ والمستعمرة عبر طبقة محتاجة إذن مسجل — `engine/works.py:35`، `:197`",
+         playable="**نقل:** كائنات بسيرة وقرارات ومسارات — `engine/creature.py`؛ والحكم بين المسارات **مش بيتنفذ** لأن معاييره غير مقررة (`engine/creature.py:34`)",
+         transfer="سيرة، تلات مسارات بنطاق، عبور بإذن، وحكم موقوف — `engine/creature.py`؛ وموقعها «داخل العالم» — `docs/seventh-layer-slice.md:114`",
+         inference="فيها كائنات بتقرر، ففيها لعب محتمل — **استنتاج من الكود، مش نص**، والحكم على «بتتلعب» لصاحبه",
+         decision="أنهي عالم بيستضيفها؟ ومن بيعديها وبإذن مين؟ ونطاق النظام كله"),
 ]
 
-KINDS = {KIND_SURFACE: "مرشّح مكان/مستوى عرض", KIND_HOLLOW: "مكان معروف بلا دليل طبقة",
-         KIND_LAYER: "سؤال طبقة صريح"}
-host_named = sum(1 for r in ROWS if "**نقل:**" in r["host"])
-host_unknown = sum(1 for r in ROWS if "مجهول" in r["host"])
-host_silent = sum(1 for r in ROWS if r["host"].startswith("**سكوت"))
-assert host_named + host_unknown + host_silent == len(ROWS)
-explicit_layer = sum(1 for r in ROWS if r["kind"] == KIND_LAYER)
+# places that are NOT in the seven's count: neutral candidate identifiers
+CANDIDATES = [
+    dict(id="candidate-place-1", what="**مرشّح مكان أو مستوى عرض** — مش طبقة بحكم، ومش داخل في السبعة",
+         name="**«السطح» مش معرّف في المستند.** اللي موجود إن الطبقة تحت السطح بتتعرض فوقه: «الطبقة مقفولة لحد ما تتفتح من زرارها في شريط الطبقات» — `docs/catalogue-entities.md:29`؛ وقريبه على السطح مذكور بالاسم — `docs/underground-lore.md:4`",
+         transfer="١٩٤ ولاية نوعها `state` على السطح، و١ كيان نوعه `subsurface` — `config/entities.json:3`، `data/catalogue.csv`؛ والسيطرة والمالك — `engine/works.py:219` (`LayerControl`)",
+         inference="سيطرة الولايات بتثبت **أماكن بتتلعب على السطح**، **ومابتثبتش إن السطح طبقة** — والاستنتاج الأقوى من كده كان غلط واتشال",
+         decision="هل السطح مكان، ولا مستوى عرض؟ وهل بيدخل في نظام الطبقات أصلًا؟"),
+    dict(id="candidate-place-2", what="**مكان معروف** — ومفيش دليل إنه طبقة من نظام الطبقات، ومش داخل في السبعة",
+         name="**اسم موجود:** hollow earth، `HOLLOW` — `engine/entry.py:40` (`HOLLOW_STATUS = place_under_earth_defined_not_modelled`)",
+         transfer="الاسم والحالة — `engine/entry.py:40`؛ ومش مدموج مع تحت السطح ولا underground — `docs/seventh-layer-slice.md:114`",
+         inference="الاسم والحالة مسجلين والنموذج لأ — **ده غياب مسجل، مش استنتاج**؛ ومفيش دليل إنه طبقة",
+         decision="هل الجوف طبقة من السبعة، ولا مكان جوه حاجة تانية؟"),
+    dict(id="candidate-place-3", what="**مستوى عرض، خارج** — مش مكان لعب ومش من السبعة",
+         name="**«تحت السطح»** — `docs/catalogue-entities.md:29`",
+         transfer="«display only… not measured» (`play_game.py:290-291`)، ومكعباته متحرّشة على الاستقامة مش على قياس (`play_game.py:291`)",
+         inference="**الدليل اللي بيحمله هو display only**، مش جملة «مش واحدة من السبع» — لأن الرقم نفسه كان غير مقرر وقت ما اتكتبت، فالجملة بقت متسقة بعده بس **ومابتعملش القرار بأثر رجعي**",
+         decision="مفيش: خارج بالدليل (مستوى عرض). ولو عايز يدخل نظام الطبقات، ده قرار جديد"),
+]
+
+# world 5 sits in a relation question, not inside the count
+WORLD5 = dict(
+    id="world-5",
+    what="**صف عالم نوعه طبقة** — ومش من السبعة بالافتراض",
+    relation="**علاقته بالسبعة سؤال منفصل:** ممكن يكون **طبقة ممتدة**، وممكن يكون **واجهة للنظام** — والنص اللي بيدعم ده مؤقت: «طبقة. امتدادها الخريطة كلها» و«الخامس مش إقليم: طبقة على الخريطة كلها، فمالهوش احتواء» (`config/values/v0.7-shape.provisional.json`)",
+    playable="**مش مثبت:** `LayerControl` (`engine/works.py:219`) بيحمل مدن وسيطرة ومالك، لكن **مش مثبت إن الصنف بينطبق على صف عالم 5 نفسه** — فالاستنتاج الأقوى من كده اتشال",
+    transfer="النوع والضلع والعمق والشبكة — `config/values/v0.7-shape.provisional.json`؛ والمدن والمالك في الصنف — `engine/works.py:219`",
+    inference="لو امتداده الخريطة كلها، فهو طبقة ممتدة مش مستوى محتوى جوه عالم أكبر — **استنتاج مسوّغ من نص مؤقت، منتظر حكمه**",
+    decision="نطاق عالم 5: الخريطة كلها ولا عالم معيّن؟ وهل هو واحد من السبعة، ولا واجهة ليها، ولا حاجة تالتة؟",
+)
+
+layer_unknown = sum(1 for r in LAYERS if r["identity"].startswith("**مجهول"))
+layer_named = sum(1 for r in LAYERS if not r["name"].startswith("**مفيش اسم"))
+host_named = sum(1 for r in LAYERS if "نقل" in r["host"])
+assert layer_unknown + (len(LAYERS) - layer_unknown) == len(LAYERS)
 
 out = io.StringIO(); W = out.write
-W("# PE-MAP-1 — خريطة هوية الطبقات (مسودة ٤)\n\n")
-W("**الحالة:** مسودة للنقاش، مش قرار ومش كود. **الأساس:** `origin/main` عند `15dcaac`. **النسخة:** ٤، ٣١ ديسمبر ٢٠٢٦.\n\n")
-W("**القاعدة:** تلات أعمدة **ما بيتخلطوش أبدًا**: **نقل** من مصدر بملف وسطر، **استنتاج** مسوّغ بسببه، **قرار** منتظر من صاحب اللعبة. و«سكوت» معناها إن المصدر مابيقولش، ومابتتعبّاش.\n\n")
-W("**والصفوف بأرقام مؤقتة** (`layer-unknown-1` … )، وكل صف بيقول **نوعه** الأول، عشان الأنواع ما تتخلطش. **والخريطة مش مسابقة تسمية:** السؤال مضيف ونطاق وحد، والاسم قرار تسمية لوحده.\n")
+W("# PE-MAP-1 — خريطة هوية الطبقات (مسودة ٥)\n\n")
+W("**الحالة:** مسودة للنقاش، مش قرار ومش كود. **الأساس:** `origin/main` عند `15dcaac`. **النسخة:** ٥، ٣١ ديسمبر ٢٠٢٦.\n\n")
+W("**القاعدة:** تلات أعمدة **ما بيتخلطوش أبدًا**: **نقل** من مصدر بملف وسطر، **استنتاج** مسوّغ بسببه، **قرار** منتظر من صاحب اللعبة. و«مجهول» مابتتعبّاش.\n\n")
 
-W("\n## ١. الرقم سبعة نفسه غير مقرر\n\n")
-W("**مصدرين بيتعارضوا:**\n")
-W("- `docs/catalogue-entities.md:29` بيفترض سبع لما بيقول عن تحت السطح «مش واحدة من السبع» — افتراض في جملة، مش قرار.\n")
-W("- `docs/life-plan-design.md:433` بيقول عن صف «تعريف طبقات العالم»: **«الطبقة تعريفها وترتيبها وعددها قرار صاحب اللعبة… غير مقرر… المالك UNASSIGNED»**.\n\n")
-W("**فالسبعة مش مقسوم عليه ثابت ناقصه أسماء.** السؤال الأول مش التسمية: **هل فيه نظام طبقات معدود أصلًا، وكام طبقة فيه؟** والاسم بييجي بعد الهوية أو معاها، **كقرار تسمية**، ومش شرط قبلها.\n")
+W("## ١. الحكم: نظام طبقات معدود، عدده سبعة، ونطاقه لسه غير مقرر\n\n")
+W("| البند | الحكم |\n|---|---|\n")
+W("| **فيه نظام طبقات معدود؟** | **أيوه** — بقراره. |\n")
+W("| **عدده** | **سبعة.** |\n")
+W("| **توزيعهم** | **نظام واحد**، **مش** سبع طبقات موزّعة طبقة لكل عالم. |\n")
+W("| **المعروف منهم** | **واحد بس، وبترتيبه:** «الطبقة السابعة». |\n")
+W("| **الستة اللي قبلها** | صفوف **هويتها واسمها وحدّها مجهولة**، و**ممنوع يتخترع لهم أسماء**. |\n")
+W("| **مضيف النظام أو نطاقه** | **لسه غير مقرر:** جوه عالم لعب واحد، ولا ممتد على الخريطة. |\n")
+W("| **عالم 5** | **مش واحد من السبعة تلقائيًا:** صف عالم نوعه طبقة، ممكن طبقة ممتدة أو واجهة للنظام، وعلاقته بالسبعة سؤال منفصل. |\n")
+W("| **السطح والجوف وتحت السطح** | **مش داخلين في عدّ السبعة:** السطح مرشّح مكان أو مستوى عرض، والجوف مكان، وتحت السطح مستوى عرض برّه. |\n")
 
-W("\n## ٢. الصفوف، مفصولة بالنوع\n\n")
-W("| الرقم المؤقت | النوع | الاسم (بمصدره) | المضيف أو النطاق | قاعدة الحد | فيها أماكن بتتلعب؟ |\n|---|---|---|---|---|---|\n")
-for r in ROWS:
-    W(f"| `{r['id']}` | {r['kind']} | {r['name']} | {r['host']} | {r['boundary']} | {r['playable']} |\n")
+W("\n## ٢. صفوف الطبقات السبعة\n\n")
+W("| الرقم | الهوية | الاسم | المضيف أو النطاق | قاعدة الحد | فيها أماكن بتتلعب؟ |\n|---|---|---|---|---|---|\n")
+for r in LAYERS:
+    W(f"| `{r['id']}` | {r['identity']} | {r['name']} | {r['host']} | {r['boundary']} | {r['playable']} |\n")
 
-W("\n## ٣. نفس الصفوف بتلات أعمدة ما بيتخلطوش\n\n")
-for r in ROWS:
-    W(f"### `{r['id']}` — {KINDS[r['kind']]}\n\n")
-    W("| العمود | المحتوى |\n|---|---|\n")
-    W(f"| **١) نقل** | {r['transfer']} |\n")
-    W(f"| **٢) استنتاج** | {r['inference']} |\n")
-    W(f"| **٣) قرار منتظر** | {r['decision']} |\n\n")
+W("\n## ٣. الأماكن المرشّحة — قسم منفصل، ومش من السبعة\n\n")
+W("| الرقم | إيه هي | الاسم بمصدره |\n|---|---|---|\n")
+for c in CANDIDATES:
+    W(f"| `{c['id']}` | {c['what']} | {c['name']} |\n")
 
-W("## ٤. اللي خرج من الخريطة، وبسبب مكتوب\n\n")
-W("**تحت السطح** — خارج، لأن المستند نفسه بيقول عنه «طبقة عرض مستقلة، **مش واحدة من السبع**» (`docs/catalogue-entities.md:29`)، ولأن مكعباته «display only… not measured» (`play_game.py:290-291`). فهو مستوى عرض مش صف في خريطة الطبقات.\n")
+W("\n## ٤. عالم 5 — سؤال علاقة، مش صف في العدّ\n\n")
+W(f"**`{WORLD5['id']}`** — {WORLD5['what']}\n\n")
+W(f"- **العلاقة:** {WORLD5['relation']}\n")
+W(f"- **فيه أماكن بتتلعب؟** {WORLD5['playable']}\n")
 
-W("\n## ٥. تصحيح: ١٩٥ ولا ١٩٤\n\n")
-W("النسخة اللي فاتت قالت «١٩٥ كيان على السطح (١٩٤ دولة + ١ مدفون)» — **ده تناقض في التصنيف**: لو واحد فيهم مدفون، فمش كل الـ١٩٥ على السطح.\n\n")
-W("**اللي المستندات بتقوله:** `data/catalogue.csv` فيه **١٩٥ صف**: **١٩٤** نوعهم `state` و**١** نوعه `subsurface` (كوده `ISR`). و`config/entities.json:3` بيعلنها صريح: **`surface_states: 194`** و**`subsurface_entities: 1`**، و`tools/import_underground.py:41-49` بيرفض لو العددين اختلفوا عن الإعلان.\n\n")
-W("**فالتصحيح:** **١٩٤ ولاية على السطح + ١ كيان مدفون = ١٩٥ صف في الكتالوج.** و«١٩٥ كيان على السطح» غلط، و«١٩٤ دولة» مش دقيق كمان — الوحدة في الكتالوج اسمها `state`.\n")
+W("\n## ٥. تلات أعمدة ما بيتخلطوش — للصفوف اللي عليها دليل\n\n")
+W("**الستة المجهولين (`layer-1` … `layer-6`) مش في الجدول ده بقصد:** مفيش عندهم لا نقل ولا استنتاج، واللي مطلوب منهم قرار هويتهم واسمهم وحدّهم. **جدول فاضي بست صفوف أصدق من استنتاجات متولّدة من الترتيب.**\n\n")
+W("| الرقم | ١) نقل | ٢) استنتاج مسوّغ | ٣) قرار منتظر |\n|---|---|---|---|\n")
+for r in [LAYERS[6]] + CANDIDATES + [WORLD5]:
+    W(f"| `{r['id']}` | {r['transfer']} | {r['inference']} | {r['decision']} |\n")
 
-W("\n## ٦. عدم التطابق في المقسوم عليه — قسم مسجّل بذاته\n\n")
-W(f"**اللي الخريطة طلّعته:** **{len(ROWS)} صفوف** ليها أثر في المستندات: **{len(ROWS)-explicit_layer}** نوعهم مش صريح كطبقة (مرشّح مكان/مستوى عرض، ومكان معروف بلا دليل طبقة)، و**{explicit_layer}** فيهم سؤال الطبقة صريح. و**مضيف مسمّى في صفر منهم** ({host_unknown} مجهول، {host_silent} سكوت).\n\n")
-W("**ومش معروف:** كام طبقة فيه أصلًا (الرقم نفسه غير مقرر، §١)، ولا هل التلاتة/الأربعة دول من أي مجموعة معدودة، ولا الطبقات موزّعة على العوالم ولا جوه عالم واحد.\n\n")
-W("**والقراءات المفتوحة، وكلها ليها أثر في المستندات:**\n")
-W("- **نظام معدود جوه عالم واحد:** «الطبقات جواه مربعات متشعبة»، **ومكتوب صراحةً إنه «مش مقرر»** (`docs/life-plan-design.md:319`).\n")
-W("- **طبقات موزّعة على العوالم:** `docs/seventh-layer-slice.md:114` بيفرّق بين «العوالم السبعة» و«الطبقات»، وبيقول إن الشريحة عن **طبقة سابعة داخل العالم**.\n")
-W("- **نظام واحد ممتد على الخريطة:** عالم 5 «امتداده الخريطة كلها» — سجل مؤقت، §٢ `layer-unknown-4`.\n\n")
-W("**واللي بيقفل ده** صف واحد: «تعريف طبقات العالم» (`docs/life-plan-design.md:433`) — **غير مقرر، والمالك UNASSIGNED**. يعني عدم التطابق حالة السجل، مش عيب في الخريطة.\n")
+W("\n## ٦. خانات العبور الستة — معلّقة على نطاق النظام\n\n")
+W("| العالم | الحالة |\n|---|---|\n")
+for w in [1, 2, 3, 4, 5, 6]:
+    W(f"| {w} | **معلّق على نطاق نظام الطبقات ومضيفه** — لأن «عبور طبقة جوه عالم» مالوش معنى قبل ما يتقرر النظام جوه عالم ولا ممتد |\n")
+W("\n**وخانة «دخول العالم نفسه» مش معلّقة:** بينطبق على الإقليم والطبقة، وقيمته قرار قابل للفصل — وهي محسوبة في ورقة المتطلبات كـ**فاضية محتاجة قرار**، مش غير مقررة الانطباق.\n")
 
 W("\n## ٧. العدّ\n\n")
-W(f"**{len(ROWS)} صفوف.** مضيف مسمّى: **0**. مضيف مجهول صراحةً: **{host_unknown}**. سكوت: **{host_silent}**. صفوف سؤال الطبقة فيهم صريح: **{explicit_layer}**.\n\n")
-W("**ومفيش عدد طبقات بيتقال هنا**، لأن الرقم نفسه غير مقرر (§١).\n")
+W(f"- **صفوف الطبقات: {len(LAYERS)}** — منهم **{layer_unknown}** هويتهم مجهولة، و**{len(LAYERS)-layer_unknown}** معروف بترتيبه بس.\n")
+W(f"- **أسماء طبقات مذكورة: {layer_named}** — والممنوع هو اختراعها.\n")
+W(f"- **مضيف مسمّى: {host_named}.**\n")
+W(f"- **أماكن مرشّحة برّه العدّ: {len(CANDIDATES)}** (سطح، جوف، تحت السطح).\n")
+W(f"- **صفوف علاقة برّه العدّ: 1** (عالم 5).\n")
+W("- **وأسماء السطح والجوف اتحطت تحت أرقام محايدة** (`candidate-place-*`)، لأن رقم `layer-*` كان بيحكم عليهم إنهم طبقات قبل السؤال.\n")
 
-W("\n## ٨. الأسئلة التلاتة\n\n")
-W("| السؤال | الحكم |\n|---|---|\n")
-W(f"| أنهي طبقة جوه أنهي عالم؟ | **مفيش مضيف مسمّى في أي صف** ({host_unknown} مجهول + {host_silent} سكوت) |\n")
-W("| نطاق الطبقة: عالم معيّن ولا الخريطة كلها؟ | **سؤال واحد صريح** على `layer-unknown-4`، ومفيش جواب |\n")
-W("| الطبقة تمتد على أكتر من عالم؟ | **سكوت.** اللي موجود «امتداده الخريطة كلها» عن عالم 5، وده امتداد جوه الخريطة |\n")
-W("| العالم يحمل أكتر من طبقة؟ | **مقترح مش مقرر:** `docs/life-plan-design.md:319` |\n")
+W("\n## ٨. تصحيح: ١٩٥ ولا ١٩٤\n\n")
+W("نسخة سابقة قالت «١٩٥ كيان على السطح (١٩٤ دولة + ١ مدفون)» — **تناقض في التصنيف**. الصح: `data/catalogue.csv` فيه **١٩٥ صف**: **١٩٤** نوعهم `state` و**١** نوعه `subsurface` (كوده `ISR`)، و`config/entities.json:3` بيعلنها: `surface_states: 194` و`subsurface_entities: 1`، و`tools/import_underground.py:41-49` بيرفض أي اختلاف. **فـ١٩٤ ولاية على السطح + ١ كيان مدفون = ١٩٥ صف**، والوحدة اسمها `state` مش «دولة».\n")
 
-W("\n## ٩. خانة العبور: سؤالين مش سؤال\n\n")
-W("الحقل اسمه «شروط الدخول والعبور»، والخريطة كانت بتتعامل معاه كله كعبور طبقة. **ده غلط:**\n\n")
-W("| الجزء | الحكم |\n|---|---|\n")
-W("| **(أ) دخول العالم نفسه** | **بينطبق على الإقليم وعلى الطبقة، حتى مع غياب خريطة الطبقات.** قيمته **فاضية أو محتاجة قرار** — مش «غير مقرر الانطباق» |\n")
-W("| **(ب) عبور طبقة جوه عالم** | **ده اللي مستني** خريطة الهوية وقاعدة الإذن |\n\n")
-W("**فالستة اللي في المصفوفة مش كلهم «غير مقرر الانطباق» على نفس المعنى:** الجزء (أ) قابل للفصل والقرار لوحده، والجزء (ب) هو المعلّق. والخانة بتتحسب U لأن فيها جزء معلّق، والجزء التاني مسجل جنبها.\n\n")
-W("| العالم | سؤال الجزء (ب) |\n|---|---|\n")
-for w in [1, 2, 3, 4, 5, 6]:
-    if w == 5:
-        q = "لو عالم 5 طبقة ممتدة على الخريطة، فالعبور ليه **دخول طبقة** ولا **تنقّل بين عوالم**؟ ده سؤال مختلف عن الخمسة"
-    else:
-        q = f"أنهي طبقات جوه عالم {w}؟ ومن غيرها مفيش حاجة تتعدى أصلًا، فالعبور مش معرّف"
-    W(f"| {w} | {q} |\n")
-W("\n**خمسة سؤال واحد، والسادس مختلف — يعني مشكلتين، مش ستة.**\n")
+W("\n## ٩. اللي الخريطة بتحسمه واللي مابتحسمهوش\n\n")
+W("- **بتحسم:** العدّ سبعة بنظام واحد، والستة اللي قبل السابعة بلا هوية وبلا اسم وبلا حد — **والأسماء مش هتتولّد من الترتيب**.\n")
+W("- **بتحسم:** إن عالم 5 **مش** واحد من السبعة بالافتراض، وإن علاقته سؤال منفصل.\n")
+W("- **بتحسم:** إن السطح والجوف مش داخلين في العدّ، وإن تحت السطح خارج **بدليل العرض** مش بدليل العدد.\n")
+W("- **بتحسم:** إن الاستنتاجين الأقوى من دليلهما اتشالوا: لعب عالم 5 (الصنف مش مثبت إنه بينطبق على صفه)، والسطح طبقة (السيطرة بتثبت لعب، مش طبقة).\n")
+W("- **مابتحسمش:** نطاق النظام ومضيفه، وهوية الستة وأسماءهم وحدودهم، وعلاقة عالم 5، والست خانات عبور — دول قراره.\n")
 
-W("\n## ١٠. اللي الخريطة بتحسمه واللي مابتحسمهوش\n\n")
-W("- **بتحسم:** إن الغموض في **غياب المضيف والنطاق والحد**، وإن الأسماء مش هي اللي بتقفل الخانات: الاسم لوحده بيضيف مفردة، ومابيبنيش خريطة.\n")
-W("- **بتحسم:** إن الصفوف **أنواع مختلفة**، وإن الغالب فيها مش صريح كطبقة: واحد مرشّح مكان/مستوى عرض، وواحد مكان معروف بلا دليل طبقة، واتنين سؤال الطبقة فيهم صريح.\n")
-W("- **بتحسم:** إن **الرقم سبعة مش مقسوم عليه ثابت** (§١)، وإن تحت السطح خارج بالكامل.\n")
-W("- **مابتحسمش:** كام طبقة، وأنهي عالم بيستضيف مين، ونطاق عالم 5، والست خانات عبور — دول محتاجين صف «تعريف طبقات العالم» نفسه.\n")
-
-W("\n## ١١. حدود المسودة\n\n")
-W("- مفيش كود، ومفيش اسم اتخترع، ومفيش استنتاج اتكتب كأنه قرار، وكل سكوت مكتوب «سكوت».\n")
-W("- الأرقام من `tools/gen_layer_world_map.py`، والملف بيتولّد بالكامل، مفيش رقم مكتوب بإيد.\n")
+W("\n## ١٠. حدود المسودة\n\n")
+W("- مفيش كود، ومفيش اسم اتخترع، ومفيش استنتاج اتكتب كأنه قرار، وكل مجهول مكتوب «مجهول».\n")
+W("- الأرقام من `tools/gen_layer_world_map.py`.\n")
 
 open(os.path.join(HERE, "docs", "layers", "PE-MAP-1.md"), "w", encoding="utf-8").write(out.getvalue())
-print({"rows": len(ROWS), "explicit_layer_rows": explicit_layer, "host_named": host_named,
-       "host_unknown": host_unknown, "host_silent": host_silent, "crossing_rows": 6,
-       "surface_states": 194, "subsurface_entities": 1})
+print({"layer_rows": len(LAYERS), "layer_identity_unknown": layer_unknown,
+       "layer_named": layer_named, "host_named": host_named,
+       "candidate_rows": len(CANDIDATES), "world_relation_rows": 1, "crossing_cells": 6})
