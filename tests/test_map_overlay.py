@@ -15,6 +15,7 @@ from http.server import ThreadingHTTPServer
 
 import play_game
 from engine import derive, importer, labels, values
+from tests import engine_fixture
 
 try:                                    # the DevTools channel lives beside these tests
     from cdp import Chrome
@@ -58,7 +59,8 @@ def play_game_source():
 class SevenLifeLayers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = play_game.layers_state()
+        cls.directory = engine_fixture.fresh()
+        cls.data = engine_fixture.served(play_game.layers_state)
 
     def test_seven_components_carry_the_values_file_weights(self):
         comps = self.data["components"]
@@ -92,7 +94,7 @@ class SevenLifeLayers(unittest.TestCase):
         self.assertEqual(pse["coverage"], 60.0)
 
     def test_dummy_world_is_declared_in_state_and_overlay(self):
-        state = play_game.game_state()
+        state = engine_fixture.served(play_game.game_state)
         self.assertTrue(state["dummy"])
         self.assertIn("DUMMY", state["world_label"])
         panel = open(os.path.join(play_game.PLAY_DIR, "panel.js"), encoding="utf-8").read()
@@ -125,7 +127,8 @@ class SurfaceAndSubsurface(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.data = play_game.layers_state()
+        cls.directory = engine_fixture.fresh()
+        cls.data = engine_fixture.served(play_game.layers_state)
         with open(CATALOGUE, encoding="utf-8") as f:
             cls.rows = list(csv.DictReader(f))
         cls.declared = values.resolve()["values"]["world"]
@@ -358,14 +361,14 @@ class SurfacePathsInTheDOM(unittest.TestCase):
 
     def test_the_drawn_symbols_stand_in_for_names_and_the_words_stay_out(self):
         dom = self.dom("#underground")
-        terms = play_game.layers_state()["underground"]["dictionary"]["terms"]
+        terms = engine_fixture.served(play_game.layers_state)["underground"]["dictionary"]["terms"]
         self.assertEqual(dom.count('class="pe-symbol"'), len(terms))
         stored_words = [t["word"] for t in play_game.world_record()["world"]["underground"]["terms"]]
         for term in terms:
             self.assertIn(term["symbol"], dom, "the term's symbol is not drawn")
         for word in stored_words:
             self.assertNotIn(word, dom, "an undeciphered word reached the page")
-        cov = play_game.layers_state()["underground"]["dictionary"]["coverage"]
+        cov = engine_fixture.served(play_game.layers_state)["underground"]["dictionary"]["coverage"]
         self.assertIn("0.0 من 100 معروف (0 من %d)" % cov["terms"], dom)
 
 
@@ -383,7 +386,7 @@ class TheSubsurfaceRowInThePanel(unittest.TestCase):
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.url = "http://127.0.0.1:%d/" % cls.port
-        cls.coverage = play_game.layers_state()["underground"]["dictionary"]["coverage"]
+        cls.coverage = engine_fixture.served(play_game.layers_state)["underground"]["dictionary"]["coverage"]
 
     @classmethod
     def tearDownClass(cls):

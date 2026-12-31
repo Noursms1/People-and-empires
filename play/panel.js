@@ -275,12 +275,21 @@
     render();
   }
   window.peRender = render;
+  // Every command carries a client id: a retried request returns the previous result
+  // instead of ticking twice. The id is the page's, not the server's.
+  let commandCounter = 0;
+  function commandId() {
+    commandCounter += 1;
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    return 'cmd-' + Date.now() + '-' + commandCounter;
+  }
   async function act(path, payload) {
     if (busy) return;
     busy = true;
     top.querySelectorAll('button').forEach(b => b.disabled = true);
     try {
-      const data = await call(path, { method: 'POST', body: JSON.stringify(payload || {}) });
+      const body = Object.assign({}, payload || {}, { command_id: commandId() });
+      const data = await call(path, { method: 'POST', body: JSON.stringify(body) });
       setState(data);
       if (window.load) window.load();   // refresh the map from the server too
     } catch (e) {

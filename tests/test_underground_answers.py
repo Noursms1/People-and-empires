@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import play_game  # noqa: E402
+from tests import engine_fixture  # noqa: E402
 from engine import underground, values  # noqa: E402
 
 ENTITIES = os.path.join(ROOT, "config", "entities.json")
@@ -56,7 +57,7 @@ class TheAnswerKeyIsOnTheServer(unittest.TestCase):
         self.assertEqual(data["surface_states"] + data["subsurface_entities"], world["catalogue"])
         self.assertEqual(data["subsurface_codes"], ["ISR"])
         self.assertEqual(data["counterpart_on_surface"]["ISR"], "PSE")
-        served = play_game.layers_state()
+        served = engine_fixture.served(play_game.layers_state)
         self.assertEqual(served["subsurface_codes"], data["subsurface_codes"])
         self.assertIn(data["counterpart_on_surface"]["ISR"], served["surface_codes"])
         self.assertEqual(sorted((t["depth"] for t in served["underground"]["dictionary"]["terms"]),
@@ -74,7 +75,7 @@ class TheAnswerKeyIsOnTheServer(unittest.TestCase):
         # deciphering a copy moved nothing: the world record still holds an empty dictionary
         self.assertTrue(all(t["state"] == underground.STATE_MISSING
                             for t in play_game.load_record()["world"]["underground"]["terms"]))
-        served = play_game.layers_state()["underground"]["dictionary"]
+        served = engine_fixture.served(play_game.layers_state)["underground"]["dictionary"]
         self.assertEqual(served["coverage"]["known"], 0.0)
         self.assertTrue(all(t["meaning"] is None for t in served["terms"]))
 
@@ -82,6 +83,7 @@ class TheAnswerKeyIsOnTheServer(unittest.TestCase):
 class NoPayloadCarriesAWord(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        engine_fixture.fresh()          # a database of its own: never the player's save
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), play_game.Handler)
         cls.port = cls.server.server_address[1]
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)

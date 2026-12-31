@@ -244,10 +244,17 @@ class Session:
 
     # -- inputs ---------------------------------------------------------------
     def add_input(self, *, kind, request, tick_before, tick_after, state, payload,
-                  affects_engine, source="page", clock_epoch_ms=None):
-        """One player action, bound to its position and to the tick it left the engine on."""
+                  affects_engine, source="page", clock_epoch_ms=None, command_id=None,
+                  accept_seq=None):
+        """One player action, bound to its position and to the tick it left the engine on.
+
+        `accept_seq` is the order the engine accepted the command in, and it is the order a
+        replay feeds them back in: the arrival clock decides nothing.
+        """
         entry = {
             "seq": len(self.data["inputs"]) + 1,
+            "accept_seq": accept_seq,
+            "command_id": command_id,
             "kind": kind,
             "source": source,
             "request": request,

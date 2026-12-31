@@ -134,7 +134,13 @@ def replay(directory, root=None, write=True):
                    start_digests),
     })
 
-    for entry in sorted(data["inputs"], key=lambda e: e["seq"]):
+    # Acceptance order, not the order the requests happened to arrive: the engine numbered
+    # the commands, and that number is what a replay follows.
+    def order(entry):
+        return (entry.get("accept_seq") if entry.get("accept_seq") is not None else entry["seq"],
+                entry["seq"])
+
+    for entry in sorted(data["inputs"], key=order):
         if not entry.get("affects_engine"):
             result["inputs_skipped"].append({"seq": entry["seq"], "kind": entry["kind"],
                                              "why": "a view action: it changes no engine state"})

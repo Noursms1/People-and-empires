@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import play_game  # noqa: E402
+from tests import engine_fixture  # noqa: E402
 from session import record as record_mod, replay as replay_mod, review as review_mod, world as session_world  # noqa: E402
 
 
@@ -45,6 +46,7 @@ class OneSession(unittest.TestCase):
                 os.remove(stale)
         # One request at a time: the play server keeps one SQLite connection in a module
         # global, and SQLite refuses a connection used from a thread other than its own.
+        engine_fixture.fresh()          # a database of its own: never the player's save
         cls.server = HTTPServer(("127.0.0.1", 0), play_game.Handler)
         cls.base = "http://127.0.0.1:%d" % cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()

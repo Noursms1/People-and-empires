@@ -29,7 +29,7 @@ import tempfile
 import threading
 import time
 import urllib.request
-from http.server import HTTPServer
+from http.server import ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -149,12 +149,10 @@ def main():
         if os.path.exists(stale):
             os.remove(stale)
 
-    # One request at a time, deliberately. The play server's handler keeps one SQLite
-    # connection in a module global, and SQLite refuses a connection used from a thread
-    # other than the one that opened it; a browser opens several connections, so a tick
-    # that lands on a second one raises and the tick is lost. Serving the capture one
-    # request at a time keeps the session whole, and the engine itself is untouched.
-    server = HTTPServer(("127.0.0.1", 0), play_game.Handler)
+    # The server the player runs: a thread per request. The engine answers through its one
+    # owner (play_owner.py), so concurrent requests are serialized instead of racing, and a
+    # tick that lands on a second connection is not lost.
+    server = ThreadingHTTPServer(("127.0.0.1", 0), play_game.Handler)
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d" % port

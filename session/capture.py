@@ -54,7 +54,8 @@ class Recorder:
 
     # -- inputs ---------------------------------------------------------------
     def add_input(self, *, kind, request, tick_before, tick_after, state=None, payload=None,
-                  affects_engine=True, source="page", clock_epoch_ms=None):
+                  affects_engine=True, source="page", clock_epoch_ms=None, command_id=None,
+                  accept_seq=None):
         """Record one player action at the request that carried it."""
         payload = payload if isinstance(payload, dict) else None
         with self.lock:
@@ -63,7 +64,7 @@ class Recorder:
             entry = self.session.add_input(
                 kind=kind, request=request, tick_before=tick_before, tick_after=tick_after,
                 state=state, payload=payload, affects_engine=affects_engine, source=source,
-                clock_epoch_ms=clock_epoch_ms)
+                clock_epoch_ms=clock_epoch_ms, command_id=command_id, accept_seq=accept_seq)
             self.session.save()
             return entry
 

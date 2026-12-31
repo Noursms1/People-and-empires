@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import play_game  # noqa: E402
+from tests import engine_fixture  # noqa: E402
 from engine import labels, lang, underground  # noqa: E402
 
 WORLD = os.path.join(ROOT, "world", "dummy-world.json")
@@ -39,7 +40,7 @@ def stored():
 class TheDictionaryIsEmpty(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.layer = play_game.layers_state()["underground"]
+        cls.layer = engine_fixture.served(play_game.layers_state)["underground"]
         cls.dictionary = cls.layer["dictionary"]
         cls.terms = cls.dictionary["terms"]
 
@@ -116,7 +117,7 @@ class TheDictionaryIsEmpty(unittest.TestCase):
 class TheSymbolsAreDrawn(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.terms = play_game.layers_state()["underground"]["dictionary"]["terms"]
+        cls.terms = engine_fixture.served(play_game.layers_state)["underground"]["dictionary"]["terms"]
 
     def test_each_symbol_is_path_data_and_not_a_letter(self):
         for term in self.terms:
@@ -209,7 +210,7 @@ class TheLabelsLiveInOnePlace(unittest.TestCase):
     """New text labels live in engine/labels.py, and the view formats them instead of copying them."""
 
     def test_the_payload_serves_the_one_map(self):
-        data = play_game.layers_state()
+        data = engine_fixture.served(play_game.layers_state)
         self.assertEqual(data["labels"], labels.LABELS)
         self.assertEqual(data["underground"]["label"], labels.LABELS["underground.layer"])
         self.assertEqual(data["underground"]["not_deciphered"],

@@ -12,6 +12,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 
 import play_game
+from tests import engine_fixture
 from tests import cdp
 
 CLICK = """
@@ -40,6 +41,7 @@ class AClickSelectsWhatWasClicked(unittest.TestCase):
     def setUpClass(cls):
         if not cdp.chrome_binary():
             raise unittest.SkipTest("no headless Chrome on this machine")
+        engine_fixture.fresh()          # a database of its own: never the player's save
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), play_game.Handler)
         cls.port = cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
