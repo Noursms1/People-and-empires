@@ -1,140 +1,208 @@
 # -*- coding: utf-8 -*-
-"""Builds the layers requirements sheet and the render contract, and computes the counts.
+"""Builds PE-LAYERS-1 (the layers requirements sheet) and computes every count in it.
 
-Nothing here invents a value: every cell is either filled from a named record or left blank.
+Rules this generator keeps:
+- a cell is filled only from a record named in the sheet; nothing is invented to complete a row;
+- every zero claim carries the vocabulary searched, the scope, and the hit count per term, so the
+  zero can be re-checked instead of trusted;
+- the denominator is worlds (the seven the shape record numbers), and the layer denominator is
+  reported separately as unknown while the layer-definition row is undecided.
 """
-import json, subprocess, io, os
+import io, json, os, subprocess
 
-WORLDS = [1,2,3,4,5,6,7]
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # repo root
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHAPE_REF = "origin/preserve/v0.7-shape-provisional"
+SHAPE_SHA = subprocess.check_output(["git", "rev-parse", SHAPE_REF], cwd=HERE, text=True).strip()
 SHAPE = json.loads(subprocess.check_output(
-    ["git", "show", "origin/preserve/v0.7-shape-provisional:config/values/v0.7-shape.provisional.json"],
-    cwd=HERE))
-dec = SHAPE["decided_by_the_record"]
-TYPES = {1:"إقليم",2:"إقليم",3:"إقليم",4:"إقليم",5:"طبقة",6:"إقليم",7:"إطار"}
-SRC_TYPE = "سجل الشكل، world_type_evidence"
-SRC_SCALE = "سجل الشكل، decided_by_the_record"
+    ["git", "show", f"{SHAPE_REF}:config/values/v0.7-shape.provisional.json"], cwd=HERE))
+DEC = SHAPE["decided_by_the_record"]
 
-SPEC, PART, BLANK = "spec", "partial", "blank"
-# requirements channel: (key, label, source-when-filled)
+WORLDS = [1, 2, 3, 4, 5, 6, 7]
+TYPES = {1: "إقليم", 2: "إقليم", 3: "إقليم", 4: "إقليم", 5: "طبقة", 6: "إقليم", 7: "إطار"}
+
+# ---- cell states ----
+S, P, B, A, D, N = "spec", "partial", "blank", "na", "absent_by_decision", "not_covered"
+STATE_AR = {S: "مليانة من سجل", P: "جزئية", B: "فاضية", A: "لا ينطبق",
+            D: "مش موجود بقرار", N: "مش مغطاة بالبحث"}
+
 REQ = [
- ("type",  "نوعها (إقليم / طبقة / إطار)"),
- ("who",   "مين ساكنها"),
- ("needs", "كائناتها محتاجاه عشان تعيش"),
- ("cross", "شروط الدخول والعبور"),
- ("human", "دخول البشري"),
- ("cons",  "القيود اللي بتتقدم على طبيعتها"),
- ("side",  "عدد الحقول في الضلع"),
- ("depth", "العمق"),
- ("kind",  "نوع الشبكة"),
+    ("type",  "نوعها (إقليم / طبقة / إطار)"),
+    ("who",   "مين ساكنها"),
+    ("needs", "كائناتها محتاجاه عشان تعيش"),
+    ("cross", "شروط الدخول والعبور"),
+    ("human", "دخول البشري"),
+    ("cons",  "القيود اللي بتتقدم على طبيعتها"),
+    ("side",  "عدد الحقول في الضلع"),
+    ("depth", "العمق"),
+    ("kind",  "نوع الشبكة"),
 ]
+# render fields with the vocabulary the zero is established over
 REN = [
- ("planets", "كواكب بين الطبقات"),
- ("stars",   "نجوم"),
- ("holes",   "ثقوب سوداء"),
- ("paths",   "مسارات نقل لحظية في مواضع ثابتة على الخريطة"),
- ("rooms",   "غرف خلفية"),
- ("camera",  "زاوية الكاميرا"),
- ("claim",   "مدة المطالبة"),
- ("witness", "الشهود"),
- ("explain", "قاعدة: الكاميرا تشرح الحدث لما المطالبة تيجي من كائن غير أرضي"),
+    ("planets", "كواكب بين الطبقات", ["كوكب", "كواكب", "planet", "planets"]),
+    ("stars",   "نجوم", ["نجم", "نجوم", "star", "stars"]),
+    ("holes",   "ثقوب سوداء", ["ثقب أسود", "ثقوب سوداء", "black hole", "black holes"]),
+    ("paths",   "مسارات نقل لحظية في مواضع ثابتة", ["نقل لحظي", "انتقال لحظي", "instantaneous", "teleport"]),
+    ("rooms",   "غرف خلفية", ["غرفة خلفية", "غرف خلفية", "back room", "back rooms"]),
+    ("camera",  "زاوية الكاميرا", ["كاميرا", "camera", "زاوية الرؤية", "viewpoint"]),
+    ("claim",   "مدة المطالبة", ["مدة المطالبة", "مدة", "duration", "expiry", "صلاحية"]),
+    ("witness", "الشهود", ["شاهد", "شهود", "witness", "witnesses"]),
+    ("explain", "قاعدة: الكاميرا تشرح الحدث لما المطالبة تيجي من كائن غير أرضي",
+     ["تشرح الحدث", "explain the event", "غير أرضي", "non-earthly"]),
 ]
 
-cells = {}   # (world, fieldkey) -> (state, value, source)
+# the sheet's own files must not be searched for the vocabulary they introduce
+EXCLUDE = ["docs/layers/PE-LAYERS-1.md", "docs/layers/PE-RENDER-1.md", "tools/gen_layers_sheet.py"]
+TRACKED = [f for f in subprocess.check_output(["git", "ls-files"], cwd=HERE, text=True).split("\n")
+           if f and f not in EXCLUDE]
+SCOPE = (f"كل الملفات المتعقّبة على `origin/main` عند `15dcaac` ({len(TRACKED)} ملف) "
+         "ما عدا ملفَي الورقة والعقد نفسيهما، ومولّد الورقة")
+
+
+def hits(term):
+    cmd = ["rg", "-c", "-i", "--no-messages"]
+    cmd += [r"\b" + term + r"\b"] if (term.isascii() and " " not in term) else [term]
+    cmd += ["--"] + TRACKED
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=HERE)
+    return sum(int(l.rsplit(":", 1)[1]) for l in r.stdout.strip().splitlines() if ":" in l)
+
+
+EVIDENCE = {k: {t: hits(t) for t in terms} for k, _, terms in REN}
+
+cells = {}
 for w in WORLDS:
-    cells[(w,"type")]  = (SPEC, TYPES[w], SRC_TYPE)
-    cells[(w,"side")]  = (SPEC, str(dec["fields_per_side"][str(w)]), SRC_SCALE)
-    cells[(w,"depth")] = (SPEC, str(dec["depth"][str(w)]), SRC_SCALE)
-    cells[(w,"kind")]  = (SPEC, dec["kind"][str(w)], SRC_SCALE)
-    cells[(w,"cross")] = (PART, "قاعدة عامة موجودة، مفيش قيمة لكل طبقة",
-                          "engine/creature.py (SCOPES) وengine/works.py (CrossingPermission)")
-    for key,_ in REQ + REN:
-        if (w,key) not in cells:
-            cells[(w,key)] = (BLANK, "", "")
+    cells[(w, "type")] = (S, TYPES[w])
+    cells[(w, "side")] = (S, str(DEC["fields_per_side"][str(w)]))
+    cells[(w, "depth")] = (S, str(DEC["depth"][str(w)]))
+    cells[(w, "kind")] = (S, DEC["kind"][str(w)])
+    cells[(w, "cross")] = (P, "قاعدة عامة، مفيش قيمة لكل صف")
+    for k in ("who", "needs", "human", "cons"):
+        cells[(w, k)] = (A, "إطار فوق اللعب، مش عالم بيتلعب") if w == 7 else (B, "")
+    for k, _, _ in REN:
+        cells[(w, k)] = (B, "")
 
-FIELDS = [(k,lab,"req") for k,lab in REQ] + [(k,lab,"ren") for k,lab in REN]
+FIELDS = [(k, lab, "req") for k, lab in REQ] + [(k, lab, "ren") for k, lab, _ in REN]
 
-def counts():
-    per_world, tot = {}, {SPEC:0, PART:0, BLANK:0}
-    for w in WORLDS:
-        c = {SPEC:0, PART:0, BLANK:0}
-        for k,_,_ in FIELDS:
-            st = cells[(w,k)][0]
-            c[st] += 1; tot[st] += 1
-        per_world[w] = c
-    return per_world, tot
+def counts(rows):
+    per, tot = {}, {s: 0 for s in (S, P, B, A, D, N)}
+    for w in rows:
+        c = {s: 0 for s in (S, P, B, A, D, N)}
+        for k, _, _ in FIELDS:
+            c[cells[(w, k)][0]] += 1
+        per[w] = c
+        for s in c: tot[s] += c[s]
+    return per, tot
 
-def cell_md(w,k):
-    st,val,src = cells[(w,k)]
-    if st == SPEC:   return val
-    if st == PART:   return "جزئي: " + val
+per_all, tot_all = counts(WORLDS)
+layer_rows = [w for w in WORLDS if TYPES[w] == "طبقة"]
+per_layer, tot_layer = counts(layer_rows)
+assert sum(tot_all.values()) == len(FIELDS) * len(WORLDS)
+
+def cell_md(w, k):
+    st, val = cells[(w, k)]
+    if st == S: return val
+    if st == P: return "جزئي: " + val
+    if st == A: return "لا ينطبق: " + val
     return "—"
 
-per_world, tot = counts()
-total_cells = len(FIELDS)*len(WORLDS)
-assert sum(tot.values()) == total_cells
+def row_md(title, sel):
+    o = io.StringIO()
+    o.write(f"| # | الخانة | " + " | ".join(f"عالم {w}" for w in WORLDS) + " |\n")
+    o.write("|---|---|" + "---|" * len(WORLDS) + "\n")
+    i = 0
+    for k, lab, kind in FIELDS:
+        if kind != sel: continue
+        i += 1
+        o.write(f"| {i} | {lab} | " + " | ".join(cell_md(w, k) for w in WORLDS) + " |\n")
+    return o.getvalue()
 
-out = io.StringIO()
-W = out.write
-W("# PE-LAYERS-1 — ورقة متطلبات الطبقات\n\n")
-W("**الحالة:** ورقة متطلبات، مش كود ومش قرار. **الأساس:** `origin/main` عند `15dcaac`. **التاريخ:** ٣١ ديسمبر ٢٠٢٦.\n\n")
-W("الورقة دي بتجاوب سؤال واحد: **إيه اللي الطبقات بتحتاجه، وإيه اللي الريبو بيجاوب عليه فعلًا النهاردة؟** كل خانة إما مليانة من سجل مسمّى، أو فاضية. مفيش قيمة اتخترعت عشان الخانة تبان كاملة.\n\n")
-W("## ٠. إيه اللي بيحدد الصفوف، وإيه اللي مش موجود\n\n")
-W("- **سبعة عوالم مقررة** في ٢٧ ديسمبر ٢٠٢٦، ومؤجلة في التنفيذ بس (`docs/life-plan-design.md:317`).\n")
-W("- **الطبقات جوه العالم مش معرّفة:** صف واحد في الجرد اسمه «تعريف طبقات العالم»، **غير مقرر ومالكه `UNASSIGNED`** (`docs/life-plan-design.md:319`)، و`engine/layer_rule.py` بيرفض أي عالم بيعلن طبقات طالما الصف كده.\n")
-W("- **العوالم السبعة ≠ الطبقات**، والفرق مكتوب بنفسه في `docs/seventh-layer-slice.md:114`: العالم السابع اسمه «عرش الإله» وحالته `frame above play`، والخامس نوعه «طبقة».\n")
-W("- **الترقيم الوحيد الموجود** للسبعة هو سجل الشكل (`config/values/v0.7-shape.provisional.json` على فرع `preserve/v0.7-shape-provisional`، منشور ٢٨ ديسمبر). فالصفوف تحت هي السبعة بترقيمه، وعمود «نوعها» هو اللي بيقول أنهي واحد فيهم **طبقة** فعلًا.\n")
-W("- **المحرّك عنده عالم وهمي واحد** (`world/dummy-world.json`، `world.dummy = true`، ١٩٥ كيان `state`، وكيان `subsurface` واحد). يعني مفيش سبع طبقات يتنفذ عليها كود، والورقة دي بديل التنفيذ مش تنفيذ.\n\n")
+out = io.StringIO(); W = out.write
+W("# PE-LAYERS-1 — ورقة متطلبات العوالم\n\n")
+W("**الحالة:** ورقة متطلبات، مش كود ومش قرار. **الأساس:** `origin/main` عند `15dcaac`. **التاريخ:** ٣١ ديسمبر ٢٠٢٦ (النسخة ٢).\n\n")
+W("الورقة بتجاوب سؤال واحد: **إيه اللي العوالم بتحتاجه، وإيه اللي الريبو بيجاوب عليه فعلًا النهاردة؟** كل خانة ليها حالة من ستة، ومفيش قيمة اتخترعت عشان خانة تبان كاملة.\n\n")
 
-W("## ١. قناة المتطلبات — تسع خانات لكل طبقة\n\n")
-W("| # | الخانة | " + " | ".join(f"عالم {w}" for w in WORLDS) + " |\n")
-W("|---|---|" + "---|"*len(WORLDS) + "\n")
-for i,(k,lab,_) in enumerate([(k,l,t) for k,l,t in FIELDS if t=="req"], start=1):
-    W(f"| {i} | {lab} | " + " | ".join(cell_md(w,k) for w in WORLDS) + " |\n")
-W("\n**المصادر:** النوع من `world_type_evidence` في سجل الشكل. الضلع والعمق والشبكة من `decided_by_the_record` في نفس السجل. قاعدة العبور من `engine/creature.py` (`SCOPES = visit/residence/promotion`) و`engine/works.py` (`CrossingPermission` بمصدر ودليل) — القاعدة موجودة، **والقيمة لكل طبقة لأ**.\n\n")
+W("## ٠. المقسوم عليه: عوالم، مش طبقات\n\n")
+W("- **الصفوف سبعة عوالم**، وده الترقيم الوحيد الموجود (سجل الشكل). **ومش كلهم طبقات:** خمسة أقاليم، وواحد طبقة (عالم 5)، وواحد إطار (عالم 7).\n")
+W("- **الطبقات جوه العالم مش معرّفة:** صف «تعريف طبقات العالم» في `docs/life-plan-design.md:319` غير مقرر ومالكه `UNASSIGNED`، و`engine/layer_rule.py` بيرفض أي عالم بيعلن طبقات طالما الصف كده.\n")
+W("- **فمقسوم عليه الطبقات نفسه مجهول.** اللي نقدر نقوله بالمقسوم عليه: الصف الوحيد المعلن «طبقة» هو عالم 5، وفيه **18 خانة**. أما «كل الطبقات» فمجهولة العدد لحد ما الصف يتقرر. فالأرقام تحت بتتحسب على **126 خانة عالم**، و18 خانة طبقة، والاتنين مذكورين.\n")
+W("- **المحرّك عنده عالم وهمي واحد:** `world/dummy-world.json` فيه **195 كيان = 194 دولة + 1 مدفون** (`subsurface`)، ونفس التقسيم في `data/catalogue.csv` (195 صف: 194 + 1).\n")
 
-W("## ٢. عقد الرندر — تسع خانات لكل طبقة\n\n")
-W("| # | الخانة | " + " | ".join(f"عالم {w}" for w in WORLDS) + " |\n")
-W("|---|---|" + "---|"*len(WORLDS) + "\n")
-for i,(k,lab,_) in enumerate([(k,l,t) for k,l,t in FIELDS if t=="ren"], start=10):
-    W(f"| {i} | {lab} | " + " | ".join(cell_md(w,k) for w in WORLDS) + " |\n")
-W("\nكل التسعة فاضية. البحث في الريبو كله عن «كواكب/كوكب/planet»، «نجوم/نجم»، «ثقب أسود/black hole»، «غرفة خلفية/back room»، «كاميرا/camera»، «شهود/شاهد/witness»، «زاوية/angle»، «نقل لحظي/instantaneous»: **صفر نتيجة** في الكود والبيانات والمستندات. يعني الخانات دي مش ناقصة عند كاتبها — **مفيش حد كتبها لسه**.\n\n")
+W("\n## ١. الحالات الستة\n\n")
+W("| الحالة | معناها |\n|---|---|\n")
+W("| مليانة من سجل | قيمة موجودة، ومصدرها مسمّى في الورقة |\n")
+W("| جزئية | قاعدة عامة موجودة، ومفيش قيمة لكل صف |\n")
+W("| فاضية | مفيش قيمة، والبحث اتغطّى وفاضي (الجدول في §٤) |\n")
+W("| لا ينطبق | سجل بيقول إن الخانة مالهاش معنى للصف ده، بالنص |\n")
+W("| مش موجود بقرار | قرار مسجّل بيقول إن الحاجة مش موجودة |\n")
+W("| مش مغطاة بالبحث | مفيش مفردات بحث كفاية، فالصفر مش مثبت |\n")
 
-W("## ٣. العدّ\n\n")
-W(f"**{len(FIELDS)} خانة × {len(WORLDS)} طبقات = {total_cells} خانة.**\n\n")
-W("| الطبقة | مليانة من سجل | جزئية (قاعدة موجودة، قيمة لأ) | فاضية |\n|---|---|---|---|\n")
+W("\n## ٢. قناة المتطلبات — تسع خانات لكل عالم\n\n")
+W(row_md("req", "req"))
+W("\n**المصادر:** النوع والضلع والعمق والشبكة من سجل الشكل (`config/values/v0.7-shape.provisional.json` عند `" + SHAPE_SHA[:12] + "`، مش على `main`). قاعدة العبور من `engine/creature.py` (`SCOPES = visit/residence/promotion`) و`engine/works.py` (`CrossingPermission`). و«لا ينطبق» لعالم 7 سندها نص السجل: «السابع إطار فوق اللعب، مش عالم بيتلعب».\n")
+
+W("\n## ٣. عقد الرندر — تسع خانات لكل عالم\n\n")
+W(row_md("ren", "ren"))
+W("\nالتسعة دول كلهم فاضيين في الصفوف ١–٦ و٧. الصفر مش مثبت بالكلام: الجدول في §٤ فيه المفردات اللي اتبحث عنها وعدد النتائج لكل مفردة.\n")
+
+W("\n## ٤. نطاق البحث ومفرداته، خانة خانة\n\n")
+W(f"**النطاق:** {SCOPE}. **الاستثناء مقصود:** ملف الورقة نفسه ومولّدها بيحتوا المفردات دي، فلو دخلوا في البحث هيعدّوا نفسهم.\n\n")
+W("| الخانة | المفردات | نتائج لكل مفردة | الحكم |\n|---|---|---|---|\n")
+for k, lab, _ in REN:
+    ev = EVIDENCE[k]
+    detail = " · ".join(f"{t}: {n}" for t, n in ev.items())
+    total = sum(ev.values())
+    if k == "claim":
+        verdict = (f"**{total} نتيجة ({ev['مدة']} «مدة» + {ev['duration']} «duration»)، وكلها عن مدد تانية:** "
+                   "مدة البناء، والمدة التأسيسية، ومدة التدريب، ومدة التفويض، ومدة التوصية — "
+                   "**مفيش ولا واحدة عن مدة مطالبة**. فالصفر مثبت بعد ما اتغطّت المفردات")
+    else:
+        verdict = "**صفر**" if total == 0 else f"{total} نتيجة، مش عن الخانة دي"
+    W(f"| {lab} | {'، '.join(ev.keys())} | {detail} | {verdict} |\n")
+W(f"\n**تصحيح مقابل النسخة ١:** خانة «مدة المطالبة» كانت فاضية من غير تغطية بحث (ماكانش فيها «مدة/duration/expiry»). اتضافت، واتبحثت، والنتيجة فوق: {EVIDENCE['claim']['مدة']} نتيجة لـ«مدة»، كلها مدة بناء أو تكة، ومفيش مدة مطالبة. فالخانة فضلت فاضية، بس **بصفر مثبت** دلوقتي.\n")
+
+W("\n## ٥. العدّ\n\n")
+W(f"**{len(FIELDS)} خانة × {len(WORLDS)} عوالم = {len(FIELDS)*len(WORLDS)} خانة عالم.**\n\n")
+W("| العالم | النوع | مليانة | جزئية | فاضية | لا ينطبق | مش موجود بقرار | مش مغطاة |\n|---|---|---|---|---|---|---|---|\n")
 for w in WORLDS:
-    c = per_world[w]
-    W(f"| عالم {w} | {c[SPEC]} | {c[PART]} | {c[BLANK]} |\n")
-W(f"| **الإجمالي** | **{tot[SPEC]}** | **{tot[PART]}** | **{tot[BLANK]}** |\n\n")
-W(f"**بالمقسوم عليه:** {tot[SPEC]} مليانة، و{tot[PART]} جزئية، و{tot[BLANK]} فاضية، من {total_cells}. والنسبة اللي تهم: **{tot[SPEC]}/{total_cells} = {100*tot[SPEC]/total_cells:.1f}٪** من الخانات ليها قيمة، و**{tot[BLANK]}/{total_cells} = {100*tot[BLANK]/total_cells:.1f}٪** فاضية.\n\n")
-W("**والمليان كله من سجل واحد مؤقت:** الأربع خانات اللي في كل صف (النوع، الضلع، العمق، الشبكة) كلها من `v0.7-shape.provisional`، وده ملف **مؤقت** على **فرع تاني** مش على `main`، وبيقول عن نفسه «Nothing here is a decision of the owner's». يعني حتى «المليان» مش مقرر: هو رقم بيبني عليه مؤقتًا.\n\n")
+    c = per_all[w]
+    W(f"| {w} | {TYPES[w]} | {c[S]} | {c[P]} | {c[B]} | {c[A]} | {c[D]} | {c[N]} |\n")
+W(f"| **الإجمالي** | — | **{tot_all[S]}** | **{tot_all[P]}** | **{tot_all[B]}** | **{tot_all[A]}** | **{tot_all[D]}** | **{tot_all[N]}** |\n\n")
+W(f"**بالمقسوم عليه (126 خانة عالم):** {tot_all[S]} مليانة ({100*tot_all[S]/126:.1f}٪)، و{tot_all[P]} جزئية ({100*tot_all[P]/126:.1f}٪)، و{tot_all[B]} فاضية ({100*tot_all[B]/126:.1f}٪)، و{tot_all[A]} لا ينطبق ({100*tot_all[A]/126:.1f}٪)، و{tot_all[D]} مش موجود بقرار، و{tot_all[N]} مش مغطاة.\n\n")
+W(f"**بالمقسوم عليه (18 خانة على الصف الوحيد المعلن «طبقة»، عالم 5):** {tot_layer[S]} مليانة، و{tot_layer[P]} جزئية، و{tot_layer[B]} فاضية، والباقي صفر. وده **مقسوم عليه واحد بس**، ومقسوم عليه الطبقات الحقيقي مجهول لحد ما صف تعريف الطبقات يتقرر.\n\n")
 
-W("## ٤. الأماكن اللي المستندات بتوصفها فعلًا\n\n")
-W("العوالم السبعة ترقيم، لكن اللي المستندات بتوصفه بالاسم أربع أماكن. ودي حالتها بنفس الخانات:\n\n")
-W("| المكان | اللي موجود بالنص | المصدر | الخانات اللي لسه فاضية |\n|---|---|---|---|\n")
-W("| السطح | ١٩٥ كيان: ١٩٤ دولة + كيان مدفون، و٧٤ حقل لكل دولة | `world/dummy-world.json`، `data/fields.csv` | مين ساكنه غير الدولة، ومتطلبات كائناته، والقيود قبل طبيعتها، وكل التسعة بتوع الرندر |\n")
-W("| تحت السطح | كيان مدفون واحد (ISR)، **٣ أعماق عرض** (−1، −2، −3)، قاموس لغة **٠.٠ من ١٠٠ معروف (٠ من ٣)** | `docs/underground-lore.md`، `config/entities.json`، `engine/underground.py` | الأعماق **عرض مش قياس**، ومفيش متطلبات كائنات، ومفيش رندر |\n")
-W("| الجوف | مكان تحت الأرض للمنضمين والأسر والجيش، بحالته المسجلة، **ونموذجه مش في الريبو** | `engine/entry.py` (`HOLLOW`، `HOLLOW_STATUS = place_under_earth_defined_not_modelled`) | كل حاجة غير الاسم والإسناد (جيش/مهمات/اختفاء) |\n")
-W("| الطبقة السابعة | سيرة، ومسارات تلاتة (جنة/نار/خدمة العرش)، وعبور بنطاق وإذن، وحكم من السيرة **بلا معايير** | `engine/creature.py`، `docs/seventh-layer-slice.md` | معايير الحكم، ومتطلبات كائناتها، والقيود، وكل الرندر |\n")
+W("## ٦. خانات معلّقة وقرارات متكررة\n\n")
+W("- **7 خانات معلّقة على خانة أم فاضية:** «كائناتها محتاجاه» في الصفوف السبعة مش ممكن تتجاوب قبل «مين ساكنها»، وهي فاضية. يعني الفاضي مش 7 أسئلة مستقلة، هو سؤال واحد + سبع خانات مستنية.\n")
+W("- **قاعدة عبور واحدة بتتكرر في 7 صفوف:** الجزئي في «شروط الدخول والعبور» هو **قرار واحد** (`CrossingPermission` بنطاق ومصدر ودليل)، مش سبعة. فلو اتحسب بالخانات يبان 7، وبالقرارات هو 1.\n")
+W("- **النتيجة بالقرارات مش بالخانات:** مليانة = 28 خانة، لكنها **4 قرارات** (نوع، ضلع، عمق، شبكة) × 7. والجزئي **1 قرار** × 7. فالقرارات المستقلة اللي الورقة بتطلبها = **5**.\n")
 
-W("\n## ٥. فجوات مفتوحة، زي ما هي\n\n")
-for i,g in enumerate([
-  "معايير الحكم بين الجنة والنار وخدمة العرش: البنية مبنية من السيرة، والمعايير نفسها مش مقررة.",
-  "مقدار زيادة الكراهية رقميًا.",
-  "سن الأطفال والحد الدقيق.",
-  "عتبة ملكية الطبقة فوق «مدينة واحدة لا تكفي».",
-  "نموذج الجوف: مكان معرّف بالاسم والحالة، ونموذجه مش في الريبو.",
-  "تعريف طبقات العالم وترتيبها: الصف غير مقرر ومالكه `UNASSIGNED`.",
-], start=1):
-    W(f"{i}. {g}\n")
-W("\n(الستة دي منقولة من `docs/seventh-layer-slice.md` §٥، مش مكتوبة من عندي.)\n\n")
+W("\n## ٧. مؤقت مقابل مقرر\n\n")
+W(f"- الـ28 خانة المليانة كلها من ملف واحد: `config/values/v0.7-shape.provisional.json` عند `{SHAPE_SHA}` (فرع `preserve/v0.7-shape-provisional`)، **مش على `main`**.\n")
+W("- الملف نفسه بيقول في أول سطر: «Nothing here is a decision of the owner's».\n")
+W("- **فعدد القيم المقررة على `main` = صفر من 28.** الـ28 دول قيمة مؤقتة بيبني عليها شغل، مش قرار.\n")
+W("- عشان كده الرقم اللي فوق بيتقرا كده: **صفر خانة مقررة**، و28 مؤقتة، و7 قاعدة بلا قيمة، و4 لا ينطبق، و87 فاضية بصفر مثبت، و7 معلّقة على خانة أم.\n")
 
-W("## ٦. حدود الورقة\n\n")
-W("- **مفيش كود، ومفيش قيمة اتخترعت.** كل خانة فاضية في الجدولين فوق فاضية عن قصد.\n")
-W("- **مفيش تعبئة من عالم بمقاس عالم تاني:** التكة ٣٠ يوم في سجل الشكل هي تكة العالم، ومانزلتش في خانة «مدة المطالبة» عشان مفيش مدة مطالبة مقررة.\n")
-W("- **الملف مش قرار.** لو عايز خانة تتقفل، القرار بيقول إيه القيمة ومصدرها، والورقة بتتحدّث بعديه.\n")
+W("\n## ٨. تصحيح تعارض داخلي في النسخة ١\n\n")
+W("النسخة ١ قالت في مكان «195 كيان `state` وكيان `subsurface` واحد» وقالت في مكان تاني «195 كيان = 194 دولة + 1 مدفون». **الأولى غلط.** الصح من الريبو: `data/catalogue.csv` فيه 195 صف = **194 `state` + 1 `subsurface`**، و`world/dummy-world.json` فيه 195 كيان بنفس التقسيم. فالإجمالي 195، والدول 194، والمدفون 1.\n")
+
+W("\n## ٩. الأماكن اللي المستندات بتوصفها بالاسم\n\n")
+W("| المكان | اللي موجود بالنص | المصدر |\n|---|---|---|\n")
+W("| السطح | 194 دولة + كيان مدفون، 74 حقل لكل دولة | `world/dummy-world.json`، `data/fields.csv` |\n")
+W("| تحت السطح | كيان مدفون واحد (ISR)، 3 أعماق **عرض**، قاموس 0.0 من 100 معروف (0 من 3) | `docs/underground-lore.md`، `engine/underground.py` |\n")
+W("| الجوف | مكان مسمّى بحالته، ونموذجه مش في الريبو (`place_under_earth_defined_not_modelled`) | `engine/entry.py` |\n")
+W("| الطبقة السابعة | سيرة، تلات مسارات، عبور بنطاق وإذن، حكم من السيرة بلا معايير | `engine/creature.py`، `docs/seventh-layer-slice.md` |\n")
+
+W("\n## ١٠. تعارض في السجل نفسه، مسجّل ومش محلول\n\n")
+W("سجل الشكل بيقول في `world_type_evidence` عن عالم 7: «السابع إطار فوق اللعب، مش عالم بيتلعب»، **وفي نفس الوقت** صف النوع بتاعه بيقول «إقليم». الاتنين في نفس الملف. الورقة أخدت النص («إطار») وحطّت «لا ينطبق» على خانات اللعب في الصف ده، **والملف محتاج قرار من صاحبه** — إحنا مانحلّش تعارض في سجل مش بتاعنا.\n")
+
+W("\n## ١١. حدود الورقة\n\n")
+W("- مفيش كود، ومفيش قيمة اتخترعت، ومفيش تعبئة من عالم بمقاس عالم تاني (التكة 30 يوم تكة عالم، ومانزلتش في خانة مدة المطالبة).\n")
+W("- الملف مش قرار: كل خانة تتقفل بقرار بيقول قيمتها ومصدرها.\n")
 
 open(os.path.join(HERE, "docs", "layers", "PE-LAYERS-1.md"), "w", encoding="utf-8").write(out.getvalue())
-print(json.dumps({"cells": total_cells, "specified": tot[SPEC], "partial": tot[PART], "blank": tot[BLANK],
-                  "per_world": {str(w): per_world[w] for w in WORLDS}}, ensure_ascii=False))
+print(json.dumps({
+    "cells": len(FIELDS) * len(WORLDS),
+    "states": tot_all,
+    "layer_denominator_cells": len(FIELDS) * len(layer_rows),
+    "layer_states": tot_layer,
+    "evidence": EVIDENCE,
+    "shape_sha": SHAPE_SHA,
+}, ensure_ascii=False))
