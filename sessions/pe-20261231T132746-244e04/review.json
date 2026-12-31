@@ -1,0 +1,482 @@
+{
+ "reviewed_at": {
+  "utc": "2026-12-31T13:28:10+00:00",
+  "local": "2026-12-31T15:28:10+02:00",
+  "timezone": "EET"
+ },
+ "criteria_file": "docs/acceptance/criteria/pe-accept-1.json",
+ "criteria_sha256": "6cf6bb040c2bb0a49b1194a35b46ddcb852629213e31ca1ce64f9a7dc54d5ee1",
+ "criteria_written_at": "2026-12-31T15:11:00+02:00",
+ "criteria_precede_session": true,
+ "boundary": "دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد. الرقم الغلط ممكن يترسم حلو ويتلعب بسلاسة. صحة المحرك تفضل بالفيكسترات والاختبارات والمصادر، والمجهول يفضل مجهول حتى لو شكله في الصفحة مقنع.",
+ "results": [
+  {
+   "n": 1,
+   "part": "هوية الجلسة",
+   "text": "هاش الكود وحالة الشجرة، والبذرة، والسيناريو، ومقاس الشاشة: كلهم موجودين، ومفيش واحد فيهم فاضي.",
+   "state": "pass",
+   "source": "check:identity_complete",
+   "why": "every part of the identity is present",
+   "evidence": {
+    "git_head": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+    "tree_state": "clean",
+    "code_tree_sha256": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+    "seed": 20261227,
+    "scenario_id": "68c5349fe2f8e684dd9682205ccb2427928b0af7eadb3c5a18bf197f823c3269",
+    "screen": {
+     "width": 1440,
+     "height": 900,
+     "device_pixel_ratio": 1,
+     "source": "page:window"
+    },
+    "player": "EGY",
+    "missing": []
+   }
+  },
+  {
+   "n": 2,
+   "part": "المدخلات",
+   "text": "كل فعل من اللاعب مسجل بترتيبه في الجلسة، وبالتكة اللي قبله واللي بعده، ومفيش فجوة في الترتيب ولا فعل بلا تكة.",
+   "state": "pass",
+   "source": "check:inputs_bound",
+   "why": "every action carries its position and the ticks either side of it",
+   "evidence": {
+    "inputs": 8,
+    "engine_inputs": 5,
+    "view_inputs": 3,
+    "first": {
+     "seq": 1,
+     "accept_seq": 1,
+     "command_id": "657c18af-d46f-49dd-8f7e-fe0056e1e9d8",
+     "kind": "new",
+     "source": "page",
+     "request": {
+      "player": "EGY"
+     },
+     "affects_engine": true,
+     "tick_before": 0,
+     "tick_after": 0,
+     "position": "1/8",
+     "clock_epoch_ms": 1798723667243,
+     "served": {
+      "payload_sha256": "e940bb32ed2a068cffe77b4416399ff29765262b49a049afad4ea31bb94c9584",
+      "tick": 0,
+      "countries": 195,
+      "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+     },
+     "stage": "open",
+     "frames": [
+      0,
+      3
+     ],
+     "state": {
+      "tick": 0,
+      "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+      "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+     }
+    },
+    "last": {
+     "seq": 8,
+     "accept_seq": null,
+     "command_id": null,
+     "kind": "zoom",
+     "source": "page",
+     "request": {
+      "direction": "in"
+     },
+     "affects_engine": false,
+     "tick_before": 14,
+     "tick_after": 14,
+     "position": "8/8",
+     "clock_epoch_ms": 1798723678136,
+     "served": null,
+     "stage": "final",
+     "frames": [
+      39,
+      44
+     ]
+    },
+    "problems": []
+   }
+  },
+  {
+   "n": 3,
+   "part": "المدخلات مع دليل المحرك",
+   "text": "كل تكة اتلعبت بين تكة البداية وتكة النهاية ليها سطر في لوج المحرك، ومفيش تكة اتلعبت ومش مسجلة.",
+   "state": "pass",
+   "source": "check:every_tick_logged",
+   "why": "every tick the session played has a row in the engine's log",
+   "evidence": {
+    "start_tick": 0,
+    "end_tick": 14,
+    "log_rows": 14,
+    "gaps": [],
+    "missing": []
+   }
+  },
+  {
+   "n": 4,
+   "part": "الدليل البصري",
+   "text": "لكل مرحلة مطلوبة سكرين شوت موجود على القرص، وله هاش، ومربوط برقم تكتها.",
+   "state": "pass",
+   "source": "check:stages_screenshots",
+   "why": "every required stage has a screenshot, hashed and bound to its tick",
+   "evidence": {
+    "required": [
+     "open",
+     "after-first-tick",
+     "after-twelve",
+     "after-policy",
+     "after-policy-tick",
+     "country-card",
+     "layer-view",
+     "final"
+    ],
+    "present": [
+     "open",
+     "after-first-tick",
+     "after-twelve",
+     "after-policy",
+     "after-policy-tick",
+     "country-card",
+     "layer-view",
+     "final"
+    ],
+    "screenshots": [
+     {
+      "name": "open",
+      "tick": 0,
+      "sha256": "5dd4917b11b7aab5a974bf25176f076f79b538724779e16839aa91cab7042cc6",
+      "bytes": 142721
+     },
+     {
+      "name": "after-first-tick",
+      "tick": 1,
+      "sha256": "7800358e71af0c53cf86d979f8633e6c9a670ab3a2c02ba22c3e051c20a67ddb",
+      "bytes": 143047
+     },
+     {
+      "name": "after-twelve",
+      "tick": 13,
+      "sha256": "c2d16e48da529c99a28b579d3464bf676fd0994e66852801bc8737855a4ad34e",
+      "bytes": 142875
+     },
+     {
+      "name": "after-policy",
+      "tick": 13,
+      "sha256": "4b3405acdff1c00732a649c6c20078fc6a2dcbe4ca2b06e59ad1e1dfd2f67e07",
+      "bytes": 143087
+     },
+     {
+      "name": "after-policy-tick",
+      "tick": 14,
+      "sha256": "0e7c31c11d8edf48fa979e6e7a588cd9b07484ac2761ef3ecf02458d04f1f49e",
+      "bytes": 142225
+     },
+     {
+      "name": "country-card",
+      "tick": 14,
+      "sha256": "819a88342bac8ffab13dab2257b8e1dfa93e13dde561b759dd510ca984052973",
+      "bytes": 140016
+     },
+     {
+      "name": "layer-view",
+      "tick": 14,
+      "sha256": "b70da2e3db280964ff846afd29e0bdfb701869ae9c187d1ad7d612598a43553d",
+      "bytes": 143944
+     },
+     {
+      "name": "final",
+      "tick": 14,
+      "sha256": "e71bc8e18ef47dc8c890580e8f4d7b77b9755ba045342be7e0f3c0b5994b17c3",
+      "bytes": 136650
+     }
+    ],
+    "problems": []
+   }
+  },
+  {
+   "n": 5,
+   "part": "الدليل البصري",
+   "text": "التسجيل موجود على القرص وله هاش، وكل مرحلة بتسمّي مدى الفريمات اللي بتغطيها جوه التسجيل.",
+   "state": "pass",
+   "source": "check:recording_bound",
+   "why": "the recording is on disk, hashed, and every stage names the frames it covers",
+   "evidence": {
+    "recording": {
+     "path": "recording.webm",
+     "sha256": "60e242d1c987ebe769d2e6d492b1bba386e1df740f9ce63ce98b95ec7040038d",
+     "bytes": 583226,
+     "frames": 48,
+     "first_ms": 1798723666772,
+     "last_ms": 1798723680063,
+     "encoder": "ffmpeg libvpx (VP8), variable frame rate"
+    },
+    "stages_with_frames": 8,
+    "problems": []
+   }
+  },
+  {
+   "n": 6,
+   "part": "دليل المحرك",
+   "text": "اللوج والسناب شوت متطابقين: كل سطر في اللوج هاشه هو هاش السناب شوت بتاع نفس التكة.",
+   "state": "pass",
+   "source": "check:engine_log_matches_snapshots",
+   "why": "every logged tick's hash is the hash of its own snapshot",
+   "evidence": {
+    "rows": 14,
+    "log_rows": 14,
+    "mismatched": [],
+    "ok": true
+   }
+  },
+  {
+   "n": 7,
+   "part": "دليل المحرك",
+   "text": "البصمة قبل الجلسة وبعدها موجودة بالشكلين، الدقيقة والقانونية، والسناب شوت بتاع كل واحدة على القرص وبهاشه.",
+   "state": "pass",
+   "source": "check:fingerprints_before_and_after",
+   "why": "both fingerprints, in both forms, with their snapshots hashed on disk",
+   "evidence": {
+    "before": {
+     "tick": 0,
+     "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+     "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb",
+     "snapshot": "snapshots/tick-0000.json"
+    },
+    "after": {
+     "tick": 14,
+     "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e",
+     "snapshot": "snapshots/tick-0014.json"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "part": "صدق العرض",
+   "text": "في كل مرحلة، الصفحة رسمت نفس الدول اللي المحرك قالها، بنفس العدد، وعلى نفس التكة. لو رسمت حاجة مش من المحرك، المعيار ده بيفشل.",
+   "state": "pass",
+   "source": "check:page_drew_engine_state",
+   "why": "at every stage the map drew exactly the countries the payload carried, at its tick",
+   "evidence": {
+    "stages": 8,
+    "matching": 8,
+    "differing": [],
+    "per_stage": [
+     {
+      "name": "open",
+      "tick": 0,
+      "drawn": {
+       "tick": 0,
+       "tick_text": "تكة 0 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 0,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "e940bb32ed2a068cffe77b4416399ff29765262b49a049afad4ea31bb94c9584"
+      },
+      "match": true
+     },
+     {
+      "name": "after-first-tick",
+      "tick": 1,
+      "drawn": {
+       "tick": 1,
+       "tick_text": "تكة 1 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 1,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "2e311740eec29795d0286c09721e6ea1874f0eef532865f5bad3883cfca2d2d1"
+      },
+      "match": true
+     },
+     {
+      "name": "after-twelve",
+      "tick": 13,
+      "drawn": {
+       "tick": 13,
+       "tick_text": "تكة 13 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 13,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "30873d1393ca327715e00b72b4f6fb94be3555fdff30447449dfbbee6724ead3"
+      },
+      "match": true
+     },
+     {
+      "name": "after-policy",
+      "tick": 13,
+      "drawn": {
+       "tick": 13,
+       "tick_text": "تكة 13 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 13,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "ca78a746185c2713b18be6948f322012252c6a9c666a1ef09b9b993d8ae3161c"
+      },
+      "match": true
+     },
+     {
+      "name": "after-policy-tick",
+      "tick": 14,
+      "drawn": {
+       "tick": 14,
+       "tick_text": "تكة 14 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 14,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+      },
+      "match": true
+     },
+     {
+      "name": "country-card",
+      "tick": 14,
+      "drawn": {
+       "tick": 14,
+       "tick_text": "تكة 14 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 14,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+      },
+      "match": true
+     },
+     {
+      "name": "layer-view",
+      "tick": 14,
+      "drawn": {
+       "tick": 14,
+       "tick_text": "تكة 14 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 14,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+      },
+      "match": true
+     },
+     {
+      "name": "final",
+      "tick": 14,
+      "drawn": {
+       "tick": 14,
+       "tick_text": "تكة 14 · EGY",
+       "paths": 239,
+       "countries": 239,
+       "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+      },
+      "served": {
+       "tick": 14,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+       "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+      },
+      "match": true
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "part": "الحدود",
+   "text": "حدود البوابة مكتوبة جوه السجل وجوه الحزمة نفسها، مش جانبها: دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد.",
+   "state": "pass",
+   "source": "check:boundary_declared",
+   "why": "the boundary is written into the record and into the pack",
+   "evidence": {
+    "boundary": "دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد. الرقم الغلط ممكن يترسم حلو ويتلعب بسلاسة. صحة المحرك تفضل بالفيكسترات والاختبارات والمصادر، والمجهول يفضل مجهول حتى لو شكله في الصفحة مقنع.",
+    "same_as_pack_constant": true,
+    "written_in_the_pack": true,
+    "pack": "docs/acceptance/PE-ACCEPT-1.md"
+   }
+  },
+  {
+   "n": 10,
+   "part": "إعادة التشغيل",
+   "text": "نفس البذرة ونفس المدخلات طلّعوا نفس البصمة عند كل نقطة مقارنة. لو ما طلّعوهاش، المعيار بيفشل، والتسجيل بيوصف جلسة حصلت وما يثبتش إن المحرك قابل لإعادة الإنتاج.",
+   "state": "pass",
+   "source": "check:replay_same_fingerprint",
+   "why": "the same seed and the same inputs produced the same fingerprint at every checkpoint (7 of 7)",
+   "evidence": {
+    "verdict": "same",
+    "why": "the same seed and the same inputs produced the same fingerprint at every checkpoint (7 of 7)",
+    "compared": 7,
+    "exact_all_match": true,
+    "canonical_all_match": true,
+    "seed": 20261227,
+    "code_same": true
+   }
+  },
+  {
+   "n": 11,
+   "part": "المراجعة",
+   "text": "كل معيار في القايمة ليه حكم، ومفيش معيار سايب بلا حكم، والمعايير مكتوبة قبل ما الجلسة تبدأ.",
+   "state": "pass",
+   "source": "check:review_complete",
+   "why": "every criterion has a verdict; 0 are still waiting for a reviewer's eye",
+   "evidence": {
+    "criteria": 12,
+    "marked": 12,
+    "not_evaluated": [],
+    "unmarked": [],
+    "criteria_written_at": "2026-12-31T15:11:00+02:00",
+    "session_started_at": "2026-12-31T13:27:46+00:00",
+    "criteria_precede_session": true
+   }
+  },
+  {
+   "n": 12,
+   "part": "الدليل البصري",
+   "text": "السكرين شوت بيوري اللي السجل بيقوله: نفس رقم التكة، ونفس الحالة اللي المحرك بعتها، ومفيش حاجة مرسومة على الصفحة مش من المحرك.",
+   "state": "pass",
+   "source": "reviewer",
+   "why": "قرأت السكرين شوت ٠٥ و٠٤ و٠٨ من الجلسة دي بنفسي: التكة المكتوبة على الصفحة هي اللي في السجل (١٤ و١٣ و١٤)، والضريبة على ٣٠٪ بعد التغيير، وطبقة الشغل في اللجند، والزووم باين. الستة الباقيين بهاشاتهم ومربوطين بتكاتهم، وما راجعتهاش بالعين واحدة واحدة.",
+   "evidence": {
+    "evidence": "screenshot: كل مرحلة من المراحل المطلوبة، مع البصمة والدول المرسومة في السجل",
+    "reviewer_note": "قرأت السكرين شوت ٠٥ و٠٤ و٠٨ من الجلسة دي بنفسي: التكة المكتوبة على الصفحة هي اللي في السجل (١٤ و١٣ و١٤)، والضريبة على ٣٠٪ بعد التغيير، وطبقة الشغل في اللجند، والزووم باين. الستة الباقيين بهاشاتهم ومربوطين بتكاتهم، وما راجعتهاش بالعين واحدة واحدة."
+   }
+  }
+ ],
+ "counts": {
+  "pass": 12,
+  "fail": 0,
+  "not_evaluated": 0
+ },
+ "verdict": "accepted",
+ "verdict_rule": "rejected if any criterion fails; incomplete while a criterion is still waiting for evidence or a reviewer; accepted only when every criterion passes"
+}

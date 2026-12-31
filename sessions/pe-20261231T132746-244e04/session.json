@@ -1,0 +1,1437 @@
+{
+ "format": "pe-session/1",
+ "session_id": "pe-20261231T132746-244e04",
+ "repo_root": "/workspace/pe",
+ "label": "play page session",
+ "boundary": "دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد. الرقم الغلط ممكن يترسم حلو ويتلعب بسلاسة. صحة المحرك تفضل بالفيكسترات والاختبارات والمصادر، والمجهول يفضل مجهول حتى لو شكله في الصفحة مقنع.",
+ "identity": {
+  "code": {
+   "git_head": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+   "tree_state": "clean",
+   "changed_files": [],
+   "untracked": [],
+   "diff_sha256": null,
+   "code_tree_sha256": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+   "why": null
+  },
+  "seed": 20261227,
+  "scenario": {
+   "world_file": "world/dummy-world.json",
+   "world_sha256": "868c9c0224dd16aaa01194babee5084d97d12332ef86f6b281310d0ff12ae8df",
+   "world_label": "DUMMY - not a real world, no real readings",
+   "dummy": true,
+   "seed": 20261227,
+   "reference_year": 2025,
+   "values_version": "v0.4.1",
+   "values_sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+   "countries": 195,
+   "player": "EGY"
+  },
+  "scenario_id": "68c5349fe2f8e684dd9682205ccb2427928b0af7eadb3c5a18bf197f823c3269",
+  "player": "EGY",
+  "screen": {
+   "width": 1440,
+   "height": 900,
+   "device_pixel_ratio": 1,
+   "source": "page:window"
+  },
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "started_at": {
+   "utc": "2026-12-31T13:27:46+00:00",
+   "local": "2026-12-31T15:27:46+02:00",
+   "timezone": "EET"
+  }
+ },
+ "inputs": [
+  {
+   "seq": 1,
+   "accept_seq": 1,
+   "command_id": "657c18af-d46f-49dd-8f7e-fe0056e1e9d8",
+   "kind": "new",
+   "source": "page",
+   "request": {
+    "player": "EGY"
+   },
+   "affects_engine": true,
+   "tick_before": 0,
+   "tick_after": 0,
+   "position": "1/8",
+   "clock_epoch_ms": 1798723667243,
+   "served": {
+    "payload_sha256": "e940bb32ed2a068cffe77b4416399ff29765262b49a049afad4ea31bb94c9584",
+    "tick": 0,
+    "countries": 195,
+    "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+   },
+   "stage": "open",
+   "frames": [
+    0,
+    3
+   ],
+   "state": {
+    "tick": 0,
+    "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+    "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+   }
+  },
+  {
+   "seq": 2,
+   "accept_seq": 2,
+   "command_id": "f3c38097-9d89-4e43-945d-f5d41ab5f8f7",
+   "kind": "tick",
+   "source": "page",
+   "request": {
+    "n": 1
+   },
+   "affects_engine": true,
+   "tick_before": 0,
+   "tick_after": 1,
+   "position": "2/8",
+   "clock_epoch_ms": 1798723668722,
+   "served": {
+    "payload_sha256": "2e311740eec29795d0286c09721e6ea1874f0eef532865f5bad3883cfca2d2d1",
+    "tick": 1,
+    "countries": 195,
+    "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+   },
+   "stage": "after-first-tick",
+   "frames": [
+    4,
+    10
+   ],
+   "state": {
+    "tick": 1,
+    "exact": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+    "canonical": "bfd8d87890504d1e1ed2c7113e5c7b0d905214105f2affe2c17ed738c7ac37de"
+   }
+  },
+  {
+   "seq": 3,
+   "accept_seq": 3,
+   "command_id": "e60c3265-d835-449a-8522-08ffa70d96da",
+   "kind": "tick",
+   "source": "page",
+   "request": {
+    "n": 12
+   },
+   "affects_engine": true,
+   "tick_before": 1,
+   "tick_after": 13,
+   "position": "3/8",
+   "clock_epoch_ms": 1798723670350,
+   "served": {
+    "payload_sha256": "30873d1393ca327715e00b72b4f6fb94be3555fdff30447449dfbbee6724ead3",
+    "tick": 13,
+    "countries": 195,
+    "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+   },
+   "stage": "after-twelve",
+   "frames": [
+    11,
+    16
+   ],
+   "state": {
+    "tick": 13,
+    "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+   }
+  },
+  {
+   "seq": 4,
+   "accept_seq": 4,
+   "command_id": "1b8cba51-50c5-441b-b9c0-f41f95a64037",
+   "kind": "policy",
+   "source": "page",
+   "request": {
+    "code": "EGY",
+    "policy": {
+     "tax": 30
+    }
+   },
+   "affects_engine": true,
+   "tick_before": 13,
+   "tick_after": 13,
+   "position": "4/8",
+   "clock_epoch_ms": 1798723672055,
+   "served": {
+    "payload_sha256": "ca78a746185c2713b18be6948f322012252c6a9c666a1ef09b9b993d8ae3161c",
+    "tick": 13,
+    "countries": 195,
+    "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+   },
+   "stage": "after-policy",
+   "frames": [
+    17,
+    22
+   ],
+   "state": {
+    "tick": 13,
+    "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+   }
+  },
+  {
+   "seq": 5,
+   "accept_seq": 5,
+   "command_id": "41ca9e60-fd4c-4059-a903-107dd53136d1",
+   "kind": "tick",
+   "source": "page",
+   "request": {
+    "n": 1
+   },
+   "affects_engine": true,
+   "tick_before": 13,
+   "tick_after": 14,
+   "position": "5/8",
+   "clock_epoch_ms": 1798723673654,
+   "served": {
+    "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7",
+    "tick": 14,
+    "countries": 195,
+    "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+   },
+   "stage": "after-policy-tick",
+   "frames": [
+    23,
+    29
+   ],
+   "state": {
+    "tick": 14,
+    "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+    "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+   }
+  },
+  {
+   "seq": 6,
+   "accept_seq": null,
+   "command_id": null,
+   "kind": "inspect",
+   "source": "page",
+   "request": {
+    "code": "EGY"
+   },
+   "affects_engine": false,
+   "tick_before": 14,
+   "tick_after": 14,
+   "position": "6/8",
+   "clock_epoch_ms": 1798723675207,
+   "served": null,
+   "stage": "country-card",
+   "frames": [
+    30,
+    33
+   ]
+  },
+  {
+   "seq": 7,
+   "accept_seq": null,
+   "command_id": null,
+   "kind": "layer",
+   "source": "page",
+   "request": {
+    "layer": "jobs"
+   },
+   "affects_engine": false,
+   "tick_before": 14,
+   "tick_after": 14,
+   "position": "7/8",
+   "clock_epoch_ms": 1798723676733,
+   "served": null,
+   "stage": "layer-view",
+   "frames": [
+    34,
+    38
+   ]
+  },
+  {
+   "seq": 8,
+   "accept_seq": null,
+   "command_id": null,
+   "kind": "zoom",
+   "source": "page",
+   "request": {
+    "direction": "in"
+   },
+   "affects_engine": false,
+   "tick_before": 14,
+   "tick_after": 14,
+   "position": "8/8",
+   "clock_epoch_ms": 1798723678136,
+   "served": null,
+   "stage": "final",
+   "frames": [
+    39,
+    44
+   ]
+  }
+ ],
+ "visual": {
+  "stages": [
+   {
+    "name": "open",
+    "tick": 0,
+    "clock_epoch_ms": 1798723668460,
+    "drawn": {
+     "tick": 0,
+     "tick_text": "تكة 0 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 0,
+    "served": {
+     "tick": 0,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "e940bb32ed2a068cffe77b4416399ff29765262b49a049afad4ea31bb94c9584"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/01-open.png",
+     "bytes": 142721,
+     "sha256": "5dd4917b11b7aab5a974bf25176f076f79b538724779e16839aa91cab7042cc6"
+    },
+    "frames": [
+     0,
+     3
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "after-first-tick",
+    "tick": 1,
+    "clock_epoch_ms": 1798723670009,
+    "drawn": {
+     "tick": 1,
+     "tick_text": "تكة 1 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 1,
+    "served": {
+     "tick": 1,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "2e311740eec29795d0286c09721e6ea1874f0eef532865f5bad3883cfca2d2d1"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/02-after-first-tick.png",
+     "bytes": 143047,
+     "sha256": "7800358e71af0c53cf86d979f8633e6c9a670ab3a2c02ba22c3e051c20a67ddb"
+    },
+    "frames": [
+     4,
+     10
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "after-twelve",
+    "tick": 13,
+    "clock_epoch_ms": 1798723671711,
+    "drawn": {
+     "tick": 13,
+     "tick_text": "تكة 13 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 13,
+    "served": {
+     "tick": 13,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "30873d1393ca327715e00b72b4f6fb94be3555fdff30447449dfbbee6724ead3"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/03-after-twelve.png",
+     "bytes": 142875,
+     "sha256": "c2d16e48da529c99a28b579d3464bf676fd0994e66852801bc8737855a4ad34e"
+    },
+    "frames": [
+     11,
+     16
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "after-policy",
+    "tick": 13,
+    "clock_epoch_ms": 1798723673318,
+    "drawn": {
+     "tick": 13,
+     "tick_text": "تكة 13 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 13,
+    "served": {
+     "tick": 13,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "ca78a746185c2713b18be6948f322012252c6a9c666a1ef09b9b993d8ae3161c"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/04-after-policy.png",
+     "bytes": 143087,
+     "sha256": "4b3405acdff1c00732a649c6c20078fc6a2dcbe4ca2b06e59ad1e1dfd2f67e07"
+    },
+    "frames": [
+     17,
+     22
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "after-policy-tick",
+    "tick": 14,
+    "clock_epoch_ms": 1798723674984,
+    "drawn": {
+     "tick": 14,
+     "tick_text": "تكة 14 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 14,
+    "served": {
+     "tick": 14,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/05-after-policy-tick.png",
+     "bytes": 142225,
+     "sha256": "0e7c31c11d8edf48fa979e6e7a588cd9b07484ac2761ef3ecf02458d04f1f49e"
+    },
+    "frames": [
+     23,
+     29
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "country-card",
+    "tick": 14,
+    "clock_epoch_ms": 1798723676403,
+    "drawn": {
+     "tick": 14,
+     "tick_text": "تكة 14 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 14,
+    "served": {
+     "tick": 14,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/06-country-card.png",
+     "bytes": 140016,
+     "sha256": "819a88342bac8ffab13dab2257b8e1dfa93e13dde561b759dd510ca984052973"
+    },
+    "frames": [
+     30,
+     33
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "layer-view",
+    "tick": 14,
+    "clock_epoch_ms": 1798723677906,
+    "drawn": {
+     "tick": 14,
+     "tick_text": "تكة 14 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 14,
+    "served": {
+     "tick": 14,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/07-layer-view.png",
+     "bytes": 143944,
+     "sha256": "b70da2e3db280964ff846afd29e0bdfb701869ae9c187d1ad7d612598a43553d"
+    },
+    "frames": [
+     34,
+     38
+    ],
+    "payload_covered": true
+   },
+   {
+    "name": "final",
+    "tick": 14,
+    "clock_epoch_ms": 1798723679965,
+    "drawn": {
+     "tick": 14,
+     "tick_text": "تكة 14 · EGY",
+     "paths": 239,
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+    },
+    "expected": {
+     "countries": 239,
+     "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350",
+     "source": "the engine's entity split, read through the geometry file the page draws: every surface country that has a ring"
+    },
+    "expected_tick": 14,
+    "served": {
+     "tick": 14,
+     "countries": 195,
+     "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+     "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+    },
+    "match": true,
+    "why": null,
+    "screenshot": {
+     "path": "shots/08-final.png",
+     "bytes": 136650,
+     "sha256": "e71bc8e18ef47dc8c890580e8f4d7b77b9755ba045342be7e0f3c0b5994b17c3"
+    },
+    "frames": [
+     39,
+     44
+    ],
+    "payload_covered": true
+   }
+  ],
+  "recording": {
+   "path": "recording.webm",
+   "sha256": "60e242d1c987ebe769d2e6d492b1bba386e1df740f9ce63ce98b95ec7040038d",
+   "bytes": 583226,
+   "frames": 48,
+   "first_ms": 1798723666772,
+   "last_ms": 1798723680063,
+   "encoder": "ffmpeg libvpx (VP8), variable frame rate",
+   "frames_manifest": "frames.jsonl",
+   "frames_manifest_sha256": "cb6731764bdd14606919e04ba25315dfd320bc7014a48320b44241d5b92acf0c",
+   "note": "screencast frames from the browser, each held for the time it was on screen; the raw frames are not kept, the manifest names each one's timestamp and hash",
+   "why": null
+  },
+  "screenshots_dir": "shots"
+ },
+ "engine": {
+  "world": {
+   "world_id": "dummy",
+   "values_version": "v0.4.1",
+   "values_sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+   "commit_sha_or_tag": null,
+   "seed": 20261227,
+   "created_at": "2026-12-31T13:27:47+00:00"
+  },
+  "start_tick": 0,
+  "end_tick": 14,
+  "tick_log": [
+   {
+    "tick_no": 1,
+    "state_hash": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+    "created_at": "2026-12-31T13:27:48+00:00"
+   },
+   {
+    "tick_no": 2,
+    "state_hash": "c66d5e68b694cace28f2a9aa55d56b968f5f0012e54507cd07a46b3152eaff0d",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 3,
+    "state_hash": "eef5ed0b4a4732851955316fd382676fcdcc8652566a74ce914b4e9f9a7ba507",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 4,
+    "state_hash": "9092374c57f040177f31fe1becf58b4f8dfeeaf89d29062a10dce30a342f2b1a",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 5,
+    "state_hash": "dbb6b9ef618ee18e28086ead2751fbdf4886275a8633efd9211e08fab8907ed8",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 6,
+    "state_hash": "6a4c3c61c8a986705dbe5e88e6d040a568125dd7eb13b3479c5a56aadc38fe5d",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 7,
+    "state_hash": "7db56ffa5853f9455b41a38be693d02a10cd40781a43fbb2f61e1f4f54d6f9ec",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 8,
+    "state_hash": "481cd7b9e62a971a186d4a70806d1e77517d5e175dce0c79dfd6e542d445e94a",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 9,
+    "state_hash": "6186f082f96f10e63be5388c0e554b46afae45e619663131468be31c5db009d7",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 10,
+    "state_hash": "0204961d95ba448c2e9f5551cd00cc4b4dad7909314d76c683edf468e7e5e1a4",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 11,
+    "state_hash": "76817784f237e5259644621069417c680e59dd48b7ae915aad84e877df99d04b",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 12,
+    "state_hash": "ed2554221754025987a7cd946daa96df9722303794c5fa02676f086080c9d7cf",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 13,
+    "state_hash": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "created_at": "2026-12-31T13:27:50+00:00"
+   },
+   {
+    "tick_no": 14,
+    "state_hash": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+    "created_at": "2026-12-31T13:27:53+00:00"
+   }
+  ],
+  "log_rows_total": 14,
+  "gaps": [],
+  "before": {
+   "tick": 0,
+   "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+   "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb",
+   "snapshot": {
+    "path": "snapshots/tick-0000.json",
+    "bytes": 69544,
+    "sha256": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835"
+   },
+   "source": "a world rebuilt from the same record with the same seed"
+  },
+  "after": {
+   "tick": 14,
+   "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+   "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e",
+   "snapshot": {
+    "path": "snapshots/tick-0014.json",
+    "bytes": 467018,
+    "sha256": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04"
+   },
+   "source": "the stored snapshot at the end tick"
+  },
+  "chain": {
+   "rows": [
+    {
+     "tick_no": 1,
+     "snapshot_sha256": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+     "log_state_hash": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+     "agree": true
+    },
+    {
+     "tick_no": 2,
+     "snapshot_sha256": "c66d5e68b694cace28f2a9aa55d56b968f5f0012e54507cd07a46b3152eaff0d",
+     "log_state_hash": "c66d5e68b694cace28f2a9aa55d56b968f5f0012e54507cd07a46b3152eaff0d",
+     "agree": true
+    },
+    {
+     "tick_no": 3,
+     "snapshot_sha256": "eef5ed0b4a4732851955316fd382676fcdcc8652566a74ce914b4e9f9a7ba507",
+     "log_state_hash": "eef5ed0b4a4732851955316fd382676fcdcc8652566a74ce914b4e9f9a7ba507",
+     "agree": true
+    },
+    {
+     "tick_no": 4,
+     "snapshot_sha256": "9092374c57f040177f31fe1becf58b4f8dfeeaf89d29062a10dce30a342f2b1a",
+     "log_state_hash": "9092374c57f040177f31fe1becf58b4f8dfeeaf89d29062a10dce30a342f2b1a",
+     "agree": true
+    },
+    {
+     "tick_no": 5,
+     "snapshot_sha256": "dbb6b9ef618ee18e28086ead2751fbdf4886275a8633efd9211e08fab8907ed8",
+     "log_state_hash": "dbb6b9ef618ee18e28086ead2751fbdf4886275a8633efd9211e08fab8907ed8",
+     "agree": true
+    },
+    {
+     "tick_no": 6,
+     "snapshot_sha256": "6a4c3c61c8a986705dbe5e88e6d040a568125dd7eb13b3479c5a56aadc38fe5d",
+     "log_state_hash": "6a4c3c61c8a986705dbe5e88e6d040a568125dd7eb13b3479c5a56aadc38fe5d",
+     "agree": true
+    },
+    {
+     "tick_no": 7,
+     "snapshot_sha256": "7db56ffa5853f9455b41a38be693d02a10cd40781a43fbb2f61e1f4f54d6f9ec",
+     "log_state_hash": "7db56ffa5853f9455b41a38be693d02a10cd40781a43fbb2f61e1f4f54d6f9ec",
+     "agree": true
+    },
+    {
+     "tick_no": 8,
+     "snapshot_sha256": "481cd7b9e62a971a186d4a70806d1e77517d5e175dce0c79dfd6e542d445e94a",
+     "log_state_hash": "481cd7b9e62a971a186d4a70806d1e77517d5e175dce0c79dfd6e542d445e94a",
+     "agree": true
+    },
+    {
+     "tick_no": 9,
+     "snapshot_sha256": "6186f082f96f10e63be5388c0e554b46afae45e619663131468be31c5db009d7",
+     "log_state_hash": "6186f082f96f10e63be5388c0e554b46afae45e619663131468be31c5db009d7",
+     "agree": true
+    },
+    {
+     "tick_no": 10,
+     "snapshot_sha256": "0204961d95ba448c2e9f5551cd00cc4b4dad7909314d76c683edf468e7e5e1a4",
+     "log_state_hash": "0204961d95ba448c2e9f5551cd00cc4b4dad7909314d76c683edf468e7e5e1a4",
+     "agree": true
+    },
+    {
+     "tick_no": 11,
+     "snapshot_sha256": "76817784f237e5259644621069417c680e59dd48b7ae915aad84e877df99d04b",
+     "log_state_hash": "76817784f237e5259644621069417c680e59dd48b7ae915aad84e877df99d04b",
+     "agree": true
+    },
+    {
+     "tick_no": 12,
+     "snapshot_sha256": "ed2554221754025987a7cd946daa96df9722303794c5fa02676f086080c9d7cf",
+     "log_state_hash": "ed2554221754025987a7cd946daa96df9722303794c5fa02676f086080c9d7cf",
+     "agree": true
+    },
+    {
+     "tick_no": 13,
+     "snapshot_sha256": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+     "log_state_hash": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+     "agree": true
+    },
+    {
+     "tick_no": 14,
+     "snapshot_sha256": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "log_state_hash": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "agree": true
+    }
+   ],
+   "ok": true
+  },
+  "note": "the engine state carries the tick it is at and what moves; a policy the player set is not in it until a tick runs, so a policy input is bound by its position and shows in the checkpoint of the tick after it"
+ },
+ "review": {
+  "reviewed_at": {
+   "utc": "2026-12-31T13:28:10+00:00",
+   "local": "2026-12-31T15:28:10+02:00",
+   "timezone": "EET"
+  },
+  "criteria_file": "docs/acceptance/criteria/pe-accept-1.json",
+  "criteria_sha256": "6cf6bb040c2bb0a49b1194a35b46ddcb852629213e31ca1ce64f9a7dc54d5ee1",
+  "criteria_written_at": "2026-12-31T15:11:00+02:00",
+  "criteria_precede_session": true,
+  "boundary": "دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد. الرقم الغلط ممكن يترسم حلو ويتلعب بسلاسة. صحة المحرك تفضل بالفيكسترات والاختبارات والمصادر، والمجهول يفضل مجهول حتى لو شكله في الصفحة مقنع.",
+  "results": [
+   {
+    "n": 1,
+    "part": "هوية الجلسة",
+    "text": "هاش الكود وحالة الشجرة، والبذرة، والسيناريو، ومقاس الشاشة: كلهم موجودين، ومفيش واحد فيهم فاضي.",
+    "state": "pass",
+    "source": "check:identity_complete",
+    "why": "every part of the identity is present",
+    "evidence": {
+     "git_head": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+     "tree_state": "clean",
+     "code_tree_sha256": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+     "seed": 20261227,
+     "scenario_id": "68c5349fe2f8e684dd9682205ccb2427928b0af7eadb3c5a18bf197f823c3269",
+     "screen": {
+      "width": 1440,
+      "height": 900,
+      "device_pixel_ratio": 1,
+      "source": "page:window"
+     },
+     "player": "EGY",
+     "missing": []
+    }
+   },
+   {
+    "n": 2,
+    "part": "المدخلات",
+    "text": "كل فعل من اللاعب مسجل بترتيبه في الجلسة، وبالتكة اللي قبله واللي بعده، ومفيش فجوة في الترتيب ولا فعل بلا تكة.",
+    "state": "pass",
+    "source": "check:inputs_bound",
+    "why": "every action carries its position and the ticks either side of it",
+    "evidence": {
+     "inputs": 8,
+     "engine_inputs": 5,
+     "view_inputs": 3,
+     "first": {
+      "seq": 1,
+      "accept_seq": 1,
+      "command_id": "657c18af-d46f-49dd-8f7e-fe0056e1e9d8",
+      "kind": "new",
+      "source": "page",
+      "request": {
+       "player": "EGY"
+      },
+      "affects_engine": true,
+      "tick_before": 0,
+      "tick_after": 0,
+      "position": "1/8",
+      "clock_epoch_ms": 1798723667243,
+      "served": {
+       "payload_sha256": "e940bb32ed2a068cffe77b4416399ff29765262b49a049afad4ea31bb94c9584",
+       "tick": 0,
+       "countries": 195,
+       "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af"
+      },
+      "stage": "open",
+      "frames": [
+       0,
+       3
+      ],
+      "state": {
+       "tick": 0,
+       "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+       "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+      }
+     },
+     "last": {
+      "seq": 8,
+      "accept_seq": null,
+      "command_id": null,
+      "kind": "zoom",
+      "source": "page",
+      "request": {
+       "direction": "in"
+      },
+      "affects_engine": false,
+      "tick_before": 14,
+      "tick_after": 14,
+      "position": "8/8",
+      "clock_epoch_ms": 1798723678136,
+      "served": null,
+      "stage": "final",
+      "frames": [
+       39,
+       44
+      ]
+     },
+     "problems": []
+    }
+   },
+   {
+    "n": 3,
+    "part": "المدخلات مع دليل المحرك",
+    "text": "كل تكة اتلعبت بين تكة البداية وتكة النهاية ليها سطر في لوج المحرك، ومفيش تكة اتلعبت ومش مسجلة.",
+    "state": "pass",
+    "source": "check:every_tick_logged",
+    "why": "every tick the session played has a row in the engine's log",
+    "evidence": {
+     "start_tick": 0,
+     "end_tick": 14,
+     "log_rows": 14,
+     "gaps": [],
+     "missing": []
+    }
+   },
+   {
+    "n": 4,
+    "part": "الدليل البصري",
+    "text": "لكل مرحلة مطلوبة سكرين شوت موجود على القرص، وله هاش، ومربوط برقم تكتها.",
+    "state": "pass",
+    "source": "check:stages_screenshots",
+    "why": "every required stage has a screenshot, hashed and bound to its tick",
+    "evidence": {
+     "required": [
+      "open",
+      "after-first-tick",
+      "after-twelve",
+      "after-policy",
+      "after-policy-tick",
+      "country-card",
+      "layer-view",
+      "final"
+     ],
+     "present": [
+      "open",
+      "after-first-tick",
+      "after-twelve",
+      "after-policy",
+      "after-policy-tick",
+      "country-card",
+      "layer-view",
+      "final"
+     ],
+     "screenshots": [
+      {
+       "name": "open",
+       "tick": 0,
+       "sha256": "5dd4917b11b7aab5a974bf25176f076f79b538724779e16839aa91cab7042cc6",
+       "bytes": 142721
+      },
+      {
+       "name": "after-first-tick",
+       "tick": 1,
+       "sha256": "7800358e71af0c53cf86d979f8633e6c9a670ab3a2c02ba22c3e051c20a67ddb",
+       "bytes": 143047
+      },
+      {
+       "name": "after-twelve",
+       "tick": 13,
+       "sha256": "c2d16e48da529c99a28b579d3464bf676fd0994e66852801bc8737855a4ad34e",
+       "bytes": 142875
+      },
+      {
+       "name": "after-policy",
+       "tick": 13,
+       "sha256": "4b3405acdff1c00732a649c6c20078fc6a2dcbe4ca2b06e59ad1e1dfd2f67e07",
+       "bytes": 143087
+      },
+      {
+       "name": "after-policy-tick",
+       "tick": 14,
+       "sha256": "0e7c31c11d8edf48fa979e6e7a588cd9b07484ac2761ef3ecf02458d04f1f49e",
+       "bytes": 142225
+      },
+      {
+       "name": "country-card",
+       "tick": 14,
+       "sha256": "819a88342bac8ffab13dab2257b8e1dfa93e13dde561b759dd510ca984052973",
+       "bytes": 140016
+      },
+      {
+       "name": "layer-view",
+       "tick": 14,
+       "sha256": "b70da2e3db280964ff846afd29e0bdfb701869ae9c187d1ad7d612598a43553d",
+       "bytes": 143944
+      },
+      {
+       "name": "final",
+       "tick": 14,
+       "sha256": "e71bc8e18ef47dc8c890580e8f4d7b77b9755ba045342be7e0f3c0b5994b17c3",
+       "bytes": 136650
+      }
+     ],
+     "problems": []
+    }
+   },
+   {
+    "n": 5,
+    "part": "الدليل البصري",
+    "text": "التسجيل موجود على القرص وله هاش، وكل مرحلة بتسمّي مدى الفريمات اللي بتغطيها جوه التسجيل.",
+    "state": "pass",
+    "source": "check:recording_bound",
+    "why": "the recording is on disk, hashed, and every stage names the frames it covers",
+    "evidence": {
+     "recording": {
+      "path": "recording.webm",
+      "sha256": "60e242d1c987ebe769d2e6d492b1bba386e1df740f9ce63ce98b95ec7040038d",
+      "bytes": 583226,
+      "frames": 48,
+      "first_ms": 1798723666772,
+      "last_ms": 1798723680063,
+      "encoder": "ffmpeg libvpx (VP8), variable frame rate"
+     },
+     "stages_with_frames": 8,
+     "problems": []
+    }
+   },
+   {
+    "n": 6,
+    "part": "دليل المحرك",
+    "text": "اللوج والسناب شوت متطابقين: كل سطر في اللوج هاشه هو هاش السناب شوت بتاع نفس التكة.",
+    "state": "pass",
+    "source": "check:engine_log_matches_snapshots",
+    "why": "every logged tick's hash is the hash of its own snapshot",
+    "evidence": {
+     "rows": 14,
+     "log_rows": 14,
+     "mismatched": [],
+     "ok": true
+    }
+   },
+   {
+    "n": 7,
+    "part": "دليل المحرك",
+    "text": "البصمة قبل الجلسة وبعدها موجودة بالشكلين، الدقيقة والقانونية، والسناب شوت بتاع كل واحدة على القرص وبهاشه.",
+    "state": "pass",
+    "source": "check:fingerprints_before_and_after",
+    "why": "both fingerprints, in both forms, with their snapshots hashed on disk",
+    "evidence": {
+     "before": {
+      "tick": 0,
+      "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+      "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb",
+      "snapshot": "snapshots/tick-0000.json"
+     },
+     "after": {
+      "tick": 14,
+      "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+      "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e",
+      "snapshot": "snapshots/tick-0014.json"
+     }
+    }
+   },
+   {
+    "n": 8,
+    "part": "صدق العرض",
+    "text": "في كل مرحلة، الصفحة رسمت نفس الدول اللي المحرك قالها، بنفس العدد، وعلى نفس التكة. لو رسمت حاجة مش من المحرك، المعيار ده بيفشل.",
+    "state": "pass",
+    "source": "check:page_drew_engine_state",
+    "why": "at every stage the map drew exactly the countries the payload carried, at its tick",
+    "evidence": {
+     "stages": 8,
+     "matching": 8,
+     "differing": [],
+     "per_stage": [
+      {
+       "name": "open",
+       "tick": 0,
+       "drawn": {
+        "tick": 0,
+        "tick_text": "تكة 0 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 0,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "e940bb32ed2a068cffe77b4416399ff29765262b49a049afad4ea31bb94c9584"
+       },
+       "match": true
+      },
+      {
+       "name": "after-first-tick",
+       "tick": 1,
+       "drawn": {
+        "tick": 1,
+        "tick_text": "تكة 1 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 1,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "2e311740eec29795d0286c09721e6ea1874f0eef532865f5bad3883cfca2d2d1"
+       },
+       "match": true
+      },
+      {
+       "name": "after-twelve",
+       "tick": 13,
+       "drawn": {
+        "tick": 13,
+        "tick_text": "تكة 13 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 13,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "30873d1393ca327715e00b72b4f6fb94be3555fdff30447449dfbbee6724ead3"
+       },
+       "match": true
+      },
+      {
+       "name": "after-policy",
+       "tick": 13,
+       "drawn": {
+        "tick": 13,
+        "tick_text": "تكة 13 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 13,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "ca78a746185c2713b18be6948f322012252c6a9c666a1ef09b9b993d8ae3161c"
+       },
+       "match": true
+      },
+      {
+       "name": "after-policy-tick",
+       "tick": 14,
+       "drawn": {
+        "tick": 14,
+        "tick_text": "تكة 14 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 14,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+       },
+       "match": true
+      },
+      {
+       "name": "country-card",
+       "tick": 14,
+       "drawn": {
+        "tick": 14,
+        "tick_text": "تكة 14 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 14,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+       },
+       "match": true
+      },
+      {
+       "name": "layer-view",
+       "tick": 14,
+       "drawn": {
+        "tick": 14,
+        "tick_text": "تكة 14 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 14,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+       },
+       "match": true
+      },
+      {
+       "name": "final",
+       "tick": 14,
+       "drawn": {
+        "tick": 14,
+        "tick_text": "تكة 14 · EGY",
+        "paths": 239,
+        "countries": 239,
+        "codes_sha256": "189f7a66553c75f11c22c188c5b816008234552e5fa48f6ca94226df151fd350"
+       },
+       "served": {
+        "tick": 14,
+        "countries": 195,
+        "codes_sha256": "601c44d05b7f66b79d80c09c2b1518953b5045dd673adc63e3aa1be8db93a7af",
+        "payload_sha256": "9d2117a614ca0cbc7229900d0e732ecf08c7c1d427506bba1c5f387d0025cce7"
+       },
+       "match": true
+      }
+     ]
+    }
+   },
+   {
+    "n": 9,
+    "part": "الحدود",
+    "text": "حدود البوابة مكتوبة جوه السجل وجوه الحزمة نفسها، مش جانبها: دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد.",
+    "state": "pass",
+    "source": "check:boundary_declared",
+    "why": "the boundary is written into the record and into the pack",
+    "evidence": {
+     "boundary": "دي بوابة قابلية اللعب وصدق العرض، مش بوابة صحة الأرقام أو القواعد. الرقم الغلط ممكن يترسم حلو ويتلعب بسلاسة. صحة المحرك تفضل بالفيكسترات والاختبارات والمصادر، والمجهول يفضل مجهول حتى لو شكله في الصفحة مقنع.",
+     "same_as_pack_constant": true,
+     "written_in_the_pack": true,
+     "pack": "docs/acceptance/PE-ACCEPT-1.md"
+    }
+   },
+   {
+    "n": 10,
+    "part": "إعادة التشغيل",
+    "text": "نفس البذرة ونفس المدخلات طلّعوا نفس البصمة عند كل نقطة مقارنة. لو ما طلّعوهاش، المعيار بيفشل، والتسجيل بيوصف جلسة حصلت وما يثبتش إن المحرك قابل لإعادة الإنتاج.",
+    "state": "pass",
+    "source": "check:replay_same_fingerprint",
+    "why": "the same seed and the same inputs produced the same fingerprint at every checkpoint (7 of 7)",
+    "evidence": {
+     "verdict": "same",
+     "why": "the same seed and the same inputs produced the same fingerprint at every checkpoint (7 of 7)",
+     "compared": 7,
+     "exact_all_match": true,
+     "canonical_all_match": true,
+     "seed": 20261227,
+     "code_same": true
+    }
+   },
+   {
+    "n": 11,
+    "part": "المراجعة",
+    "text": "كل معيار في القايمة ليه حكم، ومفيش معيار سايب بلا حكم، والمعايير مكتوبة قبل ما الجلسة تبدأ.",
+    "state": "pass",
+    "source": "check:review_complete",
+    "why": "every criterion has a verdict; 0 are still waiting for a reviewer's eye",
+    "evidence": {
+     "criteria": 12,
+     "marked": 12,
+     "not_evaluated": [],
+     "unmarked": [],
+     "criteria_written_at": "2026-12-31T15:11:00+02:00",
+     "session_started_at": "2026-12-31T13:27:46+00:00",
+     "criteria_precede_session": true
+    }
+   },
+   {
+    "n": 12,
+    "part": "الدليل البصري",
+    "text": "السكرين شوت بيوري اللي السجل بيقوله: نفس رقم التكة، ونفس الحالة اللي المحرك بعتها، ومفيش حاجة مرسومة على الصفحة مش من المحرك.",
+    "state": "pass",
+    "source": "reviewer",
+    "why": "قرأت السكرين شوت ٠٥ و٠٤ و٠٨ من الجلسة دي بنفسي: التكة المكتوبة على الصفحة هي اللي في السجل (١٤ و١٣ و١٤)، والضريبة على ٣٠٪ بعد التغيير، وطبقة الشغل في اللجند، والزووم باين. الستة الباقيين بهاشاتهم ومربوطين بتكاتهم، وما راجعتهاش بالعين واحدة واحدة.",
+    "evidence": {
+     "evidence": "screenshot: كل مرحلة من المراحل المطلوبة، مع البصمة والدول المرسومة في السجل",
+     "reviewer_note": "قرأت السكرين شوت ٠٥ و٠٤ و٠٨ من الجلسة دي بنفسي: التكة المكتوبة على الصفحة هي اللي في السجل (١٤ و١٣ و١٤)، والضريبة على ٣٠٪ بعد التغيير، وطبقة الشغل في اللجند، والزووم باين. الستة الباقيين بهاشاتهم ومربوطين بتكاتهم، وما راجعتهاش بالعين واحدة واحدة."
+    }
+   }
+  ],
+  "counts": {
+   "pass": 12,
+   "fail": 0,
+   "not_evaluated": 0
+  },
+  "verdict": "accepted",
+  "verdict_rule": "rejected if any criterion fails; incomplete while a criterion is still waiting for evidence or a reviewer; accepted only when every criterion passes"
+ },
+ "replay": {
+  "replayed_at": {
+   "utc": "2026-12-31T13:28:09+00:00",
+   "local": "2026-12-31T15:28:09+02:00",
+   "timezone": "EET"
+  },
+  "directory": "/workspace/pe/sessions/pe-20261231T132746-244e04",
+  "seed": 20261227,
+  "scenario_id": "68c5349fe2f8e684dd9682205ccb2427928b0af7eadb3c5a18bf197f823c3269",
+  "environment": {
+   "code_tree_sha256_recorded": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+   "code_tree_sha256_now": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+   "code_same": true,
+   "git_head_recorded": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+   "git_head_now": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+   "world_sha256_recorded": "868c9c0224dd16aaa01194babee5084d97d12332ef86f6b281310d0ff12ae8df",
+   "world_sha256_now": "868c9c0224dd16aaa01194babee5084d97d12332ef86f6b281310d0ff12ae8df",
+   "world_same": true,
+   "values_version_recorded": "v0.4.1",
+   "values_sha256_recorded": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+   "values_sha256_now": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+   "values_same": true,
+   "scenario_same": true,
+   "seed": 20261227,
+   "why_code_differs": null,
+   "why_scenario_differs": null
+  },
+  "inputs_fed": 5,
+  "inputs_skipped": [
+   {
+    "seq": 6,
+    "kind": "inspect",
+    "why": "a view action: it changes no engine state"
+   },
+   {
+    "seq": 7,
+    "kind": "layer",
+    "why": "a view action: it changes no engine state"
+   },
+   {
+    "seq": 8,
+    "kind": "zoom",
+    "why": "a view action: it changes no engine state"
+   }
+  ],
+  "checkpoints": [
+   {
+    "at": "start",
+    "input_seq": 0,
+    "kind": "build",
+    "session": {
+     "tick": 0,
+     "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+     "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+    },
+    "replay": {
+     "tick": 0,
+     "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+     "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   },
+   {
+    "at": "after-input",
+    "input_seq": 1,
+    "kind": "new",
+    "tick_before": 0,
+    "tick_after": 0,
+    "session": {
+     "tick": 0,
+     "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+     "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+    },
+    "replay": {
+     "tick": 0,
+     "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+     "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   },
+   {
+    "at": "after-input",
+    "input_seq": 2,
+    "kind": "tick",
+    "tick_before": 0,
+    "tick_after": 1,
+    "session": {
+     "tick": 1,
+     "exact": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+     "canonical": "bfd8d87890504d1e1ed2c7113e5c7b0d905214105f2affe2c17ed738c7ac37de"
+    },
+    "replay": {
+     "tick": 1,
+     "exact": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+     "canonical": "bfd8d87890504d1e1ed2c7113e5c7b0d905214105f2affe2c17ed738c7ac37de"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   },
+   {
+    "at": "after-input",
+    "input_seq": 3,
+    "kind": "tick",
+    "tick_before": 1,
+    "tick_after": 13,
+    "session": {
+     "tick": 13,
+     "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+     "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+    },
+    "replay": {
+     "tick": 13,
+     "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+     "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   },
+   {
+    "at": "after-input",
+    "input_seq": 4,
+    "kind": "policy",
+    "tick_before": 13,
+    "tick_after": 13,
+    "session": {
+     "tick": 13,
+     "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+     "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+    },
+    "replay": {
+     "tick": 13,
+     "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+     "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   },
+   {
+    "at": "after-input",
+    "input_seq": 5,
+    "kind": "tick",
+    "tick_before": 13,
+    "tick_after": 14,
+    "session": {
+     "tick": 14,
+     "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+    },
+    "replay": {
+     "tick": 14,
+     "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   },
+   {
+    "at": "end",
+    "input_seq": null,
+    "kind": "final",
+    "session": {
+     "tick": 14,
+     "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+    },
+    "replay": {
+     "tick": 14,
+     "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+     "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+    },
+    "exact_match": true,
+    "canonical_match": true
+   }
+  ],
+  "verdict": "same",
+  "why": "the same seed and the same inputs produced the same fingerprint at every checkpoint (7 of 7)",
+  "compared": 7,
+  "exact_all_match": true,
+  "canonical_all_match": true,
+  "file": "/workspace/pe/sessions/pe-20261231T132746-244e04/replay.json"
+ }
+}

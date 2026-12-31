@@ -1,0 +1,182 @@
+{
+ "replayed_at": {
+  "utc": "2026-12-31T13:28:09+00:00",
+  "local": "2026-12-31T15:28:09+02:00",
+  "timezone": "EET"
+ },
+ "directory": "/workspace/pe/sessions/pe-20261231T132746-244e04",
+ "seed": 20261227,
+ "scenario_id": "68c5349fe2f8e684dd9682205ccb2427928b0af7eadb3c5a18bf197f823c3269",
+ "environment": {
+  "code_tree_sha256_recorded": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+  "code_tree_sha256_now": "198c604de992edd56b1d273f1c2912cd860c70ab068b78d62f153bd3aee0b2f8",
+  "code_same": true,
+  "git_head_recorded": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+  "git_head_now": "fc77fa3c4820b03feaf55c9a051879406314cb1b",
+  "world_sha256_recorded": "868c9c0224dd16aaa01194babee5084d97d12332ef86f6b281310d0ff12ae8df",
+  "world_sha256_now": "868c9c0224dd16aaa01194babee5084d97d12332ef86f6b281310d0ff12ae8df",
+  "world_same": true,
+  "values_version_recorded": "v0.4.1",
+  "values_sha256_recorded": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+  "values_sha256_now": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+  "values_same": true,
+  "scenario_same": true,
+  "seed": 20261227,
+  "why_code_differs": null,
+  "why_scenario_differs": null
+ },
+ "inputs_fed": 5,
+ "inputs_skipped": [
+  {
+   "seq": 6,
+   "kind": "inspect",
+   "why": "a view action: it changes no engine state"
+  },
+  {
+   "seq": 7,
+   "kind": "layer",
+   "why": "a view action: it changes no engine state"
+  },
+  {
+   "seq": 8,
+   "kind": "zoom",
+   "why": "a view action: it changes no engine state"
+  }
+ ],
+ "checkpoints": [
+  {
+   "at": "start",
+   "input_seq": 0,
+   "kind": "build",
+   "session": {
+    "tick": 0,
+    "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+    "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+   },
+   "replay": {
+    "tick": 0,
+    "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+    "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  },
+  {
+   "at": "after-input",
+   "input_seq": 1,
+   "kind": "new",
+   "tick_before": 0,
+   "tick_after": 0,
+   "session": {
+    "tick": 0,
+    "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+    "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+   },
+   "replay": {
+    "tick": 0,
+    "exact": "73338fdfff1d984e7495752e959f2274e48f499d9ee6a0348669ffc0e5b59835",
+    "canonical": "68ca79276f0c1affa303877d568af0396088f4bea69796d49550f134c90ab5bb"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  },
+  {
+   "at": "after-input",
+   "input_seq": 2,
+   "kind": "tick",
+   "tick_before": 0,
+   "tick_after": 1,
+   "session": {
+    "tick": 1,
+    "exact": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+    "canonical": "bfd8d87890504d1e1ed2c7113e5c7b0d905214105f2affe2c17ed738c7ac37de"
+   },
+   "replay": {
+    "tick": 1,
+    "exact": "dbf7a84129b211252f14bfb71109d4b38a79f82c03fae6276f13f7904dc2d345",
+    "canonical": "bfd8d87890504d1e1ed2c7113e5c7b0d905214105f2affe2c17ed738c7ac37de"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  },
+  {
+   "at": "after-input",
+   "input_seq": 3,
+   "kind": "tick",
+   "tick_before": 1,
+   "tick_after": 13,
+   "session": {
+    "tick": 13,
+    "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+   },
+   "replay": {
+    "tick": 13,
+    "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  },
+  {
+   "at": "after-input",
+   "input_seq": 4,
+   "kind": "policy",
+   "tick_before": 13,
+   "tick_after": 13,
+   "session": {
+    "tick": 13,
+    "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+   },
+   "replay": {
+    "tick": 13,
+    "exact": "bf9e827d3b5cfe5a639051cb32fe7cfda7e2a844384375c833948e216546b0d1",
+    "canonical": "0f3eac2f5d247ed05f9a5f9cf930699da22ed5993eb794b2792b94e9b12f7d01"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  },
+  {
+   "at": "after-input",
+   "input_seq": 5,
+   "kind": "tick",
+   "tick_before": 13,
+   "tick_after": 14,
+   "session": {
+    "tick": 14,
+    "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+    "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+   },
+   "replay": {
+    "tick": 14,
+    "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+    "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  },
+  {
+   "at": "end",
+   "input_seq": null,
+   "kind": "final",
+   "session": {
+    "tick": 14,
+    "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+    "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+   },
+   "replay": {
+    "tick": 14,
+    "exact": "079efdcb0193ee0c2781c0d973de93c7f6036a3dafe2148269a233c87015fe04",
+    "canonical": "3b1318e9e475ccea94af5ef4121a26c25846b180a54641dfed019d42ef6ee92e"
+   },
+   "exact_match": true,
+   "canonical_match": true
+  }
+ ],
+ "verdict": "same",
+ "why": "the same seed and the same inputs produced the same fingerprint at every checkpoint (7 of 7)",
+ "compared": 7,
+ "exact_all_match": true,
+ "canonical_all_match": true
+}
