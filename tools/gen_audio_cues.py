@@ -40,10 +40,11 @@ RECORDED = recorded_keys()
 assert "sat" in RECORDED and "log" in RECORDED and "countries" in RECORDED, RECORDED
 
 SNAP = "لقطة واحدة كفاية (حقل مباشر)"
-H2 = ("تاريخ اللقطات (`snapshots`): نافذة **تكتين**، من لقطة البداية للنهاية، "
-      "ومعاها **نسخة دالة الاشتقاق**")
-H3 = ("تاريخ اللقطات (`snapshots`): نافذة **٣ تكات**، من لقطة البداية للنهاية، "
-      "ومعاها **نسخة دالة الاشتقاق**")
+# النافذة بتتكتب بوحدتين صريحتين: عدد **الفواصل** وعدد **اللقطات**، ومعاها البداية والنهاية.
+# فاصل واحد = لقطتين. فاصلين = ٣ لقطات. ٣ فواصل = ٤ لقطات.
+def window(intervals, snapshots):
+    return (f"تاريخ اللقطات (`snapshots`): **{intervals} فاصل** = **{snapshots} لقطة** "
+            f"(بداية ونهاية)، ومعاها **نسخة دالة الاشتقاق**")
 
 # field, condition, mood, cue, entry, exit, hysteresis, priority, history source
 CUES = [
@@ -63,7 +64,8 @@ CUES = [
          entry="sat < 35", exit="sat > 42", hyst="7 نقاط", pri=4, hist=SNAP),
     dict(field="legit", cond="الشرعية بتقل (Δ ≤ −1 في التكة)", mood="شرعية بتتآكل",
          cue="طبقة كانت ثابتة وبدأت تنزل نص درجة، والهارموني بيسيب",
-         entry="Δlegit ≤ −1", exit="Δlegit ≥ 0 لتكتين", hyst="تكتين", pri=5, hist=H2),
+         entry="Δlegit ≤ −1", exit="Δlegit ≥ 0 لتكتين", hyst="تكتين", pri=5,
+         hist=window(1, 2), win=(1, 2)),
     dict(field="opp", cond="المعارضة فوق 60", mood="معارضة منظمة",
          cue="إيقاع ثابت بيتقدّم، وطبقة تانية بترد عليه",
          entry="opp > 60", exit="opp < 52", hyst="8 نقاط", pri=6, hist=SNAP),
@@ -72,7 +74,8 @@ CUES = [
          entry="infl > 15", exit="infl < 11", hyst="4 نقاط", pri=7, hist=SNAP),
     dict(field="pop", cond="السكان بينزلوا تكتين ورا بعض", mood="نزيف سكاني",
          cue="طبقة رفيعة بتخفت تدريجيًا، من غير انقطاع",
-         entry="Δpop < 0 لتكتين", exit="Δpop ≥ 0", hyst="تكتين", pri=8, hist=H2),
+         entry="Δpop < 0 لتكتين", exit="Δpop ≥ 0", hyst="تكتين", pri=8,
+         hist=window(2, 3), win=(2, 3)),
     dict(field="sat", cond="الرضا 65 أو أكتر", mood="رضا",
          cue="فترة مفتوحة، آلة هوائية بتاخد القرار، والإيقاع خفيف",
          entry="sat ≥ 65", exit="sat < 58", hyst="7 نقاط", pri=9, hist=SNAP),
@@ -84,14 +87,15 @@ CUES = [
          entry="40 ≤ sat < 65", exit="sat < 35 أو sat ≥ 65", hyst="5 نقاط", pri=11, hist=SNAP),
     dict(field="gdppc", cond="دخل الفرد زاد تلات تكات ورا بعض", mood="نمو",
          cue="حركة صاعدة بطيئة، بتتحل كل تكة خطوة",
-         entry="Δgdppc > 0 ×3", exit="Δgdppc ≤ 0", hyst="تكة", pri=12, hist=H3),
+         entry="Δgdppc > 0 ×3", exit="Δgdppc ≤ 0", hyst="تكة", pri=12,
+         hist=window(3, 4), win=(3, 4)),
 ]
 
 # quantities the tick computes but does not persist: they cannot drive a cue until the state records them.
 # war is FIRST because it is actually computed and its absence makes the most important audio state impossible.
 GAPS = [
     ("war", "الحرب",
-     "`engine/tick.py` بيحسب `self.war` ومابيوصلش لـ`state()` — فالحالة الأهم صوتيًا مش مسجلة",
+     "`self.war` **ثابت `0.0`** بيتحدد عند الإنشاء ومفيش كود بيغيّره، وبيتقرا كخصم في درجة الرضا (`engine/derive.py:68`)، ومش في `state()` — يعني الحرب **مش محسوبة** أصلًا، ومفيش رقم يتسجل",
      "**بشرط:** تعريف الحقل ووحدته ووقت تسجيله يتحددوا **قبل** أي إشارة، وإلا يبقى اللي بيتسجل رقم من غير معنى"),
     ("food_cap / energy / unemp", "الأكل والطاقة والبطالة",
      "محسوبين في `Country` ومش في `state()`", "نفس الشرط: التعريف والوحدة ووقت التسجيل"),
@@ -153,7 +157,7 @@ W("**القواعد الملزمة (قراره):** المزاج **من حالة 
 W("\n## ٠. إيه اللي بيتسجل فعلًا\n\n")
 W("الحالة اللي المحرك بيسجلها ويسترجعها من لقطة واحدة، من `engine/tick.py` دالة `state()`، لكل بلد: `"
   + "`, `".join(sorted(RECORDED)) + "`.\n\n")
-W(f"**عدد المفاتيح المسجلة: {len(RECORDED)}.** والجدول تحت **مابيستخدمش غير المفاتيح دي**، والبناء بيفشل لو صف بيشير لحقل مش مسجل.\n\n")
+W(f"**عدد المفاتيح المسجلة: {len(RECORDED)}.** والجدول تحت **{len(CUES) - len(blocked)} صف** بيشتغل على حقل **مسجل أو مشتق منه**، و**{len(blocked)} صف** متوقف على **حدث مش موجود بعد** في المحرك. والبناء بيفشل لو صف من الأولين أشار لحقل مش مسجل، وبيعتمد الصف المتوقف صراحةً بدل ما يعدّيه.\n\n")
 W("**والفرق اللي بيغيّر التصميم:** الحالة **لكل بلد**، مش للعالم. فأي صف في الجدول بيوصف **دولة**، والسؤال «موسيقى مين بتتسمع؟» **محكوم في §٢** (دولة وجهة النظر المختارة).\n")
 
 W("\n## ١. الجدول: حالة ← مزاج ← إشارة\n\n")
@@ -163,7 +167,7 @@ for i, c in enumerate(CUES, start=1):
     W(f"| {i} | {field} | {c['cond']} | **{c['mood']}** | {c['cue']} | {c['entry']} | {c['exit']} | {c['hyst']} | {c['pri']} | {c['hist']} |\n")
 
 W("\n### الأولوية — الترتيب محكوم مش متروك للذوق\n\n")
-W("**1 هي الأعلى.** والقاعدة: **الصمت وعدم المعرفة الأول، وبعدهم غموض التغطية، وبعدهم عدم الاستقرار** — يعني **اليقين مابيتعزفش فوق درجة مش متحققة أبدًا**. فلما `log` يقول إن الرضا مجهول، الإشارة هي **السكوت**، ومهما كان الاستقرار واطي.\n\n")
+W("**1 هي الأعلى.** والقاعدة: **الصمت وعدم المعرفة الأول، وبعدهم غموض التغطية، وبعدهم عدم الاستقرار** — يعني **اليقين مابيتعزفش فوق درجة مش متحققة أبدًا**. فلما **حدث «الرضا مش معروف»** يكون مسجلًا للدولة والتكة، الإشارة هي **السكوت**، ومهما كان الاستقرار واطي.\n\n")
 W("| الأولوية | الحالات |\n|---|---|\n")
 for p in prios:
     names = "، ".join(c["mood"] for c in CUES if c["pri"] == p)
@@ -173,9 +177,16 @@ W("\n**والفجوة في كل صف مكتوبة كرقم أو كتكة:** ال
 W("\n### الاشتقاقات: مش كل شرط بيتقرا من لقطة واحدة\n\n")
 W("الشروط اللي فيها **Δ** أو **سلسلة تكات** مش حقول حالة مباشرة، دي **مشتقات من تاريخ اللقطات**. وعمود «مصدر الشرط» بيقول المصدر والنافذة، لأن من غيرهم الشرط **مش قابل لإعادة الحساب من لقطة واحدة**:\n\n")
 W(f"- **مباشر من لقطة واحدة:** {sum(1 for c in CUES if c['hist'] == SNAP)} صفوف.\n")
-W(f"- **محتاج تاريخ لقطات:** {sum(1 for c in CUES if c['hist'] in (H2, H3))} صفوف — `legit` Δ تكتين، `pop` Δ تكتين، `gdppc` سلسلة ٣ تكات.\n")
+W(f"- **محتاج تاريخ لقطات:** {sum(1 for c in CUES if 'win' in c)} صفوف.\n")
 W(f"- **حدث منظّم:** {len(blocked)} صف — صف الصمت، ومصدره كود حدث مش لقطة ولا نص.\n")
-W(f"- **والمجموع: {sum(1 for c in CUES if c['hist'] == SNAP)} + {sum(1 for c in CUES if c['hist'] in (H2, H3))} + {len(blocked)} = {len(CUES)}.**\n")
+W(f"- **والمجموع: {sum(1 for c in CUES if c['hist'] == SNAP)} + {sum(1 for c in CUES if 'win' in c)} + {len(blocked)} = {len(CUES)}.**\n\n")
+W("**ونافذة كل اشتقاق مكتوبة بوحدتين، مش برقم واحد يتفسّر:** عدد **الفواصل** وعدد **اللقطات**، والبداية والنهاية.\n\n")
+W("| الشرط | الفواصل | اللقطات | البداية والنهاية | نسخة الدالة |\n|---|---|---|---|---|\n")
+for c in CUES:
+    if 'win' not in c:
+        continue
+    intervals, snaps = c['win']
+    W(f"| `{c['field']}`: {c['cond']} | **{intervals}** | **{snaps}** | لقطة التكة−{intervals} ولقطة التكة الحالية | مسجلة مع الإشارة |\n")
 W("- **والمصدر المسجل** هو جدول `snapshots` في `engine/store.py`، و**النافذة** مكتوبة في كل صف. ولو النافذة اتغيرت، الصف بيتغير معاها — مفيش نافذة ضمنية.\n")
 W("- **وصف حدث عدم المعرفة حالة خاصة:** شرطه **حدث منظّم بكود** (الدولة والتكة والسبب) — مش مطابقة نص في `log`. والكود ده **مش موجود في المحرك**، فالصف معلّم **مش قابل للتنفيذ** لحد ما الحدث يتسجل.\n")
 
@@ -229,5 +240,5 @@ print({"recorded_keys": len(RECORDED), "cue_rows": len(CUES), "blocked_rows": le
        "gap_rows": len(GAPS),
        "identity_blank": len(IDENTITY_BLANK), "path_rows": len(PATHS),
        "direct_rows": sum(1 for c in CUES if c["hist"] == SNAP),
-       "history_rows": sum(1 for c in CUES if c["hist"] in (H2, H3)),
+       "history_rows": sum(1 for c in CUES if "win" in c),
        "priorities": prios, "focal_options": len(FOCAL)})
