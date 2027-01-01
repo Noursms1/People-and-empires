@@ -1,0 +1,137 @@
+name: CI
+
+# One workflow file, one job, and no change to the code to make itself pass: if the suite goes red,
+# the run is red, the cause is in the log, and the fix is a separate slice.
+#
+# The command is the one the tree names for itself. README.md, "تشغيله":
+#   python3 -m unittest discover -s tests
+#
+# The interpreter is a decision, because the tree declares none: there is no .python-version, no
+# pyproject.toml, no setup.cfg, no requirements file and no tox.ini. The one version the tree names
+# is the environment its exact digests were measured in. tests/test_formulas_move.py holds
+# MEASUREMENT_ENVIRONMENT = ("3.10.12", "x86_64", "glibc 2.35") and skips its exact-digest test
+# anywhere else, because math.log10 differs by a ULP between libms; docs/fingerprint-scope.md
+# records the same box. ubuntu-22.04 is x86_64 with glibc 2.35, so Python 3.10.12 there is the
+# environment where that guard runs instead of skipping. One version, not a matrix.
+#
+# No install step: the game and the suite import the standard library only, and the tree declares no
+# dependency. What that leaves out is reported by name on every run, never dropped:
+#   - four tests in tests/test_map_clicks.py and tests/test_map_overlay.py open a DevTools channel
+#     through websocket-client, which the tree does not declare, so they skip where it is absent;
+#   - the six DOM tests in those two files skip when there is no headless Chrome.
+#
+# The suite reads git history: tests/test_acceptance_counts.py runs git rev-parse and
+# git merge-base --is-ancestor and holds an artefact to the commits it names, so the checkout takes
+# the whole history. A shallow checkout fails two of those tests for a reason that is not the code.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: tests/ (the gate)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out the whole history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Python 3.10.12, the version the exact digests were measured in
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.12'
+
+      - name: The environment this run is held to
+        run: |
+          python3 - <<'PY'
+          import platform, shutil, subprocess
+          chrome = (shutil.which("google-chrome") or shutil.which("chromium")
+                    or shutil.which("chromium-browser"))
+          node = shutil.which("node")
+          node_version = "absent"
+          if node:
+              node_version = subprocess.run([node, "--version"], capture_output=True,
+                                            text=True).stdout.strip()
+          measured = ("3.10.12", "x86_64", "glibc 2.35")
+          here = (platform.python_version(), platform.machine(), " ".join(platform.libc_ver()))
+          print("python:", platform.python_version())
+          print("os:", platform.platform())
+          print("machine:", platform.machine())
+          print("libc:", " ".join(platform.libc_ver()))
+          print("chrome:", chrome or "absent")
+          print("node:", node_version)
+          print("measurement environment in tests/test_formulas_move.py:", measured)
+          print("this run matches it:", here == measured)
+          PY
+
+      - name: The canonical suite, this step is the gate
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/suite.log"
+
+      - name: The tree's own counter, beside the suite's own total
+        if: always()
+        run: |
+          set +e
+          python3 tools/test_count.py > "$RUNNER_TEMP/test-count.json"
+          echo "tools/test_count.py exit: $?"
+          set -e
+          python3 - <<'PY'
+          import json, os, re
+
+          runner_temp = os.environ["RUNNER_TEMP"]
+          with open(os.path.join(runner_temp, "suite.log"), encoding="utf-8", errors="replace") as handle:
+              log = handle.read()
+          with open(os.path.join(runner_temp, "test-count.json"), encoding="utf-8",
+                    errors="replace") as handle:
+              raw = handle.read()
+          # tools/test_count.py prints the suite's own output (the play server's request log) before
+          # its report, so the report is decoded from its opening brace rather than from the file's
+          # first character.
+          counter, _ = json.JSONDecoder().raw_decode(raw[raw.find("{"):])
+
+          ran = re.search(r"^Ran (\d+) tests? in ", log, re.M)
+          verdict = re.search(r"^(OK|FAILED)( \(.*\))?$", log, re.M)
+          skipped_names = re.findall(r"^(.+?) \.\.\. skipped '(.*)'$", log, re.M)
+          gate_total = int(ran.group(1)) if ran else None
+
+          lines = []
+          lines.append("gate `python3 -m unittest discover -s tests`: ran %s, %s"
+                       % (gate_total, verdict.group(0) if verdict else "no verdict line in the log"))
+          lines.append("counter `python3 tools/test_count.py`: collected %d, passed %d, skipped %d, "
+                       "failed %d, errors %d, tree_tests %d"
+                       % (counter["collected"], counter["passed"], counter["skipped"],
+                          counter["failed"], counter["errors"], counter["tree_tests"]))
+          for item in counter["gated"]:
+              lines.append("gated class %s holds %d tests: %s"
+                           % (item["class"], item["tests"], item["reason"]))
+          if counter["skipped"]:
+              lines.append("the suite is complete in this run: no, %d of %d tests were skipped"
+                           % (counter["skipped"], counter["collected"]))
+              lines.append("skipped by name:")
+              lines.extend("  - %s: %s" % (name, reason) for name, reason in skipped_names)
+          else:
+              lines.append("the suite is complete in this run: yes, nothing skipped")
+          difference = None if gate_total is None else counter["collected"] - gate_total
+          lines.append("difference between the gate's total and the counter's collected: %s"
+                       % ("not measured" if difference is None else difference))
+          gap = counter["tree_tests"] - counter["collected"]
+          lines.append("tests the tree holds that this environment did not run: %d" % gap)
+          text = "\n".join(lines)
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("```\n%s\n```\n" % text)
+          if gap:
+              print("::warning::the tree holds %d tests this environment did not run; they are named "
+                    "above and the suite is not complete here" % gap)
+          if difference:
+              print("::error::the gate and the tree's own counter disagree on the total, in the same "
+                    "environment")
+              raise SystemExit(1)
+          PY
