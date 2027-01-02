@@ -41,6 +41,9 @@
     .pe-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
     .pe-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--pe-line);border-radius:8px;background:#0e1e34;cursor:pointer}
     .pe-row:hover{border-color:var(--pe-acc)}
+    #pe-worlds button.pe-row{width:100%;font:inherit;text-align:inherit;color:inherit;box-sizing:border-box}
+    #pe-worlds button.pe-row[aria-disabled="true"]{cursor:default;opacity:.9}
+    #pe-worlds button.pe-row:focus-visible{outline:2px solid var(--pe-acc);outline-offset:2px}
     .pe-row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .pe-row .v{direction:ltr;unicode-bidi:isolate;color:var(--pe-mut);font-size:12px}
     #pe-search{width:100%;box-sizing:border-box;background:#0e1e34;color:var(--pe-ink);border:1px solid var(--pe-line);border-radius:8px;padding:8px 10px;font:inherit}
@@ -93,6 +96,9 @@
   let tab = 'player';
   let inspected = null;
   let busy = false;
+  let WORLDS = null;          // GET /api/worlds: every world the file holds
+  let WORLDS_ERROR = null;    // why the last read of that inventory failed
+  let WORLD_NOTICE = null;    // the last open that failed, with its reason
 
   function n(v, d = 1) {
     if (v === null || v === undefined || Number.isNaN(v)) return '—';
@@ -231,11 +237,82 @@
         <input type="range" id="pe-${key}" data-key="${key}" min="${lo}" max="${hi}" step="${step}" value="${val}">
       </div>`).join('');
   }
+  // A saved world is a row you can open, not a number to remember. The list is the
+  // server's own inventory (GET /api/worlds); the page keeps no copy of it, and the
+  // row that is open says so. Nothing here starts a world: that is the top bar's
+  // button, and it adds a world rather than replacing one.
+  function fmtWhen(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const p = v => String(v).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  // A read that fails is not silence: the reason is kept and shown, and a list that is
+  // still on screen is marked as the last good read rather than passed off as current.
+  // Two reads can be out at once, and the order they come back in is not the page's to
+  // choose: the newest read is the one that speaks. A response that was already out of
+  // date when it landed is dropped, so a slow success cannot clear a failure that came
+  // after it, and a slow failure cannot mark a newer list stale.
+  let worldsSeq = 0;
+  function refreshWorlds() {
+    const seq = ++worldsSeq;
+    return call('/api/worlds').then(w => {
+      if (seq !== worldsSeq) return w;          // an answer already out of date
+      if (!w || !Array.isArray(w.worlds)) {
+        WORLDS_ERROR = 'الرد مالوش جرد عوالم';
+      } else {
+        WORLDS = w;
+        WORLDS_ERROR = null;
+      }
+      if (tab === 'world') render();
+      return w;
+    }).catch(e => {
+      if (seq !== worldsSeq) return null;       // an answer already out of date
+      WORLDS_ERROR = (e && e.message) ? e.message : 'الطلب فشل';
+      if (tab === 'world') render();
+      return null;
+    });
+  }
+  function openWorld(id) {
+    if (!id || busy || id === STATE?.world_id) return Promise.resolve();
+    return act('/api/open', { world: id }).then(data => {
+      // Every failed open says something: the server's reason when it named one, and
+      // the fact that the reply carried no world when it did not.
+      if (data && data.error) WORLD_NOTICE = { id: id, reason: data.error };
+      else if (!data || !data.countries) WORLD_NOTICE = { id: id, reason: 'الرد مافيهوش حالة عالم' };
+      else WORLD_NOTICE = null;
+      return refreshWorlds();
+    });
+  }
+  function worldsSection() {
+    const stale = WORLDS_ERROR
+      ? `<div class="pe-note" id="pe-worlds-stale">جرد العوالم ما اتقراش: ${esc(WORLDS_ERROR)}${
+          WORLDS ? ' — اللي تحت آخر جرد ناجح، وممكن يكون قديم' : ''}</div>`
+      : '';
+    if (!WORLDS) {
+      return `<div class="pe-h">العوالم المحفوظة</div>${stale}${
+        WORLDS_ERROR ? '' : '<div class="pe-sub">بتُقرأ…</div>'}`;
+    }
+    const list = WORLDS.worlds || [];
+    if (!list.length) return `<div class="pe-h">العوالم المحفوظة</div>${stale}<div class="pe-sub">مفيش عالم محفوظ لسة.</div>`;
+    return `<div class="pe-h">العوالم المحفوظة <span style="font-size:11px;color:var(--pe-mut)">${list.length} في الملف</span></div>
+      ${stale}
+      <div class="pe-list" id="pe-worlds">${list.map(w => `
+        <button type="button" class="pe-row" data-world="${esc(w.world_id)}"${
+          w.current ? ' aria-current="true" aria-disabled="true"' : ''}>
+          <span class="n" dir="ltr">${esc(w.world_id)}${w.current ? ' · الحالي' : ''}</span>
+          <span class="v">${esc(w.player || '—')} · تكة ${n(w.last_tick, 0)}<br>${esc(fmtWhen(w.created_at))}</span>
+          ${w.current ? '' : '<span class="a">افتح</span>'}
+        </button>`).join('')}</div>
+      ${WORLD_NOTICE ? `<div class="pe-note" id="pe-worlds-error">تعذر فتح «${esc(WORLD_NOTICE.id)}»: ${esc(WORLD_NOTICE.reason)}</div>` : ''}
+      <div class="pe-sub">اضغط على عالم لفتحه. «لعبة جديدة» بتضيف عالم، مش بتمسح اللي موجود.</div>`;
+  }
   function renderWorld() {
     const s = STATE.summary || {};
     const cov = s.satisfaction_coverage || {};
     const rows = (STATE.countries || []).slice().sort((a, b) => (b.sat ?? -1) - (a.sat ?? -1)).slice(0, 12);
-    return `<div class="pe-h">ملخص العالم</div>
+    return `${worldsSection()}<div class="pe-h">ملخص العالم</div>
       <div class="pe-grid">
         ${stat('السكان', n(s.pop_bn, 2) + 'B')}
         ${stat('الناتج', n(s.gdp_tn, 1) + 'T')}
@@ -258,15 +335,43 @@
       ${c ? `<div style="margin-top:10px">${countryCards(c)}</div>` : '<div class="pe-sub">اضغط على دولة من الخريطة أو القائمة لعرض تفاصيلها.</div>'}
       <div class="pe-list">${list.map(x => `<div class="pe-row" data-inspect="${esc(x.code)}">${rowName(x)}<span class="v">${n(x.sat, 1)}</span></div>`).join('')}</div>`;
   }
+  // What the body is drawn from, and nothing else: the tick bar, the environment line and
+  // the dummy notice are drawn outside it. A poll that carries the same state must leave
+  // the body alone: rebuilding it replaces every row and every slider, and takes the
+  // keyboard user's focus with it.
+  let drawnFrom = null;
+  function drawnInputs() {
+    return JSON.stringify([tab, inspected, STATE, WORLDS, WORLD_NOTICE, WORLDS_ERROR]);
+  }
+  // The world row the focus is on, when the focus is inside the panel body at all.
+  function focusedWorld() {
+    const active = document.activeElement;
+    if (!active || !body.contains(active) || !active.closest) return null;
+    const row = active.closest('[data-world]');
+    return row ? row.dataset.world : null;
+  }
   function render() {
     if (!STATE) return;
-    tickEl.textContent = 'تكة ' + STATE.tick + ' · ' + (STATE.player || '—');
+    tickEl.textContent = 'تكة ' + STATE.tick + ' · ' + (STATE.player || '—') + (STATE.world_id ? ' · ' + STATE.world_id : '');
+    // the bar carries the world it is showing, so the page never has to parse its own text
+    tickEl.dataset.world = STATE.world_id || '';
+    tickEl.dataset.tick = String(STATE.tick);
     const dummyEl = top.querySelector('#pe-dummy');
     if (dummyEl) dummyEl.hidden = STATE.dummy === false;
+    if (ENV) envEl.textContent = `البيئة: Python ${ENV.python} · ${ENV.machine} · ${ENV.libc} · قيم ${ENV.values_version}`;
+    const inputs = drawnInputs();
+    if (inputs === drawnFrom) return;        // the same state, already on screen
+    const keep = focusedWorld();             // the row to put the focus back on
     if (tab === 'player') body.innerHTML = countryCards(STATE.player_country) + policies(STATE.player_country);
     else if (tab === 'world') body.innerHTML = renderWorld();
     else body.innerHTML = renderCountry();
-    if (ENV) envEl.textContent = `البيئة: Python ${ENV.python} · ${ENV.machine} · ${ENV.libc} · قيم ${ENV.values_version}`;
+    drawnFrom = inputs;
+    if (keep) {
+      // Only a row of the panel body is restored, and only if the same world is still
+      // drawn: the panel never takes the focus from anywhere else on the page.
+      const again = body.querySelector('[data-world="' + keep.replace(/["\\]/g, '\\$&') + '"]');
+      if (again) again.focus();
+    }
   }
   function setState(s) {
     const data = s?.state || s;
@@ -275,16 +380,28 @@
     render();
   }
   window.peRender = render;
+  window.peSetState = setState;    // the poll's own door, so a test can redraw without waiting 15s
   async function act(path, payload) {
     if (busy) return;
     busy = true;
     top.querySelectorAll('button').forEach(b => b.disabled = true);
     try {
       const data = await call(path, { method: 'POST', body: JSON.stringify(payload || {}) });
+      // The open world's row carries the tick the server just returned, so a step taken
+      // while the list is on screen does not leave the row a tick behind.
+      if (data && data.world_id && WORLDS && Array.isArray(WORLDS.worlds)) {
+        const row = WORLDS.worlds.find(w => w.world_id === data.world_id);
+        if (row) {
+          if (typeof data.tick === 'number') row.last_tick = data.tick;
+          if (data.player) row.player = data.player;
+        }
+      }
       setState(data);
       if (window.load) window.load();   // refresh the map from the server too
+      return data;
     } catch (e) {
       console.error('[panel]', e);
+      return { error: (e && e.message) ? e.message : 'الطلب فشل' };
     } finally {
       busy = false;
       top.querySelectorAll('button').forEach(b => b.disabled = false);
@@ -293,7 +410,7 @@
 
   top.querySelector('#pe-step1').onclick = () => act('/api/tick', { n: 1 });
   top.querySelector('#pe-step12').onclick = () => act('/api/tick', { n: 12 });
-  top.querySelector('#pe-new').onclick = () => act('/api/new', { player: STATE?.player || 'EGY' });
+  top.querySelector('#pe-new').onclick = () => act('/api/new', { player: STATE?.player || 'EGY' }).then(data => { if (data && !data.error) WORLD_NOTICE = null; return refreshWorlds(); });
   sheet.querySelector('#pe-toggle').onclick = (e) => {
     const c = sheet.classList.toggle('pe-collapsed');
     e.target.textContent = c ? 'إظهار ▴' : 'إخفاء ▾';
@@ -306,6 +423,7 @@
     sheet.classList.remove('pe-collapsed');
     sheet.querySelector('#pe-toggle').textContent = 'إخفاء ▾';
     render();
+    if (tab === 'world') refreshWorlds();
   });
   function inspect(code) {
     inspected = code;
@@ -316,6 +434,8 @@
   }
   window.peInspect = inspect;
   body.addEventListener('click', (e) => {
+    const world = e.target.closest('[data-world]');
+    if (world) { openWorld(world.dataset.world); return; }
     const row = e.target.closest('[data-inspect]');
     if (row) inspect(row.dataset.inspect);
   });
@@ -367,6 +487,7 @@
   });
 
   call('/api/state').then(setState).catch(() => {});
+  refreshWorlds();
   call('/api/env').then(e => { ENV = e; render(); }).catch(() => {});
   setInterval(() => call('/api/state').then(setState).catch(() => {}), 15000);
 })();
