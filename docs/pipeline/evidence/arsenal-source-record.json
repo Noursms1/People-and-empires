@@ -1,0 +1,58 @@
+{
+  "record": "arsenal-src-wb-wdi-20270102",
+  "register": "sources/1",
+  "source_id": "wb-wdi",
+  "label": "World Bank — World Development Indicators (API v2)",
+  "endpoint": "https://api.worldbank.org/v2",
+  "evaluated_at": "2027-01-02T16:55:00+02:00",
+  "evaluated_by": "task agent, pipeline path-proof slice",
+  "what_it_is_used_for": "القراءات الخام اللي النشرة بتستشهد بيها: birth_rate و death_rate و urban_share في data/fields.csv",
+  "origin": {
+    "operator": "World Bank Group",
+    "kind": "official primary publisher of the indicator series it serves",
+    "not_a_mirror_of": "مفيش وسيط: النشرة بتقرأ من api.worldbank.org مباشرة",
+    "evidence": "https://api.worldbank.org/v2/country/MAR/indicator/SP.DYN.CBRT.IN?format=json&per_page=3"
+  },
+  "license": {
+    "id": "CC BY 4.0",
+    "url": "https://datacatalog.worldbank.org/public-licenses",
+    "observed_sentence": "The World Bank Group ... licenses datasets under the Creative Commons Attribution 4.0 International license (CC-BY 4.0) ... CC-BY 4.0, with the additional terms below, is the default license for all Datasets produced by the World Bank itself",
+    "requires": ["attribution", "indicate if changes were made"],
+    "commercial_use": "allowed",
+    "additional_terms": "الشروط الإضافية على الصفحة نفسها بتحوّل أي نزاع لجهة تحكيم محددة؛ مقروءة، ومش مؤثرة على الاستخدام في نشرة داخل اللعبة"
+  },
+  "live_probe": {
+    "request": "GET https://api.worldbank.org/v2/country/MAR/indicator/SP.DYN.CBRT.IN?format=json&per_page=3",
+    "observed_at": "2027-01-02T16:55:45+02:00",
+    "series_lastupdated": "2026-12-16",
+    "rows": [
+      {"date": "2025", "value": null},
+      {"date": "2024", "value": 16.402},
+      {"date": "2023", "value": 16.701}
+    ],
+    "reads_as": "أحدث سنة منشورة هي 2024؛ 2025 موجودة كصف بقيمة null. ده بالظبط اللي قاعدة «الغياب مش صفر» بتحميه: صف السنة اللي لسه ما اتنشرتش بيرجع null مش 0."
+  },
+  "risk": [
+    {"id": "r-null-latest-year", "what": "السنة الأخيرة بترجع null لحد ما تتنشر", "severity": "low", "handled_by": "newsletter: coverage=missing، display=«غير معروف»، والقيمة مش بتتحول لصفر"},
+    {"id": "r-revisions", "what": "السلاسل بتتراجع بأثر رجعي (lastupdated بيتحرك)", "severity": "medium", "handled_by": "كل رقم بيحمل سنة قياس؛ المراجعة بتغيّر السنة مش الرقم في نشرة منشورة، ومحتاجة إعادة سحب"},
+    {"id": "r-definition", "what": "تعريف المؤشر ممكن يتغير بين إصدارات", "severity": "medium", "handled_by": "التعريف بيتقرأ من data/fields.csv ومكتوب في النشرة نفسها"},
+    {"id": "r-no-key-no-quota", "what": "مفيش مفتاح ولا حصة معلنة، ومفيش SLA مكتوب على واجهة القراءة العامة", "severity": "medium", "handled_by": "السحب بيتعمل مرة واحدة عند الاستيراد، مش وقت عرض النشرة؛ مفيش اعتماد وقت التشغيل"},
+    {"id": "r-attribution-dropped", "what": "الرخصة بتطلب الإسناد وبيان التغيير، وسهل يضيعوا في النشرة", "severity": "high", "handled_by": "سجل المصادر بيفرض attribution_ar، والفحص بيرفض مصدر من غير ترخيص"}
+  ],
+  "verdict": "allowed",
+  "verdict_reason": "المصدر أصلي، ترخيصه بيسمح بالاستخدام التجاري بشرط الإسناد وبيان التغيير، والوصول العام بيرجّع بيانات مع سنة ومرجع مؤشر. المخاطر الخمسة كلها قابلة للاحتواء بقواعد العقد، ومفيش ولا واحد فيهم بيمنع الاستخدام.",
+  "conditions": [
+    "الإسناد وبيان التغيير لازم يظهروا في النشرة نفسها",
+    "كل رقم لازم يحمل سنة القياس اللي رجعت مع الصف",
+    "null من الواجهة = missing، مش صفر",
+    "إعادة السحب بتتسجل بتاريخها؛ تاريخ السحب الناقص بيسقط الرقم لـ unverified في حكم بلاك بوكس"
+  ],
+  "what_arsenal_did_not_check": [
+    "مفيش فحص لصلاحية الترتيب القانوني للشروط الإضافية (تحكيم) - ده سؤال قانوني مش فحص تقني",
+    "مفيش فحص لتغطية كل مؤشرات WDI، واحد بس اتفحص (SP.DYN.CBRT.IN) كعينة حية"
+  ],
+  "not_decided_beside_it": {
+    "source_id": "un-desa",
+    "why": "UN DESA هو مصدر pop_total في النشرة، ومكانش ضمن الشريحة: أرسنال ما فحصوش، فحكمه not_decided، والادعاء اللي بيسند عليه اتعلّم غير قابل للنشر."
+  }
+}

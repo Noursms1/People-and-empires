@@ -1,0 +1,210 @@
+{
+  "claims": [
+    {
+      "assertion": {
+        "field": "pop_total",
+        "relation": "rank_first",
+        "subject": "MMR",
+        "value": 1397015673.23
+      },
+      "id": "c-pop",
+      "not_publishable_because": [
+        "data_status: dummy",
+        "source not admitted by Arsenal: un-desa"
+      ],
+      "numbers": [
+        "n-pop"
+      ],
+      "publishable": false,
+      "text_ar": "أكبر مقعد كامل سكانًا عند التكة 6: ميانمار بـ1,397,015,673 نسمة."
+    },
+    {
+      "assertion": {
+        "field": "birth_rate",
+        "relation": "equals",
+        "subject": "MMR",
+        "value": 29.14
+      },
+      "id": "c-birth",
+      "not_publishable_because": [
+        "data_status: dummy"
+      ],
+      "numbers": [
+        "n-birth"
+      ],
+      "publishable": false,
+      "text_ar": "معدل المواليد في ميانمار 29.1 لكل ألف، قراءة 2025."
+    },
+    {
+      "assertion": {
+        "field": "death_rate",
+        "relation": "equals",
+        "subject": "MMR",
+        "value": 14.87
+      },
+      "id": "c-death",
+      "not_publishable_because": [
+        "data_status: dummy"
+      ],
+      "numbers": [
+        "n-death"
+      ],
+      "publishable": false,
+      "text_ar": "معدل الوفيات 14.9 لكل ألف، قراءة 2025."
+    },
+    {
+      "assertion": {
+        "field": "natural_increase",
+        "relation": "equals",
+        "subject": "MMR",
+        "value": 14.270000000000001
+      },
+      "id": "c-increase",
+      "not_publishable_because": [
+        "data_status: dummy"
+      ],
+      "numbers": [
+        "n-increase",
+        "n-birth",
+        "n-death"
+      ],
+      "publishable": false,
+      "text_ar": "الزيادة الطبيعية 14.3 لكل ألف (الحساب على القيم غير المقرّبة): 29.1 موالد ناقص 14.9 وفيات."
+    }
+  ],
+  "contract": "nashra/1",
+  "data_status": "dummy",
+  "event": {
+    "kind": "demographic_bulletin",
+    "what_ar": "نشرة سكان المقعد الأكبر بين المقاعد الكاملة عند التكة 6",
+    "where": "MMR",
+    "where_name_ar": "ميانمار"
+  },
+  "issue": {
+    "dummy": true,
+    "id": "nashra-mmr-t6",
+    "snapshot": {
+      "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+      "seed": 20261227,
+      "snapshot_file": "world/dummy-world.json",
+      "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d",
+      "ticks_run": 6
+    },
+    "tick": 6,
+    "values": {
+      "commit_sha_or_tag": "85f3d4b7d044ed18896346171c03daf2da6e548f",
+      "resolved_at_tick": 0,
+      "sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+      "version": "v0.4.1"
+    }
+  },
+  "numbers": [
+    {
+      "basis": "reading",
+      "coverage": "known",
+      "definition": "إجمالي السكان المقيمين في منتصف السنة",
+      "digits": 0,
+      "display": "1,397,015,673",
+      "field": "pop_total",
+      "id": "n-pop",
+      "inputs": [],
+      "kind": "raw",
+      "measured_year": 2025,
+      "source": "UN DESA، التوقعات السكانية العالمية",
+      "source_id": "un-desa",
+      "tick": 6,
+      "unit": "نسمة",
+      "value": 1397015673.23,
+      "zero_is_measured": false
+    },
+    {
+      "basis": "reading",
+      "coverage": "known",
+      "definition": "مواليد أحياء لكل ألف من السكان في السنة",
+      "digits": 1,
+      "display": "29.1",
+      "field": "birth_rate",
+      "id": "n-birth",
+      "inputs": [],
+      "kind": "raw",
+      "measured_year": 2025,
+      "source": "World Bank WDI",
+      "source_id": "wb-wdi",
+      "tick": 6,
+      "unit": "لكل 1000",
+      "value": 29.14,
+      "zero_is_measured": false
+    },
+    {
+      "basis": "reading",
+      "coverage": "known",
+      "definition": "وفيات لكل ألف في السنة",
+      "digits": 1,
+      "display": "14.9",
+      "field": "death_rate",
+      "id": "n-death",
+      "inputs": [],
+      "kind": "raw",
+      "measured_year": 2025,
+      "source": "World Bank WDI",
+      "source_id": "wb-wdi",
+      "tick": 6,
+      "unit": "لكل 1000",
+      "value": 14.87,
+      "zero_is_measured": false
+    },
+    {
+      "basis": "computed",
+      "coverage": "known",
+      "definition": "حساب على قراءات النشرة نفسها، مش قراءة مستقلة",
+      "digits": 1,
+      "display": "14.3",
+      "exact_inputs": {
+        "n-birth": 29.14,
+        "n-death": 14.87
+      },
+      "field": "natural_increase",
+      "id": "n-increase",
+      "inputs": [
+        "n-birth",
+        "n-death"
+      ],
+      "kind": "computed",
+      "measured_year": null,
+      "operation": "subtract",
+      "rounding": {
+        "digits": 1,
+        "display_gap": 0.10000000000000142,
+        "note_ar": "الحساب على القيم غير المقرّبة"
+      },
+      "source": "محسوب في النشرة من n-birth وn-death",
+      "source_id": "computed",
+      "tick": 6,
+      "unit": "لكل 1000 في السنة",
+      "value": 14.270000000000001,
+      "zero_is_measured": true
+    }
+  ],
+  "sources": [
+    {
+      "arsenal_record": "arsenal-src-wb-wdi-20270102",
+      "arsenal_verdict": "allowed",
+      "attribution_ar": "المصدر: البنك الدولي، مؤشرات التنمية العالمية (CC BY 4.0)",
+      "checked_on": "2027-01-02",
+      "id": "wb-wdi",
+      "label": "World Bank — World Development Indicators",
+      "license": "CC BY 4.0",
+      "license_url": "https://datacatalog.worldbank.org/public-licenses"
+    },
+    {
+      "arsenal_record": null,
+      "arsenal_verdict": "not_decided",
+      "attribution_ar": "",
+      "checked_on": null,
+      "id": "un-desa",
+      "label": "UN DESA — World Population Prospects",
+      "license": "غير مقرر بعد",
+      "license_url": ""
+    }
+  ]
+}

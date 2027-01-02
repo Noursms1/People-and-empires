@@ -1,0 +1,431 @@
+{
+  "blackbox_commit": "94945b3f11db1e8c11f17abcd4e0bdd557ffea2a",
+  "claim_status_counts": {
+    "PARTIAL": 4,
+    "PROVEN": 0,
+    "UNVERIFIED": 0
+  },
+  "claims": [
+    {
+      "checks": {
+        "measurement": {
+          "recomputed": [
+            {
+              "detail": "pop_total in the record = 1397015673.23",
+              "number": "n-pop",
+              "ok": true
+            }
+          ],
+          "verdict": "holds"
+        },
+        "merge_readiness": {
+          "missing": [
+            "provenance: measurement_date_not_recorded",
+            "source not admitted by Arsenal: un-desa",
+            "data_status: dummy - no claim over dummy data is publishable"
+          ],
+          "verdict": "not ready"
+        },
+        "source": {
+          "admitted": [],
+          "not_admitted": [
+            "un-desa"
+          ],
+          "verdict": "fails"
+        },
+        "test": {
+          "suite": {
+            "at": "2027-01-02T17:11:08+02:00",
+            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "failed": 0,
+            "passed": 290,
+            "ran": 290
+          },
+          "tests": [
+            "tests/test_newsletter_contract.py::TheFixedSnapshot::test_the_snapshot_and_the_issue_are_the_same_on_every_build",
+            "tests/test_newsletter_contract.py::TheFixedSnapshot::test_every_number_carries_its_provenance"
+          ],
+          "verdict": "holds"
+        }
+      },
+      "claim_id": "c-pop",
+      "missing": [
+        "provenance: measurement_date_not_recorded",
+        "source not admitted by Arsenal: un-desa",
+        "data_status: dummy - no claim over dummy data is publishable"
+      ],
+      "numbers": [
+        "n-pop"
+      ],
+      "provenance_states": {
+        "n-pop": "unverified"
+      },
+      "publishable_in_issue": false,
+      "status": "PARTIAL",
+      "text_ar": "أكبر مقعد كامل سكانًا عند التكة 6: ميانمار بـ1,397,015,673 نسمة."
+    },
+    {
+      "checks": {
+        "measurement": {
+          "recomputed": [
+            {
+              "detail": "birth_rate in the record = 29.14",
+              "number": "n-birth",
+              "ok": true
+            }
+          ],
+          "verdict": "holds"
+        },
+        "merge_readiness": {
+          "missing": [
+            "provenance: measurement_date_not_recorded",
+            "data_status: dummy - no claim over dummy data is publishable"
+          ],
+          "verdict": "not ready"
+        },
+        "source": {
+          "admitted": [
+            "wb-wdi"
+          ],
+          "not_admitted": [],
+          "verdict": "holds"
+        },
+        "test": {
+          "suite": {
+            "at": "2027-01-02T17:11:08+02:00",
+            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "failed": 0,
+            "passed": 290,
+            "ran": 290
+          },
+          "tests": [
+            "tests/test_newsletter_contract.py::TheFixedSnapshot::test_every_number_carries_its_provenance",
+            "tests/test_newsletter_contract.py::TheRefusals::test_an_absent_reading_is_unknown_and_never_zero"
+          ],
+          "verdict": "holds"
+        }
+      },
+      "claim_id": "c-birth",
+      "missing": [
+        "provenance: measurement_date_not_recorded",
+        "data_status: dummy - no claim over dummy data is publishable"
+      ],
+      "numbers": [
+        "n-birth"
+      ],
+      "provenance_states": {
+        "n-birth": "unverified"
+      },
+      "publishable_in_issue": false,
+      "status": "PARTIAL",
+      "text_ar": "معدل المواليد في ميانمار 29.1 لكل ألف، قراءة 2025."
+    },
+    {
+      "checks": {
+        "measurement": {
+          "recomputed": [
+            {
+              "detail": "death_rate in the record = 14.87",
+              "number": "n-death",
+              "ok": true
+            }
+          ],
+          "verdict": "holds"
+        },
+        "merge_readiness": {
+          "missing": [
+            "provenance: measurement_date_not_recorded",
+            "data_status: dummy - no claim over dummy data is publishable"
+          ],
+          "verdict": "not ready"
+        },
+        "source": {
+          "admitted": [
+            "wb-wdi"
+          ],
+          "not_admitted": [],
+          "verdict": "holds"
+        },
+        "test": {
+          "suite": {
+            "at": "2027-01-02T17:11:08+02:00",
+            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "failed": 0,
+            "passed": 290,
+            "ran": 290
+          },
+          "tests": [
+            "tests/test_newsletter_contract.py::TheFixedSnapshot::test_every_number_carries_its_provenance"
+          ],
+          "verdict": "holds"
+        }
+      },
+      "claim_id": "c-death",
+      "missing": [
+        "provenance: measurement_date_not_recorded",
+        "data_status: dummy - no claim over dummy data is publishable"
+      ],
+      "numbers": [
+        "n-death"
+      ],
+      "provenance_states": {
+        "n-death": "unverified"
+      },
+      "publishable_in_issue": false,
+      "status": "PARTIAL",
+      "text_ar": "معدل الوفيات 14.9 لكل ألف، قراءة 2025."
+    },
+    {
+      "checks": {
+        "measurement": {
+          "recomputed": [
+            {
+              "detail": "29.14 - 14.87 = 14.270000000000001",
+              "number": "n-increase",
+              "ok": true
+            },
+            {
+              "detail": "birth_rate in the record = 29.14",
+              "number": "n-birth",
+              "ok": true
+            },
+            {
+              "detail": "death_rate in the record = 14.87",
+              "number": "n-death",
+              "ok": true
+            }
+          ],
+          "verdict": "holds"
+        },
+        "merge_readiness": {
+          "missing": [
+            "provenance: measurement_date_not_recorded",
+            "data_status: dummy - no claim over dummy data is publishable"
+          ],
+          "verdict": "not ready"
+        },
+        "source": {
+          "admitted": [
+            "wb-wdi",
+            "wb-wdi"
+          ],
+          "not_admitted": [],
+          "verdict": "holds"
+        },
+        "test": {
+          "suite": {
+            "at": "2027-01-02T17:11:08+02:00",
+            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "failed": 0,
+            "passed": 290,
+            "ran": 290
+          },
+          "tests": [
+            "tests/test_newsletter_contract.py::TheArithmetic::test_the_computed_number_keeps_its_unrounded_inputs_and_says_so",
+            "tests/test_newsletter_contract.py::TheArithmetic::test_the_displayed_arithmetic_agrees_within_the_declared_rounding",
+            "tests/test_newsletter_contract.py::TheRefusals::test_a_numeral_no_number_carries_is_refused",
+            "tests/test_newsletter_contract.py::TheFixedSnapshot::test_every_number_carries_its_provenance",
+            "tests/test_newsletter_contract.py::TheRefusals::test_an_absent_reading_is_unknown_and_never_zero",
+            "tests/test_newsletter_contract.py::TheFixedSnapshot::test_every_number_carries_its_provenance"
+          ],
+          "verdict": "holds"
+        }
+      },
+      "claim_id": "c-increase",
+      "missing": [
+        "provenance: measurement_date_not_recorded",
+        "data_status: dummy - no claim over dummy data is publishable"
+      ],
+      "numbers": [
+        "n-increase",
+        "n-birth",
+        "n-death"
+      ],
+      "provenance_states": {
+        "n-birth": "unverified",
+        "n-death": "unverified",
+        "n-increase": "measured_this_run"
+      },
+      "publishable_in_issue": false,
+      "status": "PARTIAL",
+      "text_ar": "الزيادة الطبيعية 14.3 لكل ألف (الحساب على القيم غير المقرّبة): 29.1 موالد ناقص 14.9 وفيات."
+    }
+  ],
+  "gaps_found_before_merge": [
+    "data_status: dummy - no claim over dummy data is publishable",
+    "provenance: measurement_date_not_recorded",
+    "source not admitted by Arsenal: un-desa"
+  ],
+  "issue": {
+    "data_status": "dummy",
+    "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+    "id": "nashra-mmr-t6",
+    "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d",
+    "tick": 6
+  },
+  "judged_at": "2027-01-02T17:15:00+02:00",
+  "judged_by": "Blackbox's rules - blackbox.provenance and docs/CLAIMS-VIEW.md section 3 - applied by tools/blackbox_newsletter_judge.py",
+  "numbers": {
+    "n-birth": {
+      "engine_moved": null,
+      "invalidated_by": [],
+      "last_measurement": null,
+      "note": "reading carried from wb-wdi",
+      "provenance_id": "PB-44965fa7aa92dec1",
+      "reasons": [
+        "measurement_date_not_recorded"
+      ],
+      "source": {
+        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit_manifest_sha256": null,
+        "config": {
+          "fields_csv_dataset_version": null,
+          "fields_csv_retrieved_on": null,
+          "seed": 20261227,
+          "ticks_run": 6,
+          "values_sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+          "values_version": "v0.4.1",
+          "world_file": "world/dummy-world.json"
+        },
+        "digests": {
+          "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
+        },
+        "dirty": null,
+        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_version": "v0.4.1",
+        "manifest_sha256": null,
+        "measured_at": null,
+        "tree": "data/fields.csv + world/dummy-world.json",
+        "vcs": null
+      },
+      "state": "unverified",
+      "subject": "n-birth",
+      "validation": [
+        "PB-44965fa7aa92dec1: the digest for 'state_digest' carries the algorithm's name and the digest"
+      ]
+    },
+    "n-death": {
+      "engine_moved": null,
+      "invalidated_by": [],
+      "last_measurement": null,
+      "note": "reading carried from wb-wdi",
+      "provenance_id": "PB-1c40e9d48410b992",
+      "reasons": [
+        "measurement_date_not_recorded"
+      ],
+      "source": {
+        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit_manifest_sha256": null,
+        "config": {
+          "fields_csv_dataset_version": null,
+          "fields_csv_retrieved_on": null,
+          "seed": 20261227,
+          "ticks_run": 6,
+          "values_sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+          "values_version": "v0.4.1",
+          "world_file": "world/dummy-world.json"
+        },
+        "digests": {
+          "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
+        },
+        "dirty": null,
+        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_version": "v0.4.1",
+        "manifest_sha256": null,
+        "measured_at": null,
+        "tree": "data/fields.csv + world/dummy-world.json",
+        "vcs": null
+      },
+      "state": "unverified",
+      "subject": "n-death",
+      "validation": [
+        "PB-1c40e9d48410b992: the digest for 'state_digest' carries the algorithm's name and the digest"
+      ]
+    },
+    "n-increase": {
+      "engine_moved": null,
+      "invalidated_by": [],
+      "last_measurement": null,
+      "note": "",
+      "provenance_id": "PB-09aa963b0c54557e",
+      "reasons": [],
+      "source": {
+        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit_manifest_sha256": null,
+        "config": {
+          "fields_csv_dataset_version": null,
+          "fields_csv_retrieved_on": null,
+          "seed": 20261227,
+          "ticks_run": 6,
+          "values_sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+          "values_version": "v0.4.1",
+          "world_file": "world/dummy-world.json"
+        },
+        "digests": {
+          "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
+        },
+        "dirty": null,
+        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_version": "v0.4.1",
+        "manifest_sha256": null,
+        "measured_at": "2027-01-02T17:11:40+02:00",
+        "tree": "game@c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "vcs": null
+      },
+      "state": "measured_this_run",
+      "subject": "n-increase",
+      "validation": [
+        "PB-09aa963b0c54557e: the digest for 'state_digest' carries the algorithm's name and the digest",
+        "PB-09aa963b0c54557e: a measured entry records the manifest hash of its inputs",
+        "PB-09aa963b0c54557e: vcs must be 'git' or 'none', not None",
+        "PB-09aa963b0c54557e: a checkout records whether it was dirty"
+      ]
+    },
+    "n-pop": {
+      "engine_moved": null,
+      "invalidated_by": [],
+      "last_measurement": null,
+      "note": "reading carried from un-desa",
+      "provenance_id": "PB-9ab9fb2599c09af3",
+      "reasons": [
+        "measurement_date_not_recorded"
+      ],
+      "source": {
+        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit_manifest_sha256": null,
+        "config": {
+          "fields_csv_dataset_version": null,
+          "fields_csv_retrieved_on": null,
+          "seed": 20261227,
+          "ticks_run": 6,
+          "values_sha256": "b71af5e8e2268e29dbc711cfb8ac0b7bcef7b0bc1fbb444468514ac8b74e52e4",
+          "values_version": "v0.4.1",
+          "world_file": "world/dummy-world.json"
+        },
+        "digests": {
+          "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
+        },
+        "dirty": null,
+        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_version": "v0.4.1",
+        "manifest_sha256": null,
+        "measured_at": null,
+        "tree": "data/fields.csv + world/dummy-world.json",
+        "vcs": null
+      },
+      "state": "unverified",
+      "subject": "n-pop",
+      "validation": [
+        "PB-9ab9fb2599c09af3: the digest for 'state_digest' carries the algorithm's name and the digest"
+      ]
+    }
+  },
+  "provenance_counts": {
+    "carried_verified": 0,
+    "measured_this_run": 1,
+    "stale": 0,
+    "unverified": 3
+  },
+  "what_a_retrieval_date_would_and_would_not_fix": "Filling retrieved_on and dataset_version for the WDI rows would move those numbers from unverified to carried_verified. It would not make any claim PROVEN: the world is dummy, UN DESA is still not_decided, and merge readiness rests on both.",
+  "what_this_is_not": "not a run of Blackbox's code-analysis engine: that engine reads a code tree, and a newsletter issue is data. The judgement is Blackbox's; the scanner is not."
+}
