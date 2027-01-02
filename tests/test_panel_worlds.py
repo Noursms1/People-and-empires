@@ -337,7 +337,10 @@ class TheWorldListInThePanel(OneServerOneFile):
         self.assertEqual(shape["currentDisabled"], "true",
                          "the row of the world that is open is offered as an action: %r" % (shape,))
 
+        # Focus and the key in one step: the key is only sent once the row is the focused
+        # element, so the harness no longer races the panel's own redraw.
         browser.eval("document.querySelector('#pe-worlds [data-world=\"%s\"]').focus()" % ids[0])
+        browser.wait_for("document.activeElement.dataset.world === '%s'" % ids[0])
         browser.send("Input.dispatchKeyEvent", type="keyDown", key="Enter", code="Enter",
                      text="\r", windowsVirtualKeyCode=13, nativeVirtualKeyCode=13)
         browser.send("Input.dispatchKeyEvent", type="keyUp", key="Enter", code="Enter",
@@ -362,6 +365,83 @@ class TheWorldListInThePanel(OneServerOneFile):
                       "and the row did not")
         self.assertEqual(browser.eval(self.row_text(ids[0])), other_row_before,
                          "a step changed the row of a world it did not run")
+
+    # --- a poll must not take the keyboard user's place -------------------
+    def test_a_poll_that_redraws_the_panel_keeps_the_focus_on_its_world_row(self):
+        """The panel redraws from `/api/state` every 15 seconds.
+
+        A row is a button now, so the row a keyboard user is on is where the focus is. The
+        redraw rebuilds the body from `innerHTML`; if it does that with nothing changed, it
+        takes the focus with it and the next Enter lands on nothing. This is the product
+        case: focus a row, redraw, and the focus is still on that row and Enter opens it.
+        """
+        ids = self.play([2, 1])
+        browser = self.opened()
+        browser.wait_for("%s === 2" % ROW_COUNT)
+
+        focused = browser.eval(
+            "(() => { const row = document.querySelector('#pe-worlds [data-world=\"%s\"]');"
+            " row.focus(); return document.activeElement === row; })()" % ids[0])
+        self.assertTrue(focused, "the fixture could not put the focus on a row")
+
+        browser.eval("window.peRender()")               # the redraw the poll makes
+        self.assertEqual(
+            browser.eval("document.activeElement.dataset.world || document.activeElement.tagName"),
+            ids[0],
+            "a redraw moved the focus off the world row it was on")
+
+        browser.send("Input.dispatchKeyEvent", type="keyDown", key="Enter", code="Enter",
+                     text="\r", windowsVirtualKeyCode=13, nativeVirtualKeyCode=13)
+        browser.send("Input.dispatchKeyEvent", type="keyUp", key="Enter", code="Enter",
+                     windowsVirtualKeyCode=13, nativeVirtualKeyCode=13)
+        browser.wait_for("%s === '%s'" % (TICK_WORLD, ids[0]))
+        self.assertEqual(browser.eval(TICK_N), "2", "Enter did not open the world after the redraw")
+
+    def test_a_poll_with_the_same_state_does_not_rebuild_the_row(self):
+        """Nothing drawn changed, so the body is left alone and the row node is the same one."""
+        ids = self.play([2, 1])
+        browser = self.opened()
+        browser.wait_for("%s === 2" % ROW_COUNT)
+
+        same = browser.eval(
+            "(() => { const row = document.querySelector('#pe-worlds [data-world=\"%s\"]');"
+            " return fetch('/api/state').then(r => r.json()).then(s => {"
+            "   window.peSetState(s);"
+            "   return row === document.querySelector('#pe-worlds [data-world=\"%s\"]'); }); })()"
+            % (ids[0], ids[0]))
+        self.assertTrue(same, "a poll that carried the same state rebuilt the row")
+
+    def test_a_redraw_that_does_rebuild_returns_the_focus_to_its_world_row(self):
+        ids = self.play([2, 1])
+        browser = self.opened()
+        browser.wait_for("%s === 2" % ROW_COUNT)
+
+        out = browser.eval(
+            "(() => { const row = document.querySelector('#pe-worlds [data-world=\"%s\"]');"
+            " row.focus();"
+            " return fetch('/api/tick', {method: 'POST', headers: {'Content-Type': 'application/json'},"
+            "   body: JSON.stringify({n: 1})}).then(r => r.json()).then(s => {"
+            "   window.peSetState(s);"
+            "   return {world: document.activeElement.dataset.world || document.activeElement.tagName,"
+            "           tick: document.querySelector('#pe-tick').dataset.tick}; }); })()" % ids[0])
+        self.assertEqual(out["tick"], "2", "the fixture did not change the state")
+        self.assertEqual(out["world"], ids[0],
+                         "a redraw that rebuilt the body moved the focus off its world row")
+
+    def test_a_redraw_does_not_take_the_focus_from_outside_the_panel_body(self):
+        ids = self.play([2, 1])
+        browser = self.opened()
+        browser.wait_for("%s === 2" % ROW_COUNT)
+
+        out = browser.eval(
+            "(() => { const tab = document.querySelector('#pe-tabs button[data-tab=\"player\"]');"
+            " tab.focus();"
+            " return fetch('/api/tick', {method: 'POST', headers: {'Content-Type': 'application/json'},"
+            "   body: JSON.stringify({n: 1})}).then(r => r.json()).then(s => {"
+            "   window.peSetState(s);"
+            "   return {active: document.activeElement.dataset.tab || document.activeElement.id}; }); })()")
+        self.assertEqual(out["active"], "player",
+                         "a redraw took the focus from outside the panel body")
 
 
 if __name__ == "__main__":

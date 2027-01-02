@@ -327,6 +327,21 @@
       ${c ? `<div style="margin-top:10px">${countryCards(c)}</div>` : '<div class="pe-sub">اضغط على دولة من الخريطة أو القائمة لعرض تفاصيلها.</div>'}
       <div class="pe-list">${list.map(x => `<div class="pe-row" data-inspect="${esc(x.code)}">${rowName(x)}<span class="v">${n(x.sat, 1)}</span></div>`).join('')}</div>`;
   }
+  // What the body is drawn from, and nothing else: the tick bar, the environment line and
+  // the dummy notice are drawn outside it. A poll that carries the same state must leave
+  // the body alone: rebuilding it replaces every row and every slider, and takes the
+  // keyboard user's focus with it.
+  let drawnFrom = null;
+  function drawnInputs() {
+    return JSON.stringify([tab, inspected, STATE, WORLDS, WORLD_NOTICE, WORLDS_ERROR]);
+  }
+  // The world row the focus is on, when the focus is inside the panel body at all.
+  function focusedWorld() {
+    const active = document.activeElement;
+    if (!active || !body.contains(active) || !active.closest) return null;
+    const row = active.closest('[data-world]');
+    return row ? row.dataset.world : null;
+  }
   function render() {
     if (!STATE) return;
     tickEl.textContent = 'تكة ' + STATE.tick + ' · ' + (STATE.player || '—') + (STATE.world_id ? ' · ' + STATE.world_id : '');
@@ -335,10 +350,20 @@
     tickEl.dataset.tick = String(STATE.tick);
     const dummyEl = top.querySelector('#pe-dummy');
     if (dummyEl) dummyEl.hidden = STATE.dummy === false;
+    if (ENV) envEl.textContent = `البيئة: Python ${ENV.python} · ${ENV.machine} · ${ENV.libc} · قيم ${ENV.values_version}`;
+    const inputs = drawnInputs();
+    if (inputs === drawnFrom) return;        // the same state, already on screen
+    const keep = focusedWorld();             // the row to put the focus back on
     if (tab === 'player') body.innerHTML = countryCards(STATE.player_country) + policies(STATE.player_country);
     else if (tab === 'world') body.innerHTML = renderWorld();
     else body.innerHTML = renderCountry();
-    if (ENV) envEl.textContent = `البيئة: Python ${ENV.python} · ${ENV.machine} · ${ENV.libc} · قيم ${ENV.values_version}`;
+    drawnFrom = inputs;
+    if (keep) {
+      // Only a row of the panel body is restored, and only if the same world is still
+      // drawn: the panel never takes the focus from anywhere else on the page.
+      const again = body.querySelector('[data-world="' + keep.replace(/["\\]/g, '\\$&') + '"]');
+      if (again) again.focus();
+    }
   }
   function setState(s) {
     const data = s?.state || s;
@@ -347,6 +372,7 @@
     render();
   }
   window.peRender = render;
+  window.peSetState = setState;    // the poll's own door, so a test can redraw without waiting 15s
   async function act(path, payload) {
     if (busy) return;
     busy = true;
