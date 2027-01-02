@@ -6,6 +6,7 @@ Then open http://127.0.0.1:8765
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import platform
@@ -35,8 +36,58 @@ FIRST_WORLD_ID = "dummy"
 META_FORMAT = 2
 
 LOCK = threading.Lock()
-GAME = {"runner": None, "store": None, "world": None, "formulas": None,
+GAME = {"runner": None, "world": None, "formulas": None,
         "player": None, "world_id": None}
+
+
+# --- the store, one connection per request ---------------------------------
+# The store is a sqlite connection, and a connection belongs to the thread that opened it
+# (engine/store.py opens it plainly; that is the store's own contract). The server answers
+# each request on a new thread (ThreadingHTTPServer), so a connection kept in GAME was used
+# from threads that did not own it, and every step after the first raised
+#     sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in
+#     that same thread
+# which the page saw as a 500 and the world never advanced. A request now opens its own
+# store and closes it before it answers: nothing about the connection outlives the request,
+# and the log row, its digest and its snapshot stay in the one transaction that
+# Store.record_tick writes.
+def store_for(world, world_id):
+    """A store on this world, opened on the calling thread. The caller closes it."""
+    values = world["world"]["values"]
+    return store_mod.Store(DB_PATH, world_id, values["version"], values["sha256"],
+                           seed=world["world"]["seed"])
+
+
+@contextlib.contextmanager
+def world_store(world=None, world_id=None):
+    """The store for the open world, on the calling thread, closed when the block ends."""
+    store = store_for(world or GAME["world"], world_id or GAME.get("world_id"))
+    try:
+        yield store
+    finally:
+        store.close()
+
+
+class Game:
+    """The open world, driven one request at a time.
+
+    `run` opens the store on the calling thread, continues from the last snapshot, records
+    each step, and closes the store again, so no connection is shared between threads.
+    `tick_no` is the last step this process has recorded or loaded.
+    """
+
+    def __init__(self, world, world_id):
+        self.world = world
+        self.world_id = world_id
+        with world_store(world, world_id) as store:
+            self.tick_no = store.last_tick()
+
+    def run(self, count):
+        with world_store(self.world, self.world_id) as store:
+            runner = runner_mod.Runner(store, self.world)   # continues from the last snapshot
+            done = runner.run(count)
+            self.tick_no = runner.tick_no
+            return done
 
 
 def load_record():
@@ -181,19 +232,11 @@ def new_game(player_code):
     record = load_record()
     resolved = value_mod.resolve()
     world, f = build_world(record, resolved)
-    if GAME.get("store"):
-        try:
-            GAME["store"].close()
-        except Exception:
-            pass
-        GAME["store"] = None
     if os.path.dirname(DB_PATH):
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     world_id = fresh_world_id()
-    st = store_mod.Store(DB_PATH, world_id, world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
-    run = runner_mod.Runner(st, world)
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f,
-                 "player": player_code, "world_id": world_id})
+    GAME.update({"world": world, "formulas": f, "player": player_code, "world_id": world_id})
+    GAME["runner"] = Game(world, world_id)      # writes the world's row, then closes
     save_meta()
     return game_state()
 
@@ -207,11 +250,10 @@ def open_game(world_id=None):
     world, f = build_world(record, resolved)
     meta = load_meta()
     world_id = world_id or meta.get("current") or FIRST_WORLD_ID
-    st = store_mod.Store(DB_PATH, world_id, world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
-    run = runner_mod.Runner(st, world)
     entry = world_meta(meta, world_id)
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f,
-                 "player": entry.get("player"), "world_id": world_id})
+    GAME.update({"world": world, "formulas": f, "player": entry.get("player"),
+                 "world_id": world_id})
+    GAME["runner"] = Game(world, world_id)
     apply_policies(entry)
     return game_state()
 
@@ -293,7 +335,15 @@ def country_row_fast(c):
     }
 
 
-def game_state():
+def game_state(store=None):
+    """The state the page reads, computed from the open world.
+
+    A caller inside a request passes the store that request owns; a caller with no
+    request (a test, a restart) gets a session of its own on its own thread.
+    """
+    if store is None:
+        with world_store() as session:
+            return game_state(session)
     w = GAME["world"]
     f = GAME["formulas"]
     run = GAME["runner"]
@@ -304,11 +354,11 @@ def game_state():
     player_row = next((c for c in countries if c["code"] == player), None)
     # history for player
     history = []
-    if GAME.get("store") and player:
+    if store is not None and player:
         try:
-            rows = GAME["store"].db.execute(
+            rows = store.db.execute(
                 "SELECT tick_no, state FROM snapshots WHERE world_id = ? ORDER BY tick_no DESC LIMIT 24",
-                (GAME["store"].world_id,)).fetchall()
+                (store.world_id,)).fetchall()
             for tick_no, blob in reversed(rows):
                 st = json.loads(blob)
                 cs = st.get("countries", {}).get(player)
@@ -317,7 +367,7 @@ def game_state():
         except Exception:
             history = []
     return {
-        "tick": run.tick_no,
+        "tick": run.tick_no if run is not None else store.last_tick(),
         "world_id": GAME.get("world_id"),
         "player": player,
         "dummy": bool(w["world"].get("dummy")),
@@ -745,17 +795,10 @@ class Handler(BaseHTTPRequestHandler):
                 ensure_game()
                 done = GAME["runner"].run(n)
                 if done == 0 and n > 0:
-                    # desync recovery: reload from persisted state
-                    try:
-                        if GAME.get("store"):
-                            GAME["store"].close()
-                    except Exception:
-                        pass
-                    GAME["store"] = None
-                    GAME["runner"] = None
-                    st = open_game()
-                    if st is None:
-                        st = new_game(GAME.get("player") or "EGY")
+                    # desync recovery: reload the world from what the store holds
+                    state = open_game(GAME.get("world_id"))
+                    if state is None:
+                        state = new_game(GAME.get("player") or "EGY")
                 save_meta()
                 state = game_state()
                 state["advanced"] = done
@@ -788,10 +831,6 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         pass
-    finally:
-        with LOCK:
-            if GAME.get("store"):
-                GAME["store"].close()
 
 
 if __name__ == "__main__":
