@@ -10,6 +10,7 @@ import json
 import os
 import platform
 import re
+import sqlite3
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,8 +27,16 @@ SIDE_PATH = os.path.join(ROOT, "world", "play.meta.json")
 PLAY_DIR = os.path.join(ROOT, "play")
 ENTITIES_PATH = os.path.join(ROOT, "config", "entities.json")
 
+# The world id every save written before the new-world slice carries: the server opened
+# the store once, as "dummy", and a new game replaced the file instead of adding a world.
+FIRST_WORLD_ID = "dummy"
+# The sidecar's shape. Before this slice it held one world's player and policies with no
+# world id, because there was one world; that shape is read as the first world's entry.
+META_FORMAT = 2
+
 LOCK = threading.Lock()
-GAME = {"runner": None, "store": None, "world": None, "formulas": None, "player": None}
+GAME = {"runner": None, "store": None, "world": None, "formulas": None,
+        "player": None, "world_id": None}
 
 
 def load_record():
@@ -57,31 +66,95 @@ def build_world(record, resolved, seed=20261227):
     return world, f
 
 
+def world_ids():
+    """The worlds this file holds, oldest first. Empty when there is no file yet."""
+    if not os.path.exists(DB_PATH):
+        return []
+    db = sqlite3.connect(DB_PATH)
+    try:
+        rows = db.execute("SELECT world_id FROM worlds ORDER BY created_at, rowid").fetchall()
+    except sqlite3.DatabaseError:      # no schema yet: an empty file is no world
+        return []
+    finally:
+        db.close()
+    return [row[0] for row in rows]
+
+
+def taken_world_ids():
+    """Every id that already means a world: the file's rows and the sidecar's entries.
+
+    An id the sidecar remembers and the file has no rows for is not a free id. It is the
+    record of a world whose rows are gone, and a new world that took it would replace that
+    record's player and policies without saying so. So the id stays taken, and the entry
+    stays exactly as it is.
+    """
+    taken = set(world_ids())
+    taken.update((load_meta().get("worlds") or {}).keys())
+    return taken
+
+
+def fresh_world_id():
+    """An id no world has used: not in the file, not in the sidecar: "dummy", "dummy-2"...
+
+    A new world takes an id of its own instead of the old world's, so the store keeps
+    the old world's rows: its registry row, its tick log and its snapshots are keyed by
+    (world_id, ...) and nothing has to be moved or removed to make room.
+    """
+    taken = taken_world_ids()
+    if FIRST_WORLD_ID not in taken:
+        return FIRST_WORLD_ID
+    n = 2
+    while "%s-%d" % (FIRST_WORLD_ID, n) in taken:
+        n += 1
+    return "%s-%d" % (FIRST_WORLD_ID, n)
+
+
 def save_meta():
-    meta = {
-        "player": GAME["player"],
-        "policies": {},
-    }
+    """Record the open world's player and policies, and leave every other world's alone."""
+    world_id = GAME.get("world_id")
+    if not world_id:
+        return
+    meta = load_meta()
+    entry = {"player": GAME["player"], "policies": {}}
     if GAME["world"]:
         for c in GAME["world"]["countries"]:
-            meta["policies"][c.code] = {
+            entry["policies"][c.code] = {
                 "tax": c.tax,
                 "mil_share": c.mil_share,
                 "service_pct": c.service_pct,
             }
+    meta["format"] = META_FORMAT
+    meta["current"] = world_id
+    meta.setdefault("worlds", {})[world_id] = entry
     with open(SIDE_PATH, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
 
 def load_meta():
+    """The sidecar: one entry per world, and which world the player is in."""
     if not os.path.exists(SIDE_PATH):
-        return {}
+        return {"format": META_FORMAT, "current": None, "worlds": {}}
     with open(SIDE_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+        meta = json.load(f)
+    if isinstance(meta.get("worlds"), dict):
+        return meta
+    # The one-world shape: it is the first world's entry, that being the only id the
+    # server ever wrote, so an old save keeps its player and its policy values.
+    return {
+        "format": META_FORMAT,
+        "current": FIRST_WORLD_ID,
+        "worlds": {FIRST_WORLD_ID: {"player": meta.get("player"),
+                                    "policies": meta.get("policies") or {}}},
+    }
 
 
-def apply_policies(meta):
-    policies = meta.get("policies", {})
+def world_meta(meta, world_id):
+    """One world's entry in the sidecar, or an empty one for a world it does not name."""
+    return (meta.get("worlds") or {}).get(world_id) or {}
+
+
+def apply_policies(entry):
+    policies = (entry or {}).get("policies", {})
     if not GAME["world"]:
         return
     for c in GAME["world"]["countries"]:
@@ -97,6 +170,14 @@ def apply_policies(meta):
 
 
 def new_game(player_code):
+    """Start a world beside the worlds the file already holds.
+
+    Nothing is removed. The new world gets an id of its own, so the old world keeps its
+    registry row, its tick log, its snapshots and the message log the store carries (the
+    speech ledger lives in the same file); the sidecar gains the new world's entry and
+    points at it, and every older entry stays as it was. A new world is not a licence to
+    delete a played one: the game's own premise is a world that does not end.
+    """
     record = load_record()
     resolved = value_mod.resolve()
     world, f = build_world(record, resolved)
@@ -106,29 +187,57 @@ def new_game(player_code):
         except Exception:
             pass
         GAME["store"] = None
-    if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)
-    if os.path.exists(SIDE_PATH):
-        os.remove(SIDE_PATH)
-    st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
+    if os.path.dirname(DB_PATH):
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    world_id = fresh_world_id()
+    st = store_mod.Store(DB_PATH, world_id, world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
     run = runner_mod.Runner(st, world)
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": player_code})
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f,
+                 "player": player_code, "world_id": world_id})
     save_meta()
     return game_state()
 
 
-def open_game():
+def open_game(world_id=None):
+    """Open a world from the file: the one named, else the one the player is in."""
     if not os.path.exists(DB_PATH) or not os.path.exists(WORLD_PATH):
         return None
     record = load_record()
     resolved = value_mod.resolve()
     world, f = build_world(record, resolved)
-    st = store_mod.Store(DB_PATH, "dummy", world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
-    run = runner_mod.Runner(st, world)
     meta = load_meta()
-    GAME.update({"runner": run, "store": st, "world": world, "formulas": f, "player": meta.get("player")})
-    apply_policies(meta)
+    world_id = world_id or meta.get("current") or FIRST_WORLD_ID
+    st = store_mod.Store(DB_PATH, world_id, world["world"]["values"]["version"], world["world"]["values"]["sha256"], seed=world["world"]["seed"])
+    run = runner_mod.Runner(st, world)
+    entry = world_meta(meta, world_id)
+    GAME.update({"runner": run, "store": st, "world": world, "formulas": f,
+                 "player": entry.get("player"), "world_id": world_id})
+    apply_policies(entry)
     return game_state()
+
+
+def worlds_state():
+    """Every world the file holds, with the one that is open marked."""
+    ensure_game()
+    meta = load_meta()
+    db = sqlite3.connect(DB_PATH)
+    try:
+        rows = db.execute(
+            "SELECT w.world_id, w.created_at, "
+            "(SELECT MAX(tick_no) FROM snapshots s WHERE s.world_id = w.world_id) "
+            "FROM worlds w ORDER BY w.created_at, w.rowid").fetchall()
+    finally:
+        db.close()
+    worlds = []
+    for world_id, created_at, last_tick in rows:
+        worlds.append({
+            "world_id": world_id,
+            "created_at": created_at,
+            "last_tick": last_tick or 0,
+            "player": world_meta(meta, world_id).get("player"),
+            "current": world_id == GAME.get("world_id"),
+        })
+    return {"current": GAME.get("world_id"), "worlds": worlds}
 
 
 def ensure_game():
@@ -209,6 +318,7 @@ def game_state():
             history = []
     return {
         "tick": run.tick_no,
+        "world_id": GAME.get("world_id"),
         "player": player,
         "dummy": bool(w["world"].get("dummy")),
         "world_label": w["world"].get("label") or (
@@ -557,6 +667,10 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 self._json(200, underground_public())
             return
+        if path == "/api/worlds":
+            with LOCK:
+                self._json(200, worlds_state())
+            return
         if path == "/api/env":
             self._json(200, {
                 "python": platform.python_version(),
@@ -615,6 +729,14 @@ class Handler(BaseHTTPRequestHandler):
             player = (body.get("player") or "EGY").upper()
             with LOCK:
                 self._json(200, new_game(player))
+            return
+        if parsed.path == "/api/open":
+            world_id = str(body.get("world") or "").strip()
+            with LOCK:
+                if world_id not in world_ids():
+                    self._json(404, {"error": "no such world", "world": world_id})
+                    return
+                self._json(200, open_game(world_id))
             return
         if parsed.path == "/api/tick":
             n = int(body.get("n") or 1)
