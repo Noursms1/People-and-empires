@@ -47,6 +47,40 @@ def load(path):
         return json.load(handle)
 
 
+def git(path, *args):
+    try:
+        return subprocess.run(["git", "-C", path, *args],
+                              capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
+def master_relation(root, commit, remote_master, checked_at):
+    """Whether the judged commit is the current master, or how far behind it is.
+
+    A pinned rules commit is only useful if a reader can tell whether the rules
+    have moved since. So the relation is recorded in both directions, with the
+    commit count between them and the rule files that changed in that range.
+    """
+    master = remote_master or git(root, "rev-parse", "origin/master") or None
+    body = {"checked_at": checked_at, "remote_master_head": master, "judged_commit": commit,
+            "judged_is_master": master == commit, "judged_is_ancestor_of_master": None,
+            "master_is_ancestor_of_judged": None, "commits_between": None,
+            "rules_files_changed_since_judged": None}
+    if not master or not commit:
+        return body
+    body["judged_is_ancestor_of_master"] = subprocess.run(
+        ["git", "-C", root, "merge-base", "--is-ancestor", commit, master]).returncode == 0
+    body["master_is_ancestor_of_judged"] = \
+        subprocess.run(["git", "-C", root, "merge-base", "--is-ancestor", master, commit]).returncode == 0
+    count = git(root, "rev-list", "--count", "%s..%s" % (commit, master))
+    body["commits_between"] = int(count) if count.isdigit() else None
+    changed = git(root, "diff", "--name-only", commit, master, "--",
+                  "docs/CLAIMS-VIEW.md", "blackbox/provenance.py", "blackbox/capability.py")
+    body["rules_files_changed_since_judged"] = [line for line in changed.splitlines() if line.strip()]
+    return body
+
+
 def git_head(path):
     try:
         return subprocess.run(["git", "-C", path, "rev-parse", "HEAD"],
@@ -155,7 +189,8 @@ def judge_claim(claim, issue, numbers, provs, sources, record, suite):
     }
 
 
-def judge(issue, record, register, provenance, blackbox_commit, suite, generated_at=None):
+def judge(issue, record, register, provenance, blackbox_commit, suite, generated_at=None,
+          blackbox_root=None, remote_master=None, master_checked_at=None):
     sources = {s["id"]: s for s in register["sources"]}
     numbers = {n["id"]: n for n in issue["numbers"]}
     provs = {}
@@ -170,6 +205,8 @@ def judge(issue, record, register, provenance, blackbox_commit, suite, generated
         "what_this_is_not": "not a run of Blackbox's code-analysis engine: that engine reads a code tree, "
                             "and a newsletter issue is data. The judgement is Blackbox's; the scanner is not.",
         "blackbox_commit": blackbox_commit,
+        "blackbox_master": master_relation(blackbox_root, blackbox_commit, remote_master,
+                                           master_checked_at) if blackbox_root else None,
         "issue": {
             "id": issue["issue"]["id"],
             "tick": issue["issue"]["tick"],
@@ -203,6 +240,9 @@ def main():
     parser.add_argument("--suite-failed", type=int, default=None)
     parser.add_argument("--suite-commit", default=None)
     parser.add_argument("--suite-at", default=None)
+    parser.add_argument("--remote-master", default=None,
+                        help="the remote master head as the probe saw it; recorded beside the judged commit")
+    parser.add_argument("--master-checked-at", default=None)
     parser.add_argument("--generated-at", default=None,
                         help="when the issue was generated; recorded as the measurement date of a computed number")
     parser.add_argument("--out", default=None)
@@ -216,7 +256,9 @@ def main():
         suite = {"ran": args.suite_ran, "passed": args.suite_passed, "failed": args.suite_failed,
                  "commit": args.suite_commit, "at": args.suite_at}
     body = judge(load(args.issue), load(args.record), load(args.register), provenance,
-                 git_head(args.blackbox_root), suite, args.generated_at)
+                 git_head(args.blackbox_root), suite, args.generated_at,
+                 blackbox_root=args.blackbox_root, remote_master=args.remote_master,
+                 master_checked_at=args.master_checked_at)
     text = json.dumps(body, ensure_ascii=False, indent=2, sort_keys=True)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as handle:

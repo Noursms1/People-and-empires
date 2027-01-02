@@ -23,7 +23,7 @@ from engine import importer, newsletter, tick  # noqa: E402
 BASE_COMMIT = "a046954a1c16d8905a078fec612762e022af3d07"
 TICKS = 6
 SNAPSHOT_DIGEST = "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
-ISSUE_DIGEST = "8f83f1d61d91f60d8ce01d4ef95cf31fca6c7d1a5f2a1efaf3f3ca379cd55b90"
+ISSUE_DIGEST = "7c5fface5f3b76f26d9d3ade3da09817b8358096ccbf7094187a6af717a51419"
 
 CONTRACT = newsletter.load_json(os.path.join(ROOT, "data", "pipeline", "newsletter-contract.json"))
 REGISTER = newsletter.load_json(os.path.join(ROOT, "data", "pipeline", "source-register.json"))

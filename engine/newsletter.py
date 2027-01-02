@@ -330,7 +330,7 @@ def build_issue(*, record, world, tick_no, contract, register, spec, engine_comm
               [death], {"subject": chosen.code, "field": "death_rate", "relation": "equals",
                         "value": death["value"]}),
         claim("c-increase",
-              "الزيادة الطبيعية %s لكل ألف%s: %s موالد ناقص %s وفيات."
+              "الزيادة الطبيعية %s لكل ألف%s: %s مواليد ناقص %s وفيات."
               % (increase["display"],
                  (" (%s)" % increase["rounding"]["note_ar"]) if increase["rounding"]["note_ar"] else "",
                  birth["display"], death["display"]),
