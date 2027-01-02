@@ -250,8 +250,15 @@
   }
   // A read that fails is not silence: the reason is kept and shown, and a list that is
   // still on screen is marked as the last good read rather than passed off as current.
+  // Two reads can be out at once, and the order they come back in is not the page's to
+  // choose: the newest read is the one that speaks. A response that was already out of
+  // date when it landed is dropped, so a slow success cannot clear a failure that came
+  // after it, and a slow failure cannot mark a newer list stale.
+  let worldsSeq = 0;
   function refreshWorlds() {
+    const seq = ++worldsSeq;
     return call('/api/worlds').then(w => {
+      if (seq !== worldsSeq) return w;          // an answer already out of date
       if (!w || !Array.isArray(w.worlds)) {
         WORLDS_ERROR = 'الرد مالوش جرد عوالم';
       } else {
@@ -261,6 +268,7 @@
       if (tab === 'world') render();
       return w;
     }).catch(e => {
+      if (seq !== worldsSeq) return null;       // an answer already out of date
       WORLDS_ERROR = (e && e.message) ? e.message : 'الطلب فشل';
       if (tab === 'world') render();
       return null;

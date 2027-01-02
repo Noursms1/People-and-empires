@@ -286,6 +286,85 @@ class TheWorldListInThePanel(OneServerOneFile):
         self.assertEqual([r["id"] for r in browser.eval(ROWS)], ids,
                          "the last good list disappeared instead of being marked stale")
 
+    # --- the inventory's own race: the newest read is the one that speaks ----------
+    # The panel re-reads the inventory from more than one place (the tab, a new world,
+    # an open), so two reads can be out at once. Which one comes back last is not the
+    # page's to choose, and the older answer is the wrong one to draw whatever it says.
+    # These cases hold both reads and answer them in the order the case wants, so the
+    # race is the case's own arrangement and not the network's timing.
+    def hold_the_inventory(self, browser):
+        """Hold every /api/worlds read, and keep the real inventory to answer them with.
+
+        The real inventory is captured first, through the browser's own fetch, so a held
+        read can be answered with exactly the body the server would have sent.
+        """
+        browser.eval(
+            "(async () => {"
+            " window.__realWorlds = await (await fetch('/api/worlds')).json();"
+            " const f = window.fetch; window.__held = [];"
+            " window.fetch = (u, o) => String(u).includes('/api/worlds')"
+            "   ? new Promise((res, rej) => window.__held.push({res: res, rej: rej}))"
+            "   : f(u, o);"
+            "})()")
+        browser.eval(OPEN_WORLD_TAB)               # the older read
+        browser.eval(OPEN_WORLD_TAB)               # the newer read
+        held = browser.eval("window.__held.length")
+        self.assertEqual(held, 2, "the tab did not ask for the inventory twice: %r" % (held,))
+
+    def answer(self, browser, index, ok, reason="boom"):
+        """Answer one held read: the real inventory when `ok`, a named failure when not."""
+        browser.eval(
+            "(() => { const h = window.__held[%d];"
+            " if (%s) h.res(new Response(JSON.stringify(window.__realWorlds),"
+            "   {headers: {'Content-Type': 'application/json'}}));"
+            " else h.rej(new Error('%s')); })()"
+            % (index, "true" if ok else "false", reason))
+
+    def drawn(self, browser):
+        """What the panel shows once the answers above have run their course."""
+        return browser.eval(
+            "(async () => { await new Promise(r => setTimeout(r, 300));"
+            " return {stale: (document.querySelector('#pe-worlds-stale') || {}).textContent || '',"
+            "   rows: Array.from(document.querySelectorAll('#pe-worlds [data-world]'))"
+            "     .map(r => r.dataset.world)}; })()")
+
+    def test_a_late_read_that_succeeds_does_not_clear_a_failure_that_came_after_it(self):
+        ids = self.play([2, 1])
+        browser = self.opened()
+        browser.wait_for("%s === 2" % ROW_COUNT)
+        self.hold_the_inventory(browser)
+
+        self.answer(browser, 1, ok=False)          # the newer read is refused
+        browser.wait_for("!!document.querySelector('#pe-worlds-stale')")
+        self.answer(browser, 0, ok=True)           # the older read comes back, and is fine
+        seen = self.drawn(browser)
+
+        self.assertIn("boom", seen["stale"],
+                      "a read that was already out of date when it came back cleared the "
+                      "failure that came after it: %r" % (seen,))
+        self.assertIn("آخر جرد ناجح", seen["stale"],
+                      "the list a late read left behind is not marked as the last good read: %r"
+                      % (seen,))
+        self.assertEqual(seen["rows"], ids,
+                         "the list on screen is not the last good one: %r" % (seen,))
+
+    def test_a_late_read_that_fails_does_not_mark_a_newer_good_list_stale(self):
+        ids = self.play([2, 1])
+        browser = self.opened()
+        browser.wait_for("%s === 2" % ROW_COUNT)
+        self.hold_the_inventory(browser)
+
+        self.answer(browser, 1, ok=True)           # the newer read comes back, and is good
+        first = self.drawn(browser)
+        self.assertEqual(first["stale"], "", "a good read was marked stale: %r" % (first,))
+        self.answer(browser, 0, ok=False)          # the older read fails, after it
+        seen = self.drawn(browser)
+
+        self.assertEqual(seen["stale"], "",
+                         "a failure that was already out of date marked a good list stale: %r"
+                         % (seen,))
+        self.assertEqual(seen["rows"], ids, "a stale read's failure changed the list: %r" % (seen,))
+
     def test_an_open_whose_request_fails_says_so_and_stays_where_it_was(self):
         ids = self.play([2, 1])
         browser = self.opened()
