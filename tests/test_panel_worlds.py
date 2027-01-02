@@ -346,24 +346,22 @@ class TheWorldListInThePanel(OneServerOneFile):
         self.assertEqual(browser.eval(TICK_N), "2", "Enter did not open the focused world")
 
     # --- a step does not leave the open world's row behind ---------------
-    @unittest.skip("known red on the server, not on the page: a step posted from the page "
-                   "answers 500 (sqlite3.ProgrammingError: the store belongs to the thread that "
-                   "opened it, and ThreadingHTTPServer answers each request on another). It fails "
-                   "the same way on main at 4ec6379 with this slice removed, so it is not this "
-                   "slice's defect; the row update below is the page's half of the fix.")
     def test_a_step_taken_while_the_list_is_open_updates_the_open_worlds_row(self):
-        ids = self.play([2, 1])
+        ids = self.play([2, 1])                 # dummy at tick 2, dummy-2 open at tick 1
         browser = self.opened()
         browser.wait_for("%s === 2" % ROW_COUNT)
-        self.assertIn("تكة 1", browser.eval(self.row_text(ids[1])))
+        open_row_before = browser.eval(self.row_text(ids[1]))
+        other_row_before = browser.eval(self.row_text(ids[0]))
+        self.assertIn("تكة 1", open_row_before, "the fixture did not open the world at tick 1")
 
         browser.eval("document.querySelector('#pe-step1').click()")
         browser.wait_for("%s === '2'" % TICK_N)
 
         self.assertIn("تكة 2", browser.eval(self.row_text(ids[1])),
-                      "the open world's row still shows the tick before the step")
-        self.assertIn("تكة 2", browser.eval(self.row_text(ids[0])),
-                      "a step changed the row of a world it did not run")
+                      "the open world's row still shows the tick before the step: the bar moved "
+                      "and the row did not")
+        self.assertEqual(browser.eval(self.row_text(ids[0])), other_row_before,
+                         "a step changed the row of a world it did not run")
 
 
 if __name__ == "__main__":
