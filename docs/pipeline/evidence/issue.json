@@ -69,7 +69,7 @@
         "n-death"
       ],
       "publishable": false,
-      "text_ar": "الزيادة الطبيعية 14.3 لكل ألف (الحساب على القيم غير المقرّبة): 29.1 موالد ناقص 14.9 وفيات."
+      "text_ar": "الزيادة الطبيعية 14.3 لكل ألف (الحساب على القيم غير المقرّبة): 29.1 مواليد ناقص 14.9 وفيات."
     }
   ],
   "contract": "nashra/1",
@@ -84,7 +84,7 @@
     "dummy": true,
     "id": "nashra-mmr-t6",
     "snapshot": {
-      "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+      "engine_commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
       "seed": 20261227,
       "snapshot_file": "world/dummy-world.json",
       "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d",

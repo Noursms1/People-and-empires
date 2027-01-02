@@ -1,5 +1,15 @@
 {
   "blackbox_commit": "94945b3f11db1e8c11f17abcd4e0bdd557ffea2a",
+  "blackbox_master": {
+    "checked_at": "2027-01-02T17:17:55+02:00",
+    "commits_between": 0,
+    "judged_commit": "94945b3f11db1e8c11f17abcd4e0bdd557ffea2a",
+    "judged_is_ancestor_of_master": true,
+    "judged_is_master": true,
+    "master_is_ancestor_of_judged": true,
+    "remote_master_head": "94945b3f11db1e8c11f17abcd4e0bdd557ffea2a",
+    "rules_files_changed_since_judged": []
+  },
   "claim_status_counts": {
     "PARTIAL": 4,
     "PROVEN": 0,
@@ -35,8 +45,8 @@
         },
         "test": {
           "suite": {
-            "at": "2027-01-02T17:11:08+02:00",
-            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "at": "2027-01-02T17:18:46+02:00",
+            "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
             "failed": 0,
             "passed": 290,
             "ran": 290
@@ -92,8 +102,8 @@
         },
         "test": {
           "suite": {
-            "at": "2027-01-02T17:11:08+02:00",
-            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "at": "2027-01-02T17:18:46+02:00",
+            "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
             "failed": 0,
             "passed": 290,
             "ran": 290
@@ -148,8 +158,8 @@
         },
         "test": {
           "suite": {
-            "at": "2027-01-02T17:11:08+02:00",
-            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "at": "2027-01-02T17:18:46+02:00",
+            "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
             "failed": 0,
             "passed": 290,
             "ran": 290
@@ -214,8 +224,8 @@
         },
         "test": {
           "suite": {
-            "at": "2027-01-02T17:11:08+02:00",
-            "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+            "at": "2027-01-02T17:18:46+02:00",
+            "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
             "failed": 0,
             "passed": 290,
             "ran": 290
@@ -248,7 +258,7 @@
       },
       "publishable_in_issue": false,
       "status": "PARTIAL",
-      "text_ar": "الزيادة الطبيعية 14.3 لكل ألف (الحساب على القيم غير المقرّبة): 29.1 موالد ناقص 14.9 وفيات."
+      "text_ar": "الزيادة الطبيعية 14.3 لكل ألف (الحساب على القيم غير المقرّبة): 29.1 مواليد ناقص 14.9 وفيات."
     }
   ],
   "gaps_found_before_merge": [
@@ -258,7 +268,7 @@
   ],
   "issue": {
     "data_status": "dummy",
-    "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+    "engine_commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
     "id": "nashra-mmr-t6",
     "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d",
     "tick": 6
@@ -271,12 +281,12 @@
       "invalidated_by": [],
       "last_measurement": null,
       "note": "reading carried from wb-wdi",
-      "provenance_id": "PB-44965fa7aa92dec1",
+      "provenance_id": "PB-2613170b652ebe64",
       "reasons": [
         "measurement_date_not_recorded"
       ],
       "source": {
-        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "commit_manifest_sha256": null,
         "config": {
           "fields_csv_dataset_version": null,
@@ -291,7 +301,7 @@
           "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
         },
         "dirty": null,
-        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "engine_version": "v0.4.1",
         "manifest_sha256": null,
         "measured_at": null,
@@ -301,7 +311,7 @@
       "state": "unverified",
       "subject": "n-birth",
       "validation": [
-        "PB-44965fa7aa92dec1: the digest for 'state_digest' carries the algorithm's name and the digest"
+        "PB-2613170b652ebe64: the digest for 'state_digest' carries the algorithm's name and the digest"
       ]
     },
     "n-death": {
@@ -309,12 +319,12 @@
       "invalidated_by": [],
       "last_measurement": null,
       "note": "reading carried from wb-wdi",
-      "provenance_id": "PB-1c40e9d48410b992",
+      "provenance_id": "PB-6b3cca04be122dc8",
       "reasons": [
         "measurement_date_not_recorded"
       ],
       "source": {
-        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "commit_manifest_sha256": null,
         "config": {
           "fields_csv_dataset_version": null,
@@ -329,7 +339,7 @@
           "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
         },
         "dirty": null,
-        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "engine_version": "v0.4.1",
         "manifest_sha256": null,
         "measured_at": null,
@@ -339,7 +349,7 @@
       "state": "unverified",
       "subject": "n-death",
       "validation": [
-        "PB-1c40e9d48410b992: the digest for 'state_digest' carries the algorithm's name and the digest"
+        "PB-6b3cca04be122dc8: the digest for 'state_digest' carries the algorithm's name and the digest"
       ]
     },
     "n-increase": {
@@ -347,10 +357,10 @@
       "invalidated_by": [],
       "last_measurement": null,
       "note": "",
-      "provenance_id": "PB-09aa963b0c54557e",
+      "provenance_id": "PB-b686ded8308911e0",
       "reasons": [],
       "source": {
-        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "commit_manifest_sha256": null,
         "config": {
           "fields_csv_dataset_version": null,
@@ -365,20 +375,20 @@
           "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
         },
         "dirty": null,
-        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "engine_version": "v0.4.1",
         "manifest_sha256": null,
-        "measured_at": "2027-01-02T17:11:40+02:00",
-        "tree": "game@c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "measured_at": "2027-01-02T17:18:40+02:00",
+        "tree": "game@b1f32f4661ff117c06452deab5a9a921473713fa",
         "vcs": null
       },
       "state": "measured_this_run",
       "subject": "n-increase",
       "validation": [
-        "PB-09aa963b0c54557e: the digest for 'state_digest' carries the algorithm's name and the digest",
-        "PB-09aa963b0c54557e: a measured entry records the manifest hash of its inputs",
-        "PB-09aa963b0c54557e: vcs must be 'git' or 'none', not None",
-        "PB-09aa963b0c54557e: a checkout records whether it was dirty"
+        "PB-b686ded8308911e0: the digest for 'state_digest' carries the algorithm's name and the digest",
+        "PB-b686ded8308911e0: a measured entry records the manifest hash of its inputs",
+        "PB-b686ded8308911e0: vcs must be 'git' or 'none', not None",
+        "PB-b686ded8308911e0: a checkout records whether it was dirty"
       ]
     },
     "n-pop": {
@@ -386,12 +396,12 @@
       "invalidated_by": [],
       "last_measurement": null,
       "note": "reading carried from un-desa",
-      "provenance_id": "PB-9ab9fb2599c09af3",
+      "provenance_id": "PB-108836fe2c4e1cb7",
       "reasons": [
         "measurement_date_not_recorded"
       ],
       "source": {
-        "commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "commit_manifest_sha256": null,
         "config": {
           "fields_csv_dataset_version": null,
@@ -406,7 +416,7 @@
           "state_digest": "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
         },
         "dirty": null,
-        "engine_commit": "c4436195b5c1dd276f40febea84d8ccb439a7181",
+        "engine_commit": "b1f32f4661ff117c06452deab5a9a921473713fa",
         "engine_version": "v0.4.1",
         "manifest_sha256": null,
         "measured_at": null,
@@ -416,7 +426,7 @@
       "state": "unverified",
       "subject": "n-pop",
       "validation": [
-        "PB-9ab9fb2599c09af3: the digest for 'state_digest' carries the algorithm's name and the digest"
+        "PB-108836fe2c4e1cb7: the digest for 'state_digest' carries the algorithm's name and the digest"
       ]
     }
   },
