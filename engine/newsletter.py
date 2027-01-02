@@ -28,6 +28,7 @@ from . import tick as tick_module
 
 CONTRACT_VERSION = "nashra/1"
 UNKNOWN_DISPLAY = "غير معروف"
+ROUNDING_NOTE = "الحساب على القيم غير المقرّبة"
 COVERAGES = ("known", "assumed", "missing")
 WEAKNESS = {"known": 0, "assumed": 1, "missing": 2}
 KINDS = ("raw", "derived", "design", "computed")
@@ -102,13 +103,24 @@ def reading_number(number_id, record_country, spec, field, *, source_id, digits,
     }
 
 
-def computed_number(number_id, inputs, *, field, unit, digits, tick, operation):
-    """A number this issue computed: it names its inputs and takes the weakest coverage."""
+def computed_number(number_id, inputs, *, field, unit, digits, tick, operation, operation_name):
+    """A number this issue computed: it names its inputs, keeps them unrounded, and takes the weakest coverage.
+
+    The exact inputs are recorded beside the value, because a reader who subtracts
+    the two displayed numbers can get a different digit from the one printed: 29.1
+    minus 14.9 is 14.2, and the number computed from 29.14 and 14.87 is 14.27,
+    which prints as 14.3. Both facts are true, and an issue that shows only the
+    rounded pair looks like bad arithmetic. So the gap is measured, recorded, and
+    said out loud in the sentence that carries the number.
+    """
+    order = [n["id"] for n in inputs]
     by_id = {n["id"]: n for n in inputs}
-    values = [by_id[i]["value"] for i in [n["id"] for n in inputs]]
-    coverage = weakest([by_id[i]["coverage"] for i in [n["id"] for n in inputs]])
-    missing = any(v is None for v in values)
-    value = None if missing else operation(values)
+    exact = {i: by_id[i]["value"] for i in order}
+    coverage = weakest([by_id[i]["coverage"] for i in order])
+    missing = any(v is None for v in exact.values())
+    value = None if missing else operation([exact[i] for i in order])
+    shown = [float(by_id[i]["display"].replace(",", "")) if not missing else None for i in order]
+    gap = 0.0 if missing else abs(round(operation(shown), digits) - round(value, digits))
     return {
         "id": number_id,
         "field": field,
@@ -116,7 +128,7 @@ def computed_number(number_id, inputs, *, field, unit, digits, tick, operation):
         "display": UNKNOWN_DISPLAY if missing else format_number(value, digits),
         "digits": digits,
         "unit": unit,
-        "source": "محسوب في النشرة من " + " و".join(n["id"] for n in inputs),
+        "source": "محسوب في النشرة من " + " و".join(order),
         "source_id": "computed",
         "measured_year": None,
         "definition": "حساب على قراءات النشرة نفسها، مش قراءة مستقلة",
@@ -124,8 +136,12 @@ def computed_number(number_id, inputs, *, field, unit, digits, tick, operation):
         "coverage": "missing" if missing else coverage,
         "basis": "computed",
         "tick": tick,
-        "inputs": [n["id"] for n in inputs],
-        "zero_is_measured": all(i["value"] is not None for i in inputs),
+        "inputs": order,
+        "operation": operation_name,
+        "exact_inputs": exact,
+        "rounding": {"digits": digits, "display_gap": gap,
+                     "note_ar": ROUNDING_NOTE if gap > 1e-9 else ""},
+        "zero_is_measured": all(v is not None for v in exact.values()),
     }
 
 
@@ -205,6 +221,25 @@ def validate(issue, contract, register):
         elif source is not None and not (source.get("license") or "").strip():
             problems.append("number %s: source %r carries no licence"
                             % (name, number.get("source_id")))
+        if number.get("kind") == "computed" and number.get("operation") and number.get("value") is not None:
+            exact = number.get("exact_inputs") or {}
+            order = number.get("inputs") or []
+            if number["operation"] != "subtract" or len(order) != 2 or any(i not in exact for i in order):
+                problems.append("number %s: the operation %r cannot be checked from what it records"
+                                % (name, number["operation"]))
+            else:
+                expected = exact[order[0]] - exact[order[1]]
+                if abs(expected - number["value"]) > 1e-9:
+                    problems.append("number %s: %r is not %r - %r" % (name, number["value"],
+                                                                      exact[order[0]], exact[order[1]]))
+                shown = [float(numbers[i]["display"].replace(",", "")) for i in order]
+                gap = abs(round(shown[0] - shown[1], number.get("digits") or 0)
+                          - round(number["value"], number.get("digits") or 0))
+                if gap > 1e-9 and not (number.get("rounding") or {}).get("note_ar"):
+                    problems.append("number %s: the displayed inputs give %r and the number prints %r, "
+                                    "with no note saying the arithmetic uses unrounded values"
+                                    % (name, round(shown[0] - shown[1], number.get("digits") or 0),
+                                       number["display"]))
         if number.get("kind") == "computed":
             inputs = [numbers.get(i) for i in (number.get("inputs") or [])]
             if not inputs or any(i is None for i in inputs):
@@ -230,6 +265,12 @@ def validate(issue, contract, register):
             carried.add(number.get("display"))
             carried.add(str(number.get("measured_year")))
             carried.add(str(number.get("tick")))
+        for cited_number in cited:
+            rounding = cited_number.get("rounding") or {}
+            if rounding.get("note_ar") and cited_number.get("display") in (entry.get("text_ar") or ""):
+                if rounding["note_ar"] not in entry["text_ar"]:
+                    problems.append("claim %s: prints %r without saying the arithmetic uses unrounded values"
+                                    % (name, cited_number["display"]))
         for numeral in numerals(entry.get("text_ar")):
             if numeral not in carried:
                 problems.append("claim %s: the text prints %r and no cited number carries it"
@@ -268,7 +309,7 @@ def build_issue(*, record, world, tick_no, contract, register, spec, engine_comm
     pop = reading_number("n-pop", row, spec, "pop_total", source_id="un-desa", digits=0, tick=tick_no)
     increase = computed_number("n-increase", [birth, death], field="natural_increase",
                                unit="لكل 1000 في السنة", digits=1, tick=tick_no,
-                               operation=lambda v: v[0] - v[1])
+                               operation=lambda v: v[0] - v[1], operation_name="subtract")
 
     def year_text(number):
         return str(number["measured_year"]) if number.get("measured_year") else "غير متاحة"
@@ -289,8 +330,10 @@ def build_issue(*, record, world, tick_no, contract, register, spec, engine_comm
               [death], {"subject": chosen.code, "field": "death_rate", "relation": "equals",
                         "value": death["value"]}),
         claim("c-increase",
-              "الزيادة الطبيعية %s لكل ألف: %s موالد ناقص %s وفيات."
-              % (increase["display"], birth["display"], death["display"]),
+              "الزيادة الطبيعية %s لكل ألف%s: %s موالد ناقص %s وفيات."
+              % (increase["display"],
+                 (" (%s)" % increase["rounding"]["note_ar"]) if increase["rounding"]["note_ar"] else "",
+                 birth["display"], death["display"]),
               [increase, birth, death],
               {"subject": chosen.code, "field": "natural_increase", "relation": "equals",
                "value": increase["value"]}),

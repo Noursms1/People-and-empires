@@ -23,7 +23,7 @@ from engine import importer, newsletter, tick  # noqa: E402
 BASE_COMMIT = "a046954a1c16d8905a078fec612762e022af3d07"
 TICKS = 6
 SNAPSHOT_DIGEST = "c686f42d391877ebd6421744cfb5c9130b78b7682ac44afe4b2faad7e033170d"
-ISSUE_DIGEST = "4cc02736c04bb389f39416f005d32494f223665980b7b8ee6c609ae8e255463e"
+ISSUE_DIGEST = "8f83f1d61d91f60d8ce01d4ef95cf31fca6c7d1a5f2a1efaf3f3ca379cd55b90"
 
 CONTRACT = newsletter.load_json(os.path.join(ROOT, "data", "pipeline", "newsletter-contract.json"))
 REGISTER = newsletter.load_json(os.path.join(ROOT, "data", "pipeline", "source-register.json"))
@@ -76,6 +76,31 @@ class TheFixedSnapshot(unittest.TestCase):
         self.assertEqual(admitted[0]["arsenal_verdict"], "allowed")
         self.assertEqual(admitted[0]["license"], "CC BY 4.0")
         self.assertTrue(admitted[0]["attribution_ar"])
+
+
+class TheArithmetic(unittest.TestCase):
+    def test_the_computed_number_keeps_its_unrounded_inputs_and_says_so(self):
+        issue = build()
+        numbers = {n["id"]: n for n in issue["numbers"]}
+        increase, birth, death = numbers["n-increase"], numbers["n-birth"], numbers["n-death"]
+        self.assertEqual(increase["exact_inputs"],
+                         {"n-birth": birth["value"], "n-death": death["value"]})
+        self.assertAlmostEqual(increase["value"], birth["value"] - death["value"], places=9)
+        # 29.1 - 14.9 prints 14.2, and the number computed from 29.14 and 14.87 prints 14.3.
+        self.assertGreater(increase["rounding"]["display_gap"], 0)
+        text = [c for c in issue["claims"] if "n-increase" in c["numbers"]][0]["text_ar"]
+        self.assertIn(newsletter.ROUNDING_NOTE, text)
+
+    def test_the_displayed_arithmetic_agrees_within_the_declared_rounding(self):
+        issue = build()
+        numbers = {n["id"]: n for n in issue["numbers"]}
+        increase = numbers["n-increase"]
+        shown = [float(numbers[i]["display"].replace(",", "")) for i in increase["inputs"]]
+        digits = increase["digits"]
+        gap = abs(round(shown[0] - shown[1], digits) - round(increase["value"], digits))
+        tolerance = 2 * 10 ** -digits          # two inputs, each rounded once
+        self.assertLessEqual(gap, tolerance)
+        self.assertLessEqual(increase["rounding"]["display_gap"], tolerance)
 
 
 class TheRefusals(unittest.TestCase):
