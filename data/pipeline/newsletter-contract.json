@@ -1,0 +1,21 @@
+{
+  "contract": "nashra/1",
+  "language": "ar-EG",
+  "issue_required": ["contract", "issue", "event", "numbers", "claims", "sources", "data_status"],
+  "number_required": ["id", "field", "value", "display", "digits", "unit", "source", "source_id",
+                      "measured_year", "definition", "kind", "coverage", "basis", "tick"],
+  "claim_required": ["id", "text_ar", "numbers", "assertion", "publishable"],
+  "coverage_values": ["known", "assumed", "missing"],
+  "kind_values": ["raw", "derived", "design", "computed"],
+  "basis_values": ["reading", "tick", "computed"],
+  "source_verdicts": ["allowed", "not_decided", "refused"],
+  "rules": {
+    "number_needs_provenance": "كل رقم لازم يحمل الوحدة والمصدر ومعرّف المصدر وسنة القياس والتعريف ونوعه؛ رقم من غير أي واحد فيهم بيترفض وقت البناء مش بعد النشر.",
+    "unknown_is_never_zero": "قراءة ناقصة بتتكتب value = null و coverage = missing و display = «غير معروف»؛ الصفر قيمة مقاسة ومش بديل عن الغياب.",
+    "computed_inherits_the_weakest": "الرقم المحسوب بيسمّي مدخلاته، وتغطيته هي الأضعف بين مدخلاته، ومصدره بيقول إنه محسوب من المدخلات.",
+    "claim_needs_a_number": "كل ادعاء بيسند لأرقام موجودة في نفس النشرة؛ ادعاء من غير رقم بيترفض.",
+    "claim_numerals_are_carried": "كل عدد مكتوب في نص الادعاء لازم يكون محمولًا برقم من أرقامه: قيمة معروضة، أو سنة قياس، أو رقم تكة. عدد في النص مش محمول = النشرة مرفوضة.",
+    "source_must_be_registered": "كل معرّف مصدر لازم يكون في سجل المصادر ومعاه ترخيصه؛ ومصدر حكمه not_decided أو refused بيخلي الادعاء اللي بيسند عليه غير قابل للنشر.",
+    "dummy_is_labelled": "عالم dummy بيطلع data_status = dummy، وكل ادعاء فيه publishable = false بسببه، مهما كانت أرقامه سليمة."
+  }
+}

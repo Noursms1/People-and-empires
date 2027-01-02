@@ -1,0 +1,31 @@
+{
+  "register": "sources/1",
+  "sources": [
+    {
+      "id": "wb-wdi",
+      "label": "World Bank — World Development Indicators",
+      "label_ar": "البنك الدولي — مؤشرات التنمية العالمية",
+      "endpoint": "https://api.worldbank.org/v2",
+      "license": "CC BY 4.0",
+      "license_url": "https://datacatalog.worldbank.org/public-licenses",
+      "attribution_ar": "المصدر: البنك الدولي، مؤشرات التنمية العالمية (CC BY 4.0)",
+      "changes_note_ar": "أي تحويل على القراءة (تقريب، اشتقاق، حساب زيادة) بيتقال في النشرة، لأن الرخصة بتطلب بيان التغيير.",
+      "arsenal_record": "arsenal-src-wb-wdi-20270102",
+      "arsenal_verdict": "allowed",
+      "checked_on": "2027-01-02"
+    },
+    {
+      "id": "un-desa",
+      "label": "UN DESA — World Population Prospects",
+      "label_ar": "الأمم المتحدة — التوقعات السكانية العالمية",
+      "endpoint": "https://population.un.org/wpp/",
+      "license": "غير مقرر بعد",
+      "license_url": "",
+      "attribution_ar": "",
+      "changes_note_ar": "",
+      "arsenal_record": null,
+      "arsenal_verdict": "not_decided",
+      "checked_on": null
+    }
+  ]
+}
