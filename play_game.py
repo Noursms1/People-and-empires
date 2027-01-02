@@ -80,14 +80,27 @@ def world_ids():
     return [row[0] for row in rows]
 
 
+def taken_world_ids():
+    """Every id that already means a world: the file's rows and the sidecar's entries.
+
+    An id the sidecar remembers and the file has no rows for is not a free id. It is the
+    record of a world whose rows are gone, and a new world that took it would replace that
+    record's player and policies without saying so. So the id stays taken, and the entry
+    stays exactly as it is.
+    """
+    taken = set(world_ids())
+    taken.update((load_meta().get("worlds") or {}).keys())
+    return taken
+
+
 def fresh_world_id():
-    """An id no world in this file has used: "dummy", then "dummy-2", "dummy-3"...
+    """An id no world has used: not in the file, not in the sidecar: "dummy", "dummy-2"...
 
     A new world takes an id of its own instead of the old world's, so the store keeps
     the old world's rows: its registry row, its tick log and its snapshots are keyed by
     (world_id, ...) and nothing has to be moved or removed to make room.
     """
-    taken = set(world_ids())
+    taken = taken_world_ids()
     if FIRST_WORLD_ID not in taken:
         return FIRST_WORLD_ID
     n = 2

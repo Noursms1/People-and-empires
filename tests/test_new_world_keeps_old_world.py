@@ -16,9 +16,11 @@ So the cases below are what the fix has to keep, in the order the report names t
 the world's database (case 1), the message log (case 3), and the sidecar the old world
 was played with (case 4). Case 2 is the difference between keeping the bytes and
 keeping the world: two worlds in one file must be two worlds, with their own ids and
-their own tick 1. Case 5 is what a restart has to open afterwards, and case 6 is the
-save written before this slice, which has to keep opening with its player and its
-policies. On `15dcaac` cases 1, 2, 3 and 4 fail; 5 and 6 pass, and stay as guards.
+their own tick 1. Case 5 is what a restart has to open afterwards, case 6 is the save
+written before this slice, which has to keep opening with its player and its policies,
+and case 7 is an id the sidecar remembers and the file no longer holds: that id is not
+free, and the entry stays as it is. On `15dcaac` cases 1, 2, 3 and 4 fail; 5, 6 and 7
+pass there only because the old code never had two worlds to number.
 
 The button reaches this code through `POST /api/new` (play_game.py:614-617,
 play/panel.js:296); these cases call `new_game()` itself, which is the line the
@@ -238,6 +240,39 @@ class NewWorldKeepsTheOldOne(unittest.TestCase):
                          "the old save's player was lost when the sidecar was read")
         self.assertEqual(reopened["player_country"]["tax"], 41.0,
                          "the old save's policy value was not applied when the world opened")
+
+
+    # --- case 7: an id the sidecar remembers and the file does not hold
+    def test_an_id_the_sidecar_remembers_is_not_given_to_a_new_world(self):
+        """The sidecar can name a world whose rows are gone. Its id is not a free id.
+
+        A new world that took that id would replace the saved player and its policies in
+        silence: the same harm the report is about, one file over.
+        """
+        self.start_world("EGY")
+        self.assertEqual(self.run_ticks(1), 1)
+        meta = self.sidecar()
+        meta["worlds"]["dummy-2"] = {"player": "FRA",
+                                     "policies": {"FRA": {"tax": 12.0, "mil_share": 1.0,
+                                                          "service_pct": 0.1}}}
+        meta["current"] = "dummy-2"
+        with open(self.side, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+
+        state = self.start_world()
+
+        self.assertNotEqual(
+            state.get("world_id"), "dummy-2",
+            "a new world took the id the sidecar still remembers: dummy-2 holds FRA and "
+            "its policies, and that entry belongs to a world the file lost, not to this one")
+        self.assertEqual(
+            self.world_ids(), ["dummy", state.get("world_id")],
+            "the new world did not stand beside the one the file holds")
+        entry = self.sidecar()["worlds"]["dummy-2"]
+        self.assertEqual(
+            (entry.get("player"), (entry.get("policies") or {}).get("FRA", {}).get("tax")),
+            ("FRA", 12.0),
+            "the sidecar's dummy-2 entry was replaced or changed by the new world")
 
 
 if __name__ == "__main__":
